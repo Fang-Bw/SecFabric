@@ -1,0 +1,54 @@
+{
+  "name": "health.check",
+  "sourceRef": "octobus@fe5f59b:services/hermes__gateway#HealthCheck",
+  "note": "Independently authored wire fixture; output projection differences remain explicit.",
+  "reference": {
+    "service": "hermes__gateway",
+    "method": "hermes.v1.HermesGateway/HealthCheck",
+    "input": {},
+    "config": {
+      "baseUrl": "$upstream",
+      "healthPath": "/health",
+      "defaultPath": "/webhook",
+      "allowedPaths": [
+        "/health",
+        "/webhook"
+      ]
+    },
+    "secret": {
+      "authHeaderName": "X-API-KEY",
+      "authHeaderValue": "fake-gateway-secret"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.5.0",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "health.check",
+    "input": {},
+    "config": {
+      "base_url": "http://mock.invalid",
+      "tls_verify": true,
+      "health_path": "/health",
+      "webhook_path": "/webhook"
+    },
+    "secret": {
+      "api_key": "fake-gateway-secret"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "body": {
+        "ok": true
+      }
+    }
+  ],
+  "masks": []
+}

@@ -1,0 +1,212 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "policy.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "waf.rule.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "policy.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.map(r,{'id':r.id,'name':r.name,'enabled':r.active,'action':r.enforcementMode,'raw':r})}"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "exception.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,r.blockRequests == 'always' && (!has(cap.target) || cap.target == '' || r.ipAddress == cap.target)).map(r,{'target':r.ipAddress,'kind':r.ipAddress.contains('/') ? 'cidr' : 'ip','raw':r})}"
+      }
+    },
+    {
+      "capability": "allowlist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "exception.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,r.blockRequests == 'never' && (!has(cap.target) || cap.target == '' || r.ipAddress == cap.target)).map(r,{'target':r.ipAddress,'kind':r.ipAddress.contains('/') ? 'cidr' : 'ip','raw':r})}"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified && config.policy_owned && config.policy_enforced && config.policy_name.startsWith('secfabric-')",
+          "message": "Confirm exclusive managed policy and enforcement / 确认专用托管策略及执行状态"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "Single IP required / 仅单 IP"
+        }
+      ],
+      "snapshot": {
+        "operation": "exception.list",
+        "input": {}
+      },
+      "steps": [
+        {
+          "id": "policy",
+          "operation": "policy.list",
+          "input": {}
+        },
+        {
+          "id": "current",
+          "operation": "exception.list",
+          "input": {}
+        },
+        {
+          "id": "patch",
+          "operation": "exception.block",
+          "input": {
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.ipAddress == cap.ip).size() <= 1 && steps.current.items.filter(r,r.ipAddress == cap.ip).all(r,r.blockRequests == 'always' && r == {'id':r.id,'ipAddress':cap.ip,'blockRequests':'always'}) && steps.policy.items.filter(p,p.id == config.policy_id && p.name == config.policy_name && p.enforcementMode == 'blocking' && p.active).size() == 1 && steps.policy.items.filter(p,p.id == config.policy_id).size() == 1}",
+            "ip": "${cap.ip}",
+            "description": "secfabric:managed"
+          },
+          "skipIf": "steps.current.items.filter(r,r.ipAddress == cap.ip).size() > 0"
+        },
+        {
+          "id": "apply",
+          "operation": "policy.apply",
+          "input": {
+            "safe": "${steps.policy.items.filter(p,p.id == config.policy_id && p.name == config.policy_name && p.enforcementMode == 'blocking' && p.active).size() == 1 && steps.policy.items.filter(p,p.id == config.policy_id).size() == 1 && !steps.current.truncated && steps.current.items.filter(r,r.ipAddress == cap.ip).size() <= 1 && steps.current.items.filter(r,r.ipAddress == cap.ip).all(r,r.blockRequests == 'always' && r == {'id':r.id,'ipAddress':cap.ip,'blockRequests':'always'})}"
+          }
+        }
+      ],
+      "verify": {
+        "operation": "exception.list",
+        "input": {},
+        "assert": "!result.truncated && result.items.filter(r,r.ipAddress == cap.ip).size() == 1 && result.items.filter(r,r.ipAddress == cap.ip).all(r,r.blockRequests == 'always') && (steps.current.items.filter(r,r.ipAddress == cap.ip).size() > 0 ? result.items.filter(r,r.ipAddress == cap.ip).all(r,r.id == steps.current.items.filter(r,r.ipAddress == cap.ip)[0].id) : (has(steps.patch) && has(steps.patch.data) && has(steps.patch.data.id) && type(steps.patch.data.id) == string && steps.patch.data.id != '' && result.items.filter(r,r.ipAddress == cap.ip).all(r,r.id == steps.patch.data.id)))"
+      },
+      "rollback": [
+        {
+          "id": "rollback_apply",
+          "operation": "policy.apply",
+          "input": {
+            "safe": "${steps.rollback_policy.items.filter(p,p.id == config.policy_id && p.name == config.policy_name && p.enforcementMode == 'blocking' && p.active).size() == 1 && steps.rollback_policy.items.filter(p,p.id == config.policy_id).size() == 1 && !steps.rollback_current.truncated && steps.rollback_current.items.filter(r,r.ipAddress == cap.ip).size() <= 1 && steps.rollback_current.items.filter(r,r.ipAddress == cap.ip).all(r,r.blockRequests == 'always' && r == {'id':r.id,'ipAddress':cap.ip,'blockRequests':'always'}) && (steps.current.items.filter(r,r.ipAddress == cap.ip).size() > 0 || (has(steps.patch) && has(steps.patch.data) && has(steps.patch.data.id) && type(steps.patch.data.id) == string && steps.patch.data.id != '' && steps.rollback_current.items.filter(r,r.ipAddress == cap.ip).all(r,r.id == steps.patch.data.id)))}"
+          }
+        },
+        {
+          "id": "restore",
+          "operation": "exception.delete",
+          "input": {
+            "safe": "${!steps.rollback_current.truncated && steps.rollback_current.items.filter(r,r.ipAddress == cap.ip).size() <= 1 && steps.rollback_current.items.filter(r,r.ipAddress == cap.ip).all(r,r.blockRequests == 'always' && r == {'id':r.id,'ipAddress':cap.ip,'blockRequests':'always'}) && steps.rollback_policy.items.filter(p,p.id == config.policy_id && p.name == config.policy_name && p.enforcementMode == 'blocking' && p.active).size() == 1 && steps.rollback_policy.items.filter(p,p.id == config.policy_id).size() == 1 && (steps.current.items.filter(r,r.ipAddress == cap.ip).size() > 0 || (has(steps.patch) && has(steps.patch.data) && has(steps.patch.data.id) && type(steps.patch.data.id) == string && steps.patch.data.id != '' && steps.rollback_current.items.filter(r,r.ipAddress == cap.ip).all(r,r.id == steps.patch.data.id)))}",
+            "id": "${steps.patch.data.id}"
+          },
+          "skipIf": "steps.current.items.filter(r,r.ipAddress == cap.ip).size() > 0 || steps.rollback_current.items.filter(r,r.ipAddress == cap.ip).size() == 0"
+        },
+        {
+          "id": "rollback_guard",
+          "operation": "exception.list",
+          "input": {
+            "safe": "${!steps.rollback_current.truncated && steps.rollback_current.items.filter(r,r.ipAddress == cap.ip).size() <= 1 && steps.rollback_current.items.filter(r,r.ipAddress == cap.ip).all(r,r.blockRequests == 'always' && r == {'id':r.id,'ipAddress':cap.ip,'blockRequests':'always'}) && steps.rollback_policy.items.filter(p,p.id == config.policy_id && p.name == config.policy_name && p.enforcementMode == 'blocking' && p.active).size() == 1 && steps.rollback_policy.items.filter(p,p.id == config.policy_id).size() == 1 && (steps.current.items.filter(r,r.ipAddress == cap.ip).size() > 0 || (has(steps.patch) && has(steps.patch.data) && has(steps.patch.data.id) && type(steps.patch.data.id) == string && steps.patch.data.id != '' && steps.rollback_current.items.filter(r,r.ipAddress == cap.ip).all(r,r.id == steps.patch.data.id)))}"
+          }
+        },
+        {
+          "id": "rollback_current",
+          "operation": "exception.list",
+          "input": {}
+        },
+        {
+          "id": "rollback_policy",
+          "operation": "policy.list",
+          "input": {}
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified && config.policy_owned && config.policy_enforced && config.policy_name.startsWith('secfabric-')",
+          "message": "Confirm exclusive managed policy and enforcement / 确认专用托管策略及执行状态"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "Single IP required / 仅单 IP"
+        }
+      ],
+      "snapshot": {
+        "operation": "exception.list",
+        "input": {}
+      },
+      "steps": [
+        {
+          "id": "policy",
+          "operation": "policy.list",
+          "input": {}
+        },
+        {
+          "id": "current",
+          "operation": "exception.list",
+          "input": {}
+        },
+        {
+          "id": "patch",
+          "operation": "exception.delete",
+          "input": {
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.ipAddress == cap.ip).size() <= 1 && steps.current.items.filter(r,r.ipAddress == cap.ip).all(r,r.blockRequests == 'always' && r == {'id':r.id,'ipAddress':cap.ip,'blockRequests':'always'}) && steps.policy.items.filter(p,p.id == config.policy_id && p.name == config.policy_name && p.enforcementMode == 'blocking' && p.active).size() == 1 && steps.policy.items.filter(p,p.id == config.policy_id).size() == 1}",
+            "id": "${steps.current.items.filter(r,r.ipAddress == cap.ip)[0].id}"
+          },
+          "skipIf": "steps.current.items.filter(r,r.ipAddress == cap.ip).size() == 0"
+        },
+        {
+          "id": "apply",
+          "operation": "policy.apply",
+          "input": {
+            "safe": "${steps.policy.items.filter(p,p.id == config.policy_id && p.name == config.policy_name && p.enforcementMode == 'blocking' && p.active).size() == 1 && steps.policy.items.filter(p,p.id == config.policy_id).size() == 1 && !steps.current.truncated && steps.current.items.filter(r,r.ipAddress == cap.ip).size() <= 1 && steps.current.items.filter(r,r.ipAddress == cap.ip).all(r,r.blockRequests == 'always' && r == {'id':r.id,'ipAddress':cap.ip,'blockRequests':'always'})}"
+          }
+        }
+      ],
+      "verify": {
+        "operation": "exception.list",
+        "input": {},
+        "assert": "!result.truncated && result.items.filter(r,r.ipAddress == cap.ip).size() == 0"
+      },
+      "onVerifyFail": "alert",
+      "output": {
+        "applied": true
+      },
+      "irreversible": {
+        "zh": "例外读取仅含 ID、IP 和封禁模式，无法快照并恢复描述等未返回字段；解封需独立 L2 审批，禁止 TTL 和回滚",
+        "en": "Exception reads expose only ID, IP and block mode; description and other unreturned fields cannot be restored. Unblock requires independent L2 approval and supports neither TTL nor rollback."
+      }
+    }
+  ]
+}

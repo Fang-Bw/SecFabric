@@ -1,0 +1,18 @@
+{
+  "bindings": [
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "blacklist.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,r.action == 2).map(r,r.ipSegments.filter(ip,!has(cap.target) || cap.target == '' || ip == cap.target).map(ip,{'target':ip,'kind':ip.contains('/') ? 'cidr' : 'ip','raw':r})).flatten()}"
+      }
+    }
+  ]
+}

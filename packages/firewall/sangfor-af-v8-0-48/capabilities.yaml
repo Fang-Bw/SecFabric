@@ -1,0 +1,492 @@
+{
+  "bindings": [
+    {
+      "capability": "allowlist.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "items": "${steps.list.items.filter(r, !has(cap.target) || cap.target == '' || r.url == cap.target).map(r, {'target':r.url, 'kind':r.domain == 0 ? (r.url.contains('/') ? 'cidr' : 'ip') : 'domain', 'raw':r})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {
+            "type": "WHITE"
+          },
+          "operation": "access_list.list"
+        }
+      ]
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "flocks",
+      "output": {
+        "items": "${steps.list.data.ipRanges.filter(r, !has(cap.target) || cap.target == '' || r.start == cap.target).map(r, {'target': r.start, 'kind': r.start.contains('/') ? 'cidr' : 'ip', 'source': 'managed-ip-group', 'raw': r})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {
+            "uuid": "${config.block_group_uuid}"
+          },
+          "operation": "ipgroup.get"
+        }
+      ]
+    },
+    {
+      "capability": "device.health",
+      "fieldSource": "flocks",
+      "output": {
+        "raw": "${steps.info.data}",
+        "status": "ok",
+        "version": "${has(steps.info.data.version) ? string(steps.info.data.version) : ''}"
+      },
+      "steps": [
+        {
+          "id": "info",
+          "input": {},
+          "operation": "system.get"
+        }
+      ]
+    },
+    {
+      "capability": "network.address_group.add_member",
+      "fieldSource": "flocks",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "需真机验证接口字段后启用写能力 / Verify this adapter against the device first"
+        },
+        {
+          "expr": "!cap.member.contains('/')",
+          "message": "AF 地址范围与 CIDR 转换需真机验证；本适配器写能力仅支持单 IP"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "ipRanges": "${steps.rollback_current.data.ipRanges.filter(r, !(r.start == cap.member && (!has(r.end) || r.end == '' || r.end == r.start)))}",
+            "uuid": "${cap.group}"
+          },
+          "operation": "ipgroup.update",
+          "skipIf": "steps.current.data.ipRanges.exists(r, r.start == cap.member && (!has(r.end) || r.end == '' || r.end == r.start))"
+        },
+        {
+          "id": "rollback_current",
+          "input": {
+            "uuid": "${cap.group}"
+          },
+          "operation": "ipgroup.get"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "uuid": "${cap.group}"
+        },
+        "operation": "ipgroup.get"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "uuid": "${cap.group}"
+          },
+          "operation": "ipgroup.get"
+        },
+        {
+          "id": "patch",
+          "input": {
+            "ipRanges": "${steps.current.data.ipRanges + [{'start': cap.member, 'end': cap.member}]}",
+            "uuid": "${cap.group}"
+          },
+          "operation": "ipgroup.update",
+          "skipIf": "steps.current.data.ipRanges.exists(r, r.start == cap.member && (!has(r.end) || r.end == '' || r.end == r.start))"
+        }
+      ],
+      "verify": {
+        "assert": "result.data.ipRanges.exists(r, r.start == cap.member && (!has(r.end) || r.end == '' || r.end == r.start))",
+        "input": {
+          "uuid": "${cap.group}"
+        },
+        "operation": "ipgroup.get"
+      }
+    },
+    {
+      "capability": "network.address_group.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "items": "${steps.list.items.filter(r, !has(cap.name) || cap.name == '' || r.name == cap.name).map(r, {'id':r.name,'name':r.name,'raw':r})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {},
+          "operation": "address_group.list"
+        }
+      ]
+    },
+    {
+      "capability": "network.address_group.remove_member",
+      "fieldSource": "flocks",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "需真机验证接口字段后启用写能力 / Verify this adapter against the device first"
+        },
+        {
+          "expr": "!cap.member.contains('/')",
+          "message": "AF 地址范围与 CIDR 转换需真机验证；本适配器写能力仅支持单 IP"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "ipRanges": "${steps.rollback_current.data.ipRanges + steps.current.data.ipRanges.filter(r, r.start == cap.member && (!has(r.end) || r.end == '' || r.end == r.start))}",
+            "uuid": "${cap.group}"
+          },
+          "operation": "ipgroup.update",
+          "skipIf": "!(steps.current.data.ipRanges.exists(r, r.start == cap.member && (!has(r.end) || r.end == '' || r.end == r.start))) || steps.rollback_current.data.ipRanges.exists(r, r.start == cap.member && (!has(r.end) || r.end == '' || r.end == r.start))"
+        },
+        {
+          "id": "rollback_current",
+          "input": {
+            "uuid": "${cap.group}"
+          },
+          "operation": "ipgroup.get"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "uuid": "${cap.group}"
+        },
+        "operation": "ipgroup.get"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "uuid": "${cap.group}"
+          },
+          "operation": "ipgroup.get"
+        },
+        {
+          "id": "patch",
+          "input": {
+            "ipRanges": "${steps.current.data.ipRanges.filter(r, !(r.start == cap.member && (!has(r.end) || r.end == '' || r.end == r.start)))}",
+            "uuid": "${cap.group}"
+          },
+          "operation": "ipgroup.update",
+          "skipIf": "!(steps.current.data.ipRanges.exists(r, r.start == cap.member && (!has(r.end) || r.end == '' || r.end == r.start)))"
+        }
+      ],
+      "verify": {
+        "assert": "!(result.data.ipRanges.exists(r, r.start == cap.member && (!has(r.end) || r.end == '' || r.end == r.start)))",
+        "input": {
+          "uuid": "${cap.group}"
+        },
+        "operation": "ipgroup.get"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "flocks",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "需真机验证接口字段后启用写能力 / Verify this adapter against the device first"
+        },
+        {
+          "expr": "default(config.block_group_enforced, false)",
+          "message": "需确认专用 IP 组已被拒绝策略引用 / Confirm the dedicated group is enforced by a deny policy"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "AF 地址范围与 CIDR 转换需真机验证；本适配器写能力仅支持单 IP"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "ipRanges": "${steps.rollback_current.data.ipRanges.filter(r, !(r.start == cap.ip && (!has(r.end) || r.end == '' || r.end == r.start)))}",
+            "uuid": "${config.block_group_uuid}"
+          },
+          "operation": "ipgroup.update",
+          "skipIf": "steps.current.data.ipRanges.exists(r, r.start == cap.ip && (!has(r.end) || r.end == '' || r.end == r.start))"
+        },
+        {
+          "id": "rollback_current",
+          "input": {
+            "uuid": "${config.block_group_uuid}"
+          },
+          "operation": "ipgroup.get"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "uuid": "${config.block_group_uuid}"
+        },
+        "operation": "ipgroup.get"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "uuid": "${config.block_group_uuid}"
+          },
+          "operation": "ipgroup.get"
+        },
+        {
+          "id": "patch",
+          "input": {
+            "ipRanges": "${steps.current.data.ipRanges + [{'start': cap.ip, 'end': cap.ip}]}",
+            "uuid": "${config.block_group_uuid}"
+          },
+          "operation": "ipgroup.update",
+          "skipIf": "steps.current.data.ipRanges.exists(r, r.start == cap.ip && (!has(r.end) || r.end == '' || r.end == r.start))"
+        }
+      ],
+      "verify": {
+        "assert": "result.data.ipRanges.exists(r, r.start == cap.ip && (!has(r.end) || r.end == '' || r.end == r.start))",
+        "input": {
+          "uuid": "${config.block_group_uuid}"
+        },
+        "operation": "ipgroup.get"
+      }
+    },
+    {
+      "capability": "network.policy.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "items": "${steps.list.items.filter(r, !has(cap.name) || cap.name == '' || r.name == cap.name).map(r, {'id':r.name,'name':r.name,'enabled':r.enable,'raw':r})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {},
+          "operation": "policy.list"
+        }
+      ]
+    },
+    {
+      "capability": "network.session.block",
+      "fieldSource": "octobus-impl",
+      "irreversible": {
+        "en": "Terminated sessions cannot be restored; confirm firmware compatibility with the 8.0.95 interface",
+        "zh": "已终止的网络会话无法恢复；接口来自 8.0.95，须确认目标固件兼容"
+      },
+      "onVerifyFail": "alert",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "请先确认设备接口 / Confirm device interface compatibility"
+        }
+      ],
+      "snapshot": {
+        "input": {},
+        "operation": "session.list"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {},
+          "operation": "session.list"
+        },
+        {
+          "id": "change",
+          "input": {
+            "destination": "${cap.destination}",
+            "destinationPort": "${cap.destinationPort}",
+            "ip": "${cap.ip}",
+            "protocol": "${cap.protocol}",
+            "safe": "${!steps.current.truncated}",
+            "sourcePort": "${cap.sourcePort}"
+          },
+          "operation": "session.block",
+          "skipIf": "!steps.current.items.exists(r,r.flow0.srcIp == cap.ip && r.flow0.dstIp == cap.destination && r.flow0.proto == cap.protocol && r.flow0.srcPort == cap.sourcePort && r.flow0.dstPort == cap.destinationPort)"
+        }
+      ],
+      "verify": {
+        "assert": "!result.truncated && !result.items.exists(r,r.flow0.srcIp == cap.ip && r.flow0.dstIp == cap.destination && r.flow0.proto == cap.protocol && r.flow0.srcPort == cap.sourcePort && r.flow0.dstPort == cap.destinationPort)",
+        "input": {},
+        "operation": "session.list"
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "flocks",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "需真机验证接口字段后启用写能力 / Verify this adapter against the device first"
+        },
+        {
+          "expr": "default(config.block_group_enforced, false)",
+          "message": "需确认专用 IP 组已被拒绝策略引用 / Confirm the dedicated group is enforced by a deny policy"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "AF 地址范围与 CIDR 转换需真机验证；本适配器写能力仅支持单 IP"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "ipRanges": "${steps.rollback_current.data.ipRanges + steps.current.data.ipRanges.filter(r, r.start == cap.ip && (!has(r.end) || r.end == '' || r.end == r.start))}",
+            "uuid": "${config.block_group_uuid}"
+          },
+          "operation": "ipgroup.update",
+          "skipIf": "!(steps.current.data.ipRanges.exists(r, r.start == cap.ip && (!has(r.end) || r.end == '' || r.end == r.start))) || steps.rollback_current.data.ipRanges.exists(r, r.start == cap.ip && (!has(r.end) || r.end == '' || r.end == r.start))"
+        },
+        {
+          "id": "rollback_current",
+          "input": {
+            "uuid": "${config.block_group_uuid}"
+          },
+          "operation": "ipgroup.get"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "uuid": "${config.block_group_uuid}"
+        },
+        "operation": "ipgroup.get"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "uuid": "${config.block_group_uuid}"
+          },
+          "operation": "ipgroup.get"
+        },
+        {
+          "id": "patch",
+          "input": {
+            "ipRanges": "${steps.current.data.ipRanges.filter(r, !(r.start == cap.ip && (!has(r.end) || r.end == '' || r.end == r.start)))}",
+            "uuid": "${config.block_group_uuid}"
+          },
+          "operation": "ipgroup.update",
+          "skipIf": "!(steps.current.data.ipRanges.exists(r, r.start == cap.ip && (!has(r.end) || r.end == '' || r.end == r.start)))"
+        }
+      ],
+      "verify": {
+        "assert": "!(result.data.ipRanges.exists(r, r.start == cap.ip && (!has(r.end) || r.end == '' || r.end == r.start)))",
+        "input": {
+          "uuid": "${config.block_group_uuid}"
+        },
+        "operation": "ipgroup.get"
+      }
+    },
+    {
+      "capability": "x-sangfor.block_time.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {},
+          "operation": "block_time.get"
+        }
+      ]
+    },
+    {
+      "capability": "x-sangfor.policy_details.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "name": "${cap.name}"
+          },
+          "operation": "policy.get"
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {
+      "id": "x-sangfor.block_time.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "Read block duration",
+        "zh": "封禁时长"
+      }
+    },
+    {
+      "id": "x-sangfor.policy_details.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "Read security policy details",
+        "zh": "安全策略详情"
+      }
+    }
+  ]
+}

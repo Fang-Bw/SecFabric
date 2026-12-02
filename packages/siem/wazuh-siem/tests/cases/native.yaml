@@ -1,0 +1,571 @@
+{
+  "cases": [
+    {
+      "name": "alerts.list request and response contract",
+      "operation": "alerts.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/wazuh-alerts-*/_search",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "query": {
+                "match_all": {}
+              },
+              "from": 0,
+              "size": 10,
+              "sort": [
+                {
+                  "timestamp": {
+                    "order": "desc"
+                  }
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "hits": {
+                "total": {
+                  "value": 1
+                },
+                "hits": [
+                  {
+                    "_id": "alert-52",
+                    "_source": {
+                      "timestamp": "2026-10-08T00:00:00Z",
+                      "rule": {
+                        "description": "Synthetic alert",
+                        "level": 8
+                      },
+                      "agent": {
+                        "id": "052",
+                        "name": "fixture-agent",
+                        "ip": "192.0.2.52"
+                      },
+                      "full_log": "Synthetic fixture"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"hits\":{\"total\":{\"value\":1},\"hits\":[{\"_id\":\"alert-52\",\"_source\":{\"timestamp\":\"2026-10-08T00:00:00Z\",\"rule\":{\"description\":\"Synthetic alert\",\"level\":8},\"agent\":{\"id\":\"052\",\"name\":\"fixture-agent\",\"ip\":\"192.0.2.52\"},\"full_log\":\"Synthetic fixture\"}}]}}"
+      }
+    },
+    {
+      "name": "alerts.summary request and response contract",
+      "operation": "alerts.summary",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/wazuh-alerts-*/_search",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "size": 0,
+              "aggs": {
+                "by_level": {
+                  "range": {
+                    "field": "rule.level",
+                    "ranges": [
+                      {
+                        "key": "level_12_plus",
+                        "from": 12
+                      },
+                      {
+                        "key": "level_8_11",
+                        "from": 8,
+                        "to": 12
+                      },
+                      {
+                        "key": "level_4_7",
+                        "from": 4,
+                        "to": 8
+                      },
+                      {
+                        "key": "level_0_3",
+                        "to": 4
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "aggregations": {
+                "by_level": {
+                  "buckets": [
+                    {
+                      "key": "level_8_11",
+                      "doc_count": 2
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"aggregations\":{\"by_level\":{\"buckets\":[{\"key\":\"level_8_11\",\"doc_count\":2}]}}}"
+      }
+    },
+    {
+      "name": "vulnerabilities.list request and response contract",
+      "operation": "vulnerabilities.list",
+      "input": {
+        "agent_id": "052"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/wazuh-vulnerabilities-*/_search",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "query": {
+                "bool": {
+                  "must": [
+                    {
+                      "term": {
+                        "agent.id": "052"
+                      }
+                    }
+                  ]
+                }
+              },
+              "from": 0,
+              "size": 10,
+              "sort": [
+                {
+                  "vulnerability.severity": {
+                    "order": "desc"
+                  }
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "hits": {
+                "total": {
+                  "value": 1
+                },
+                "hits": [
+                  {
+                    "_id": "vuln-52",
+                    "_source": {
+                      "agent": {
+                        "id": "052"
+                      },
+                      "vulnerability": {
+                        "cve": "CVE-2026-0001",
+                        "severity": "High",
+                        "title": "Synthetic vulnerability",
+                        "package": {
+                          "name": "fixture-package",
+                          "version": "1"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"hits\":{\"total\":{\"value\":1},\"hits\":[{\"_id\":\"vuln-52\",\"_source\":{\"agent\":{\"id\":\"052\"},\"vulnerability\":{\"cve\":\"CVE-2026-0001\",\"severity\":\"High\",\"title\":\"Synthetic vulnerability\",\"package\":{\"name\":\"fixture-package\",\"version\":\"1\"}}}}]}}"
+      }
+    },
+    {
+      "name": "vulnerabilities.summary request and response contract",
+      "operation": "vulnerabilities.summary",
+      "input": {
+        "agent_id": "052"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/wazuh-vulnerabilities-*/_search",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "size": 0,
+              "query": {
+                "term": {
+                  "agent.id": "052"
+                }
+              },
+              "aggs": {
+                "by_severity": {
+                  "terms": {
+                    "field": "vulnerability.severity",
+                    "size": 10
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "aggregations": {
+                "by_severity": {
+                  "buckets": [
+                    {
+                      "key": "High",
+                      "doc_count": 1
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"aggregations\":{\"by_severity\":{\"buckets\":[{\"key\":\"High\",\"doc_count\":1}]}}}"
+      }
+    },
+    {
+      "name": "alert-events normalized fields",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/wazuh-alerts-*/_search",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "query": {
+                "match_all": {}
+              },
+              "from": 0,
+              "size": 10,
+              "sort": [
+                {
+                  "timestamp": {
+                    "order": "desc"
+                  }
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "hits": {
+                "total": {
+                  "value": 1
+                },
+                "hits": [
+                  {
+                    "_id": "alert-52",
+                    "_source": {
+                      "timestamp": "2026-10-08T00:00:00Z",
+                      "rule": {
+                        "description": "Synthetic alert",
+                        "level": 8
+                      },
+                      "agent": {
+                        "id": "052",
+                        "name": "fixture-agent",
+                        "ip": "192.0.2.52"
+                      },
+                      "full_log": "Synthetic fixture"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "other",
+            "alert_name": "Synthetic alert",
+            "src_ip": "192.0.2.52",
+            "description": "Synthetic fixture",
+            "severity": 2
+          }
+        ]
+      },
+      "dataset": "alert-events",
+      "now": "2026-10-08T00:00:00Z"
+    },
+    {
+      "name": "Manager endpoint hidden in Indexer profile",
+      "operation": "agents.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "vulnerability-agent normalized current state",
+      "input": {
+        "agent_id": "052"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "052"
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/wazuh-vulnerabilities-*/_search",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "query": {
+                "bool": {
+                  "must": [
+                    {
+                      "term": {
+                        "agent.id": "052"
+                      }
+                    }
+                  ]
+                }
+              },
+              "from": 0,
+              "size": 10,
+              "sort": [
+                {
+                  "vulnerability.severity": {
+                    "order": "desc"
+                  }
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "hits": {
+                "total": {
+                  "value": 1
+                },
+                "hits": [
+                  {
+                    "_id": "vuln-52",
+                    "_source": {
+                      "agent": {
+                        "id": "052"
+                      },
+                      "vulnerability": {
+                        "cve": "CVE-2026-0001",
+                        "severity": "High",
+                        "title": "Synthetic vulnerability",
+                        "package": {
+                          "name": "fixture-package",
+                          "version": "1"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "",
+            "cve_id": "CVE-2026-0001",
+            "vuln_name": "Synthetic vulnerability",
+            "software_name": "fixture-package",
+            "software_version": "1"
+          }
+        ]
+      },
+      "dataset": "vulnerability-agent",
+      "now": "2026-10-08T00:00:00Z"
+    },
+    {
+      "name": "vulnerability root-level package facts",
+      "input": {
+        "agent_id": "052"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "052"
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/wazuh-vulnerabilities-*/_search",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "query": {
+                "bool": {
+                  "must": [
+                    {
+                      "term": {
+                        "agent.id": "052"
+                      }
+                    }
+                  ]
+                }
+              },
+              "from": 0,
+              "size": 10,
+              "sort": [
+                {
+                  "vulnerability.severity": {
+                    "order": "desc"
+                  }
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "hits": {
+                "total": {
+                  "value": 1
+                },
+                "hits": [
+                  {
+                    "_id": "vuln-52",
+                    "_source": {
+                      "agent": {
+                        "id": "052"
+                      },
+                      "vulnerability": {
+                        "cve": "CVE-2026-0001",
+                        "severity": "High",
+                        "title": "Synthetic vulnerability"
+                      },
+                      "package": {
+                        "name": "fixture-package",
+                        "version": "1"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "",
+            "cve_id": "CVE-2026-0001",
+            "vuln_name": "Synthetic vulnerability",
+            "software_name": "fixture-package",
+            "software_version": "1"
+          }
+        ]
+      },
+      "dataset": "vulnerability-agent",
+      "now": "2026-10-08T00:00:00Z"
+    }
+  ]
+}

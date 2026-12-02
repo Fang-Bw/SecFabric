@@ -1,0 +1,570 @@
+{
+  "cases": [
+    {
+      "name": "R28b alerts severity warning",
+      "dataset": "alerts",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "alerts": [
+                  {
+                    "state": "firing",
+                    "activeAt": "2026-10-07T12:00:00Z",
+                    "value": "1",
+                    "labels": {
+                      "alertname": "QueueDelay",
+                      "severity": "warning"
+                    },
+                    "annotations": {
+                      "summary": "Queue delay above budget"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "QueueDelay",
+            "description": "Queue delay above budget",
+            "vendor_type": "firing",
+            "severity": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "R28b alerts severity critical",
+      "dataset": "alerts",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "alerts": [
+                  {
+                    "state": "firing",
+                    "activeAt": "2026-10-07T12:00:00Z",
+                    "value": "1",
+                    "labels": {
+                      "alertname": "QueueDelay",
+                      "severity": "critical"
+                    },
+                    "annotations": {
+                      "summary": "Queue delay above budget"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "QueueDelay",
+            "description": "Queue delay above budget",
+            "vendor_type": "firing",
+            "severity": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "R28b alerts severity unknown",
+      "dataset": "alerts",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "alerts": [
+                  {
+                    "state": "firing",
+                    "activeAt": "2026-10-07T12:00:00Z",
+                    "value": "1",
+                    "labels": {
+                      "alertname": "QueueDelay",
+                      "severity": "vendor-custom"
+                    },
+                    "annotations": {
+                      "summary": "Queue delay above budget"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "QueueDelay",
+            "description": "Queue delay above budget",
+            "vendor_type": "firing",
+            "severity": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "R28b alerts severity page-label",
+      "dataset": "alerts",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "alerts": [
+                  {
+                    "state": "firing",
+                    "activeAt": "2026-10-07T12:00:00Z",
+                    "value": "1",
+                    "labels": {
+                      "alertname": "QueueDelay",
+                      "severity": "page"
+                    },
+                    "annotations": {
+                      "summary": "Queue delay above budget"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "QueueDelay",
+            "description": "Queue delay above budget",
+            "vendor_type": "firing",
+            "severity": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "R28b alerts severity empty",
+      "dataset": "alerts",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "alerts": [
+                  {
+                    "state": "firing",
+                    "activeAt": "2026-10-07T12:00:00Z",
+                    "value": "1",
+                    "labels": {
+                      "alertname": "QueueDelay",
+                      "severity": ""
+                    },
+                    "annotations": {
+                      "summary": "Queue delay above budget"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "QueueDelay",
+            "description": "Queue delay above budget",
+            "vendor_type": "firing",
+            "severity": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "R28b alerts severity uppercase",
+      "dataset": "alerts",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "alerts": [
+                  {
+                    "state": "firing",
+                    "activeAt": "2026-10-07T12:00:00Z",
+                    "value": "1",
+                    "labels": {
+                      "alertname": "QueueDelay",
+                      "severity": "CRITICAL"
+                    },
+                    "annotations": {
+                      "summary": "Queue delay above budget"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "QueueDelay",
+            "description": "Queue delay above budget",
+            "vendor_type": "firing",
+            "severity": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "R28b alerts severity numeric",
+      "dataset": "alerts",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "alerts": [
+                  {
+                    "state": "firing",
+                    "activeAt": "2026-10-07T12:00:00Z",
+                    "value": "1",
+                    "labels": {
+                      "alertname": "QueueDelay",
+                      "severity": 4
+                    },
+                    "annotations": {
+                      "summary": "Queue delay above budget"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "QueueDelay",
+            "description": "Queue delay above budget",
+            "vendor_type": "firing",
+            "severity": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "R28b alerts severity null",
+      "dataset": "alerts",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "alerts": [
+                  {
+                    "state": "firing",
+                    "activeAt": "2026-10-07T12:00:00Z",
+                    "value": "1",
+                    "labels": {
+                      "alertname": "QueueDelay",
+                      "severity": null
+                    },
+                    "annotations": {
+                      "summary": "Queue delay above budget"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "QueueDelay",
+            "description": "Queue delay above budget",
+            "vendor_type": "firing",
+            "severity": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "R28b alerts severity missing",
+      "dataset": "alerts",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "alerts": [
+                  {
+                    "state": "firing",
+                    "activeAt": "2026-10-07T12:00:00Z",
+                    "value": "1",
+                    "labels": {
+                      "alertname": "QueueDelay"
+                    },
+                    "annotations": {
+                      "summary": "Queue delay above budget"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "QueueDelay",
+            "description": "Queue delay above budget",
+            "vendor_type": "firing",
+            "severity": null
+          }
+        ]
+      }
+    }
+  ]
+}

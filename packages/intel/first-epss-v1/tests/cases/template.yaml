@@ -1,0 +1,355 @@
+{
+  "cases": [
+    {
+      "name": "scores.get preserves native response",
+      "operation": "scores.get",
+      "input": {
+        "cve_ids": [
+          "CVE-2026-47001"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/data/v1/epss",
+            "query": {
+              "cve": "CVE-2026-47001",
+              "limit": "1"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "OK",
+              "total": 1,
+              "data": [
+                {
+                  "cve": "CVE-2026-47001",
+                  "epss": "0.12",
+                  "percentile": "0.84",
+                  "date": "2026-10-06"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"status\":\"OK\",\"total\":1,\"data\":[{\"cve\":\"CVE-2026-47001\",\"epss\":\"0.12\",\"percentile\":\"0.84\",\"date\":\"2026-10-06\"}]}"
+      }
+    },
+    {
+      "name": "scores.get HTTP 401",
+      "operation": "scores.get",
+      "input": {
+        "cve_ids": [
+          "CVE-2026-47001"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/data/v1/epss",
+            "query": {
+              "cve": "CVE-2026-47001",
+              "limit": "1"
+            }
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "scores.get HTTP 404",
+      "operation": "scores.get",
+      "input": {
+        "cve_ids": [
+          "CVE-2026-47001"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/data/v1/epss",
+            "query": {
+              "cve": "CVE-2026-47001",
+              "limit": "1"
+            }
+          },
+          "respond": {
+            "status": 404,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_NOT_FOUND"
+      }
+    },
+    {
+      "name": "scores.get HTTP 503",
+      "operation": "scores.get",
+      "input": {
+        "cve_ids": [
+          "CVE-2026-47001"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/data/v1/epss",
+            "query": {
+              "cve": "CVE-2026-47001",
+              "limit": "1"
+            }
+          },
+          "respond": {
+            "status": 503,
+            "body": {
+              "message": "synthetic error"
+            }
+          },
+          "times": 3
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_UNAVAILABLE"
+      }
+    },
+    {
+      "name": "vulnerability-score normalized current state",
+      "dataset": "vulnerability-score",
+      "input": {
+        "cve_ids": [
+          "CVE-2026-47001"
+        ]
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/data/v1/epss",
+            "query": {
+              "cve": "CVE-2026-47001",
+              "limit": "1"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "OK",
+              "total": 1,
+              "data": [
+                {
+                  "cve": "CVE-2026-47001",
+                  "epss": "0.12",
+                  "percentile": "0.84",
+                  "date": "2026-10-06"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "",
+            "cve_id": "CVE-2026-47001",
+            "updated_time": "2026-10-06T00:00:00Z"
+          }
+        ],
+        "input": {
+          "cve_ids": [
+            "CVE-2026-47001"
+          ]
+        }
+      }
+    },
+    {
+      "name": "vulnerability-score exact IOC pushdown",
+      "dataset": "vulnerability-score",
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/data/v1/epss",
+            "query": {
+              "cve": "CVE-2026-47001",
+              "limit": "1"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "OK",
+              "total": 1,
+              "data": [
+                {
+                  "cve": "CVE-2026-47001",
+                  "epss": "0.12",
+                  "percentile": "0.84",
+                  "date": "2026-10-06"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "",
+            "cve_id": "CVE-2026-47001",
+            "updated_time": "2026-10-06T00:00:00Z"
+          }
+        ],
+        "input": {
+          "cve_ids": [
+            "CVE-2026-47001"
+          ]
+        }
+      },
+      "filter": {
+        "field": "cve_id",
+        "op": "eq",
+        "value": "CVE-2026-47001"
+      }
+    },
+    {
+      "name": "x-first.scores.get complete read chain",
+      "capability": "x-first.scores.get",
+      "input": {
+        "cve_ids": [
+          "CVE-2026-47001"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/data/v1/epss",
+            "query": {
+              "cve": "CVE-2026-47001",
+              "limit": "1"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "OK",
+              "total": 1,
+              "data": [
+                {
+                  "cve": "CVE-2026-47001",
+                  "epss": "0.12",
+                  "percentile": "0.84",
+                  "date": "2026-10-06"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"raw\":{\"status\":\"OK\",\"total\":1,\"data\":[{\"cve\":\"CVE-2026-47001\",\"epss\":\"0.12\",\"percentile\":\"0.84\",\"date\":\"2026-10-06\"}]}}"
+      }
+    },
+    {
+      "name": "configured readonly connectivity probe",
+      "operation": "connectivity.probe",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "probe_target": "CVE-2026-47001"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/data/v1/epss",
+            "query": {
+              "cve": "CVE-2026-47001",
+              "limit": "1"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "OK",
+              "total": 1,
+              "data": [
+                {
+                  "cve": "CVE-2026-47001",
+                  "epss": "0.12",
+                  "percentile": "0.84",
+                  "date": "2026-10-06"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"status\":\"OK\",\"total\":1,\"data\":[{\"cve\":\"CVE-2026-47001\",\"epss\":\"0.12\",\"percentile\":\"0.84\",\"date\":\"2026-10-06\"}]}"
+      },
+      "probe": true
+    }
+  ]
+}

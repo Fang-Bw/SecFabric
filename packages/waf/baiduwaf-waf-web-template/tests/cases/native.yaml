@@ -1,0 +1,647 @@
+{
+  "cases": [
+    {
+      "name": "template.detail",
+      "operation": "template.detail",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "templateKey": "fixture-template"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/waf/webTemplate/detail",
+            "query": {
+              "templateKey": "fixture-template"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "templateKey": "fixture-template"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "template.save",
+      "operation": "template.save",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "name": "fixture",
+        "switch": 1,
+        "templateType": "custom",
+        "action": "block",
+        "rulesGroupID": "fixture-group",
+        "bindInfo": []
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/waf/webTemplate/save",
+            "bodyJSON": {
+              "name": "fixture",
+              "switch": 1,
+              "templateType": "custom",
+              "action": "block",
+              "rulesGroupID": "fixture-group",
+              "bindInfo": []
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "templateKey": "fixture-template"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "template.switch",
+      "operation": "template.switch",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "templateKey": "fixture-template",
+        "switch": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/waf/webTemplate/switch",
+            "bodyJSON": {
+              "templateKey": "fixture-template",
+              "switch": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "templateKey": "fixture-template"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "template.list",
+      "operation": "template.list",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "pageNo": 1,
+        "pageSize": 20,
+        "switch": 1,
+        "action": "",
+        "templateName": ""
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/waf/webTemplate/list",
+            "bodyJSON": {
+              "pageNo": 1,
+              "pageSize": 20,
+              "switch": 1,
+              "action": "",
+              "templateName": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "result": [
+                  {
+                    "ruleName": "fixture-rule",
+                    "templateKey": "fixture-template",
+                    "ruleKey": "fixture-rule",
+                    "updateTime": "2020-01-01T00:00:00Z"
+                  }
+                ],
+                "totalCount": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "config-template uses collection time",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "pageNo": 1,
+        "pageSize": 20,
+        "switch": 1,
+        "action": "",
+        "templateName": ""
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/waf/webTemplate/list",
+            "bodyJSON": {
+              "pageNo": 1,
+              "pageSize": 20,
+              "switch": 1,
+              "action": "",
+              "templateName": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "result": [
+                  {
+                    "ruleName": "fixture-rule",
+                    "templateKey": "fixture-template",
+                    "ruleKey": "fixture-rule",
+                    "updateTime": "2020-01-01T00:00:00Z"
+                  }
+                ],
+                "totalCount": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "fixture-rule",
+            "attributes": {
+              "ruleName": "fixture-rule",
+              "templateKey": "fixture-template",
+              "ruleKey": "fixture-rule",
+              "updateTime": "2020-01-01T00:00:00Z"
+            }
+          }
+        ]
+      },
+      "dataset": "config-template",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "template.delete",
+      "operation": "template.delete",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "templateKey": "fixture-template"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/v1/waf/webTemplate/delete",
+            "query": {
+              "templateKey": "fixture-template"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "templateKey": "fixture-template"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "white.detail",
+      "operation": "white.detail",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "ruleKey": "fixture-rule"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/waf/whiteRules/detail",
+            "query": {
+              "ruleKey": "fixture-rule"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "templateKey": "fixture-template"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "white.delete",
+      "operation": "white.delete",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "ruleKey": "fixture-rule"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/v1/waf/whiteRules/delete",
+            "query": {
+              "ruleKey": "fixture-rule"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "templateKey": "fixture-template"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "white.switch",
+      "operation": "white.switch",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "ruleKey": "fixture-rule",
+        "switch": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/waf/whiteRules/switch",
+            "bodyJSON": {
+              "ruleKey": "fixture-rule",
+              "switch": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "templateKey": "fixture-template"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "white.list",
+      "operation": "white.list",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "pageNo": 1,
+        "pageSize": 20,
+        "switch": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/waf/whiteRules/list",
+            "bodyJSON": {
+              "pageNo": 1,
+              "pageSize": 20,
+              "switch": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "result": [
+                  {
+                    "ruleName": "fixture-rule",
+                    "templateKey": "fixture-template",
+                    "ruleKey": "fixture-rule",
+                    "updateTime": "2020-01-01T00:00:00Z"
+                  }
+                ],
+                "totalCount": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "config-white uses collection time",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "pageNo": 1,
+        "pageSize": 20,
+        "switch": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/waf/whiteRules/list",
+            "bodyJSON": {
+              "pageNo": 1,
+              "pageSize": 20,
+              "switch": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "result": [
+                  {
+                    "ruleName": "fixture-rule",
+                    "templateKey": "fixture-template",
+                    "ruleKey": "fixture-rule",
+                    "updateTime": "2020-01-01T00:00:00Z"
+                  }
+                ],
+                "totalCount": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "fixture-rule",
+            "attributes": {
+              "ruleName": "fixture-rule",
+              "templateKey": "fixture-template",
+              "ruleKey": "fixture-rule",
+              "updateTime": "2020-01-01T00:00:00Z"
+            }
+          }
+        ]
+      },
+      "dataset": "config-white",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "region.list",
+      "operation": "region.list",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "pageNo": 1,
+        "pageSize": 20,
+        "switch": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/waf/regionRules/list",
+            "bodyJSON": {
+              "pageNo": 1,
+              "pageSize": 20,
+              "switch": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "result": [
+                  {
+                    "ruleName": "fixture-rule",
+                    "templateKey": "fixture-template",
+                    "ruleKey": "fixture-rule",
+                    "updateTime": "2020-01-01T00:00:00Z"
+                  }
+                ],
+                "totalCount": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "config-region uses collection time",
+      "config": {
+        "tls_verify": true,
+        "access_key": "fake-b2-access-key"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "pageNo": 1,
+        "pageSize": 20,
+        "switch": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/waf/regionRules/list",
+            "bodyJSON": {
+              "pageNo": 1,
+              "pageSize": 20,
+              "switch": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 200,
+              "success": true,
+              "result": {
+                "result": [
+                  {
+                    "ruleName": "fixture-rule",
+                    "templateKey": "fixture-template",
+                    "ruleKey": "fixture-rule",
+                    "updateTime": "2020-01-01T00:00:00Z"
+                  }
+                ],
+                "totalCount": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "fixture-rule",
+            "attributes": {
+              "ruleName": "fixture-rule",
+              "templateKey": "fixture-template",
+              "ruleKey": "fixture-rule",
+              "updateTime": "2020-01-01T00:00:00Z"
+            }
+          }
+        ]
+      },
+      "dataset": "config-region",
+      "now": "2026-10-07T00:00:00Z"
+    }
+  ]
+}

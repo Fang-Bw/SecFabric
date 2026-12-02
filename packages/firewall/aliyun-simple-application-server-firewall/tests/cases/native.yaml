@@ -1,0 +1,450 @@
+{
+  "cases": [
+    {
+      "name": "native.list",
+      "operation": "native.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "ListFirewallRules",
+              "x-acs-version": "2020-06-01"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "PageNumber": 1,
+              "PageSize": 20,
+              "TotalCount": 1,
+              "FirewallRules": [
+                {
+                  "FirewallRuleId": "fake-b2-rule",
+                  "RuleProtocol": "TCP",
+                  "Port": "443",
+                  "SourceCidrIp": "192.0.2.41/32",
+                  "Remark": "fixture",
+                  "Status": "Available"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "rule.create",
+      "operation": "rule.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "FirewallRules": "[{\"RuleProtocol\":\"TCP\",\"Port\":\"443\",\"SourceCidrIp\":\"192.0.2.41/32\",\"Remark\":\"演示 space+slash/测试\"}]"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "CreateFirewallRules",
+              "x-acs-version": "2020-06-01"
+            },
+            "query": {
+              "FirewallRules": "[{\"RuleProtocol\":\"TCP\",\"Port\":\"443\",\"SourceCidrIp\":\"192.0.2.41/32\",\"Remark\":\"演示 space+slash/测试\"}]"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "FirewallRuleIds": [
+                "fake-b2-rule"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "rules.create",
+      "operation": "rules.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "FirewallRules": "[{\"RuleProtocol\":\"TCP\",\"Port\":\"443\",\"SourceCidrIp\":\"192.0.2.41/32\",\"Remark\":\"演示 space+slash/测试\"}]",
+        "Tag.1.Key": "purpose",
+        "Tag.1.Value": "test"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "CreateFirewallRules",
+              "x-acs-version": "2020-06-01"
+            },
+            "query": {
+              "FirewallRules": "[{\"RuleProtocol\":\"TCP\",\"Port\":\"443\",\"SourceCidrIp\":\"192.0.2.41/32\",\"Remark\":\"演示 space+slash/测试\"}]",
+              "Tag.1.Key": "purpose",
+              "Tag.1.Value": "test"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "FirewallRuleIds": [
+                "fake-b2-rule"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "rule.modify",
+      "operation": "rule.modify",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "RuleId": "fake-b2-rule",
+        "RuleProtocol": "TCP+UDP",
+        "Port": "443/444",
+        "SourceCidrIp": "192.0.2.41/32",
+        "Remark": "演示 space+slash/测试"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "ModifyFirewallRule",
+              "x-acs-version": "2020-06-01"
+            },
+            "query": {
+              "RuleId": "fake-b2-rule",
+              "RuleProtocol": "TCP+UDP",
+              "Port": "443/444",
+              "SourceCidrIp": "192.0.2.41/32",
+              "Remark": "演示 space+slash/测试"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "rule.delete",
+      "operation": "rule.delete",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "RuleId": "fake-b2-rule"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DeleteFirewallRule",
+              "x-acs-version": "2020-06-01"
+            },
+            "query": {
+              "RuleId": "fake-b2-rule"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "rules.delete",
+      "operation": "rules.delete",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "RuleIds": "fake-b2-rule,fake-b2-rule2"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DeleteFirewallRules",
+              "x-acs-version": "2020-06-01"
+            },
+            "query": {
+              "RuleIds": "fake-b2-rule,fake-b2-rule2"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "rule.enable",
+      "operation": "rule.enable",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "RuleId": "fake-b2-rule"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "EnableFirewallRule",
+              "x-acs-version": "2020-06-01"
+            },
+            "query": {
+              "RuleId": "fake-b2-rule"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "rule.disable",
+      "operation": "rule.disable",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "RuleId": "fake-b2-rule"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DisableFirewallRule",
+              "x-acs-version": "2020-06-01"
+            },
+            "query": {
+              "RuleId": "fake-b2-rule"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "native business error",
+      "operation": "native.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "ListFirewallRules",
+              "x-acs-version": "2020-06-01"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Code": "Forbidden",
+              "Message": "synthetic rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "decimal page number",
+      "operation": "native.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "PageNumber": 10000000,
+        "PageSize": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "ListFirewallRules",
+              "x-acs-version": "2020-06-01"
+            },
+            "query": {
+              "PageNumber": "10000000",
+              "PageSize": "1"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "PageNumber": 1,
+              "PageSize": 20,
+              "TotalCount": 1,
+              "FirewallRules": [
+                {
+                  "FirewallRuleId": "fake-b2-rule",
+                  "RuleProtocol": "TCP",
+                  "Port": "443",
+                  "SourceCidrIp": "192.0.2.41/32",
+                  "Remark": "fixture",
+                  "Status": "Available"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    }
+  ]
+}

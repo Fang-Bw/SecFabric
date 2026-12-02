@@ -1,0 +1,4637 @@
+{
+  "cases": [
+    {
+      "name": "ltm/virtual native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/virtual",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop",
+                  "destination": "/Lab/192.0.2.90:443",
+                  "pool": "/Lab/backend",
+                  "ipProtocol": "tcp",
+                  "enabled": true,
+                  "sourceAddressTranslation": {
+                    "type": "snat",
+                    "pool": "/Lab/outbound"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 1"
+      },
+      "operation": "ltm.virtual.list"
+    },
+    {
+      "name": "ltm/pool native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/pool",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "backend",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/backend",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "192.0.2.91:8443",
+                        "partition": "Lab",
+                        "fullPath": "/Lab/192.0.2.91:8443",
+                        "address": "192.0.2.91",
+                        "state": "user-down"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 1"
+      },
+      "operation": "ltm.pool.list"
+    },
+    {
+      "name": "ltm/snat native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "egress",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/egress",
+                  "origins": [
+                    {
+                      "name": "192.0.2.0/24"
+                    }
+                  ],
+                  "snatpool": "/Lab/outbound"
+                },
+                {
+                  "name": "automatic",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/automatic",
+                  "origins": [
+                    {
+                      "name": "10.0.0.0/8"
+                    }
+                  ],
+                  "automap": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 2"
+      },
+      "operation": "ltm.snat.list"
+    },
+    {
+      "name": "ltm/nat native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/nat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "one-to-one",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/one-to-one",
+                  "originatingAddress": "192.0.2.92",
+                  "translationAddress": "198.51.100.92",
+                  "enabled": true,
+                  "vlans": [
+                    "/Lab/inside"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 1"
+      },
+      "operation": "ltm.nat.list"
+    },
+    {
+      "name": "ltm/snatpool native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snatpool",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "outbound",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/outbound",
+                  "members": [
+                    "/Lab/198.51.100.93",
+                    "/Lab/198.51.100.94"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 1"
+      },
+      "operation": "ltm.snatpool.list"
+    },
+    {
+      "name": "gtm/wideip/a native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/a",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-a"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 1"
+      },
+      "operation": "gtm.wideip.a.list"
+    },
+    {
+      "name": "gtm/wideip/aaaa native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/aaaa",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.v6.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.v6.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-aaaa"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 1"
+      },
+      "operation": "gtm.wideip.aaaa.list"
+    },
+    {
+      "name": "gtm/wideip/cname native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/cname",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.alias.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.alias.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-cname"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 1"
+      },
+      "operation": "gtm.wideip.cname.list"
+    },
+    {
+      "name": "gtm/pool/a native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/a",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-a",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-a",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/a"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 1"
+      },
+      "operation": "gtm.pool.a.list"
+    },
+    {
+      "name": "gtm/pool/aaaa native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/aaaa",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-aaaa",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-aaaa",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/aaaa"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 1"
+      },
+      "operation": "gtm.pool.aaaa.list"
+    },
+    {
+      "name": "gtm/pool/cname native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/cname",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-cname",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-cname",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "target.example.test"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 1"
+      },
+      "operation": "gtm.pool.cname.list"
+    },
+    {
+      "name": "gtm/server native facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/server",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "dc",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/dc",
+                  "virtualServersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/a",
+                        "destination": "192.0.2.95:443"
+                      },
+                      {
+                        "name": "/Lab/aaaa",
+                        "destination": "2001:db8::95.443"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.items.size() == 1"
+      },
+      "operation": "gtm.server.list"
+    },
+    {
+      "name": "virtual join preserves member state",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/virtual",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop",
+                  "destination": "/Lab/192.0.2.90:443",
+                  "pool": "/Lab/backend",
+                  "ipProtocol": "tcp",
+                  "enabled": true,
+                  "sourceAddressTranslation": {
+                    "type": "snat",
+                    "pool": "/Lab/outbound"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/pool",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "backend",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/backend",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "192.0.2.91:8443",
+                        "partition": "Lab",
+                        "fullPath": "/Lab/192.0.2.91:8443",
+                        "address": "192.0.2.91",
+                        "state": "user-down"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[0].id == '/Lab/shop' && result.items[0].members == [{'address':'192.0.2.91','port':'8443','state':'user-down'}]"
+      },
+      "operation": "config.virtual.read"
+    },
+    {
+      "name": "SNAT pool expands all translations and retains automap",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/nat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "one-to-one",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/one-to-one",
+                  "originatingAddress": "192.0.2.92",
+                  "translationAddress": "198.51.100.92",
+                  "enabled": true,
+                  "vlans": [
+                    "/Lab/inside"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "egress",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/egress",
+                  "origins": [
+                    {
+                      "name": "192.0.2.0/24"
+                    }
+                  ],
+                  "snatpool": "/Lab/outbound"
+                },
+                {
+                  "name": "automatic",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/automatic",
+                  "origins": [
+                    {
+                      "name": "10.0.0.0/8"
+                    }
+                  ],
+                  "automap": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snatpool",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "outbound",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/outbound",
+                  "members": [
+                    "/Lab/198.51.100.93",
+                    "/Lab/198.51.100.94"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat-translation",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "198.51.100.93",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/198.51.100.93",
+                  "address": "198.51.100.93"
+                },
+                {
+                  "name": "198.51.100.94",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/198.51.100.94",
+                  "address": "198.51.100.94"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 4 && result.items[1].xlate_src == '198.51.100.93' && result.items[2].xlate_src == '198.51.100.94' && !has(result.items[3].xlate_src)"
+      },
+      "operation": "config.nat.read"
+    },
+    {
+      "name": "GTM joins A AAAA and retains CNAME without inferred IP",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/a",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-a"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/aaaa",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.v6.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.v6.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-aaaa"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/cname",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.alias.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.alias.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-cname"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/a",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-a",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-a",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/a"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/aaaa",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-aaaa",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-aaaa",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/aaaa"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/cname",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-cname",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-cname",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "target.example.test"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/server",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "dc",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/dc",
+                  "virtualServersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/a",
+                        "destination": "192.0.2.95:443"
+                      },
+                      {
+                        "name": "/Lab/aaaa",
+                        "destination": "2001:db8::95.443"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 3 && result.items[0].pools[0].members[0].vs_address == '192.0.2.95' && result.items[1].pools[0].members[0].vs_address == '2001:db8::95' && result.items[2].pools[0].members.size() == 0"
+      },
+      "operation": "config.gslb.read"
+    },
+    {
+      "name": "config load balancer golden row",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/virtual",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop",
+                  "destination": "/Lab/192.0.2.90:443",
+                  "pool": "/Lab/backend",
+                  "ipProtocol": "tcp",
+                  "enabled": true,
+                  "sourceAddressTranslation": {
+                    "type": "snat",
+                    "pool": "/Lab/outbound"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/pool",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "backend",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/backend",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "192.0.2.91:8443",
+                        "partition": "Lab",
+                        "fullPath": "/Lab/192.0.2.91:8443",
+                        "address": "192.0.2.91",
+                        "state": "user-down"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-18T00:00:00Z",
+            "data_type": "load_balancer",
+            "config_type": "load_balancer",
+            "object_id": "/Lab/shop",
+            "object_name": "/Lab/shop",
+            "enabled": true,
+            "attributes": {
+              "name": "shop",
+              "partition": "Lab",
+              "fullPath": "/Lab/shop",
+              "destination": "/Lab/192.0.2.90:443",
+              "pool": "/Lab/backend",
+              "ipProtocol": "tcp",
+              "enabled": true,
+              "sourceAddressTranslation": {
+                "type": "snat",
+                "pool": "/Lab/outbound"
+              },
+              "poolMembers": [
+                {
+                  "address": "192.0.2.91",
+                  "port": "8443",
+                  "state": "user-down"
+                }
+              ],
+              "resolvedPools": [
+                {
+                  "name": "backend",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/backend",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "192.0.2.91:8443",
+                        "partition": "Lab",
+                        "fullPath": "/Lab/192.0.2.91:8443",
+                        "address": "192.0.2.91",
+                        "state": "user-down"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "vs_address": "192.0.2.90",
+            "vs_port": "443",
+            "pool_name": "/Lab/backend",
+            "members": [
+              "192.0.2.91:8443"
+            ]
+          }
+        ]
+      },
+      "dataset": "config-load-balancer",
+      "now": "2026-10-18T00:00:00Z",
+      "time": {
+        "earliest": "2000-01-01T00:00:00Z",
+        "latest": "2000-01-02T00:00:00Z"
+      }
+    },
+    {
+      "name": "config NAT golden rows",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/nat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "one-to-one",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/one-to-one",
+                  "originatingAddress": "192.0.2.92",
+                  "translationAddress": "198.51.100.92",
+                  "enabled": true,
+                  "vlans": [
+                    "/Lab/inside"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "egress",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/egress",
+                  "origins": [
+                    {
+                      "name": "192.0.2.0/24"
+                    }
+                  ],
+                  "snatpool": "/Lab/outbound"
+                },
+                {
+                  "name": "automatic",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/automatic",
+                  "origins": [
+                    {
+                      "name": "10.0.0.0/8"
+                    }
+                  ],
+                  "automap": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snatpool",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "outbound",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/outbound",
+                  "members": [
+                    "/Lab/198.51.100.93",
+                    "/Lab/198.51.100.94"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat-translation",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "198.51.100.93",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/198.51.100.93",
+                  "address": "198.51.100.93"
+                },
+                {
+                  "name": "198.51.100.94",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/198.51.100.94",
+                  "address": "198.51.100.94"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-18T00:00:00Z",
+            "data_type": "nat",
+            "config_type": "nat",
+            "object_id": "/Lab/one-to-one",
+            "object_name": "/Lab/one-to-one",
+            "enabled": true,
+            "attributes": {
+              "name": "one-to-one",
+              "partition": "Lab",
+              "fullPath": "/Lab/one-to-one",
+              "originatingAddress": "192.0.2.92",
+              "translationAddress": "198.51.100.92",
+              "enabled": true,
+              "vlans": [
+                "/Lab/inside"
+              ]
+            },
+            "nat_type": "static",
+            "src_addrs": [
+              "192.0.2.92"
+            ],
+            "xlate_src": "198.51.100.92",
+            "src_zones": [
+              "/Lab/inside"
+            ]
+          },
+          {
+            "event_time": "2026-10-18T00:00:00Z",
+            "data_type": "nat",
+            "config_type": "nat",
+            "object_id": "/Lab/egress",
+            "object_name": "/Lab/egress",
+            "enabled": null,
+            "attributes": {
+              "name": "egress",
+              "partition": "Lab",
+              "fullPath": "/Lab/egress",
+              "origins": [
+                {
+                  "name": "192.0.2.0/24"
+                }
+              ],
+              "snatpool": "/Lab/outbound",
+              "translationReferences": [
+                "/Lab/198.51.100.93",
+                "/Lab/198.51.100.94"
+              ]
+            },
+            "nat_type": "snat",
+            "src_addrs": [
+              "192.0.2.0/24"
+            ],
+            "xlate_src": "198.51.100.93",
+            "src_zones": []
+          },
+          {
+            "event_time": "2026-10-18T00:00:00Z",
+            "data_type": "nat",
+            "config_type": "nat",
+            "object_id": "/Lab/egress",
+            "object_name": "/Lab/egress",
+            "enabled": null,
+            "attributes": {
+              "name": "egress",
+              "partition": "Lab",
+              "fullPath": "/Lab/egress",
+              "origins": [
+                {
+                  "name": "192.0.2.0/24"
+                }
+              ],
+              "snatpool": "/Lab/outbound",
+              "translationReferences": [
+                "/Lab/198.51.100.93",
+                "/Lab/198.51.100.94"
+              ]
+            },
+            "nat_type": "snat",
+            "src_addrs": [
+              "192.0.2.0/24"
+            ],
+            "xlate_src": "198.51.100.94",
+            "src_zones": []
+          },
+          {
+            "event_time": "2026-10-18T00:00:00Z",
+            "data_type": "nat",
+            "config_type": "nat",
+            "object_id": "/Lab/automatic",
+            "object_name": "/Lab/automatic",
+            "enabled": null,
+            "attributes": {
+              "name": "automatic",
+              "partition": "Lab",
+              "fullPath": "/Lab/automatic",
+              "origins": [
+                {
+                  "name": "10.0.0.0/8"
+                }
+              ],
+              "automap": true,
+              "translationReferences": []
+            },
+            "nat_type": "snat",
+            "src_addrs": [
+              "10.0.0.0/8"
+            ],
+            "xlate_src": null,
+            "src_zones": []
+          }
+        ]
+      },
+      "dataset": "config-nat",
+      "now": "2026-10-18T00:00:00Z"
+    },
+    {
+      "name": "config GSLB golden rows",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/a",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-a"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/aaaa",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.v6.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.v6.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-aaaa"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/cname",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.alias.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.alias.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-cname"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/a",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-a",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-a",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/a"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/aaaa",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-aaaa",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-aaaa",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/aaaa"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/cname",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-cname",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-cname",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "target.example.test"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/server",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "dc",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/dc",
+                  "virtualServersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/a",
+                        "destination": "192.0.2.95:443"
+                      },
+                      {
+                        "name": "/Lab/aaaa",
+                        "destination": "2001:db8::95.443"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-18T00:00:00Z",
+            "data_type": "gslb",
+            "config_type": "gslb",
+            "object_id": "/Lab/shop.example.test",
+            "object_name": "/Lab/shop.example.test",
+            "enabled": true,
+            "attributes": {
+              "name": "shop.example.test",
+              "partition": "Lab",
+              "fullPath": "/Lab/shop.example.test",
+              "enabled": true,
+              "pools": [
+                {
+                  "name": "/Lab/global-a"
+                }
+              ],
+              "_record_type": "A",
+              "resolvedPools": [
+                {
+                  "name": "/Lab/global-a",
+                  "members": [
+                    {
+                      "server": "/Lab/dc",
+                      "vs_address": "192.0.2.95",
+                      "vs_port": "443"
+                    }
+                  ],
+                  "raw": {
+                    "name": "global-a",
+                    "partition": "Lab",
+                    "fullPath": "/Lab/global-a",
+                    "membersReference": {
+                      "items": [
+                        {
+                          "name": "/Lab/dc:/Lab/a"
+                        }
+                      ]
+                    },
+                    "_record_type": "A",
+                    "resolvedServers": [
+                      {
+                        "name": "dc",
+                        "partition": "Lab",
+                        "fullPath": "/Lab/dc",
+                        "virtualServersReference": {
+                          "items": [
+                            {
+                              "name": "/Lab/a",
+                              "destination": "192.0.2.95:443"
+                            },
+                            {
+                              "name": "/Lab/aaaa",
+                              "destination": "2001:db8::95.443"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "domains": [
+              "shop.example.test"
+            ],
+            "pool_name": "/Lab/global-a",
+            "backend_addrs": [
+              "192.0.2.95:443"
+            ]
+          },
+          {
+            "event_time": "2026-10-18T00:00:00Z",
+            "data_type": "gslb",
+            "config_type": "gslb",
+            "object_id": "/Lab/shop.v6.example.test",
+            "object_name": "/Lab/shop.v6.example.test",
+            "enabled": true,
+            "attributes": {
+              "name": "shop.v6.example.test",
+              "partition": "Lab",
+              "fullPath": "/Lab/shop.v6.example.test",
+              "enabled": true,
+              "pools": [
+                {
+                  "name": "/Lab/global-aaaa"
+                }
+              ],
+              "_record_type": "AAAA",
+              "resolvedPools": [
+                {
+                  "name": "/Lab/global-aaaa",
+                  "members": [
+                    {
+                      "server": "/Lab/dc",
+                      "vs_address": "2001:db8::95",
+                      "vs_port": "443"
+                    }
+                  ],
+                  "raw": {
+                    "name": "global-aaaa",
+                    "partition": "Lab",
+                    "fullPath": "/Lab/global-aaaa",
+                    "membersReference": {
+                      "items": [
+                        {
+                          "name": "/Lab/dc:/Lab/aaaa"
+                        }
+                      ]
+                    },
+                    "_record_type": "AAAA",
+                    "resolvedServers": [
+                      {
+                        "name": "dc",
+                        "partition": "Lab",
+                        "fullPath": "/Lab/dc",
+                        "virtualServersReference": {
+                          "items": [
+                            {
+                              "name": "/Lab/a",
+                              "destination": "192.0.2.95:443"
+                            },
+                            {
+                              "name": "/Lab/aaaa",
+                              "destination": "2001:db8::95.443"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "domains": [
+              "shop.v6.example.test"
+            ],
+            "pool_name": "/Lab/global-aaaa",
+            "backend_addrs": [
+              "[2001:db8::95]:443"
+            ]
+          },
+          {
+            "event_time": "2026-10-18T00:00:00Z",
+            "data_type": "gslb",
+            "config_type": "gslb",
+            "object_id": "/Lab/shop.alias.example.test",
+            "object_name": "/Lab/shop.alias.example.test",
+            "enabled": true,
+            "attributes": {
+              "name": "shop.alias.example.test",
+              "partition": "Lab",
+              "fullPath": "/Lab/shop.alias.example.test",
+              "enabled": true,
+              "pools": [
+                {
+                  "name": "/Lab/global-cname"
+                }
+              ],
+              "_record_type": "CNAME",
+              "resolvedPools": [
+                {
+                  "name": "/Lab/global-cname",
+                  "members": [],
+                  "raw": {
+                    "name": "global-cname",
+                    "partition": "Lab",
+                    "fullPath": "/Lab/global-cname",
+                    "membersReference": {
+                      "items": [
+                        {
+                          "name": "target.example.test"
+                        }
+                      ]
+                    },
+                    "_record_type": "CNAME",
+                    "resolvedServers": []
+                  }
+                }
+              ]
+            },
+            "domains": [
+              "shop.alias.example.test"
+            ],
+            "pool_name": "/Lab/global-cname",
+            "backend_addrs": []
+          }
+        ]
+      },
+      "dataset": "config-gslb",
+      "now": "2026-10-18T00:00:00Z"
+    },
+    {
+      "name": "device.health normalized output",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/virtual",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop",
+                  "destination": "/Lab/192.0.2.90:443",
+                  "pool": "/Lab/backend",
+                  "ipProtocol": "tcp",
+                  "enabled": true,
+                  "sourceAddressTranslation": {
+                    "type": "snat",
+                    "pool": "/Lab/outbound"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == 'ok'"
+      },
+      "capability": "device.health"
+    },
+    {
+      "name": "lb.virtual_server.read normalized output",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/virtual",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop",
+                  "destination": "/Lab/192.0.2.90:443",
+                  "pool": "/Lab/backend",
+                  "ipProtocol": "tcp",
+                  "enabled": true,
+                  "sourceAddressTranslation": {
+                    "type": "snat",
+                    "pool": "/Lab/outbound"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/pool",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "backend",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/backend",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "192.0.2.91:8443",
+                        "partition": "Lab",
+                        "fullPath": "/Lab/192.0.2.91:8443",
+                        "address": "192.0.2.91",
+                        "state": "user-down"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.items[0].vs_port == '443'"
+      },
+      "capability": "lb.virtual_server.read"
+    },
+    {
+      "name": "network.nat.read normalized output",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/nat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "one-to-one",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/one-to-one",
+                  "originatingAddress": "192.0.2.92",
+                  "translationAddress": "198.51.100.92",
+                  "enabled": true,
+                  "vlans": [
+                    "/Lab/inside"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "egress",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/egress",
+                  "origins": [
+                    {
+                      "name": "192.0.2.0/24"
+                    }
+                  ],
+                  "snatpool": "/Lab/outbound"
+                },
+                {
+                  "name": "automatic",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/automatic",
+                  "origins": [
+                    {
+                      "name": "10.0.0.0/8"
+                    }
+                  ],
+                  "automap": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snatpool",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "outbound",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/outbound",
+                  "members": [
+                    "/Lab/198.51.100.93",
+                    "/Lab/198.51.100.94"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat-translation",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "198.51.100.93",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/198.51.100.93",
+                  "address": "198.51.100.93"
+                },
+                {
+                  "name": "198.51.100.94",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/198.51.100.94",
+                  "address": "198.51.100.94"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.items.size() == 4 && !has(result.data.items[3].xlate_src)"
+      },
+      "capability": "network.nat.read"
+    },
+    {
+      "name": "lb.gslb.read normalized output",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/a",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-a"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/aaaa",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.v6.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.v6.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-aaaa"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/cname",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.alias.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.alias.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-cname"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/a",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-a",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-a",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/a"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/aaaa",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-aaaa",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-aaaa",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/aaaa"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/cname",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-cname",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-cname",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "target.example.test"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/server",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "dc",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/dc",
+                  "virtualServersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/a",
+                        "destination": "192.0.2.95:443"
+                      },
+                      {
+                        "name": "/Lab/aaaa",
+                        "destination": "2001:db8::95.443"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.items[1].pools[0].members[0].vs_address == '2001:db8::95'"
+      },
+      "capability": "lb.gslb.read"
+    },
+    {
+      "name": "GTM HTTP 404 classification",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/a",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 404,
+            "body": {
+              "code": 404,
+              "message": "synthetic module/access error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_NOT_FOUND"
+      },
+      "operation": "config.gslb.read"
+    },
+    {
+      "name": "GTM HTTP 403 classification",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/a",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "code": 403,
+              "message": "synthetic module/access error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      },
+      "operation": "config.gslb.read"
+    },
+    {
+      "name": "GTM HTTP 401 classification",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          },
+          "times": 2
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/a",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "code": 401,
+              "message": "synthetic module/access error"
+            }
+          },
+          "times": 2
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      },
+      "operation": "config.gslb.read"
+    },
+    {
+      "name": "unexpanded root pagination rejected",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/virtual",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop",
+                  "destination": "/Lab/192.0.2.90:443",
+                  "pool": "/Lab/backend",
+                  "ipProtocol": "tcp",
+                  "enabled": true,
+                  "sourceAddressTranslation": {
+                    "type": "snat",
+                    "pool": "/Lab/outbound"
+                  }
+                }
+              ],
+              "nextLink": "https://example.invalid/ignored"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      },
+      "operation": "ltm.virtual.list"
+    },
+    {
+      "name": "nested pool pagination rejected",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/virtual",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop",
+                  "destination": "/Lab/192.0.2.90:443",
+                  "pool": "/Lab/backend",
+                  "ipProtocol": "tcp",
+                  "enabled": true,
+                  "sourceAddressTranslation": {
+                    "type": "snat",
+                    "pool": "/Lab/outbound"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/pool",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "backend",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/backend",
+                  "membersReference": {
+                    "items": [],
+                    "nextLink": "https://example.invalid/ignored"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      },
+      "operation": "config.virtual.read"
+    },
+    {
+      "name": "empty optional pool members remain empty",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/virtual",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop",
+                  "destination": "/Lab/192.0.2.90:443",
+                  "pool": "/Lab/backend",
+                  "ipProtocol": "tcp",
+                  "enabled": true,
+                  "sourceAddressTranslation": {
+                    "type": "snat",
+                    "pool": "/Lab/outbound"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/pool",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "backend",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/backend"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[0].members == []"
+      },
+      "operation": "config.virtual.read"
+    },
+    {
+      "name": "missing virtual destination remains unknown",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/virtual",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "forward",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/forward",
+                  "ipProtocol": "tcp"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/pool",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[0].vs_address == '' && result.items[0].vs_port == ''"
+      },
+      "operation": "config.virtual.read"
+    },
+    {
+      "name": "A wide IP retains its CNAME pool references",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/a",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-a"
+                    }
+                  ],
+                  "poolsCname": [
+                    {
+                      "name": "/Lab/global-cname",
+                      "type": "cname"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/aaaa",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.v6.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.v6.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-aaaa"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/cname",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.alias.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.alias.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-cname"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/a",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-a",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-a",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/a"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/aaaa",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-aaaa",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-aaaa",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/aaaa"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/cname",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-cname",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-cname",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "target.example.test"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/server",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "dc",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/dc",
+                  "virtualServersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/a",
+                        "destination": "192.0.2.95:443"
+                      },
+                      {
+                        "name": "/Lab/aaaa",
+                        "destination": "2001:db8::95.443"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[0].pools.size() == 2 && result.items[0].pools[1].name == '/Lab/global-cname'"
+      },
+      "operation": "config.gslb.read"
+    },
+    {
+      "name": "expanded pool link without items is rejected",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/virtual",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop",
+                  "destination": "/Lab/192.0.2.90:443",
+                  "pool": "/Lab/backend",
+                  "ipProtocol": "tcp",
+                  "enabled": true,
+                  "sourceAddressTranslation": {
+                    "type": "snat",
+                    "pool": "/Lab/outbound"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/pool",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "backend",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/backend",
+                  "membersReference": {
+                    "link": "https://localhost/mgmt/tm/ltm/pool/~Lab~backend/members",
+                    "isSubcollection": true
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      },
+      "operation": "config.virtual.read"
+    },
+    {
+      "name": "optional member address remains raw and does not hide known members",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/virtual",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop",
+                  "destination": "/Lab/192.0.2.90:443",
+                  "pool": "/Lab/backend",
+                  "ipProtocol": "tcp",
+                  "enabled": true,
+                  "sourceAddressTranslation": {
+                    "type": "snat",
+                    "pool": "/Lab/outbound"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/pool",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "backend",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/backend",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "192.0.2.91:8443",
+                        "partition": "Lab",
+                        "fullPath": "/Lab/192.0.2.91:8443",
+                        "address": "192.0.2.91",
+                        "state": "user-down"
+                      },
+                      {
+                        "name": "named-node:443",
+                        "partition": "Lab",
+                        "fullPath": "/Lab/named-node:443",
+                        "state": "unchecked",
+                        "fqdn": {
+                          "name": "node.example.test",
+                          "autopopulate": "enabled"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[0].members.size()==1 && result.items[0].raw.resolvedPools[0].membersReference.items.size()==2 && result.items[0].raw.resolvedPools[0].membersReference.items[1].fqdn.name=='node.example.test'"
+      },
+      "operation": "config.virtual.read"
+    },
+    {
+      "name": "expanded GTM server link without items is rejected",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/a",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-a"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/aaaa",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.v6.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.v6.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-aaaa"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/cname",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.alias.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.alias.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-cname"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/a",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-a",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-a",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/a"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/aaaa",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-aaaa",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-aaaa",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/aaaa"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/cname",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-cname",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-cname",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "target.example.test"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/server",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "dc",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/dc",
+                  "virtualServersReference": {
+                    "link": "https://localhost/mgmt/tm/gtm/server/~Lab~dc/virtual-servers",
+                    "isSubcollection": true
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      },
+      "operation": "config.gslb.read"
+    },
+    {
+      "name": "named SNAT translations use address field rather than object name",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/nat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "one-to-one",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/one-to-one",
+                  "originatingAddress": "192.0.2.92",
+                  "translationAddress": "198.51.100.92",
+                  "enabled": true,
+                  "vlans": [
+                    "/Lab/inside"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "egress",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/egress",
+                  "origins": [
+                    {
+                      "name": "192.0.2.0/24"
+                    }
+                  ],
+                  "snatpool": "/Lab/outbound"
+                },
+                {
+                  "name": "automatic",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/automatic",
+                  "origins": [
+                    {
+                      "name": "10.0.0.0/8"
+                    }
+                  ],
+                  "automap": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snatpool",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "outbound",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/outbound",
+                  "members": [
+                    "/Lab/named-address",
+                    "/Lab/198.51.100.94"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat-translation",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "named-address",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/named-address",
+                  "address": "198.51.100.95"
+                },
+                {
+                  "name": "198.51.100.94",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/198.51.100.94",
+                  "address": "198.51.100.94"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[1].xlate_src == '198.51.100.95' && result.items[2].xlate_src == '198.51.100.94'"
+      },
+      "operation": "config.nat.read"
+    },
+    {
+      "name": "GTM missing destination stays raw without fabricated backend",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/a",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-a"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/aaaa",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.v6.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.v6.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-aaaa"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/wideip/cname",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "shop.alias.example.test",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/shop.alias.example.test",
+                  "enabled": true,
+                  "pools": [
+                    {
+                      "name": "/Lab/global-cname"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/a",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-a",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-a",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/a"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/aaaa",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-aaaa",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-aaaa",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/dc:/Lab/aaaa"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/pool/cname",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "global-cname",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/global-cname",
+                  "membersReference": {
+                    "items": [
+                      {
+                        "name": "target.example.test"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/gtm/server",
+            "query": {
+              "expandSubcollections": "true"
+            },
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "dc",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/dc",
+                  "virtualServersReference": {
+                    "items": [
+                      {
+                        "name": "/Lab/a"
+                      },
+                      {
+                        "name": "/Lab/aaaa",
+                        "destination": "2001:db8::95.443"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[0].pools[0].members.size()==0"
+      },
+      "operation": "config.gslb.read"
+    },
+    {
+      "name": "SNAT translation native address facts",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat-translation",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "198.51.100.93",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/198.51.100.93",
+                  "address": "198.51.100.93"
+                },
+                {
+                  "name": "198.51.100.94",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/198.51.100.94",
+                  "address": "198.51.100.94"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[0].address == '198.51.100.93'"
+      },
+      "operation": "ltm.snat_translation.list"
+    },
+    {
+      "name": "unknown named SNAT translations remain raw",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "offline-user",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-offline-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "offline-user",
+              "password": "fake-offline-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-offline-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/nat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "one-to-one",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/one-to-one",
+                  "originatingAddress": "192.0.2.92",
+                  "translationAddress": "198.51.100.92",
+                  "enabled": true,
+                  "vlans": [
+                    "/Lab/inside"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "egress",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/egress",
+                  "origins": [
+                    {
+                      "name": "192.0.2.0/24"
+                    }
+                  ],
+                  "snatpool": "/Lab/outbound"
+                },
+                {
+                  "name": "automatic",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/automatic",
+                  "origins": [
+                    {
+                      "name": "10.0.0.0/8"
+                    }
+                  ],
+                  "automap": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snatpool",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "name": "outbound",
+                  "partition": "Lab",
+                  "fullPath": "/Lab/outbound",
+                  "members": [
+                    "/Lab/named-address",
+                    "/Lab/198.51.100.94"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/ltm/snat-translation",
+            "query": {},
+            "headers": {
+              "X-F5-Auth-Token": "fake-offline-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size()==3 && !has(result.items[1].xlate_src) && result.items[1].raw.translationReferences[0]=='/Lab/named-address'"
+      },
+      "operation": "config.nat.read"
+    }
+  ]
+}

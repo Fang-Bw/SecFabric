@@ -1,0 +1,186 @@
+{
+  "operations": [
+    {
+      "id": "login",
+      "title": {
+        "en": "Login",
+        "zh": "Login"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__fw-5u#Login",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/login/",
+        "body": {
+          "name": "${config.username}",
+          "password": "${\"'\" + aesCBCEncryptBase64(secret.aes_key, secret.aes_iv, secret.password, 'zero') + \"'\"}",
+          "pwdlen": "${string(size(secret.password) + size(secret.password.split('').filter(c, size(bytes(c)) == 4)))}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true && has(resp.body.data.authid) && has(resp.body.tokens) && size(resp.body.tokens) > 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "session.refresh",
+      "title": {
+        "en": "Refresh",
+        "zh": "Refresh"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__fw-5u#Refresh",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/index/",
+        "body": {},
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.add",
+      "title": {
+        "en": "AddToBlacklist",
+        "zh": "AddToBlacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__fw-5u#AddToBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/default/blackListSpread/addTuple/",
+        "body": {
+          "commands[0][pf_blacklist_add_tuple][0][tuple]": "${input.ip + ',,,,,;'}",
+          "token": "${secret.session_token}"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "en": "RemoveFromBlacklist",
+        "zh": "RemoveFromBlacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__fw-5u#RemoveFromBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/default/blackListSpread/deleteLots/",
+        "body": {
+          "commands[0][pf_blacklist_delete][0][sip]": "${input.ip}",
+          "token": "${secret.session_token}"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "logout",
+      "title": {
+        "en": "Logout",
+        "zh": "Logout"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__fw-5u#Logout",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/home/index/logout/",
+        "query": {
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    }
+  ]
+}

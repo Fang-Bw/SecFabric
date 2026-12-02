@@ -1,0 +1,98 @@
+{
+  "definitions": [],
+  "bindings": [
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "list",
+          "operation": "decisions.list",
+          "input": {
+            "ip": "${default(cap.target, '')}",
+            "type": "ban"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.list.items.filter(r,r.scope.lowerAscii() in ['ip','range'] && r.type == 'ban').map(r,{'target':r.value,'kind':r.scope.lowerAscii() == 'ip' ? 'ip' : 'cidr','raw':r})}"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "!cap.ip.contains('/') && !cap.ip.contains(':')",
+          "message": "The pinned block API is restricted to individual IPv4 addresses."
+        }
+      ],
+      "snapshot": {
+        "operation": "decisions.list",
+        "input": {
+          "ip": "${cap.ip}",
+          "type": "ban"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "decisions.list",
+          "input": {
+            "ip": "${cap.ip}",
+            "type": "ban"
+          }
+        },
+        {
+          "id": "create",
+          "operation": "decisions.block",
+          "skipIf": "steps.current.items.exists(r,r.value == cap.ip && r.type == 'ban' && r.scope.lowerAscii() == 'ip')",
+          "input": {
+            "ip": "${cap.ip}",
+            "duration": "${cap.ttl}",
+            "reason": "${cap.reason}",
+            "decision_type": "ban"
+          }
+        },
+        {
+          "id": "detail",
+          "operation": "alerts.get",
+          "skipIf": "steps.current.items.exists(r,r.value == cap.ip && r.type == 'ban' && r.scope.lowerAscii() == 'ip')",
+          "input": {
+            "alert_id": "${string(steps.create.data[0])}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "verify": {
+        "operation": "decisions.list",
+        "input": {
+          "ip": "${cap.ip}",
+          "type": "ban"
+        },
+        "assert": "result.items.exists(r,r.value == cap.ip && r.type == 'ban' && r.scope.lowerAscii() == 'ip' && (steps.current.items.exists(r,r.value == cap.ip && r.type == 'ban' && r.scope.lowerAscii() == 'ip') || r.id == steps.detail.data.decisions[0].id))"
+      },
+      "rollback": [
+        {
+          "id": "delete-owned",
+          "operation": "decisions.delete",
+          "skipIf": "steps.current.items.exists(r,r.value == cap.ip && r.type == 'ban' && r.scope.lowerAscii() == 'ip')",
+          "input": {
+            "decision_id": "${string(steps.rollback_detail.data.decisions.filter(r,r.value == cap.ip && r.type == 'ban' && r.scope.lowerAscii() == 'ip' && r.origin == 'cscli')[0].id)}"
+          }
+        },
+        {
+          "id": "rollback_detail",
+          "operation": "alerts.get",
+          "skipIf": "steps.current.items.exists(r,r.value == cap.ip && r.type == 'ban' && r.scope.lowerAscii() == 'ip')",
+          "input": {
+            "alert_id": "${string(steps.create.data[0])}"
+          }
+        }
+      ],
+      "onVerifyFail": "rollback"
+    }
+  ]
+}

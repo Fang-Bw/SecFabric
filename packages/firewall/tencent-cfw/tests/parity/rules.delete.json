@@ -1,0 +1,69 @@
+{
+  "name": "rules.delete",
+  "sourceRef": "octobus@fe5f59b:services/tencent__cfw#UnblockIP",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "tencent__cfw",
+    "method": "Tencent_CFW.Tencent_CFW/UnblockIP",
+    "input": {
+      "ips": [
+        "192.0.2.71"
+      ]
+    },
+    "config": {
+      "endpoint": "$upstream",
+      "region": "ap-guangzhou"
+    },
+    "secret": {
+      "secretId": "fake-b2-access-id",
+      "secretKey": "fake-b2-signing-key"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.0.0"
+    }
+  },
+  "sfp": {
+    "operation": "rules.delete",
+    "input": {
+      "id": "fixture-id"
+    },
+    "config": {
+      "tls_verify": true,
+      "region": "ap-guangzhou",
+      "secret_id": "fake-b2-access-id",
+      "instance_id": "fixture-instance"
+    },
+    "secret": {
+      "secret_key": "fake-b2-signing-key"
+    },
+    "setup": [
+      {
+        "operation": "rules.list",
+        "input": {
+          "limit": 100,
+          "offset": 0
+        }
+      }
+    ]
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/",
+      "status": 200,
+      "body": {
+        "Response": {
+          "Data": [
+            {
+              "Id": "fixture-id",
+              "SourceIp": "192.0.2.71"
+            }
+          ],
+          "RequestId": "fixture-request"
+        }
+      }
+    }
+  ],
+  "masks": []
+}

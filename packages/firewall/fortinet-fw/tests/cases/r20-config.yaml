@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "name": "R20 config-address-group standard configuration fields",
+      "config": {
+        "tls_verify": true,
+        "vdom": "",
+        "group_name": "secfabric-managed",
+        "managed_group": false,
+        "interface_verified": false
+      },
+      "secret": {
+        "token": "fake-b2-token"
+      },
+      "input": {
+        "group": "secfabric-managed"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/cmdb/firewall/addrgrp/secfabric-managed",
+            "headers": {
+              "Authorization": "Bearer fake-b2-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "http_status": 200,
+              "results": [
+                {
+                  "name": "secfabric-managed",
+                  "member": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "address_group",
+            "config_type": "address_group",
+            "object_name": "secfabric-managed",
+            "attributes": {
+              "name": "secfabric-managed",
+              "member": []
+            },
+            "members": []
+          }
+        ]
+      },
+      "dataset": "config-address-group",
+      "now": "2026-10-07T00:00:00Z"
+    }
+  ]
+}

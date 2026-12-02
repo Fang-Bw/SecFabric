@@ -1,0 +1,84 @@
+{
+  "operations": [
+    {
+      "id": "blacklist.add",
+      "title": {
+        "en": "BatchBlockIP",
+        "zh": "BatchBlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/venus__ads_v3-6#BatchBlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "ips"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/v2.0/api/ip_bwlist/info",
+        "body": {
+          "listtype": "100",
+          "ipadd": "${input.ips}",
+          "ipdirection": 1,
+          "ipstate": 100,
+          "remark": "secfabric:managed"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.result in ['0','-391201']",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "en": "RemoveBlockedIP",
+        "zh": "RemoveBlockedIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/venus__ads_v3-6#RemoveBlockedIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "DELETE",
+        "path": "/v2.0/api/ip_bwlist/info",
+        "query": {
+          "listtype": "100",
+          "iplist": "${input.ip}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.result in ['0','-391204']",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

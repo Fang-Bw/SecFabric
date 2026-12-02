@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "name": "BlockIP request contract",
+      "operation": "blockip",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ips": [
+          "192.0.2.41"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/Objects/Blacklist",
+            "bodyJSON": {
+              "blist_entry": [
+                {
+                  "blist": "192.0.2.41",
+                  "age": "-1",
+                  "reason": "API Block-IP",
+                  "enable": "1"
+                }
+              ]
+            },
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 1,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "UnblockIP request contract",
+      "operation": "unblockip",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "192.0.2.41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api/v3/Objects/Blacklist/blist/192.0.2.41",
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 1,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "Unavailable probe never reaches device",
+      "operation": "probe.unavailable",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {},
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    }
+  ]
+}

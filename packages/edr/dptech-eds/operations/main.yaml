@@ -1,0 +1,193 @@
+{
+  "operations": [
+    {
+      "id": "batchblockips",
+      "title": {
+        "zh": "BatchBlockIPs",
+        "en": "BatchBlockIPs"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/dptech__eds#BatchBlockIPs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          },
+          "group": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ip",
+          "group"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/func/web_main/api/maf/maf_addrfilter/maf_addrfilter/mafcustomv4wblist",
+        "body": {
+          "mafcustomv4wblist": {
+            "GroupStr": "${input.group}",
+            "LeftAge": "-1",
+            "Action": "2",
+            "CheckLib": "0",
+            "IPStart": "${input.ip}",
+            "IPEnd": "${input.ip}"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && !has(resp.body.error)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "batchblockipsipv6",
+      "title": {
+        "zh": "BatchBlockIPsIPv6",
+        "en": "BatchBlockIPsIPv6"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/dptech__eds#BatchBlockIPs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv6"
+          },
+          "group": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ip",
+          "group"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/func/web_main/api/maf/maf_addrfilter/maf_addrfilter/mafcustomv6wblist",
+        "body": {
+          "mafcustomv6wblist": {
+            "GroupStr": "${input.group}",
+            "LeftAge": "-1",
+            "Action": "2",
+            "CheckLib": "0",
+            "IP": "${input.ip}"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && !has(resp.body.error)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "batchunblockips",
+      "title": {
+        "zh": "BatchUnblockIPs",
+        "en": "BatchUnblockIPs"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/dptech__eds#BatchUnblockIPs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/func/web_main/api/maf/maf_addrfilter/maf_addrfilter/mafcustomv4wblist",
+        "body": {
+          "mafcustomv4wblist": {
+            "IPaddr": "${input.ip}"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && !has(resp.body.error)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "batchunblockipsipv6",
+      "title": {
+        "zh": "BatchUnblockIPsIPv6",
+        "en": "BatchUnblockIPsIPv6"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/dptech__eds#BatchUnblockIPs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv6"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/func/web_main/api/maf/maf_addrfilter/maf_addrfilter/mafcustomv6wblist",
+        "body": {
+          "mafcustomv6wblist": {
+            "IP": "${input.ip}"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && !has(resp.body.error)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "probe.unavailable",
+      "title": {
+        "zh": "BatchBlockIPs",
+        "en": "BatchBlockIPs"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dptech__eds#BatchBlockIPs",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && !has(resp.body.error)",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "bindings": [
+    {
+      "capability": "ticket.read",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "tickets.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        }
+      ],
+      "output": {
+        "ticket_id": "${string(steps.read.data.id)}",
+        "ticket_number": "${string(steps.read.data.id)}",
+        "title": "${steps.read.data.name}",
+        "status": "${string(steps.read.data.status.id) in ['1','2','3','4','5','6'] ? {'1':'new','2':'assigned','3':'in_progress','4':'pending','5':'resolved','6':'closed'}[string(steps.read.data.status.id)] : ''}",
+        "status_raw": "${string(steps.read.data.status.id)}",
+        "priority": "${string(steps.read.data.priority) in ['1','2','3','4','5'] ? {'1':'p4','2':'p4','3':'p3','4':'p2','5':'p1'}[string(steps.read.data.priority)] : ''}",
+        "priority_raw": "${string(steps.read.data.priority)}",
+        "category": "${has(steps.read.data.category) && steps.read.data.category != null ? string(steps.read.data.category.id) : ''}",
+        "external_ref": "${default(steps.read.data.external_id,'')}",
+        "created_time": "${steps.read.data.date_creation}",
+        "updated_time": "${steps.read.data.date_mod}",
+        "resolved_time": "${has(steps.read.data.date_solve) && steps.read.data.date_solve != null ? steps.read.data.date_solve : ''}",
+        "raw": "${steps.read.data}",
+        "url": "${config.base_url + '/front/ticket.form.php?id=' + string(steps.read.data.id)}"
+      }
+    },
+    {
+      "capability": "ticket.create",
+      "fieldSource": "vendor-docs",
+      "precheck": [
+        {
+          "expr": "cap.type in ['incident','service_request']",
+          "message": "仅支持事件与服务请求 / Only incident and service_request are supported"
+        },
+        {
+          "expr": "!has(cap.assignee) || cap.assignee == ''",
+          "message": "暂不绑定团队与请求人关联 / Team and requester linking are not bound"
+        },
+        {
+          "expr": "!has(cap.assignment_group) || cap.assignment_group == ''",
+          "message": "暂不绑定团队与请求人关联 / Team and requester linking are not bound"
+        },
+        {
+          "expr": "!has(cap.requester) || cap.requester == ''",
+          "message": "暂不绑定团队与请求人关联 / Team and requester linking are not bound"
+        },
+        {
+          "expr": "!has(cap.assets) || size(cap.assets) == 0",
+          "message": "暂不绑定资产关联 / Asset linking is not bound"
+        }
+      ],
+      "steps": [
+        {
+          "id": "create",
+          "operation": "tickets.create",
+          "input": {
+            "fields": "${{'name':cap.title,'content':cap.description.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;'),'type':cap.type == 'incident' ? 1 : 2,'urgency':{'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority],'impact':{'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority],'priority':{'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority],'category':{'id':has(cap.category) && cap.category != '' ? int(cap.category) : 0},'external_id':default(cap.external_ref,'')}}"
+          }
+        }
+      ],
+      "output": {
+        "ticket_id": "${string(steps.create.data.id)}",
+        "number": "${string(steps.create.data.id)}",
+        "url": "${config.base_url + '/front/ticket.form.php?id=' + string(steps.create.data.id)}"
+      },
+      "verify": {
+        "operation": "tickets.get",
+        "input": {
+          "ticket_id": "${string(steps.create.data.id)}"
+        },
+        "assert": "result.data.id == steps.create.data.id && result.data.name == cap.title && !result.data.is_deleted && result.data.priority == {'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority] && result.data.urgency == {'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority] && result.data.impact == {'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority]"
+      },
+      "rollback": [
+        {
+          "id": "delete",
+          "operation": "tickets.delete",
+          "input": {
+            "ticket_id": "${string(steps.create.data.id)}"
+          }
+        }
+      ]
+    },
+    {
+      "capability": "ticket.update",
+      "fieldSource": "vendor-docs",
+      "precheck": [
+        {
+          "expr": "!has(cap.assignee)",
+          "message": "暂不绑定团队修改 / Team changes are not bound"
+        },
+        {
+          "expr": "!has(cap.assignment_group)",
+          "message": "暂不绑定团队修改 / Team changes are not bound"
+        },
+        {
+          "expr": "has(cap.priority)",
+          "message": "请提供优先级 / Provide a priority"
+        }
+      ],
+      "snapshot": {
+        "operation": "tickets.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "tickets.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        },
+        {
+          "id": "update",
+          "operation": "tickets.patch",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'urgency':{'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority],'impact':{'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority],'priority':{'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority]}}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "verify": {
+        "operation": "tickets.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        },
+        "assert": "result.data.priority == {'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority] && result.data.urgency == {'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority] && result.data.impact == {'p1':5,'p2':4,'p3':3,'p4':2}[cap.priority]"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "tickets.patch",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'urgency':steps.current.data.urgency,'impact':steps.current.data.impact,'priority':steps.current.data.priority}}"
+          }
+        }
+      ]
+    },
+    {
+      "capability": "ticket.comment",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "append",
+          "operation": "followup.create",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "content": "${cap.body.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')}",
+            "is_private": "${cap.visibility == 'internal'}"
+          }
+        }
+      ],
+      "output": {
+        "comment_id": "${string(steps.append.data.id)}"
+      },
+      "verify": {
+        "operation": "followup.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}",
+          "comment_id": "${string(steps.append.data.id)}"
+        },
+        "assert": "result.data.id == steps.append.data.id && result.data.content == cap.body.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;') && result.data.is_private == (cap.visibility == 'internal')"
+      },
+      "irreversible": {
+        "en": "Followups are audit evidence and are not deleted by compensation.",
+        "zh": "跟进作为审计证据保留，不提供删除补偿。"
+      }
+    },
+    {
+      "capability": "ticket.close",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "current",
+          "operation": "tickets.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        },
+        {
+          "id": "solve",
+          "operation": "solution.create",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "content": "${cap.resolution.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;')}"
+          }
+        },
+        {
+          "id": "close",
+          "operation": "tickets.patch",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": {
+              "status": {
+                "id": 6
+              }
+            }
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "verify": {
+        "operation": "tickets.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        },
+        "assert": "result.data.status.id == 6"
+      },
+      "irreversible": {
+        "en": "Closing retains a permanent solution; no compensation can restore the original timeline.",
+        "zh": "关闭会保留解决方案，补偿无法恢复原始时间线。"
+      }
+    }
+  ]
+}

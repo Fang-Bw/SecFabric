@@ -1,0 +1,91 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "status",
+          "operation": "system.status",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "${steps.status.data['netbox-version']}",
+        "raw": "${steps.status.data}"
+      }
+    },
+    {
+      "capability": "asset.lookup",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "ips",
+          "operation": "ips.list",
+          "skipIf": "!has(cap.ip)",
+          "input": {
+            "address": "${cap.ip}"
+          }
+        },
+        {
+          "id": "devices",
+          "operation": "devices.list",
+          "input": {
+            "id": "${has(cap.ip) ? (steps.ips.items.filter(r, (has(r.assigned_object) && r.assigned_object != null && has(r.assigned_object.device) && r.assigned_object.device != null)).map(r, int(r.assigned_object.device.id)) + [0]) : (has(cap.ci_id) ? (cap.ci_id.startsWith('dcim.device:') ? [int(cap.ci_id.split(':')[1])] : [0]) : [])}",
+            "name": "${default(cap.hostname, '')}"
+          }
+        },
+        {
+          "id": "vms",
+          "operation": "vms.list",
+          "input": {
+            "id": "${has(cap.ip) ? (steps.ips.items.filter(r, (has(r.assigned_object) && r.assigned_object != null && has(r.assigned_object.virtual_machine) && r.assigned_object.virtual_machine != null)).map(r, int(r.assigned_object.virtual_machine.id)) + [0]) : (has(cap.ci_id) ? (cap.ci_id.startsWith('virtualization.virtualmachine:') ? [int(cap.ci_id.split(':')[1])] : [0]) : [])}",
+            "name": "${default(cap.hostname, '')}"
+          }
+        },
+        {
+          "id": "tenants",
+          "operation": "tenants.list",
+          "input": {
+            "id": "${(steps.devices.items + steps.vms.items).filter(r, (has(r.tenant) && r.tenant != null)).map(r, int(r.tenant.id)) + [0]}"
+          }
+        },
+        {
+          "id": "device_contacts",
+          "operation": "assignments.list",
+          "input": {
+            "object_type": "dcim.device",
+            "object_id": "${steps.devices.items.map(r,int(r.id)) + [0]}"
+          }
+        },
+        {
+          "id": "vm_contacts",
+          "operation": "assignments.list",
+          "input": {
+            "object_type": "virtualization.virtualmachine",
+            "object_id": "${steps.vms.items.map(r,int(r.id)) + [0]}"
+          }
+        },
+        {
+          "id": "tenant_contacts",
+          "operation": "assignments.list",
+          "input": {
+            "object_type": "tenancy.tenant",
+            "object_id": "${steps.tenants.items.map(r,int(r.id)) + [0]}"
+          }
+        },
+        {
+          "id": "contacts",
+          "operation": "contacts.list",
+          "input": {
+            "id": "${(steps.device_contacts.items + steps.vm_contacts.items + steps.tenant_contacts.items).map(r,int(r.contact.id)) + [0]}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${(steps.devices.items.map(n, {'node':n, 'class':'dcim.device'}) + steps.vms.items.map(n, {'node':n, 'class':'virtualization.virtualmachine'})).filter(r, !has(cap.ci_id) || r.class + ':' + string(r.node.id) == cap.ci_id).map(r, {'node':r.node, 'class':r.class, 'assignments':(steps.device_contacts.items + steps.vm_contacts.items + steps.tenant_contacts.items).filter(a, (a.object_type == r.class && a.object_id == r.node.id) || (a.object_type == 'tenancy.tenant' && (has(r.node.tenant) && r.node.tenant != null) && a.object_id == r.node.tenant.id))}).map(r, {'ci_id':r.class + ':' + string(r.node.id), 'ci_class':r.class, 'name':default(r.node.name, ''), 'ips':([default(r.node.primary_ip4.address,''),default(r.node.primary_ip6.address,'')].filter(ip,ip!='').map(ip,ip.split('/')[0]) + (has(steps.ips) ? steps.ips.items.filter(ip, (r.class == 'dcim.device' && (has(ip.assigned_object) && ip.assigned_object != null && has(ip.assigned_object.device) && ip.assigned_object.device != null) && ip.assigned_object.device.id == r.node.id) || (r.class == 'virtualization.virtualmachine' && (has(ip.assigned_object) && ip.assigned_object != null && has(ip.assigned_object.virtual_machine) && ip.assigned_object.virtual_machine != null) && ip.assigned_object.virtual_machine.id == r.node.id)).map(ip,ip.address.split('/')[0]).filter(ip, !(ip in [default(r.node.primary_ip4.address,''),default(r.node.primary_ip6.address,'')].filter(p,p!='').map(p,p.split('/')[0]))) : [])).distinct(), 'owner':r.assignments.filter(a, default(a.priority.value,'') == 'primary').map(a,a.contact.name).distinct().join(', '), 'owner_group':steps.tenants.items.filter(t, (has(r.node.tenant) && r.node.tenant != null) && t.id == r.node.tenant.id).map(t,t.name).join(', '), 'contacts':steps.contacts.items.filter(c,r.assignments.exists(a,a.contact.id==c.id)).map(c,{'name':c.name,'email':default(c.email,''),'phone':default(c.phone,''),'groups':default(c.groups,[])}), 'raw':{'asset':r.node,'ip_addresses':has(steps.ips) ? steps.ips.items.filter(ip,(r.class == 'dcim.device' && (has(ip.assigned_object) && ip.assigned_object != null && has(ip.assigned_object.device) && ip.assigned_object.device != null) && ip.assigned_object.device.id == r.node.id) || (r.class == 'virtualization.virtualmachine' && (has(ip.assigned_object) && ip.assigned_object != null && has(ip.assigned_object.virtual_machine) && ip.assigned_object.virtual_machine != null) && ip.assigned_object.virtual_machine.id == r.node.id)) : [],'contact_assignments':r.assignments,'tenants':steps.tenants.items.filter(t,(has(r.node.tenant) && r.node.tenant != null) && t.id==r.node.tenant.id)}})}"
+      }
+    }
+  ]
+}

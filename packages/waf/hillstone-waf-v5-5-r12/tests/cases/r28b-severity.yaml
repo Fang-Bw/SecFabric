@@ -1,0 +1,206 @@
+{
+  "cases": [
+    {
+      "name": "R28b alert-web-security missing severity stays unmapped",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/websecuritylog",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "security-17"
+                },
+                {
+                  "id": "security-18"
+                }
+              ],
+              "total": 2
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "other",
+            "raw": {
+              "id": "security-17"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "other",
+            "raw": {
+              "id": "security-18"
+            }
+          }
+        ]
+      },
+      "dataset": "alert-web-security",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "R28b alert-web-security unproven-extension severity stays unmapped",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/websecuritylog",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "security-17",
+                  "severity": "unrecognized-test-extension"
+                },
+                {
+                  "id": "security-18",
+                  "severity": "unrecognized-test-extension"
+                }
+              ],
+              "total": 2
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "other",
+            "raw": {
+              "id": "security-17",
+              "severity": "unrecognized-test-extension"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "other",
+            "raw": {
+              "id": "security-18",
+              "severity": "unrecognized-test-extension"
+            }
+          }
+        ]
+      },
+      "dataset": "alert-web-security",
+      "now": "2026-10-07T00:00:00Z"
+    }
+  ]
+}

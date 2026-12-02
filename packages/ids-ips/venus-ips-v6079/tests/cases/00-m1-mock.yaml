@@ -1,0 +1,138 @@
+{
+  "cases": [
+    {
+      "name": "M1 health schema",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/software_status",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "version": "V6079",
+                "status": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok' && output.version == 'V6079' && has(output.raw)"
+      },
+      "tags": [
+        "generated"
+      ],
+      "capability": "device.health"
+    },
+    {
+      "name": "M1 populated readonly inventory",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/block_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "block_policy": [
+                  {
+                    "id": "m1-domain-1",
+                    "type": 2,
+                    "block_content": "m1-1.example.test",
+                    "end_time": 0
+                  },
+                  {
+                    "id": "m1-domain-2",
+                    "type": 2,
+                    "block_content": "m1-2.example.test",
+                    "end_time": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.items.size() == 2"
+      },
+      "tags": [
+        "generated"
+      ],
+      "capability": "blocklist.read"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "20s",
+    "rateLimit": {
+      "rps": 5,
+      "burst": 5
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "20MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "API origin or base path"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "probe_target": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Known CVE or IOC for connectivity probe"
+      }
+    },
+    "required": [
+      "base_url"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "none"
+  }
+}

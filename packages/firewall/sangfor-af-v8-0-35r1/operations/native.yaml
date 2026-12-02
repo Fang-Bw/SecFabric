@@ -1,0 +1,286 @@
+{
+  "operations": [
+    {
+      "id": "deny_list.list",
+      "title": {
+        "zh": "列出拒绝名单",
+        "en": "List deny list"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__af_v8-0-35r1#ListWhiteBlackListEntries",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "",
+              "BLACK",
+              "WHITE"
+            ],
+            "default": "BLACK",
+            "x-sf-title": {
+              "zh": "对象类型",
+              "en": "Type"
+            }
+          },
+          "url": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 url",
+              "en": "Url"
+            }
+          },
+          "search": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 search",
+              "en": "Search"
+            }
+          },
+          "description": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "说明",
+              "en": "Description"
+            }
+          },
+          "sort_by": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 sort_by",
+              "en": "Sort by"
+            }
+          },
+          "order": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 order",
+              "en": "Order"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/whiteblacklist",
+        "query": {
+          "type": "${input.type}",
+          "url": "${input.url == '' ? null : input.url}",
+          "_search": "${input.search == '' ? null : input.search}",
+          "description": "${input.description == '' ? null : input.description}",
+          "_sortby": "${input.sort_by == '' ? null : input.sort_by}",
+          "_order": "${input.order == '' ? null : input.order}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body.data",
+        "items": "resp.body.data.items",
+        "total": "resp.body.data.totalItems"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "_start",
+        "limitParam": "_length",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "blacklist.get",
+      "title": {
+        "zh": "读取拒绝名单",
+        "en": "Read blacklist"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__af_v8-0-35r1#GetWhiteBlackListEntry",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 url",
+              "en": "Url"
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "",
+              "BLACK",
+              "WHITE"
+            ],
+            "default": "BLACK",
+            "x-sf-title": {
+              "zh": "对象类型",
+              "en": "Type"
+            }
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/whiteblacklist/${input.url}",
+        "query": {
+          "type": "${input.type}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "blacklist.create",
+      "title": {
+        "zh": "创建拒绝名单",
+        "en": "Create blacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__af_v8-0-35r1#CreateWhiteBlackListEntry",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 url",
+              "en": "Url"
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "BLACK",
+              "WHITE"
+            ],
+            "default": "BLACK",
+            "x-sf-title": {
+              "zh": "对象类型",
+              "en": "Type"
+            }
+          },
+          "enable": {
+            "type": "boolean",
+            "default": true,
+            "x-sf-title": {
+              "zh": "参数 enable",
+              "en": "Enable"
+            }
+          },
+          "description": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "说明",
+              "en": "Description"
+            }
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true,
+            "x-sf-title": {
+              "zh": "参数 safe",
+              "en": "Safe"
+            }
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/whiteblacklist",
+        "body": "${mergeObjects({'url':input.url,'type':input.type,'enable':input.enable}, input.description == '' ? {} : {'description':input.description})}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "zh": "删除拒绝名单",
+        "en": "Delete blacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__af_v8-0-35r1#DeleteWhiteBlackListEntry",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 url",
+              "en": "Url"
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "BLACK",
+              "WHITE"
+            ],
+            "default": "BLACK",
+            "x-sf-title": {
+              "zh": "对象类型",
+              "en": "Type"
+            }
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true,
+            "x-sf-title": {
+              "zh": "参数 safe",
+              "en": "Safe"
+            }
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/namespaces/public/whiteblacklist/${input.url}",
+        "query": {
+          "type": "${input.type}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body.data"
+      }
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "name": "get.stats",
+  "sourceRef": "octobus@fe5f59b:services/fofa__network-space-mapper#GetStats",
+  "note": "Synthetic response independently authored from protocol field facts. No live vendor validation.",
+  "reference": {
+    "service": "fofa__network-space-mapper",
+    "method": "FOFA.FOFA/GetStats",
+    "input": {
+      "query": "ip=\"192.0.2.71\"",
+      "fields": "protocol,port,country"
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "key": "fake-domestic-key",
+      "email": "fake@example.invalid"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "get.stats",
+    "input": {
+      "query": "ip=\"192.0.2.71\"",
+      "fields": "protocol,port,country"
+    },
+    "config": {
+      "base_url": "http://mock.invalid",
+      "query": "ip=\"192.0.2.71\""
+    },
+    "secret": {
+      "api_key": "fake-domestic-key",
+      "email": "fake@example.invalid"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/search/stats",
+      "status": 200,
+      "body": {
+        "error": false,
+        "distinct": {
+          "port": 1
+        }
+      }
+    }
+  ]
+}

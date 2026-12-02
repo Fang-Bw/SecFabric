@@ -1,0 +1,39 @@
+{
+  "datasets": [
+    {
+      "id": "intel-ip",
+      "kind": "intel",
+      "data_types": [
+        "ip"
+      ],
+      "operation": "search",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "requiresConfig": [
+        "query"
+      ],
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "query": "${'ip=' + jsonCompact(q.value)}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 100,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'ip'",
+        "ioc_value": "r.ip",
+        "intel_source": "'qianxin-hunter-v23-1'"
+      }
+    }
+  ]
+}

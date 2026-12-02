@@ -1,0 +1,80 @@
+{
+  "name": "r12c-inbound_blacklist.add",
+  "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig#BatchBlockIP",
+  "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+  "reference": {
+    "service": "threatbook__onesig",
+    "input": {
+      "ipAddresses": [
+        "192.0.2.222"
+      ],
+      "objectType": "ip",
+      "comments": "secfabric",
+      "threatName": "secfabric",
+      "lifeCycleSeconds": "3600"
+    },
+    "config": {
+      "baseUrl": "$upstream",
+      "allowInsecureHttp": true
+    },
+    "secret": {
+      "apiKey": "fake-key",
+      "secret": "fake-secret"
+    },
+    "method": "ThreatBook_OneSIG.ThreatBook_OneSIG/BatchBlockIP",
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    }
+  },
+  "sfp": {
+    "operation": "inbound_blacklist.add",
+    "input": {
+      "ip": "192.0.2.222",
+      "seconds": 3600
+    },
+    "config": {
+      "tls_verify": true
+    },
+    "secret": {
+      "api_key": "fake-key",
+      "api_secret": "fake-secret"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/v3/blacklist/inbound",
+      "status": 200,
+      "body": {
+        "data": {
+          "list": [
+            {
+              "id": "fake-created-entry",
+              "object": "192.0.2.222",
+              "objectType": "ip",
+              "lifeCycle": 3600,
+              "state": "enabled",
+              "comments": "secfabric",
+              "threatName": "secfabric",
+              "extra": {
+                "retained": true
+              }
+            }
+          ]
+        },
+        "responseCode": 0,
+        "verboseMsg": "ok"
+      }
+    }
+  ],
+  "masks": [
+    {
+      "path": "/requests/*/query/timestamp/0",
+      "reason": "Per-request signature timestamp; both signatures are independently recomputed."
+    }
+  ]
+}

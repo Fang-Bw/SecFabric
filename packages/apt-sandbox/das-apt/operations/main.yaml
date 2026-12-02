@@ -1,0 +1,97 @@
+{
+  "operations": [
+    {
+      "id": "assets.list",
+      "title": {
+        "en": "ListAssets",
+        "zh": "ListAssets"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/das__apt#ListAssets",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 100
+          },
+          "ip": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          }
+        }
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/openapi/asset/list",
+        "body": "${mergeObjects(mergeObjects(mergeObjects({'offset': input.offset, 'limit': input.limit},has(input.ip) && input.ip != '' ? {'ip':input.ip} : {}),has(input.start_time) && input.start_time != '' ? {'startTime':input.start_time} : {}),has(input.end_time) && input.end_time != '' ? {'endTime':input.end_time} : {})}"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0 || resp.body.code == 200)",
+        "data": "resp.body",
+        "items": "resp.body.data",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "assets.get",
+      "title": {
+        "en": "GetAsset",
+        "zh": "GetAsset"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/das__apt#GetAsset",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/openapi/asset/list",
+        "body": {
+          "offset": 0,
+          "limit": 10,
+          "ip": "${input.ip}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0 || resp.body.code == 200) && resp.body.data.exists(a, a.ip == input.ip)",
+        "data": "resp.body.data.filter(a, a.ip == input.ip)[0]"
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "name": "rules.delete",
+  "sourceRef": "octobus@fe5f59b:services/cloudflare__waf#UnblockIP",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "cloudflare__waf",
+    "method": "Cloudflare_WAF.Cloudflare_WAF/UnblockIP",
+    "input": {
+      "targets": [
+        "192.0.2.71"
+      ],
+      "mode": "block"
+    },
+    "config": {
+      "endpoint": "$upstream",
+      "zoneId": "fixture-zone"
+    },
+    "secret": {
+      "apiToken": "fake-b2-api-token"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "rules.delete",
+    "input": {
+      "id": "fixture-rule",
+      "safe": true
+    },
+    "config": {
+      "tls_verify": true,
+      "scope": "zones",
+      "scope_id": "fixture-zone",
+      "zone_id": "fixture-zone",
+      "interface_verified": true
+    },
+    "secret": {
+      "api_token": "fake-b2-api-token"
+    },
+    "setup": [
+      {
+        "operation": "rules.list",
+        "input": {
+          "value": "192.0.2.71",
+          "mode": "block"
+        }
+      }
+    ]
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/zones/fixture-zone/firewall/access_rules/rules",
+      "status": 200,
+      "body": {
+        "success": true,
+        "result": [
+          {
+            "id": "fixture-rule",
+            "mode": "block",
+            "configuration": {
+              "target": "ip",
+              "value": "192.0.2.71"
+            },
+            "notes": "secfabric:managed"
+          }
+        ],
+        "result_info": {
+          "total_count": 1,
+          "total_pages": 1
+        }
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/zones/fixture-zone/firewall/access_rules/rules/fixture-rule",
+      "status": 200,
+      "body": {
+        "success": true,
+        "result": {
+          "id": "fixture-rule"
+        }
+      }
+    }
+  ],
+  "masks": []
+}

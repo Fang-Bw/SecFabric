@@ -1,0 +1,350 @@
+{
+  "operations": [
+    {
+      "id": "route.list",
+      "title": {
+        "en": "ListRoutes",
+        "zh": "ListRoutes"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/apache__apisix_3-17#ListRoutes",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "enum": [
+              1
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "enum": [
+              100
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apisix/admin/routes",
+        "query": {
+          "page": "${has(input.page) ? input.page : 1}",
+          "page_size": "${has(input.page_size) ? input.page_size : 100}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "(has(resp.body.list) ? resp.body.list : resp.body.data.list).map(r, has(r.value) ? r.value : r)",
+        "total": "has(resp.body.total) ? int(resp.body.total) : 0"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "pageSize": 100,
+        "maxPages": 50,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "route.get",
+      "title": {
+        "en": "GetRoute",
+        "zh": "GetRoute"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/apache__apisix_3-17#GetRoute",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apisix/admin/routes/${input.id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "has(resp.body.value) ? resp.body.value : (has(resp.body.node) ? resp.body.node.value : resp.body)"
+      }
+    },
+    {
+      "id": "route.upsert",
+      "title": {
+        "en": "UpsertRoute",
+        "zh": "UpsertRoute"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/apache__apisix_3-17#UpsertRoute",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^secfabric-[A-Za-z0-9_.-]+$"
+          },
+          "body": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/apisix/admin/routes/${input.id}",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "has(resp.body.value) ? resp.body.value : (has(resp.body.node) ? resp.body.node.value : resp.body)"
+      }
+    },
+    {
+      "id": "route.delete",
+      "title": {
+        "en": "DeleteRoute",
+        "zh": "DeleteRoute"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/apache__apisix_3-17#DeleteRoute",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^secfabric-[A-Za-z0-9_.-]+$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/apisix/admin/routes/${input.id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "has(resp.body.value) ? resp.body.value : (has(resp.body.node) ? resp.body.node.value : resp.body)"
+      }
+    },
+    {
+      "id": "upstream.list",
+      "title": {
+        "en": "ListUpstreams",
+        "zh": "ListUpstreams"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/apache__apisix_3-17#ListUpstreams",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "enum": [
+              1
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "enum": [
+              100
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apisix/admin/upstreams",
+        "query": {
+          "page": "${has(input.page) ? input.page : 1}",
+          "page_size": "${has(input.page_size) ? input.page_size : 100}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "(has(resp.body.list) ? resp.body.list : resp.body.data.list).map(r, has(r.value) ? r.value : r)",
+        "total": "has(resp.body.total) ? int(resp.body.total) : 0"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "pageSize": 100,
+        "maxPages": 50,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "upstream.get",
+      "title": {
+        "en": "GetUpstream",
+        "zh": "GetUpstream"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/apache__apisix_3-17#GetUpstream",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apisix/admin/upstreams/${input.id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "has(resp.body.value) ? resp.body.value : (has(resp.body.node) ? resp.body.node.value : resp.body)"
+      }
+    },
+    {
+      "id": "upstream.upsert",
+      "title": {
+        "en": "UpsertUpstream",
+        "zh": "UpsertUpstream"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/apache__apisix_3-17#UpsertUpstream",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^secfabric-[A-Za-z0-9_.-]+$"
+          },
+          "body": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/apisix/admin/upstreams/${input.id}",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "has(resp.body.value) ? resp.body.value : (has(resp.body.node) ? resp.body.node.value : resp.body)"
+      }
+    },
+    {
+      "id": "upstream.delete",
+      "title": {
+        "en": "DeleteUpstream",
+        "zh": "DeleteUpstream"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/apache__apisix_3-17#DeleteUpstream",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^secfabric-[A-Za-z0-9_.-]+$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/apisix/admin/upstreams/${input.id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "has(resp.body.value) ? resp.body.value : (has(resp.body.node) ? resp.body.node.value : resp.body)"
+      }
+    }
+  ]
+}

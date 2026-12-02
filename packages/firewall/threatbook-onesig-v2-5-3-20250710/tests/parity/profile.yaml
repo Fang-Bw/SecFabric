@@ -1,0 +1,47 @@
+{
+  "rules": [
+    {
+      "default": 0,
+      "id": "response-code-default",
+      "path": "/output/status/responseCode",
+      "reason": "OperationStatus.response_code is a proto3 int32; successful responseCode 0 may be omitted by protobuf JSON.",
+      "type": "proto3-default"
+    },
+    {
+      "id": "int64-page_no",
+      "path": "/output/pageNo",
+      "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+      "type": "int64-string"
+    },
+    {
+      "id": "int64-page_size",
+      "path": "/output/pageSize",
+      "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+      "type": "int64-string"
+    },
+    {
+      "id": "int64-total",
+      "path": "/output/total",
+      "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+      "type": "int64-string"
+    },
+    {
+      "id": "int64-entries-each-life_cycle_seconds",
+      "path": "/output/entries/*/lifeCycleSeconds",
+      "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+      "type": "int64-string"
+    },
+    {
+      "id": "r12c-signature-bytes",
+      "type": "signature-recompute",
+      "algorithm": "onesig-hmac-sha1",
+      "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored."
+    },
+    {
+      "id": "policy-json-body",
+      "type": "json-string",
+      "path": "/output/body",
+      "reason": "Decode both complete JSON response strings; every field and array element remains compared."
+    }
+  ]
+}

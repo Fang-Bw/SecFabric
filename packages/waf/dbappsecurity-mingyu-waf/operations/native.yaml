@@ -1,0 +1,376 @@
+{
+  "operations": [
+    {
+      "id": "block.list",
+      "title": {
+        "zh": "读取封禁规则",
+        "en": "List blocking rules"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dbappsecurity__mingyu-waf#ListBlockRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "default": ""
+          },
+          "site_id": {
+            "type": "string",
+            "default": ""
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/security/basic_rules/",
+        "query": {
+          "name": "${input.name == '' ? null : input.name}",
+          "apps": "${input.site_id == '' ? null : input.site_id}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 'SUCCESS'",
+        "data": "resp.body.data",
+        "items": "resp.body.data.result",
+        "total": "resp.body.data.count"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "per_page",
+        "startPage": 1,
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "block.create",
+      "title": {
+        "zh": "创建封禁规则",
+        "en": "Create blocking rule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/dbappsecurity__mingyu-waf#CreateBlockRule",
+      "input": {
+        "type": "object",
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          },
+          "rule": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "rule"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/security/basic_rules/",
+        "body": "${mergeObjects(input.rule, {'action':{'name':'deny'}})}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 'SUCCESS'",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "block.update",
+      "title": {
+        "zh": "更新封禁规则",
+        "en": "Update blocking rule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dbappsecurity__mingyu-waf#UpdateBlockRule",
+      "input": {
+        "type": "object",
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "rule"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/security/basic_rules/${input.id}/",
+        "body": "${mergeObjects(input.rule, {'action':{'name':'deny'}})}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 'SUCCESS'",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "block.delete",
+      "title": {
+        "zh": "删除封禁规则",
+        "en": "Delete blocking rule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dbappsecurity__mingyu-waf#DeleteBlockRule",
+      "input": {
+        "type": "object",
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/security/basic_rules/${input.id}/"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 'SUCCESS'",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "allow.list",
+      "title": {
+        "zh": "读取放行规则",
+        "en": "List allow rules"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dbappsecurity__mingyu-waf#ListAllowRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "default": ""
+          },
+          "site_id": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/security/control_rules/",
+        "query": {
+          "name": "${input.name == '' ? null : input.name}",
+          "apps": "${input.site_id == '' ? null : input.site_id}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 'SUCCESS'",
+        "data": "resp.body.data",
+        "items": "resp.body.data.result",
+        "total": "resp.body.data.count"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "per_page",
+        "startPage": 1,
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "allow.create",
+      "title": {
+        "zh": "创建放行规则",
+        "en": "Create allow rule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/dbappsecurity__mingyu-waf#CreateAllowRule",
+      "input": {
+        "type": "object",
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          },
+          "rule": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "rule"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/security/control_rules/",
+        "body": "${mergeObjects(input.rule, {'action':{'name':'allow'}})}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 'SUCCESS'",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "allow.update",
+      "title": {
+        "zh": "更新放行规则",
+        "en": "Update allow rule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dbappsecurity__mingyu-waf#UpdateAllowRule",
+      "input": {
+        "type": "object",
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "rule"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/security/control_rules/${input.id}/",
+        "body": "${mergeObjects(input.rule, {'action':{'name':'allow'}})}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 'SUCCESS'",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "allow.delete",
+      "title": {
+        "zh": "删除放行规则",
+        "en": "Delete allow rule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dbappsecurity__mingyu-waf#DeleteAllowRule",
+      "input": {
+        "type": "object",
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/security/control_rules/${input.id}/"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 'SUCCESS'",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "site.list",
+      "title": {
+        "zh": "读取防护站点",
+        "en": "List protected sites"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dbappsecurity__mingyu-waf#ListSites",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/website/site/",
+        "query": {
+          "name": "${input.name == '' ? null : input.name}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 'SUCCESS'",
+        "data": "resp.body.data",
+        "items": "resp.body.data.result",
+        "total": "resp.body.data.count"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "per_page",
+        "startPage": 1,
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    }
+  ]
+}

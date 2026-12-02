@@ -1,0 +1,4449 @@
+{
+  "allMappedOperationsEqual": false,
+  "allMappedRequestsEqual": false,
+  "cases": [
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-host-10\",\"id\":\"sf-endpoint-10\",\"name\":\"linux-node-00\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-host-10\",\"id\":\"sf-endpoint-10\",\"name\":\"linux-node-00\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageIndex",
+          "reference": null,
+          "sfp": 1
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageSize",
+          "reference": null,
+          "sfp": 100
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/content-length/0",
+          "reference": "2",
+          "sfp": "30"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "aaf2e8a6-341e-49ce-9ab8-8a6404ebaa9a",
+          "sfp": "d7beae85-ce1c-4d99-996b-4679f084504e"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "efffe84479186007e0050d4df5bf0c55724705bd19f378e4328ac64b11524001",
+          "sfp": "f44104b3c2c80ebc65d260e80f1c9ba2f50e64f1ee0881c148602d5b818dd3d0"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageIndex",
+          "reference": null,
+          "sfp": 1
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageSize",
+          "reference": null,
+          "sfp": 100
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "efffe84479186007e0050d4df5bf0c55724705bd19f378e4328ac64b11524001",
+          "sfp": "f44104b3c2c80ebc65d260e80f1c9ba2f50e64f1ee0881c148602d5b818dd3d0"
+        }
+      ],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Fresh UUID nonce differs across invocations; independently authored mock verifies nonce participates in the HMAC-SHA256 key."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Separate runtimes sign their current second; signature verification is covered by package/mock integration."
+        }
+      ],
+      "name": "devices",
+      "note": "Inventory fields and body/query pagination derive from the fixed reference. Signed headers use independent runtime nonce and timestamp; signatures are verified in mock integration tests.",
+      "operation": "endpoint.list",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "data": [
+              {
+                "externalId": "sf-host-10",
+                "id": "sf-endpoint-10",
+                "name": "linux-node-00"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-host-10\",\"id\":\"sf-endpoint-10\",\"name\":\"linux-node-00\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": {},
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "2"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "aaf2e8a6-341e-49ce-9ab8-8a6404ebaa9a"
+              ],
+              "x-ca-sign": [
+                "efffe84479186007e0050d4df5bf0c55724705bd19f378e4328ac64b11524001"
+              ],
+              "x-ca-timestamp": [
+                "1791467374"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v1/device/queryAll",
+            "query": {}
+          }
+        ]
+      },
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "data": [
+              {
+                "externalId": "sf-host-10",
+                "id": "sf-endpoint-10",
+                "name": "linux-node-00"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-host-10\",\"id\":\"sf-endpoint-10\",\"name\":\"linux-node-00\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": {
+              "pageIndex": 1,
+              "pageSize": 100
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "30"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "d7beae85-ce1c-4d99-996b-4679f084504e"
+              ],
+              "x-ca-sign": [
+                "f44104b3c2c80ebc65d260e80f1c9ba2f50e64f1ee0881c148602d5b818dd3d0"
+              ],
+              "x-ca-timestamp": [
+                "1791467374"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v1/device/queryAll",
+            "query": {}
+          }
+        ]
+      },
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#ListDevices",
+      "status": "different"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-org-10\",\"fullPath\":\"/operations\",\"id\":\"sf-group-10\",\"name\":\"operations\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-org-10\",\"fullPath\":\"/operations\",\"id\":\"sf-group-10\",\"name\":\"operations\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageIndex",
+          "reference": null,
+          "sfp": 1
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageSize",
+          "reference": null,
+          "sfp": 100
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/content-length/0",
+          "reference": "15",
+          "sfp": "44"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "f8d6a42a-a567-4022-8a85-0d9c91c6799a",
+          "sfp": "7bd951fc-8b22-4a32-9aa6-717ed9906363"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "bd84485413dd0c7b39a30f1e40f7138c7b39879a1ab27c015bf5d7965d8dc0c3",
+          "sfp": "068db06af33fc8a284e9047dc6851a437465551479343da620ce9f57df163770"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageIndex",
+          "reference": null,
+          "sfp": 1
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageSize",
+          "reference": null,
+          "sfp": 100
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "bd84485413dd0c7b39a30f1e40f7138c7b39879a1ab27c015bf5d7965d8dc0c3",
+          "sfp": "068db06af33fc8a284e9047dc6851a437465551479343da620ce9f57df163770"
+        }
+      ],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Fresh UUID nonce differs across invocations; independently authored mock verifies nonce participates in the HMAC-SHA256 key."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Separate runtimes sign their current second; signature verification is covered by package/mock integration."
+        }
+      ],
+      "name": "groups",
+      "note": "Inventory fields and body/query pagination derive from the fixed reference. Signed headers use independent runtime nonce and timestamp; signatures are verified in mock integration tests.",
+      "operation": "group.list",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "data": [
+              {
+                "externalId": "sf-org-10",
+                "fullPath": "/operations",
+                "id": "sf-group-10",
+                "name": "operations"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-org-10\",\"fullPath\":\"/operations\",\"id\":\"sf-group-10\",\"name\":\"operations\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": {
+              "recursive": 0
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "15"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "f8d6a42a-a567-4022-8a85-0d9c91c6799a"
+              ],
+              "x-ca-sign": [
+                "bd84485413dd0c7b39a30f1e40f7138c7b39879a1ab27c015bf5d7965d8dc0c3"
+              ],
+              "x-ca-timestamp": [
+                "1791467375"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/group/queryAll",
+            "query": {
+              "lang": [
+                "zh-CN"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "data": [
+              {
+                "externalId": "sf-org-10",
+                "fullPath": "/operations",
+                "id": "sf-group-10",
+                "name": "operations"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-org-10\",\"fullPath\":\"/operations\",\"id\":\"sf-group-10\",\"name\":\"operations\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": {
+              "pageIndex": 1,
+              "pageSize": 100,
+              "recursive": 0
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "44"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "7bd951fc-8b22-4a32-9aa6-717ed9906363"
+              ],
+              "x-ca-sign": [
+                "068db06af33fc8a284e9047dc6851a437465551479343da620ce9f57df163770"
+              ],
+              "x-ca-timestamp": [
+                "1791467375"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/group/queryAll",
+            "query": {
+              "lang": [
+                "zh-CN"
+              ]
+            }
+          }
+        ]
+      },
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#ListGroups",
+      "status": "different"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "id": "r12c-signature-bytes",
+          "operations": [
+            "session.kickout",
+            "user.get",
+            "group.get",
+            "role.get",
+            "resource.get",
+            "user_directory.get",
+            "endpoint.get",
+            "online_user.list",
+            "resource_group.list",
+            "resource.list",
+            "user_directory.list"
+          ],
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"count\":1,\"data\":[{\"directoryDomain\":\"local\",\"externalId\":\"sf-account-10\",\"id\":\"sf-user-10\",\"name\":\"ops\"}],\"pageIndex\":1},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"count\":1,\"data\":[{\"directoryDomain\":\"local\",\"externalId\":\"sf-account-10\",\"id\":\"sf-user-10\",\"name\":\"ops\"}],\"pageIndex\":1},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "773b941f-34ee-4e08-a10d-62b243385a54",
+          "sfp": "9aa0c3ff-6b43-46c5-a07a-c34dd431acbb"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "db4b3f433632b55d26967fee14f7be35767640a037b56e939eb4aaeb2635a3bc",
+          "sfp": "2f96a1bb90c1671387d817c43d2aee1ac17a5fb67472ba164e2a0d588e48ea36"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageIndex",
+          "reference": null,
+          "sfp": [
+            "1"
+          ]
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageSize",
+          "reference": null,
+          "sfp": [
+            "100"
+          ]
+        }
+      ],
+      "byteEqual": false,
+      "differences": [
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageIndex",
+          "reference": null,
+          "sfp": [
+            "1"
+          ]
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageSize",
+          "reference": null,
+          "sfp": [
+            "100"
+          ]
+        }
+      ],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Fresh UUID nonce differs across invocations; independently authored mock verifies nonce participates in the HMAC-SHA256 key."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Separate runtimes sign their current second; signature verification is covered by package/mock integration."
+        }
+      ],
+      "name": "online-users",
+      "note": "Inventory fields and body/query pagination derive from the fixed reference. Signed headers use independent runtime nonce and timestamp; signatures are verified in mock integration tests.",
+      "operation": "online_user.list",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "count": 1,
+            "data": [
+              {
+                "directoryDomain": "local",
+                "externalId": "sf-account-10",
+                "id": "sf-user-10",
+                "name": "ops"
+              }
+            ],
+            "pageIndex": 1
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"count\":1,\"data\":[{\"directoryDomain\":\"local\",\"externalId\":\"sf-account-10\",\"id\":\"sf-user-10\",\"name\":\"ops\"}],\"pageIndex\":1},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "773b941f-34ee-4e08-a10d-62b243385a54"
+              ],
+              "x-ca-sign": [
+                "db4b3f433632b55d26967fee14f7be35767640a037b56e939eb4aaeb2635a3bc"
+              ],
+              "x-ca-timestamp": [
+                "1791467378"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v1/monitor/getUserStatus",
+            "query": {}
+          }
+        ]
+      },
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "count": 1,
+            "data": [
+              {
+                "directoryDomain": "local",
+                "externalId": "sf-account-10",
+                "id": "sf-user-10",
+                "name": "ops"
+              }
+            ],
+            "pageIndex": 1
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"count\":1,\"data\":[{\"directoryDomain\":\"local\",\"externalId\":\"sf-account-10\",\"id\":\"sf-user-10\",\"name\":\"ops\"}],\"pageIndex\":1},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "9aa0c3ff-6b43-46c5-a07a-c34dd431acbb"
+              ],
+              "x-ca-sign": [
+                "2f96a1bb90c1671387d817c43d2aee1ac17a5fb67472ba164e2a0d588e48ea36"
+              ],
+              "x-ca-timestamp": [
+                "1791467378"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v1/monitor/getUserStatus",
+            "query": {
+              "pageIndex": [
+                "1"
+              ],
+              "pageSize": [
+                "100"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "referenceBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#ListOnlineUsers",
+      "status": "different"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "id": "r12c-signature-bytes",
+          "operations": [
+            "session.kickout",
+            "user.get",
+            "group.get",
+            "role.get",
+            "resource.get",
+            "user_directory.get",
+            "endpoint.get",
+            "online_user.list",
+            "resource_group.list",
+            "resource.list",
+            "user_directory.list"
+          ],
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "bb671e63-736a-485f-876b-9d94c2c2759d",
+          "sfp": "f2008509-2ae4-4756-8de9-cb68d3513b79"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "b9d02fc9d4d3619efb9d92cdab9320a780411d9886191264121910aad1dc9c1e",
+          "sfp": "808ad390fdcd5b405f3ccdf4d45e577f822b456cd9ef093c01463a05dda0953e"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-reference.device.details",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "endpoint.get",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "bb671e63-736a-485f-876b-9d94c2c2759d"
+              ],
+              "x-ca-sign": [
+                "b9d02fc9d4d3619efb9d92cdab9320a780411d9886191264121910aad1dc9c1e"
+              ],
+              "x-ca-timestamp": [
+                "1791467380"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v1/device/query",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "f2008509-2ae4-4756-8de9-cb68d3513b79"
+              ],
+              "x-ca-sign": [
+                "808ad390fdcd5b405f3ccdf4d45e577f822b456cd9ef093c01463a05dda0953e"
+              ],
+              "x-ca-timestamp": [
+                "1791467380"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v1/device/query",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "referenceBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#QueryDevice",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "id": "r12c-signature-bytes",
+          "operations": [
+            "session.kickout",
+            "user.get",
+            "group.get",
+            "role.get",
+            "resource.get",
+            "user_directory.get",
+            "endpoint.get",
+            "online_user.list",
+            "resource_group.list",
+            "resource.list",
+            "user_directory.list"
+          ],
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "8281fdbd-c0d8-4e48-8148-0a05bf5623bc",
+          "sfp": "8ec0ff0d-8aa9-41df-bb41-e50805852970"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "d098f062e4090bc99c6856c731dee029cf3e97ab8687f496210c140f80b4a167",
+          "sfp": "dcf873bdcfa01292883fe5bc4ca9c43411a7335d40a466626c36bac1256a5aa0"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-reference.directory.details",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "user_directory.get",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "8281fdbd-c0d8-4e48-8148-0a05bf5623bc"
+              ],
+              "x-ca-sign": [
+                "d098f062e4090bc99c6856c731dee029cf3e97ab8687f496210c140f80b4a167"
+              ],
+              "x-ca-timestamp": [
+                "1791467382"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v1/userDirectory/query",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "8ec0ff0d-8aa9-41df-bb41-e50805852970"
+              ],
+              "x-ca-sign": [
+                "dcf873bdcfa01292883fe5bc4ca9c43411a7335d40a466626c36bac1256a5aa0"
+              ],
+              "x-ca-timestamp": [
+                "1791467382"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v1/userDirectory/query",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "referenceBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#QueryUserDirectory",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "id": "r12c-signature-bytes",
+          "operations": [
+            "session.kickout",
+            "user.get",
+            "group.get",
+            "role.get",
+            "resource.get",
+            "user_directory.get",
+            "endpoint.get",
+            "online_user.list",
+            "resource_group.list",
+            "resource.list",
+            "user_directory.list"
+          ],
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "5ced6e0f-9259-4dfe-9156-2bde9548ff79",
+          "sfp": "1ead0c80-5429-4c40-8a8d-705364a09943"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "2696e3ade3fa07f9fc551a102145689fdb89dc788dd5c625c150d3a81c3cc66d",
+          "sfp": "5d4a013ea787301241e52b82bdecee44bb312780d0634d58272269550876e4c7"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-reference.group.details",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "group.get",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "5ced6e0f-9259-4dfe-9156-2bde9548ff79"
+              ],
+              "x-ca-sign": [
+                "2696e3ade3fa07f9fc551a102145689fdb89dc788dd5c625c150d3a81c3cc66d"
+              ],
+              "x-ca-timestamp": [
+                "1791467385"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/group/queryById",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "1ead0c80-5429-4c40-8a8d-705364a09943"
+              ],
+              "x-ca-sign": [
+                "5d4a013ea787301241e52b82bdecee44bb312780d0634d58272269550876e4c7"
+              ],
+              "x-ca-timestamp": [
+                "1791467385"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/group/queryById",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "referenceBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#QueryGroup",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "id": "r12c-signature-bytes",
+          "operations": [
+            "session.kickout",
+            "user.get",
+            "group.get",
+            "role.get",
+            "resource.get",
+            "user_directory.get",
+            "endpoint.get",
+            "online_user.list",
+            "resource_group.list",
+            "resource.list",
+            "user_directory.list"
+          ],
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "05650806-df4e-40a8-ac57-04a6ce1cb571",
+          "sfp": "1a65b88d-edf9-42fb-8d09-9a2a0768137e"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "890c4a287c531e5d800bc47b55da3955d960594669bded45ea1d503ef0cf9c7b",
+          "sfp": "3bfef6011a77a2c8a276b8fdfaf49834f67665ec95939b96419b5efaabefd920"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-reference.resource.details",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "resource.get",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "05650806-df4e-40a8-ac57-04a6ce1cb571"
+              ],
+              "x-ca-sign": [
+                "890c4a287c531e5d800bc47b55da3955d960594669bded45ea1d503ef0cf9c7b"
+              ],
+              "x-ca-timestamp": [
+                "1791467387"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/resource/queryById",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "1a65b88d-edf9-42fb-8d09-9a2a0768137e"
+              ],
+              "x-ca-sign": [
+                "3bfef6011a77a2c8a276b8fdfaf49834f67665ec95939b96419b5efaabefd920"
+              ],
+              "x-ca-timestamp": [
+                "1791467387"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/resource/queryById",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "referenceBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#QueryResource",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "id": "r12c-signature-bytes",
+          "operations": [
+            "session.kickout",
+            "user.get",
+            "group.get",
+            "role.get",
+            "resource.get",
+            "user_directory.get",
+            "endpoint.get",
+            "online_user.list",
+            "resource_group.list",
+            "resource.list",
+            "user_directory.list"
+          ],
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "e430ba09-08fc-45a9-b872-715586bf7f2b",
+          "sfp": "fb0c4f48-90fc-4426-bd64-865be93d3c66"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "f5987f1c6cfb02aba09afbd7e0b3114c7c355d66869b679ce28043720cdb2d0c",
+          "sfp": "ac6dd53e082c350ab4577b80ff020172cb709bc99ef94043a5c07706d233ee1c"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-reference.role.details",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "role.get",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "e430ba09-08fc-45a9-b872-715586bf7f2b"
+              ],
+              "x-ca-sign": [
+                "f5987f1c6cfb02aba09afbd7e0b3114c7c355d66869b679ce28043720cdb2d0c"
+              ],
+              "x-ca-timestamp": [
+                "1791467389"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/role/queryById",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "fb0c4f48-90fc-4426-bd64-865be93d3c66"
+              ],
+              "x-ca-sign": [
+                "ac6dd53e082c350ab4577b80ff020172cb709bc99ef94043a5c07706d233ee1c"
+              ],
+              "x-ca-timestamp": [
+                "1791467389"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/role/queryById",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "referenceBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#QueryRole",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "id": "r12c-signature-bytes",
+          "operations": [
+            "session.kickout",
+            "user.get",
+            "group.get",
+            "role.get",
+            "resource.get",
+            "user_directory.get",
+            "endpoint.get",
+            "online_user.list",
+            "resource_group.list",
+            "resource.list",
+            "user_directory.list"
+          ],
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "ff126f1a-75aa-4e41-bd69-30518b4ac749",
+          "sfp": "aa10a46b-7314-4fa6-8cb7-5213fbdd6d1d"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "e864d5321536ce86a015ebaa02cdd99c178b7d52b7c19595baf7184290a893cc",
+          "sfp": "ef4e5bb251ab15e5448410678d70135e011f18e05b1d8951702bd24597ef3136"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-reference.user.details",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "user.get",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "ff126f1a-75aa-4e41-bd69-30518b4ac749"
+              ],
+              "x-ca-sign": [
+                "e864d5321536ce86a015ebaa02cdd99c178b7d52b7c19595baf7184290a893cc"
+              ],
+              "x-ca-timestamp": [
+                "1791467392"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/user/queryById",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "id": "fake-object"
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"id\":\"fake-object\"},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "aa10a46b-7314-4fa6-8cb7-5213fbdd6d1d"
+              ],
+              "x-ca-sign": [
+                "ef4e5bb251ab15e5448410678d70135e011f18e05b1d8951702bd24597ef3136"
+              ],
+              "x-ca-timestamp": [
+                "1791467392"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/user/queryById",
+            "query": {
+              "id": [
+                "fake-object"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "referenceBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#QueryUser",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "id": "r12c-signature-bytes",
+          "operations": [
+            "session.kickout",
+            "user.get",
+            "group.get",
+            "role.get",
+            "resource.get",
+            "user_directory.get",
+            "endpoint.get",
+            "online_user.list",
+            "resource_group.list",
+            "resource.list",
+            "user_directory.list"
+          ],
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "8b97f9c7-ae39-4f60-83d8-a38c791aadc4",
+          "sfp": "a7695747-25a0-4f31-8b38-5e5ba0e35894"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "c7178fad57e635bad2911658c1a0bfaa307634fd9703d1f28456dc6e710960af",
+          "sfp": "e5956d477bb026672f76b51941a513a76d07627e4ad80b812c7b33c24a324533"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Per-request signing freshness field; signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-session.kickout",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "session.kickout",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {},
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}\n",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": {
+              "idList": [
+                "fake-account"
+              ]
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "27"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "8b97f9c7-ae39-4f60-83d8-a38c791aadc4"
+              ],
+              "x-ca-sign": [
+                "c7178fad57e635bad2911658c1a0bfaa307634fd9703d1f28456dc6e710960af"
+              ],
+              "x-ca-timestamp": [
+                "1791467395"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v1/monitor/kickoutUsers",
+            "query": {}
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {},
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{},\"msg\":\"ok\",\"traceId\":\"fake-trace\"}",
+          "traceId": "fake-trace"
+        },
+        "requests": [
+          {
+            "body": {
+              "idList": [
+                "fake-account"
+              ]
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "27"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "a7695747-25a0-4f31-8b38-5e5ba0e35894"
+              ],
+              "x-ca-sign": [
+                "e5956d477bb026672f76b51941a513a76d07627e4ad80b812c7b33c24a324533"
+              ],
+              "x-ca-timestamp": [
+                "1791467395"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v1/monitor/kickoutUsers",
+            "query": {}
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "referenceBodySHA256": "0fb034f2c40692de1f12b6715306f0fb5707d39b50c03549f6af1ff98920fde4",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "0fb034f2c40692de1f12b6715306f0fb5707d39b50c03549f6af1ff98920fde4",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#KickoutUsers",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "id": "r12c-signature-bytes",
+          "operations": [
+            "session.kickout",
+            "user.get",
+            "group.get",
+            "role.get",
+            "resource.get",
+            "user_directory.get",
+            "endpoint.get",
+            "online_user.list",
+            "resource_group.list",
+            "resource.list",
+            "user_directory.list"
+          ],
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"resourceGroup\":[{\"id\":\"sf-app-group-10\",\"name\":\"internal\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"resourceGroup\":[{\"id\":\"sf-app-group-10\",\"name\":\"internal\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "83738ec3-e674-4af0-94c5-bc4893757a70",
+          "sfp": "0b4d04f7-13be-4734-87a0-82f81683d5eb"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "64cf38c82c1430ca79512fdaab4027bb1533a79ef3d16ed74804173dfceb77cc",
+          "sfp": "c65c9dfcd768c4aca386192cefd367bbc9f59c5952e354b435b1e1c56e4e4c46"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageIndex",
+          "reference": null,
+          "sfp": [
+            "1"
+          ]
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageSize",
+          "reference": null,
+          "sfp": [
+            "100"
+          ]
+        }
+      ],
+      "byteEqual": false,
+      "differences": [
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageIndex",
+          "reference": null,
+          "sfp": [
+            "1"
+          ]
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageSize",
+          "reference": null,
+          "sfp": [
+            "100"
+          ]
+        }
+      ],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Fresh UUID nonce differs across invocations; independently authored mock verifies nonce participates in the HMAC-SHA256 key."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Separate runtimes sign their current second; signature verification is covered by package/mock integration."
+        }
+      ],
+      "name": "resource-groups",
+      "note": "Inventory fields and body/query pagination derive from the fixed reference. Signed headers use independent runtime nonce and timestamp; signatures are verified in mock integration tests.",
+      "operation": "resource_group.list",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "resourceGroup": [
+              {
+                "id": "sf-app-group-10",
+                "name": "internal"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"resourceGroup\":[{\"id\":\"sf-app-group-10\",\"name\":\"internal\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "83738ec3-e674-4af0-94c5-bc4893757a70"
+              ],
+              "x-ca-sign": [
+                "64cf38c82c1430ca79512fdaab4027bb1533a79ef3d16ed74804173dfceb77cc"
+              ],
+              "x-ca-timestamp": [
+                "1791467397"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/resourceGroup/queryAll",
+            "query": {}
+          }
+        ]
+      },
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "resourceGroup": [
+              {
+                "id": "sf-app-group-10",
+                "name": "internal"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"resourceGroup\":[{\"id\":\"sf-app-group-10\",\"name\":\"internal\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "0b4d04f7-13be-4734-87a0-82f81683d5eb"
+              ],
+              "x-ca-sign": [
+                "c65c9dfcd768c4aca386192cefd367bbc9f59c5952e354b435b1e1c56e4e4c46"
+              ],
+              "x-ca-timestamp": [
+                "1791467397"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/resourceGroup/queryAll",
+            "query": {
+              "pageIndex": [
+                "1"
+              ],
+              "pageSize": [
+                "100"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "referenceBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#ListResourceGroups",
+      "status": "different"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "id": "r12c-signature-bytes",
+          "operations": [
+            "session.kickout",
+            "user.get",
+            "group.get",
+            "role.get",
+            "resource.get",
+            "user_directory.get",
+            "endpoint.get",
+            "online_user.list",
+            "resource_group.list",
+            "resource.list",
+            "user_directory.list"
+          ],
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"data\":[{\"groupName\":\"internal\",\"id\":\"sf-app-10\",\"name\":\"ops-portal\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"data\":[{\"groupName\":\"internal\",\"id\":\"sf-app-10\",\"name\":\"ops-portal\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "9fb07b9a-b0b1-467f-a4ea-4e8896aa7f68",
+          "sfp": "8a282eb6-5938-4732-9dc8-2b82269035fc"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "7b454f3c571080f58d3cc60559f4e9fd403f131d57d53a56bfc31dfcdc05a344",
+          "sfp": "cac117ef9d70aa3ba2669328367d79a1b3d8b63bec6dffe96b0dfe572d18876a"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageIndex",
+          "reference": null,
+          "sfp": [
+            "1"
+          ]
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageSize",
+          "reference": null,
+          "sfp": [
+            "100"
+          ]
+        }
+      ],
+      "byteEqual": false,
+      "differences": [
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageIndex",
+          "reference": null,
+          "sfp": [
+            "1"
+          ]
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageSize",
+          "reference": null,
+          "sfp": [
+            "100"
+          ]
+        }
+      ],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Fresh UUID nonce differs across invocations; independently authored mock verifies nonce participates in the HMAC-SHA256 key."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Separate runtimes sign their current second; signature verification is covered by package/mock integration."
+        }
+      ],
+      "name": "resources",
+      "note": "Inventory fields and body/query pagination derive from the fixed reference. Signed headers use independent runtime nonce and timestamp; signatures are verified in mock integration tests.",
+      "operation": "resource.list",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "data": [
+              {
+                "groupName": "internal",
+                "id": "sf-app-10",
+                "name": "ops-portal"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"data\":[{\"groupName\":\"internal\",\"id\":\"sf-app-10\",\"name\":\"ops-portal\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "9fb07b9a-b0b1-467f-a4ea-4e8896aa7f68"
+              ],
+              "x-ca-sign": [
+                "7b454f3c571080f58d3cc60559f4e9fd403f131d57d53a56bfc31dfcdc05a344"
+              ],
+              "x-ca-timestamp": [
+                "1791467400"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/resource/queryAll",
+            "query": {}
+          }
+        ]
+      },
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "data": [
+              {
+                "groupName": "internal",
+                "id": "sf-app-10",
+                "name": "ops-portal"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"data\":[{\"groupName\":\"internal\",\"id\":\"sf-app-10\",\"name\":\"ops-portal\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "8a282eb6-5938-4732-9dc8-2b82269035fc"
+              ],
+              "x-ca-sign": [
+                "cac117ef9d70aa3ba2669328367d79a1b3d8b63bec6dffe96b0dfe572d18876a"
+              ],
+              "x-ca-timestamp": [
+                "1791467400"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/resource/queryAll",
+            "query": {
+              "pageIndex": [
+                "1"
+              ],
+              "pageSize": [
+                "100"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "referenceBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#ListResources",
+      "status": "different"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-role-external-10\",\"id\":\"sf-role-10\",\"name\":\"reader\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-role-external-10\",\"id\":\"sf-role-10\",\"name\":\"reader\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageIndex",
+          "reference": null,
+          "sfp": 1
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageSize",
+          "reference": null,
+          "sfp": 100
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/content-length/0",
+          "reference": "15",
+          "sfp": "44"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "27e57348-1b36-46f6-942c-32c05e93e7f0",
+          "sfp": "a8cef8f4-86b8-4676-b474-b1618a540943"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "ffd68bcfbe292b0de89ca0144095173c029ba14d281c4c03a56c426dadbc7bd4",
+          "sfp": "61d414ba59911c370df950bb0174f4d8c80eea3a1528bb39a698e94f987941f0"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageIndex",
+          "reference": null,
+          "sfp": 1
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageSize",
+          "reference": null,
+          "sfp": 100
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "ffd68bcfbe292b0de89ca0144095173c029ba14d281c4c03a56c426dadbc7bd4",
+          "sfp": "61d414ba59911c370df950bb0174f4d8c80eea3a1528bb39a698e94f987941f0"
+        }
+      ],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Fresh UUID nonce differs across invocations; independently authored mock verifies nonce participates in the HMAC-SHA256 key."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Separate runtimes sign their current second; signature verification is covered by package/mock integration."
+        }
+      ],
+      "name": "roles",
+      "note": "Inventory fields and body/query pagination derive from the fixed reference. Signed headers use independent runtime nonce and timestamp; signatures are verified in mock integration tests.",
+      "operation": "role.list",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "data": [
+              {
+                "externalId": "sf-role-external-10",
+                "id": "sf-role-10",
+                "name": "reader"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-role-external-10\",\"id\":\"sf-role-10\",\"name\":\"reader\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": {
+              "recursive": 0
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "15"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "27e57348-1b36-46f6-942c-32c05e93e7f0"
+              ],
+              "x-ca-sign": [
+                "ffd68bcfbe292b0de89ca0144095173c029ba14d281c4c03a56c426dadbc7bd4"
+              ],
+              "x-ca-timestamp": [
+                "1791467402"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/role/queryAll",
+            "query": {
+              "lang": [
+                "zh-CN"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "data": [
+              {
+                "externalId": "sf-role-external-10",
+                "id": "sf-role-10",
+                "name": "reader"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"data\":[{\"externalId\":\"sf-role-external-10\",\"id\":\"sf-role-10\",\"name\":\"reader\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": {
+              "pageIndex": 1,
+              "pageSize": 100,
+              "recursive": 0
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "44"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "a8cef8f4-86b8-4676-b474-b1618a540943"
+              ],
+              "x-ca-sign": [
+                "61d414ba59911c370df950bb0174f4d8c80eea3a1528bb39a698e94f987941f0"
+              ],
+              "x-ca-timestamp": [
+                "1791467402"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/role/queryAll",
+            "query": {
+              "lang": [
+                "zh-CN"
+              ]
+            }
+          }
+        ]
+      },
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#ListRoles",
+      "status": "different"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "id": "r12c-signature-bytes",
+          "operations": [
+            "session.kickout",
+            "user.get",
+            "group.get",
+            "role.get",
+            "resource.get",
+            "user_directory.get",
+            "endpoint.get",
+            "online_user.list",
+            "resource_group.list",
+            "resource.list",
+            "user_directory.list"
+          ],
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":[{\"id\":\"sf-directory-10\",\"name\":\"local\",\"type\":\"local\"}],\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":[{\"id\":\"sf-directory-10\",\"name\":\"local\",\"type\":\"local\"}],\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "5779b9b2-e6b4-46d9-bfa9-72e053e4cc44",
+          "sfp": "4d22acdb-fd3b-4b20-8461-82f082a7fd73"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "2e12f14254061a77a6afd839233224993d207c186b2b0a5bba0276ebfee01500",
+          "sfp": "5c1434d596e06d4ff33aa0814174d1d25eb5fb81e8903714eaefb369a204a71a"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageIndex",
+          "reference": null,
+          "sfp": [
+            "1"
+          ]
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageSize",
+          "reference": null,
+          "sfp": [
+            "100"
+          ]
+        }
+      ],
+      "byteEqual": false,
+      "differences": [
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageIndex",
+          "reference": null,
+          "sfp": [
+            "1"
+          ]
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/query/pageSize",
+          "reference": null,
+          "sfp": [
+            "100"
+          ]
+        }
+      ],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Fresh UUID nonce differs across invocations; independently authored mock verifies nonce participates in the HMAC-SHA256 key."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Separate runtimes sign their current second; signature verification is covered by package/mock integration."
+        }
+      ],
+      "name": "user-directories",
+      "note": "Inventory fields and body/query pagination derive from the fixed reference. Signed headers use independent runtime nonce and timestamp; signatures are verified in mock integration tests.",
+      "operation": "user_directory.list",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": [
+            {
+              "id": "sf-directory-10",
+              "name": "local",
+              "type": "local"
+            }
+          ],
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":[{\"id\":\"sf-directory-10\",\"name\":\"local\",\"type\":\"local\"}],\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "5779b9b2-e6b4-46d9-bfa9-72e053e4cc44"
+              ],
+              "x-ca-sign": [
+                "2e12f14254061a77a6afd839233224993d207c186b2b0a5bba0276ebfee01500"
+              ],
+              "x-ca-timestamp": [
+                "1791467404"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v1/userDirectory/queryAll",
+            "query": {}
+          }
+        ]
+      },
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": [
+            {
+              "id": "sf-directory-10",
+              "name": "local",
+              "type": "local"
+            }
+          ],
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":[{\"id\":\"sf-directory-10\",\"name\":\"local\",\"type\":\"local\"}],\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "4d22acdb-fd3b-4b20-8461-82f082a7fd73"
+              ],
+              "x-ca-sign": [
+                "5c1434d596e06d4ff33aa0814174d1d25eb5fb81e8903714eaefb369a204a71a"
+              ],
+              "x-ca-timestamp": [
+                "1791467404"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v1/userDirectory/queryAll",
+            "query": {
+              "pageIndex": [
+                "1"
+              ],
+              "pageSize": [
+                "100"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "atrust-hmac-sha256",
+          "referenceBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#ListUserDirectories",
+      "status": "different"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "raw-json-text",
+          "path": "/output/rawJson",
+          "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+          "type": "json-string"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/rawJson",
+          "reference": "{\"code\":0,\"data\":{\"data\":[{\"directoryDomain\":\"local\",\"externalId\":\"sf-account-10\",\"id\":\"sf-user-10\",\"name\":\"ops\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "sfp": "{\"code\":0,\"data\":{\"data\":[{\"directoryDomain\":\"local\",\"externalId\":\"sf-account-10\",\"id\":\"sf-user-10\",\"name\":\"ops\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageIndex",
+          "reference": null,
+          "sfp": 1
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageSize",
+          "reference": null,
+          "sfp": 100
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/content-length/0",
+          "reference": "15",
+          "sfp": "44"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "undici",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-nonce/0",
+          "reference": "d40b783e-4374-4260-9fa9-0e64f70cef8e",
+          "sfp": "9c34d996-10d0-4dbc-870d-649d93e7c3de"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "35e124d9dfda35c34b417c295c3d3b53ac0efbd6442cbbe2b6c7ed77750c99f2",
+          "sfp": "7635d1166925328ceae463dd39f22f9ee08fce5454230072c14810eb203b465e"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageIndex",
+          "reference": null,
+          "sfp": 1
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/body/pageSize",
+          "reference": null,
+          "sfp": 100
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/x-ca-sign/0",
+          "reference": "35e124d9dfda35c34b417c295c3d3b53ac0efbd6442cbbe2b6c7ed77750c99f2",
+          "sfp": "7635d1166925328ceae463dd39f22f9ee08fce5454230072c14810eb203b465e"
+        }
+      ],
+      "masks": [
+        {
+          "path": "/requests/*/headers/x-ca-nonce/0",
+          "reason": "Fresh UUID nonce differs across invocations; independently authored mock verifies nonce participates in the HMAC-SHA256 key."
+        },
+        {
+          "path": "/requests/*/headers/x-ca-timestamp/0",
+          "reason": "Separate runtimes sign their current second; signature verification is covered by package/mock integration."
+        }
+      ],
+      "name": "users",
+      "note": "Inventory fields and body/query pagination derive from the fixed reference. Signed headers use independent runtime nonce and timestamp; signatures are verified in mock integration tests.",
+      "operation": "user.list",
+      "reference": {
+        "output": {
+          "code": "0",
+          "data": {
+            "data": [
+              {
+                "directoryDomain": "local",
+                "externalId": "sf-account-10",
+                "id": "sf-user-10",
+                "name": "ops"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"data\":[{\"directoryDomain\":\"local\",\"externalId\":\"sf-account-10\",\"id\":\"sf-user-10\",\"name\":\"ops\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}\n",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": {
+              "recursive": 0
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "15"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "undici"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "d40b783e-4374-4260-9fa9-0e64f70cef8e"
+              ],
+              "x-ca-sign": [
+                "35e124d9dfda35c34b417c295c3d3b53ac0efbd6442cbbe2b6c7ed77750c99f2"
+              ],
+              "x-ca-timestamp": [
+                "1791467406"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/user/queryAll",
+            "query": {
+              "lang": [
+                "zh-CN"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sfp": {
+        "output": {
+          "code": "0",
+          "data": {
+            "data": [
+              {
+                "directoryDomain": "local",
+                "externalId": "sf-account-10",
+                "id": "sf-user-10",
+                "name": "ops"
+              }
+            ]
+          },
+          "httpStatus": 200,
+          "msg": "ok",
+          "rawJson": "{\"code\":0,\"data\":{\"data\":[{\"directoryDomain\":\"local\",\"externalId\":\"sf-account-10\",\"id\":\"sf-user-10\",\"name\":\"ops\"}]},\"msg\":\"ok\",\"traceId\":\"sf-fixture-trace\"}",
+          "traceId": "sf-fixture-trace"
+        },
+        "requests": [
+          {
+            "body": {
+              "pageIndex": 1,
+              "pageSize": 100,
+              "recursive": 0
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "44"
+              ],
+              "content-type": [
+                "application/json;charset=UTF-8"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ],
+              "x-ca-key": [
+                "***"
+              ],
+              "x-ca-nonce": [
+                "9c34d996-10d0-4dbc-870d-649d93e7c3de"
+              ],
+              "x-ca-sign": [
+                "7635d1166925328ceae463dd39f22f9ee08fce5454230072c14810eb203b465e"
+              ],
+              "x-ca-timestamp": [
+                "1791467406"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/user/queryAll",
+            "query": {
+              "lang": [
+                "zh-CN"
+              ]
+            }
+          }
+        ]
+      },
+      "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#ListUsers",
+      "status": "different"
+    }
+  ],
+  "coverage": [
+    {
+      "cases": 1,
+      "operation": "endpoint.get",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "endpoint.list",
+      "requestEqual": false,
+      "semanticEqual": false
+    },
+    {
+      "cases": 1,
+      "operation": "group.get",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "group.list",
+      "requestEqual": false,
+      "semanticEqual": false
+    },
+    {
+      "cases": 1,
+      "operation": "online_user.list",
+      "requestEqual": false,
+      "semanticEqual": false
+    },
+    {
+      "cases": 1,
+      "operation": "resource.get",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "resource.list",
+      "requestEqual": false,
+      "semanticEqual": false
+    },
+    {
+      "cases": 1,
+      "operation": "resource_group.list",
+      "requestEqual": false,
+      "semanticEqual": false
+    },
+    {
+      "cases": 1,
+      "operation": "role.get",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "role.list",
+      "requestEqual": false,
+      "semanticEqual": false
+    },
+    {
+      "cases": 1,
+      "operation": "session.kickout",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "user.get",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "user.list",
+      "requestEqual": false,
+      "semanticEqual": false
+    },
+    {
+      "cases": 1,
+      "operation": "user_directory.get",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "user_directory.list",
+      "requestEqual": false,
+      "semanticEqual": false
+    }
+  ],
+  "createdAt": "2026-10-08T13:53:43Z",
+  "referenceCommit": "fe5f59bf46f12ee24e945864a37cf91c757b4aa6",
+  "referenceDigestAfter": "9c0f3dac726457cc39a262c8922912ef86df628bbf9c344db97b159306bd619e",
+  "referenceDigestBefore": "9c0f3dac726457cc39a262c8922912ef86df628bbf9c344db97b159306bd619e",
+  "referencePreparation": {
+    "sangfor__af_v8-0-35r1": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "sangfor__atrust-openapi_v3": {
+      "@chaitin-ai/octobus-sdk": "0.6.0",
+      "undici": "7.16.0"
+    },
+    "sangfor__fw_v8-0-45": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "sangfor__fw_v8-0-95": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "sangfor__sip": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "sangfor__xdr": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "sangfor__xdr_v2-0-45": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "referenceToolchain": "go1.26.2",
+  "referenceUnchanged": true,
+  "rules": [
+    {
+      "header": "accept",
+      "id": "global-accept",
+      "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "accept-encoding",
+      "id": "global-accept-encoding",
+      "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "accept-language",
+      "id": "global-accept-language",
+      "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "connection",
+      "id": "global-connection",
+      "reason": "Connection reuse is transport metadata.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "content-length",
+      "id": "global-content-length",
+      "reason": "Body content is compared independently after JSON decoding.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "sec-fetch-mode",
+      "id": "global-sec-fetch-mode",
+      "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "user-agent",
+      "id": "global-user-agent",
+      "reason": "HTTP client identification does not change the modeled device operation.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "x-correlation-id",
+      "id": "global-x-correlation-id",
+      "reason": "Tracing correlation identifier carries no device operation input.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "x-engine-instance",
+      "id": "global-x-engine-instance",
+      "reason": "Reference gateway instance label is request correlation metadata.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "x-request-id",
+      "id": "global-x-request-id",
+      "reason": "Per-invocation tracing identifier carries no device operation input.",
+      "type": "ignore-header"
+    },
+    {
+      "algorithm": "atrust-hmac-sha256",
+      "id": "r12c-signature-bytes",
+      "operations": [
+        "session.kickout",
+        "user.get",
+        "group.get",
+        "role.get",
+        "resource.get",
+        "user_directory.get",
+        "endpoint.get",
+        "online_user.list",
+        "resource_group.list",
+        "resource.list",
+        "user_directory.list"
+      ],
+      "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+      "type": "signature-recompute"
+    },
+    {
+      "id": "raw-json-text",
+      "path": "/output/rawJson",
+      "reason": "Complete JSON response text differs only in whitespace and member ordering; preserve all parsed fields.",
+      "type": "json-string"
+    }
+  ],
+  "status": "failed",
+  "toolchain": "go1.24.4",
+  "verification": "octobus-impl"
+}

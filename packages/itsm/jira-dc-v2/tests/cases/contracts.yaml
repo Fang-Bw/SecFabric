@@ -1,0 +1,2149 @@
+{
+  "cases": [
+    {
+      "name": "server info authenticated",
+      "operation": "system.info",
+      "input": {},
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/serverInfo",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "version": "10.0.0"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.version != ''"
+      }
+    },
+    {
+      "name": "authentication rejection",
+      "operation": "system.info",
+      "input": {},
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/serverInfo"
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "errorMessages": [
+                "Unauthorized"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "native create body",
+      "operation": "issue.create",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "fields": {
+          "project": {
+            "key": "SF"
+          },
+          "summary": "Synthetic issue",
+          "description": "Literal *text*\nsecond line",
+          "issuetype": {
+            "name": "Task"
+          },
+          "priority": {
+            "name": "Medium"
+          }
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/2/issue",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "body": {
+              "id": "1",
+              "key": "SF-1"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "native update fields",
+      "operation": "issue.update",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "ticket_id": "SF-1",
+        "fields": {
+          "priority": {
+            "name": "High"
+          }
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "fields": {
+                "priority": {
+                  "name": "High"
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 204
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "native transition ID",
+      "operation": "transition.apply",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "ticket_id": "SF-1",
+        "transition_id": "923"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "transition": {
+                "id": "923"
+              },
+              "fields": {},
+              "update": {}
+            }
+          },
+          "respond": {
+            "status": 204
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "native comment format",
+      "operation": "comment.add",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "ticket_id": "SF-1",
+        "comment": {
+          "body": "Internal finding",
+          "visibility": {
+            "type": "role",
+            "value": "Administrators"
+          }
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/2/issue/SF-1/comment",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "body": "Internal finding",
+              "visibility": {
+                "type": "role",
+                "value": "Administrators"
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "body": {
+              "id": "77",
+              "body": "Internal finding",
+              "visibility": {
+                "type": "role",
+                "value": "Administrators"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "create verify and cancel",
+      "capability": "ticket.create",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "title": "Synthetic issue",
+        "description": "Literal *text*\nsecond line",
+        "priority": "p3",
+        "type": "task",
+        "reason": "offline create"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/2/issue",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "body": {
+              "id": "1",
+              "key": "SF-1"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Open",
+                  "statusCategory": {
+                    "key": "new"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Open",
+                  "statusCategory": {
+                    "key": "new"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "transitions": [
+                {
+                  "name": "Cancel Issue",
+                  "id": "923",
+                  "to": {
+                    "name": "Canceled"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "transition": {
+                "id": "923"
+              },
+              "fields": {},
+              "update": {}
+            }
+          },
+          "respond": {
+            "status": 204
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "read standard fields",
+      "capability": "ticket.read",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "ticket_id": "SF-1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Open",
+                  "statusCategory": {
+                    "key": "new"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.ticket_id == 'SF-1' && output.priority == 'p3' && output.status == 'new' && output.created_time == '2026-10-01T00:00:00.000+00:00'"
+      }
+    },
+    {
+      "name": "internal comment irreversible",
+      "capability": "ticket.comment",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "ticket_id": "SF-1",
+        "body": "Internal finding",
+        "visibility": "internal",
+        "reason": "offline comment"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/2/issue/SF-1/comment",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "body": "Internal finding",
+              "visibility": {
+                "type": "role",
+                "value": "Administrators"
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "body": {
+              "id": "77",
+              "body": "Internal finding",
+              "visibility": {
+                "type": "role",
+                "value": "Administrators"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1/comment/77",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "77",
+              "body": "Internal finding",
+              "visibility": {
+                "type": "role",
+                "value": "Administrators"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "assert": "output.comment_id == '77'"
+      }
+    },
+    {
+      "name": "update verify and restore snapshot",
+      "capability": "ticket.update",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "ticket_id": "SF-1",
+        "priority": "p1",
+        "assignee": "fake-owner",
+        "assignment_group": "Red team",
+        "reason": "offline update"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Open",
+                  "statusCategory": {
+                    "key": "new"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Open",
+                  "statusCategory": {
+                    "key": "new"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "fields": {
+                "priority": {
+                  "name": "Highest"
+                },
+                "assignee": {
+                  "name": "fake-owner"
+                },
+                "customfield_10001": "Red team"
+              }
+            }
+          },
+          "respond": {
+            "status": 204
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Highest"
+                },
+                "assignee": {
+                  "name": "fake-owner"
+                },
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Red team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Open",
+                  "statusCategory": {
+                    "key": "new"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "fields": {
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "customfield_10001": "Blue team"
+              }
+            }
+          },
+          "respond": {
+            "status": 204
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "resolve close and reopen",
+      "capability": "ticket.close",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "ticket_id": "SF-1",
+        "resolution": "Investigated and fixed",
+        "reason": "offline close"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Open",
+                  "statusCategory": {
+                    "key": "new"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Open",
+                  "statusCategory": {
+                    "key": "new"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "transitions": [
+                {
+                  "name": "Resolve Issue",
+                  "id": "921",
+                  "to": {
+                    "name": "Resolved"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "transition": {
+                "id": "921"
+              },
+              "fields": {
+                "resolution": {
+                  "name": "Done"
+                }
+              },
+              "update": {
+                "comment": [
+                  {
+                    "add": {
+                      "body": "Investigated and fixed"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 204
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "transitions": [
+                {
+                  "name": "Close Issue",
+                  "id": "922",
+                  "to": {
+                    "name": "Closed"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "transition": {
+                "id": "922"
+              },
+              "fields": {},
+              "update": {}
+            }
+          },
+          "respond": {
+            "status": 204
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": "2026-10-01T00:00:00.000+0000",
+                "resolution": {
+                  "name": "Done"
+                },
+                "status": {
+                  "name": "Closed",
+                  "statusCategory": {
+                    "key": "done"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Closed",
+                  "statusCategory": {
+                    "key": "done"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "transitions": [
+                {
+                  "name": "Reopen Issue",
+                  "id": "924",
+                  "to": {
+                    "name": "Open"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "transition": {
+                "id": "924"
+              },
+              "fields": {},
+              "update": {}
+            }
+          },
+          "respond": {
+            "status": 204
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "unknown transition rejected",
+      "operation": "transition.find",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "ticket_id": "SF-1",
+        "name": "Does not exist"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "transitions": [
+                {
+                  "name": "Close Issue",
+                  "id": "922",
+                  "to": {
+                    "name": "Closed"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "duplicate transition rejected",
+      "operation": "transition.find",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "ticket_id": "SF-1",
+        "name": "Close Issue"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "transitions": [
+                {
+                  "name": "Close Issue",
+                  "id": "1",
+                  "to": {
+                    "name": "Closed"
+                  }
+                },
+                {
+                  "name": "Close Issue",
+                  "id": "2",
+                  "to": {
+                    "name": "Closed"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "current task dataset and updated pushdown",
+      "dataset": "incident-task",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/search",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "query": {
+              "jql": "project = SF AND updated >= \"2026-10-01 00:00\" ORDER BY updated ASC, key ASC",
+              "maxResults": "50",
+              "startAt": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "issues": [
+                {
+                  "id": "1",
+                  "key": "SF-1",
+                  "self": "https://jira.example.invalid/rest/api/2/issue/1",
+                  "fields": {
+                    "project": {
+                      "key": "SF"
+                    },
+                    "summary": "Synthetic issue",
+                    "description": "Literal *text*\nsecond line",
+                    "issuetype": {
+                      "name": "Task"
+                    },
+                    "priority": {
+                      "name": "Medium"
+                    },
+                    "assignee": null,
+                    "reporter": {
+                      "name": "fake-requester"
+                    },
+                    "customfield_10001": "Blue team",
+                    "customfield_10002": "Security",
+                    "customfield_10003": "fake-alert",
+                    "created": "2026-10-01T00:00:00.000+0000",
+                    "updated": "2026-10-01T00:00:00.000+0000",
+                    "resolutiondate": null,
+                    "resolution": null,
+                    "status": {
+                      "name": "Open",
+                      "statusCategory": {
+                        "key": "new"
+                      }
+                    }
+                  }
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-19T00:00:00Z",
+            "data_type": "task",
+            "ticket_id": "SF-1",
+            "ticket_number": "SF-1",
+            "title": "Synthetic issue",
+            "status": "new",
+            "status_raw": "Open",
+            "priority": "p3",
+            "priority_raw": "Medium",
+            "assignee": "",
+            "requester": "fake-requester",
+            "assignment_group": "Blue team",
+            "category": "Security",
+            "external_ref": "fake-alert",
+            "created_time": "2026-10-01T00:00:00Z",
+            "updated_time": "2026-10-01T00:00:00Z",
+            "resolved_time": null,
+            "url": "https://jira.example.invalid/browse/SF-1",
+            "raw": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Open",
+                  "statusCategory": {
+                    "key": "new"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "input": {
+          "updated_from": "2026-10-01T00:00:00Z"
+        }
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "filter": {
+        "field": "updated_time",
+        "op": "gte",
+        "value": "2026-10-01T00:00:00Z"
+      }
+    },
+    {
+      "name": "updated upper bound retains seconds within minute",
+      "dataset": "incident-task",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/search",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "query": {
+              "jql": "project = SF AND updated < \"2026-10-01 00:01\" ORDER BY updated ASC, key ASC",
+              "maxResults": "50",
+              "startAt": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "issues": [
+                {
+                  "id": "1",
+                  "key": "SF-1",
+                  "self": "https://jira.example.invalid/rest/api/2/issue/1",
+                  "fields": {
+                    "project": {
+                      "key": "SF"
+                    },
+                    "summary": "Synthetic issue",
+                    "description": "Literal *text*\nsecond line",
+                    "issuetype": {
+                      "name": "Task"
+                    },
+                    "priority": {
+                      "name": "Medium"
+                    },
+                    "assignee": null,
+                    "reporter": {
+                      "name": "fake-requester"
+                    },
+                    "customfield_10001": "Blue team",
+                    "customfield_10002": "Security",
+                    "customfield_10003": "fake-alert",
+                    "created": "2026-10-01T00:00:00.000+0000",
+                    "updated": "2026-10-01T00:00:00.000+0000",
+                    "resolutiondate": null,
+                    "resolution": null,
+                    "status": {
+                      "name": "Open",
+                      "statusCategory": {
+                        "key": "new"
+                      }
+                    }
+                  }
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-19T00:00:00Z",
+            "data_type": "task",
+            "ticket_id": "SF-1",
+            "ticket_number": "SF-1",
+            "title": "Synthetic issue",
+            "status": "new",
+            "status_raw": "Open",
+            "priority": "p3",
+            "priority_raw": "Medium",
+            "assignee": "",
+            "requester": "fake-requester",
+            "assignment_group": "Blue team",
+            "category": "Security",
+            "external_ref": "fake-alert",
+            "created_time": "2026-10-01T00:00:00Z",
+            "updated_time": "2026-10-01T00:00:00Z",
+            "resolved_time": null,
+            "url": "https://jira.example.invalid/browse/SF-1",
+            "raw": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Open",
+                  "statusCategory": {
+                    "key": "new"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "input": {
+          "updated_to": "2026-10-01T00:00:30Z"
+        }
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "filter": {
+        "field": "updated_time",
+        "op": "lte",
+        "value": "2026-10-01T00:00:30Z"
+      }
+    },
+    {
+      "name": "close previously resolved issue and retain explanation",
+      "capability": "ticket.close",
+      "config": {
+        "base_url": "http://mock",
+        "project_key": "SF",
+        "priority_p1": "Highest",
+        "priority_p2": "High",
+        "priority_p3": "Medium",
+        "priority_p4": "Low",
+        "assignment_group_field": "customfield_10001",
+        "category_field": "customfield_10002",
+        "external_ref_field": "customfield_10003",
+        "resolve_transition": "Resolve Issue",
+        "close_transition": "Close Issue",
+        "cancel_transition": "Cancel Issue",
+        "reopen_transition": "Reopen Issue",
+        "resolution_name": "Done",
+        "internal_role": "Administrators",
+        "issue_type_incident": "Task",
+        "issue_type_service_request": "Task",
+        "issue_type_change": "Task",
+        "issue_type_problem": "Task",
+        "issue_type_task": "Task",
+        "canceled_status": "Canceled",
+        "reopened_status": "Open"
+      },
+      "secret": {
+        "api_token": "fake-jira-token"
+      },
+      "input": {
+        "ticket_id": "SF-1",
+        "resolution": "Investigated and fixed",
+        "reason": "offline close"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": {
+                  "name": "Done"
+                },
+                "status": {
+                  "name": "Resolved",
+                  "statusCategory": {
+                    "key": "done"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": {
+                  "name": "Done"
+                },
+                "status": {
+                  "name": "Resolved",
+                  "statusCategory": {
+                    "key": "done"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "transitions": [
+                {
+                  "name": "Close Issue",
+                  "id": "922",
+                  "to": {
+                    "name": "Closed"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "transition": {
+                "id": "922"
+              },
+              "fields": {},
+              "update": {
+                "comment": [
+                  {
+                    "add": {
+                      "body": "Investigated and fixed"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 204
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": "2026-10-01T00:00:00.000+0000",
+                "resolution": {
+                  "name": "Done"
+                },
+                "status": {
+                  "name": "Closed",
+                  "statusCategory": {
+                    "key": "done"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "1",
+              "key": "SF-1",
+              "self": "https://jira.example.invalid/rest/api/2/issue/1",
+              "fields": {
+                "project": {
+                  "key": "SF"
+                },
+                "summary": "Synthetic issue",
+                "description": "Literal *text*\nsecond line",
+                "issuetype": {
+                  "name": "Task"
+                },
+                "priority": {
+                  "name": "Medium"
+                },
+                "assignee": null,
+                "reporter": {
+                  "name": "fake-requester"
+                },
+                "customfield_10001": "Blue team",
+                "customfield_10002": "Security",
+                "customfield_10003": "fake-alert",
+                "created": "2026-10-01T00:00:00.000+0000",
+                "updated": "2026-10-01T00:00:00.000+0000",
+                "resolutiondate": null,
+                "resolution": null,
+                "status": {
+                  "name": "Closed",
+                  "statusCategory": {
+                    "key": "done"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "transitions": [
+                {
+                  "name": "Reopen Issue",
+                  "id": "924",
+                  "to": {
+                    "name": "Open"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/2/issue/SF-1/transitions",
+            "headers": {
+              "Authorization": "Bearer fake-jira-token"
+            },
+            "bodyJSON": {
+              "transition": {
+                "id": "924"
+              },
+              "fields": {},
+              "update": {}
+            }
+          },
+          "respond": {
+            "status": 204
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    }
+  ]
+}

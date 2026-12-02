@@ -1,0 +1,123 @@
+{
+  "definitions": [
+    {
+      "id": "x-alienvault.ip.check",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "zh": "Check ip",
+        "en": "Check ip"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "minLength": 1,
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "general": {},
+          "malware": {}
+        },
+        "required": [
+          "general",
+          "malware"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "x-alienvault.domain.check",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "zh": "Check domain",
+        "en": "Check domain"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "general": {},
+          "malware": {}
+        },
+        "required": [
+          "general",
+          "malware"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-alienvault.ip.check",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "general",
+          "operation": "ip.general",
+          "input": {
+            "ip": "${cap.ip}"
+          }
+        },
+        {
+          "id": "malware",
+          "operation": "ip.malware",
+          "input": {
+            "ip": "${cap.ip}"
+          }
+        }
+      ],
+      "output": {
+        "general": "${steps.general.data}",
+        "malware": "${steps.malware.data}"
+      }
+    },
+    {
+      "capability": "x-alienvault.domain.check",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "general",
+          "operation": "domain.general",
+          "input": {
+            "domain": "${cap.domain}"
+          }
+        },
+        {
+          "id": "malware",
+          "operation": "domain.malware",
+          "input": {
+            "domain": "${cap.domain}"
+          }
+        }
+      ],
+      "output": {
+        "general": "${steps.general.data}",
+        "malware": "${steps.malware.data}"
+      }
+    }
+  ]
+}

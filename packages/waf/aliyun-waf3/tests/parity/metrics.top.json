@@ -1,0 +1,63 @@
+{
+  "name": "metrics.top",
+  "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#DescribeSecurityTopNMetric",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "aliyun__waf3",
+    "method": "Aliyun_Waf3.Waf3/DescribeSecurityTopNMetric",
+    "input": {
+      "startTime": "1700000000",
+      "endTime": "1700003600",
+      "metric": "real_client_ip",
+      "limit": 5
+    },
+    "config": {
+      "endpoint": "$upstream",
+      "regionId": "cn-hangzhou",
+      "instanceId": "fake-b2-instance"
+    },
+    "secret": {
+      "accessKeyId": "fake-b2-access-id",
+      "accessKeySecret": "fake-b2-secret"
+    },
+    "runtimeDependencies": {
+      "@alicloud/pop-core": "1.8.0",
+      "@chaitin-ai/octobus-sdk": "0.6.1"
+    }
+  },
+  "sfp": {
+    "operation": "metrics.top",
+    "input": {
+      "StartTime": 1700000000,
+      "EndTime": 1700003600,
+      "Filter": "{\"DateRange\":{\"StartDate\":1700000000,\"EndDate\":1700003600}}"
+    },
+    "config": {
+      "tls_verify": false,
+      "access_key_id": "fake-b2-access-id",
+      "region_id": "cn-hangzhou",
+      "instance_id": "fake-b2-instance"
+    },
+    "secret": {
+      "access_key_secret": "fake-b2-secret"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "body": {
+        "RequestId": "fake-b2-request",
+        "SecurityEventTopNValues": [
+          {
+            "Name": "192.0.2.41",
+            "Value": 9
+          }
+        ]
+      }
+    }
+  ],
+  "masks": [],
+  "upstreamTLS": true
+}

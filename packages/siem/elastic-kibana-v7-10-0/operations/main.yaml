@@ -1,0 +1,364 @@
+{
+  "operations": [
+    {
+      "id": "status.read",
+      "title": {
+        "en": "GetStatus",
+        "zh": "GetStatus"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-10-0#GetStatus",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/status"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "spaces.list",
+      "title": {
+        "en": "ListSpaces",
+        "zh": "ListSpaces"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-10-0#ListSpaces",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/spaces/space"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    },
+    {
+      "id": "space.get",
+      "title": {
+        "en": "GetSpace",
+        "zh": "GetSpace"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-10-0#GetSpace",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/spaces/space/${input.id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "objects.find",
+      "title": {
+        "en": "FindSavedObjects",
+        "zh": "FindSavedObjects"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-10-0#FindSavedObjects",
+      "input": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[A-Za-z0-9_-]*$",
+            "enum": [
+              "",
+              "default"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "enum": [
+              1
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "per_page": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 1000,
+            "enum": [
+              20
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "search": {
+            "type": "string",
+            "default": ""
+          },
+          "type": {
+            "type": "string",
+            "default": "dashboard"
+          },
+          "search_fields": {
+            "type": "string"
+          },
+          "sort_field": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/saved_objects/_find",
+        "query": {
+          "page": "${input.page}",
+          "per_page": "${input.per_page}",
+          "search": "${input.search == \"\" ? null : input.search}",
+          "type": "${input.type}",
+          "search_fields": "${has(input.search_fields) ? input.search_fields : null}",
+          "sort_field": "${has(input.sort_field) ? input.sort_field : null}",
+          "sort_order": "${has(input.sort_order) ? input.sort_order : null}",
+          "fields": "${has(input.fields) ? input.fields : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.saved_objects",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "per_page",
+        "pageSize": 20,
+        "maxPages": 100,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "object.get",
+      "title": {
+        "en": "GetSavedObject",
+        "zh": "GetSavedObject"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-10-0#GetSavedObject",
+      "input": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[A-Za-z0-9_-]*$",
+            "enum": [
+              "",
+              "default"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/saved_objects/${input.type}/${input.id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "objects.bulk_get",
+      "title": {
+        "en": "BulkGetSavedObjects",
+        "zh": "BulkGetSavedObjects"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-10-0#BulkGetSavedObjects",
+      "input": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[A-Za-z0-9_-]*$",
+            "enum": [
+              "",
+              "default"
+            ]
+          },
+          "objects": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "type",
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "objects"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/saved_objects/_bulk_get",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "${input.objects}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.saved_objects"
+      }
+    },
+    {
+      "id": "objects.export",
+      "title": {
+        "en": "ExportSavedObjects",
+        "zh": "ExportSavedObjects"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-10-0#ExportSavedObjects",
+      "input": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[A-Za-z0-9_-]*$",
+            "enum": [
+              "",
+              "default"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "default": "dashboard"
+          },
+          "include_references_deep": {
+            "type": "boolean",
+            "default": false
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/saved_objects/_export",
+        "headers": {
+          "Content-Type": "application/json",
+          "Accept": "application/ndjson"
+        },
+        "body": "${mergeObjects(has(input.objects) && input.objects.size()>0 ? {\"objects\":input.objects} : {\"type\":input.type},input.include_references_deep ? {\"includeReferencesDeep\":true} : {})}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

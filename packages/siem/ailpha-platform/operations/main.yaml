@@ -1,0 +1,329 @@
+{
+  "operations": [
+    {
+      "id": "alarms.list",
+      "title": {
+        "en": "ListMergeAlarms",
+        "zh": "ListMergeAlarms"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/ailpha__platform#ListMergeAlarms",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "enum": [
+              1
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "enum": [
+              20
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "order_by": {
+            "type": "string"
+          },
+          "cascade_org_id": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "params": {
+            "type": "string"
+          },
+          "connect_type": {
+            "type": "string"
+          },
+          "field_mapping": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/openapi/v2.0/merge-alarms",
+        "query": {
+          "$page": "${has(input.page) ? input.page : null}",
+          "$size": "${has(input.size) ? input.size : null}",
+          "$orderBy": "${has(input.order_by) ? input.order_by : null}",
+          "cascadeOrgId": "${has(input.cascade_org_id) ? input.cascade_org_id : null}",
+          "condition": "${has(input.condition) ? input.condition : null}",
+          "endTime": "${has(input.end_time) ? input.end_time : null}",
+          "startTime": "${has(input.start_time) ? input.start_time : null}",
+          "params": "${has(input.params) ? input.params : null}",
+          "connectType": "${has(input.connect_type) && input.connect_type != \"ALL\" ? input.connect_type : null}",
+          "fieldMapping": "${has(input.field_mapping) ? input.field_mapping : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.data",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "$page",
+        "limitParam": "$size",
+        "pageSize": 20,
+        "maxPages": 100,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "alarm.detail",
+      "title": {
+        "en": "GetMergeAlarmDetail",
+        "zh": "GetMergeAlarmDetail"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/ailpha__platform#GetMergeAlarmDetail",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agg_condition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "window_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "agg_condition",
+          "window_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/openapi/v1.0/merge-alarm/detail",
+        "query": {
+          "aggCondition": "${input.agg_condition}",
+          "windowId": "${input.window_id}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "alarm.status.update",
+      "title": {
+        "en": "UpdateMergeAlarmStatus",
+        "zh": "UpdateMergeAlarmStatus"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ailpha__platform#UpdateMergeAlarmStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "alarm_status": {
+            "type": "string"
+          },
+          "alarm_notes": {
+            "type": "string"
+          },
+          "alarm_source": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alarm_status",
+          "condition"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/openapi/v2.0/merge-alarms/status",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": "${mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects({},{\"alarmStatus\":input.alarm_status,\"condition\":input.condition}),has(input.alarm_notes) ? {\"alarmNotes\":input.alarm_notes} : {}),has(input.alarm_source) ? {\"alarmSource\":input.alarm_source} : {}),has(input.start_time) ? {\"startTime\":input.start_time} : {}),has(input.end_time) ? {\"endTime\":input.end_time} : {}),has(input.url) ? {\"url\":input.url} : {})}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "strategies.list",
+      "title": {
+        "en": "ListLinkageStrategies",
+        "zh": "ListLinkageStrategies"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/ailpha__platform#ListLinkageStrategies",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "enum": [
+              1
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "enum": [
+              20
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "order_by": {
+            "type": "string"
+          },
+          "age": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/openapi/v1.0/linkage-strategies",
+        "query": {
+          "$page": "${has(input.page) ? input.page : null}",
+          "$size": "${has(input.size) ? input.size : null}",
+          "$orderBy": "${has(input.order_by) ? input.order_by : null}",
+          "age": "${has(input.age) ? input.age : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.data",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "$page",
+        "limitParam": "$size",
+        "pageSize": 20,
+        "maxPages": 100,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "ip.block",
+      "title": {
+        "en": "BlockIp",
+        "zh": "BlockIp"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ailpha__platform#BlockIp",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/openapi/v1.0/linkage-strategies/${input.ids[0]}/accessIp"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "ip.unblock",
+      "title": {
+        "en": "UnblockIp",
+        "zh": "UnblockIp"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ailpha__platform#UnblockIp",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/openapi/v1.0/linkage-strategies/${input.ids[0]}/blockIp"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

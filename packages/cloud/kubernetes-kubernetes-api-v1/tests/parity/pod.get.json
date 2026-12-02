@@ -1,0 +1,74 @@
+{
+  "name": "pod.get",
+  "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#GetPod",
+  "note": "Independent synthetic fixture; native output is retained, while the reference projects it through protobuf.",
+  "reference": {
+    "service": "kubernetes__kubernetes_api",
+    "method": "Kubernetes_API.Kubernetes_API/GetPod",
+    "input": {
+      "namespace": "lab",
+      "name": "sample"
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "bearerToken": "fake-observe-token"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "pod.get",
+    "input": {
+      "namespace": "lab",
+      "name": "sample"
+    },
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true
+    },
+    "secret": {
+      "token": "fake-observe-token"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v1/namespaces/lab/pods/sample",
+      "status": 200,
+      "body": {
+        "metadata": {
+          "name": "sample",
+          "namespace": "lab",
+          "uid": "uid-71",
+          "creationTimestamp": "2026-10-07T12:00:00Z",
+          "labels": {
+            "app": "sample"
+          },
+          "resourceVersion": "71"
+        },
+        "spec": {
+          "nodeName": "node-a",
+          "containers": [
+            {
+              "name": "worker",
+              "image": "sample:v1"
+            }
+          ]
+        },
+        "status": {
+          "phase": "Running",
+          "startTime": "2026-10-07T12:00:00Z",
+          "podIP": "192.0.2.71"
+        }
+      }
+    }
+  ],
+  "masks": []
+}

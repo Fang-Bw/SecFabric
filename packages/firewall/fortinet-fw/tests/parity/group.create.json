@@ -1,0 +1,77 @@
+{
+  "name": "group.create",
+  "sourceRef": "octobus@fe5f59b:services/fortinet__fw#CreateAddrGroup",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "fortinet__fw",
+    "method": "Fortinet_FW.Fortinet_FW/CreateAddrGroup",
+    "input": {
+      "group_name": "secfabric-managed",
+      "ips": [
+        "192.0.2.71"
+      ]
+    },
+    "config": {
+      "host": "$upstream"
+    },
+    "secret": {
+      "token": "fake-b2-token"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "group.create",
+    "input": {
+      "group": "secfabric-managed",
+      "members": [
+        {
+          "name": "192.0.2.71"
+        }
+      ]
+    },
+    "config": {
+      "tls_verify": true,
+      "vdom": "",
+      "group_name": "secfabric-managed",
+      "managed_group": false,
+      "interface_verified": false
+    },
+    "secret": {
+      "token": "fake-b2-token"
+    },
+    "setup": [
+      {
+        "operation": "address.create",
+        "input": {
+          "ip": "192.0.2.71"
+        }
+      }
+    ]
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/v2/cmdb/firewall/address",
+      "status": 200,
+      "body": {
+        "status": "success",
+        "http_status": 200,
+        "results": []
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/cmdb/firewall/addrgrp",
+      "status": 200,
+      "body": {
+        "status": "success",
+        "http_status": 200,
+        "results": []
+      }
+    }
+  ],
+  "masks": []
+}

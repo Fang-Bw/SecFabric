@@ -1,0 +1,3318 @@
+{
+  "operations": [
+    {
+      "id": "acl.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "default": 20,
+            "minimum": 1,
+            "type": "integer",
+            "title": "Count parameter",
+            "x-sf-title": {
+              "zh": "参数 count",
+              "en": "Count parameter"
+            }
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "title": "Offset parameter",
+            "x-sf-title": {
+              "zh": "参数 offset",
+              "en": "Offset parameter"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/ACLRuleAPI",
+        "query": {
+          "count": "${input.count}",
+          "offset": "${input.offset}"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "has(resp.body.err) ? string(resp.body.err) : 'DEVICE_ERROR'",
+          "message": "has(resp.body.msg) ? string(resp.body.msg) : 'Device request failed'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "List acl",
+        "zh": "列出：acl"
+      }
+    },
+    {
+      "id": "attack.aggregate",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "default": "src_ip_keyword",
+            "enum": [
+              "src_ip_keyword"
+            ],
+            "type": "string",
+            "title": "Condition parameter",
+            "x-sf-title": {
+              "zh": "参数 condition",
+              "en": "Condition parameter"
+            }
+          },
+          "log_size": {
+            "default": 1000,
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "title": "Log size parameter",
+            "x-sf-title": {
+              "zh": "参数 log_size",
+              "en": "Log size parameter"
+            }
+          },
+          "time_interval": {
+            "default": 86400,
+            "maximum": 86400,
+            "minimum": 1,
+            "type": "integer",
+            "title": "Time interval parameter",
+            "x-sf-title": {
+              "zh": "参数 time_interval",
+              "en": "Time interval parameter"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/DetectLogAggregateView",
+        "query": {
+          "condition": "${input.condition}",
+          "log_size": "${input.log_size}",
+          "time_interval": "${input.time_interval}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "has(resp.body.err) ? string(resp.body.err) : 'DEVICE_ERROR'",
+          "message": "has(resp.body.msg) ? string(resp.body.msg) : 'SafeLine request failed'"
+        },
+        "items": "type(resp.body) == list ? resp.body : (has(resp.body.list) ? resp.body.list : (type(resp.body.data) == list ? resp.body.data : resp.body.data.list))",
+        "success": "resp.status >= 200 && resp.status < 300 && (type(resp.body) == list || !has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/chaitin__safeline-waf#AggregateDetectLogBySrcIP",
+      "title": {
+        "en": "Aggregate attack",
+        "zh": "聚合：攻击"
+      }
+    },
+    {
+      "id": "attack_log.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "default": 20,
+            "minimum": 1,
+            "type": "integer",
+            "title": "Count parameter",
+            "x-sf-title": {
+              "zh": "参数 count",
+              "en": "Count parameter"
+            }
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "title": "Offset parameter",
+            "x-sf-title": {
+              "zh": "参数 offset",
+              "en": "Offset parameter"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/FilterV2API",
+        "query": {
+          "count": "${input.count}",
+          "offset": "${input.offset}"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "has(resp.body.err) ? string(resp.body.err) : 'DEVICE_ERROR'",
+          "message": "has(resp.body.msg) ? string(resp.body.msg) : 'Device request failed'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "List attack log",
+        "zh": "列出：攻击日志"
+      }
+    },
+    {
+      "id": "acl_rule_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/ACLRuleAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete acl rule api",
+        "zh": "删除：acl_rule_api"
+      }
+    },
+    {
+      "id": "acl_rule_execution_log_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/ACLRuleExecutionLogAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete acl rule execution log api",
+        "zh": "删除：acl_rule_execution_log_api"
+      }
+    },
+    {
+      "id": "acl_rule_template_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/ACLRuleTemplateAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete acl rule template api",
+        "zh": "删除：acl_rule_template_api"
+      }
+    },
+    {
+      "id": "acl_white_list_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/ACLWhiteListAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete acl white list api",
+        "zh": "删除：acl_white_list_api"
+      }
+    },
+    {
+      "id": "cert_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/CertAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete cert api",
+        "zh": "删除：cert_api"
+      }
+    },
+    {
+      "id": "clear_acl_rule_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/ClearACLRuleAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete clear acl rule api",
+        "zh": "删除：clear_acl_rule_api"
+      }
+    },
+    {
+      "id": "edit_ip_group_item.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/EditIPGroupItem",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete edit ip group item",
+        "zh": "删除：edit_ip_group_item"
+      }
+    },
+    {
+      "id": "es_indices.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/ESIndices",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete es indices",
+        "zh": "删除：es_indices"
+      }
+    },
+    {
+      "id": "hardware_reverse_proxy_website_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/HardwareReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete hardware reverse proxy website api",
+        "zh": "删除：hardware_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "hardware_traffic_detection_website_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/HardwareTrafficDetectionWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete hardware traffic detection website api",
+        "zh": "删除：hardware_traffic_detection_website_api"
+      }
+    },
+    {
+      "id": "hardware_transparent_bridging_website_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/HardwareTransparentBridgingWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete hardware transparent bridging website api",
+        "zh": "删除：hardware_transparent_bridging_website_api"
+      }
+    },
+    {
+      "id": "hardware_transparent_proxy_website_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/HardwareTransparentProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete hardware transparent proxy website api",
+        "zh": "删除：hardware_transparent_proxy_website_api"
+      }
+    },
+    {
+      "id": "ip_group_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/IPGroupAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete ip group api",
+        "zh": "删除：ip_group_api"
+      }
+    },
+    {
+      "id": "saved_filter.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/SavedFilter",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete saved filter",
+        "zh": "删除：saved_filter"
+      }
+    },
+    {
+      "id": "software_cluster_reverse_proxy_website_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/SoftwareClusterReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete software cluster reverse proxy website api",
+        "zh": "删除：software_cluster_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "software_port_mirroring_website_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/SoftwarePortMirroringWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete software port mirroring website api",
+        "zh": "删除：software_port_mirroring_website_api"
+      }
+    },
+    {
+      "id": "software_reverse_proxy_website_api.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/SoftwareReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete software reverse proxy website api",
+        "zh": "删除：software_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "traffic_learning_v1_intf.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/api/traffic_learning/v1/Intf",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Delete traffic learning v1 intf",
+        "zh": "删除：traffic_learning_v1_intf"
+      }
+    },
+    {
+      "id": "detector.state",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/EnableDisableDetectorAPI",
+        "query": {}
+      },
+      "response": {
+        "data": "mergeObjects({'data': {'isEnabled':resp.body.data.is_enabled,'raw':resp.body.data}}, mergeObjects(has(resp.body.err) && resp.body.err != null ? {'err':resp.body.err} : {}, has(resp.body.msg) && resp.body.msg != null ? {'msg':resp.body.msg} : {}))",
+        "error": {
+          "code": "has(resp.body.err) ? string(resp.body.err) : 'DEVICE_ERROR'",
+          "message": "has(resp.body.msg) ? string(resp.body.msg) : 'SafeLine request failed'"
+        },
+        "items": "[resp.body.data]",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/chaitin__safeline-waf#GetDetectorState",
+      "title": {
+        "en": "State detector",
+        "zh": "读取状态：检测模块"
+      }
+    },
+    {
+      "id": "acl_rule_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/ACLRuleAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "tags": [
+        "source-action:acl_rules"
+      ],
+      "title": {
+        "en": "Get acl rule api",
+        "zh": "获取：acl_rule_api"
+      }
+    },
+    {
+      "id": "acl_rule_execution_log_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/ACLRuleExecutionLogAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get acl rule execution log api",
+        "zh": "获取：acl_rule_execution_log_api"
+      }
+    },
+    {
+      "id": "acl_rule_template_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/ACLRuleTemplateAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "tags": [
+        "source-action:acl_templates"
+      ],
+      "title": {
+        "en": "Get acl rule template api",
+        "zh": "获取：acl_rule_template_api"
+      }
+    },
+    {
+      "id": "acl_white_list_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/ACLWhiteListAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get acl white list api",
+        "zh": "获取：acl_white_list_api"
+      }
+    },
+    {
+      "id": "cert_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/CertAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "tags": [
+        "source-action:certificates"
+      ],
+      "title": {
+        "en": "Get cert api",
+        "zh": "获取：cert_api"
+      }
+    },
+    {
+      "id": "api_dashboard_config_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/_api/DashboardConfigAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get api dashboard config api",
+        "zh": "获取：api_dashboard_config_api"
+      }
+    },
+    {
+      "id": "es_indices.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/ESIndices",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get es indices",
+        "zh": "获取：es_indices"
+      }
+    },
+    {
+      "id": "filter_history.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/FilterHistory",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get filter history",
+        "zh": "获取：filter_history"
+      }
+    },
+    {
+      "id": "filter_v2_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/FilterV2API",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "tags": [
+        "source-action:attack_logs"
+      ],
+      "title": {
+        "en": "Get filter v2 api",
+        "zh": "获取：filter_v2_api"
+      }
+    },
+    {
+      "id": "hardware_reverse_proxy_website_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/HardwareReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "tags": [
+        "source-action:reverse_proxy_sites"
+      ],
+      "title": {
+        "en": "Get hardware reverse proxy website api",
+        "zh": "获取：hardware_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "hardware_traffic_detection_website_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/HardwareTrafficDetectionWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "tags": [
+        "source-action:traffic_detection_sites"
+      ],
+      "title": {
+        "en": "Get hardware traffic detection website api",
+        "zh": "获取：hardware_traffic_detection_website_api"
+      }
+    },
+    {
+      "id": "hardware_transparent_bridging_website_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/HardwareTransparentBridgingWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get hardware transparent bridging website api",
+        "zh": "获取：hardware_transparent_bridging_website_api"
+      }
+    },
+    {
+      "id": "hardware_transparent_proxy_website_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/HardwareTransparentProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get hardware transparent proxy website api",
+        "zh": "获取：hardware_transparent_proxy_website_api"
+      }
+    },
+    {
+      "id": "ip_group_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/IPGroupAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "tags": [
+        "source-action:ip_groups"
+      ],
+      "title": {
+        "en": "Get ip group api",
+        "zh": "获取：ip_group_api"
+      }
+    },
+    {
+      "id": "log_aggregation_config_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/LogAggregationConfigAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get log aggregation config api",
+        "zh": "获取：log_aggregation_config_api"
+      }
+    },
+    {
+      "id": "log_flag_config.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/LogFlagConfig",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get log flag config",
+        "zh": "获取：log_flag_config"
+      }
+    },
+    {
+      "id": "overview_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/OverviewAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "tags": [
+        "source-action:overview"
+      ],
+      "title": {
+        "en": "Get overview api",
+        "zh": "获取：overview_api"
+      }
+    },
+    {
+      "id": "saved_filter.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/SavedFilter",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get saved filter",
+        "zh": "获取：saved_filter"
+      }
+    },
+    {
+      "id": "software_cluster_reverse_proxy_website_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/SoftwareClusterReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get software cluster reverse proxy website api",
+        "zh": "获取：software_cluster_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "software_port_mirroring_website_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/SoftwarePortMirroringWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get software port mirroring website api",
+        "zh": "获取：software_port_mirroring_website_api"
+      }
+    },
+    {
+      "id": "software_reverse_proxy_website_api.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/SoftwareReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get software reverse proxy website api",
+        "zh": "获取：software_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "traffic_learning_v1_auto_intf.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/traffic_learning/v1/AutoIntf",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get traffic learning v1 auto intf",
+        "zh": "获取：traffic_learning_v1_auto_intf"
+      }
+    },
+    {
+      "id": "traffic_learning_v1_intf_config.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/traffic_learning/v1/IntfConfig",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get traffic learning v1 intf config",
+        "zh": "获取：traffic_learning_v1_intf_config"
+      }
+    },
+    {
+      "id": "traffic_learning_v1_overview.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "GET",
+        "path": "/api/traffic_learning/v1/Overview",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "tags": [
+        "source-action:traffic_learning_overview"
+      ],
+      "title": {
+        "en": "Get traffic learning v1 overview",
+        "zh": "获取：traffic_learning_v1_overview"
+      }
+    },
+    {
+      "id": "address_group.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "title": "Id parameter",
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 id",
+              "en": "Id parameter"
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/IPGroupAPI",
+        "query": {
+          "id": "${input.id}"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "has(resp.body.err) ? string(resp.body.err) : 'DEVICE_ERROR'",
+          "message": "has(resp.body.msg) ? string(resp.body.msg) : 'Device request failed'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Get address group",
+        "zh": "获取：地址组"
+      }
+    },
+    {
+      "id": "address_group.add_member",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id parameter",
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 id",
+              "en": "Id parameter"
+            }
+          },
+          "ip": {
+            "title": "Ip parameter",
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 ip",
+              "en": "Ip parameter"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "ip"
+        ],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "id": "${int(input.id)}",
+          "targets": [
+            "${input.ip}"
+          ]
+        },
+        "method": "POST",
+        "path": "/api/EditIPGroupItem"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "has(resp.body.err) ? string(resp.body.err) : 'DEVICE_ERROR'",
+          "message": "has(resp.body.msg) ? string(resp.body.msg) : 'Device request failed'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/chaitin__safeline-waf#AddIPGroupItems",
+      "title": {
+        "en": "Add member address group",
+        "zh": "添加成员：地址组"
+      }
+    },
+    {
+      "id": "address_group.remove_member",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id parameter",
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 id",
+              "en": "Id parameter"
+            }
+          },
+          "ip": {
+            "title": "Ip parameter",
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 ip",
+              "en": "Ip parameter"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "ip"
+        ],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "id": "${int(input.id)}",
+          "targets": [
+            "${input.ip}"
+          ]
+        },
+        "method": "DELETE",
+        "path": "/api/EditIPGroupItem"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "has(resp.body.err) ? string(resp.body.err) : 'DEVICE_ERROR'",
+          "message": "has(resp.body.msg) ? string(resp.body.msg) : 'Device request failed'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/chaitin__safeline-waf#DeleteIPGroupItems",
+      "title": {
+        "en": "Remove member address group",
+        "zh": "移除成员：地址组"
+      }
+    },
+    {
+      "id": "acl_rule_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/ACLRuleAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post acl rule api",
+        "zh": "提交：acl_rule_api"
+      }
+    },
+    {
+      "id": "acl_rule_template_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/ACLRuleTemplateAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post acl rule template api",
+        "zh": "提交：acl_rule_template_api"
+      }
+    },
+    {
+      "id": "acl_white_list_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/ACLWhiteListAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post acl white list api",
+        "zh": "提交：acl_white_list_api"
+      }
+    },
+    {
+      "id": "api_dashboard_config_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/_api/DashboardConfigAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post api dashboard config api",
+        "zh": "提交：api_dashboard_config_api"
+      }
+    },
+    {
+      "id": "edit_ip_group_item.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/EditIPGroupItem",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post edit ip group item",
+        "zh": "提交：edit_ip_group_item"
+      }
+    },
+    {
+      "id": "es_download_indices.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/ESDownloadIndices",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post es download indices",
+        "zh": "提交：es_download_indices"
+      }
+    },
+    {
+      "id": "hardware_reverse_proxy_website_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/HardwareReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post hardware reverse proxy website api",
+        "zh": "提交：hardware_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "hardware_traffic_detection_website_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/HardwareTrafficDetectionWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post hardware traffic detection website api",
+        "zh": "提交：hardware_traffic_detection_website_api"
+      }
+    },
+    {
+      "id": "hardware_transparent_bridging_website_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/HardwareTransparentBridgingWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post hardware transparent bridging website api",
+        "zh": "提交：hardware_transparent_bridging_website_api"
+      }
+    },
+    {
+      "id": "hardware_transparent_proxy_website_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/HardwareTransparentProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post hardware transparent proxy website api",
+        "zh": "提交：hardware_transparent_proxy_website_api"
+      }
+    },
+    {
+      "id": "http_replay_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/HTTPReplayAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post http replay api",
+        "zh": "提交：http_replay_api"
+      }
+    },
+    {
+      "id": "ip_group_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/IPGroupAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post ip group api",
+        "zh": "提交：ip_group_api"
+      }
+    },
+    {
+      "id": "report_v2_report_task.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/report/v2/ReportTask",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post report v2 report task",
+        "zh": "提交：report_v2_report_task"
+      }
+    },
+    {
+      "id": "report_v2_send_report.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/report/v2/SendReport",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post report v2 send report",
+        "zh": "提交：report_v2_send_report"
+      }
+    },
+    {
+      "id": "saved_filter.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/SavedFilter",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post saved filter",
+        "zh": "提交：saved_filter"
+      }
+    },
+    {
+      "id": "software_cluster_reverse_proxy_website_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/SoftwareClusterReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post software cluster reverse proxy website api",
+        "zh": "提交：software_cluster_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "software_port_mirroring_website_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/SoftwarePortMirroringWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post software port mirroring website api",
+        "zh": "提交：software_port_mirroring_website_api"
+      }
+    },
+    {
+      "id": "software_reverse_proxy_website_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/SoftwareReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post software reverse proxy website api",
+        "zh": "提交：software_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "traffic_learning_v1_auto_intf.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/traffic_learning/v1/AutoIntf",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post traffic learning v1 auto intf",
+        "zh": "提交：traffic_learning_v1_auto_intf"
+      }
+    },
+    {
+      "id": "traffic_learning_v1_intf.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/traffic_learning/v1/Intf",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post traffic learning v1 intf",
+        "zh": "提交：traffic_learning_v1_intf"
+      }
+    },
+    {
+      "id": "traffic_learning_v1_toggle_intf.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/traffic_learning/v1/ToggleIntf",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post traffic learning v1 toggle intf",
+        "zh": "提交：traffic_learning_v1_toggle_intf"
+      }
+    },
+    {
+      "id": "upload_forbidden_page_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/UploadForbiddenPageAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post upload forbidden page api",
+        "zh": "提交：upload_forbidden_page_api"
+      }
+    },
+    {
+      "id": "upload_ssl_cert_api.post",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/UploadSSLCertAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Post upload ssl cert api",
+        "zh": "提交：upload_ssl_cert_api"
+      }
+    },
+    {
+      "id": "acl_rule_template_api.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/ACLRuleTemplateAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put acl rule template api",
+        "zh": "替换：acl_rule_template_api"
+      }
+    },
+    {
+      "id": "es_index_lifecycle.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/ESIndexLifecycle",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put es index lifecycle",
+        "zh": "替换：es_index_lifecycle"
+      }
+    },
+    {
+      "id": "es_indices.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/ESIndices",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put es indices",
+        "zh": "替换：es_indices"
+      }
+    },
+    {
+      "id": "hardware_reverse_proxy_website_api.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/HardwareReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put hardware reverse proxy website api",
+        "zh": "替换：hardware_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "hardware_traffic_detection_website_api.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/HardwareTrafficDetectionWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put hardware traffic detection website api",
+        "zh": "替换：hardware_traffic_detection_website_api"
+      }
+    },
+    {
+      "id": "hardware_transparent_bridging_website_api.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/HardwareTransparentBridgingWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put hardware transparent bridging website api",
+        "zh": "替换：hardware_transparent_bridging_website_api"
+      }
+    },
+    {
+      "id": "hardware_transparent_proxy_website_api.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/HardwareTransparentProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put hardware transparent proxy website api",
+        "zh": "替换：hardware_transparent_proxy_website_api"
+      }
+    },
+    {
+      "id": "ip_group_api.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/IPGroupAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put ip group api",
+        "zh": "替换：ip_group_api"
+      }
+    },
+    {
+      "id": "log_aggregation_config_api.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/LogAggregationConfigAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put log aggregation config api",
+        "zh": "替换：log_aggregation_config_api"
+      }
+    },
+    {
+      "id": "log_flag_config.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/LogFlagConfig",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put log flag config",
+        "zh": "替换：log_flag_config"
+      }
+    },
+    {
+      "id": "report_v2_report_task.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/report/v2/ReportTask",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put report v2 report task",
+        "zh": "替换：report_v2_report_task"
+      }
+    },
+    {
+      "id": "saved_filter.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/SavedFilter",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put saved filter",
+        "zh": "替换：saved_filter"
+      }
+    },
+    {
+      "id": "software_cluster_reverse_proxy_website_api.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/SoftwareClusterReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put software cluster reverse proxy website api",
+        "zh": "替换：software_cluster_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "software_port_mirroring_website_api.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/SoftwarePortMirroringWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put software port mirroring website api",
+        "zh": "替换：software_port_mirroring_website_api"
+      }
+    },
+    {
+      "id": "software_reverse_proxy_website_api.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/SoftwareReverseProxyWebsiteAPI",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put software reverse proxy website api",
+        "zh": "替换：software_reverse_proxy_website_api"
+      }
+    },
+    {
+      "id": "traffic_learning_v1_intf.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/traffic_learning/v1/Intf",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put traffic learning v1 intf",
+        "zh": "替换：traffic_learning_v1_intf"
+      }
+    },
+    {
+      "id": "traffic_learning_v1_intf_config.put",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {},
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/api/traffic_learning/v1/IntfConfig",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_mutation.yaml#chaitin_safeline_waf_api_mutation.rest_call_mutation",
+      "title": {
+        "en": "Put traffic learning v1 intf config",
+        "zh": "替换：traffic_learning_v1_intf_config"
+      }
+    },
+    {
+      "id": "address_group.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "cidr": {
+            "default": "",
+            "type": "string",
+            "title": "Cidr parameter",
+            "x-sf-title": {
+              "zh": "参数 cidr",
+              "en": "Cidr parameter"
+            }
+          },
+          "name": {
+            "default": "",
+            "type": "string",
+            "title": "Name parameter",
+            "x-sf-title": {
+              "zh": "参数 name",
+              "en": "Name parameter"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "kind": "readonly",
+      "pagination": {
+        "limitParam": "count",
+        "maxPages": 100,
+        "offsetParam": "offset",
+        "pageSize": 50,
+        "type": "offset"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/IPGroupAPI",
+        "query": {
+          "$expr": "input.name == '' ? {'cidr': input.cidr} : {'name': input.name, 'cidr': input.cidr}"
+        }
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "has(resp.body.err) ? string(resp.body.err) : 'DEVICE_ERROR'",
+          "message": "has(resp.body.msg) ? string(resp.body.msg) : 'SafeLine request failed'"
+        },
+        "items": "has(resp.body.data.list) ? resp.body.data.list : resp.body.data.items",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')",
+        "total": "resp.body.data.total"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/chaitin__safeline-waf#ListIPGroups",
+      "title": {
+        "en": "List address group",
+        "zh": "列出：地址组"
+      }
+    },
+    {
+      "id": "site.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "default": 20,
+            "minimum": 1,
+            "type": "integer",
+            "title": "Count parameter",
+            "x-sf-title": {
+              "zh": "参数 count",
+              "en": "Count parameter"
+            }
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "title": "Offset parameter",
+            "x-sf-title": {
+              "zh": "参数 offset",
+              "en": "Offset parameter"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/HardwareReverseProxyWebsiteAPI",
+        "query": {
+          "count": "${input.count}",
+          "offset": "${input.offset}"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "has(resp.body.err) ? string(resp.body.err) : 'DEVICE_ERROR'",
+          "message": "has(resp.body.msg) ? string(resp.body.msg) : 'Device request failed'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "List site",
+        "zh": "列出：站点"
+      }
+    },
+    {
+      "id": "system.profile",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/ProfileAPI"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "has(resp.body.err) ? string(resp.body.err) : 'DEVICE_ERROR'",
+          "message": "has(resp.body.msg) ? string(resp.body.msg) : 'Device request failed'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.err) || resp.body.err == null || resp.body.err == '')"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "title": {
+        "en": "Profile system",
+        "zh": "读取概况：设备系统"
+      }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "operations": [
+    {
+      "id": "file.report",
+      "title": {
+        "en": "GetFileReport",
+        "zh": "读取沙箱报告"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/threatbook__claudsandbox_v3#GetFileReport; CN-TB-FILE https://x.threatbook.com/apiDocs/file/report",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sandbox_type": {
+            "type": "string"
+          },
+          "query_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/v3/file/report",
+        "query": {
+          "resource": "${input.resource}",
+          "sandbox_type": "${has(input.sandbox_type) && input.sandbox_type != \"\" ? input.sandbox_type : (has(config.sandbox_type) && config.sandbox_type != \"\" ? config.sandbox_type : null)}",
+          "query_fields": "${input.query_fields}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.response_code) || resp.body.response_code == 0)",
+        "data": "resp.body.data",
+        "items": "[resp.body.data.summary]"
+      }
+    },
+    {
+      "id": "file.engines",
+      "title": {
+        "en": "GetMultiEnginesReport",
+        "zh": "读取多引擎报告"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/threatbook__claudsandbox_v3#GetMultiEnginesReport",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/v3/file/report/multiengines",
+        "query": {
+          "resource": "${input.resource}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.response_code) || resp.body.response_code == 0)",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "file.upload",
+      "title": {
+        "en": "UploadFile",
+        "zh": "上传样本（暂不支持）"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/threatbook__claudsandbox_v3#UploadFile",
+      "input": {
+        "type": "object",
+        "not": {}
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/v3/file/upload",
+        "query": {}
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.response_code) || resp.body.response_code == 0)",
+        "data": "resp.body.data"
+      }
+    }
+  ]
+}

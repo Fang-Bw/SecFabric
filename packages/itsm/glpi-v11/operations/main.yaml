@@ -1,0 +1,317 @@
+{
+  "operations": [
+    {
+      "id": "tickets.list",
+      "title": {
+        "en": "List tickets",
+        "zh": "查询工单列表"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/glpi-project/glpi/blob/11.0.11/src/Glpi/Api/HL/Controller/ITILController.php",
+      "input": {
+        "type": "object",
+        "properties": {
+          "updated_from": {
+            "type": "string",
+            "default": "",
+            "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+          },
+          "updated_to": {
+            "type": "string",
+            "default": "",
+            "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "glpi",
+        "method": "GET",
+        "path": "/api.php/v2/Assistance/Ticket",
+        "query": {
+          "filter": "${'is_deleted==false' + (input.updated_from != '' ? ';date_mod=ge=\"' + input.updated_from + '\"' : '') + (input.updated_to != '' ? ';date_mod=le=\"' + input.updated_to + '\"' : '')}",
+          "sort": "date_mod,id"
+        }
+      },
+      "response": {
+        "items": "resp.body"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "start",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "tickets.get",
+      "title": {
+        "en": "Get ticket",
+        "zh": "读取工单"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/glpi-project/glpi/blob/11.0.11/src/Glpi/Api/HL/Controller/ITILController.php",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "glpi",
+        "method": "GET",
+        "path": "/api.php/v2/Assistance/Ticket/${input.ticket_id}"
+      }
+    },
+    {
+      "id": "tickets.create",
+      "title": {
+        "en": "Create ticket",
+        "zh": "创建工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://github.com/glpi-project/glpi/blob/11.0.11/src/Glpi/Api/HL/Controller/ITILController.php",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "glpi",
+        "method": "POST",
+        "path": "/api.php/v2/Assistance/Ticket",
+        "body": "${input.fields}"
+      }
+    },
+    {
+      "id": "tickets.patch",
+      "title": {
+        "en": "Update ticket",
+        "zh": "修改工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://github.com/glpi-project/glpi/blob/11.0.11/src/Glpi/Api/HL/Controller/ITILController.php",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "glpi",
+        "method": "PATCH",
+        "path": "/api.php/v2/Assistance/Ticket/${input.ticket_id}",
+        "body": "${input.fields}"
+      }
+    },
+    {
+      "id": "tickets.delete",
+      "title": {
+        "en": "Soft delete ticket",
+        "zh": "软删除工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://github.com/glpi-project/glpi/blob/11.0.11/src/Glpi/Api/HL/Controller/ITILController.php",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "glpi",
+        "method": "DELETE",
+        "path": "/api.php/v2/Assistance/Ticket/${input.ticket_id}"
+      }
+    },
+    {
+      "id": "followup.create",
+      "title": {
+        "en": "Append followup",
+        "zh": "追加跟进"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://github.com/glpi-project/glpi/blob/11.0.11/src/Glpi/Api/HL/Controller/ITILController.php",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "is_private": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "content",
+          "is_private"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "glpi",
+        "method": "POST",
+        "path": "/api.php/v2/Assistance/Ticket/${input.ticket_id}/Timeline/Followup",
+        "body": {
+          "content": "${input.content}",
+          "is_private": "${input.is_private}"
+        }
+      }
+    },
+    {
+      "id": "followup.get",
+      "title": {
+        "en": "Get followup",
+        "zh": "读取跟进"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/glpi-project/glpi/blob/11.0.11/src/Glpi/Api/HL/Controller/ITILController.php",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "comment_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "comment_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "glpi",
+        "method": "GET",
+        "path": "/api.php/v2/Assistance/Ticket/${input.ticket_id}/Timeline/Followup/${input.comment_id}"
+      }
+    },
+    {
+      "id": "solution.create",
+      "title": {
+        "en": "Add solution",
+        "zh": "添加解决方案"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://github.com/glpi-project/glpi/blob/11.0.11/src/Glpi/Api/HL/Controller/ITILController.php",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "ticket_id",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "glpi",
+        "method": "POST",
+        "path": "/api.php/v2/Assistance/Ticket/${input.ticket_id}/Timeline/Solution",
+        "body": {
+          "content": "${input.content}"
+        }
+      }
+    },
+    {
+      "id": "followups.list",
+      "title": {
+        "zh": "列出工单跟进",
+        "en": "List ticket followups"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/glpi-project/glpi/blob/11.0.11/src/Glpi/Api/HL/Controller/ITILController.php",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "glpi",
+        "method": "GET",
+        "path": "/api.php/v2/Assistance/Ticket/${input.ticket_id}/Timeline/Followup"
+      },
+      "response": {
+        "items": "resp.body.map(r, mergeObjects(r.item, {'id':string(r.item.id)}))"
+      }
+    }
+  ]
+}

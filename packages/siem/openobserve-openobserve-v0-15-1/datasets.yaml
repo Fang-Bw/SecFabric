@@ -1,0 +1,130 @@
+{
+  "datasets": [
+    {
+      "id": "organizations",
+      "kind": "config",
+      "operation": "organizations.list",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'object'",
+        "config_type": "'object'",
+        "object_name": "r.name",
+        "attributes": "r",
+        "object_id": "r.id"
+      },
+      "fieldSource": "octobus-request",
+      "data_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "streams",
+      "kind": "config",
+      "operation": "streams.list",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'object'",
+        "config_type": "'object'",
+        "object_name": "r.name",
+        "attributes": "r",
+        "first_seen": "default(r.created_at, default(r.createdAt, null))"
+      },
+      "fieldSource": "octobus-request",
+      "data_types": [
+        "object"
+      ],
+      "requiresConfig": [
+        "org_id"
+      ]
+    },
+    {
+      "id": "functions",
+      "kind": "config",
+      "operation": "functions.list",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'object'",
+        "config_type": "'object'",
+        "object_name": "r.name",
+        "attributes": "r",
+        "first_seen": "default(r.created_at, default(r.createdAt, null))",
+        "last_seen": "default(r.updated_at, default(r.updatedAt, null))"
+      },
+      "fieldSource": "octobus-request",
+      "data_types": [
+        "object"
+      ],
+      "requiresConfig": [
+        "org_id"
+      ]
+    },
+    {
+      "id": "logs",
+      "kind": "x-openobserve.log",
+      "operation": "data.search",
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "start_time": "${unixMillis(timestamp(q.time.from)) * 1000}",
+          "end_time": "${unixMillis(timestamp(q.time.to)) * 1000}"
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "'@timestamp' in r ? timestamp(r['@timestamp']) : ('timestamp' in r ? timestamp(string(r.timestamp)) : timestamp(int(r._timestamp) / 1000000) + duration(string((int(r._timestamp) % 1000000) * 1000) + 'ns'))",
+        "data_type": "''",
+        "x-openobserve.record": "r"
+      },
+      "fieldSource": "octobus-request",
+      "requiresConfig": [
+        "org_id",
+        "stream"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "key": "x-openobserve.log",
+      "title": {
+        "en": "OpenObserve log",
+        "zh": "OpenObserve 日志"
+      },
+      "fields": [
+        {
+          "key": "x-openobserve.record",
+          "title": {
+            "en": "Record",
+            "zh": "日志记录"
+          },
+          "type": "JSON",
+          "tier": "core",
+          "default_column": true
+        }
+      ]
+    }
+  ]
+}

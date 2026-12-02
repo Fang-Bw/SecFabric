@@ -1,0 +1,510 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://secfabric.io/spec/connector.schema.json",
+  "type": "object",
+  "properties": {
+    "transport": {
+      "const": "http"
+    },
+    "http": {
+      "type": "object",
+      "properties": {
+        "baseURL": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tlsVerify": {
+          "type": [
+            "boolean",
+            "string",
+            "object"
+          ]
+        },
+        "timeout": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "object"
+        },
+        "rateLimit": {
+          "type": "object",
+          "properties": {
+            "rps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "burst": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "rps",
+            "burst"
+          ],
+          "additionalProperties": false
+        },
+        "maxConcurrency": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxResponseBytes": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "baseURL"
+      ],
+      "additionalProperties": false
+    },
+    "credentials": {
+      "type": "object"
+    },
+    "auth": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "none",
+            "basic",
+            "bearer",
+            "apikey",
+            "session",
+            "sign"
+          ]
+        },
+        "basic": {
+          "type": "object",
+          "properties": {
+            "username": {
+              "type": "string"
+            },
+            "password": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "username",
+            "password"
+          ],
+          "additionalProperties": false
+        },
+        "bearer": {
+          "type": "object",
+          "properties": {
+            "token": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "token"
+          ],
+          "additionalProperties": false
+        },
+        "apikey": {
+          "type": "object",
+          "properties": {
+            "in": {
+              "enum": [
+                "header",
+                "query"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "in",
+            "name",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        "session": {
+          "type": "object",
+          "properties": {
+            "login": {
+              "$ref": "#/$defs/login"
+            },
+            "apply": {
+              "type": "object",
+              "properties": {
+                "cookies": {
+                  "type": "object"
+                },
+                "headers": {
+                  "type": "object"
+                },
+                "sign": {
+                  "$ref": "#/properties/auth/properties/sign"
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "ttl": {
+              "type": "string"
+            },
+            "reloginWhen": {
+              "type": "string",
+              "minLength": 1
+            },
+            "logout": {
+              "$ref": "#/$defs/request"
+            },
+            "before": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "$ref": "#/$defs/login"
+              }
+            },
+            "skipIf": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "login",
+            "apply",
+            "reloginWhen"
+          ],
+          "additionalProperties": false
+        },
+        "sign": {
+          "type": "object",
+          "properties": {
+            "vars": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "headers": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "headers"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "basic"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "basic"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bearer"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "bearer"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "apikey"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "apikey"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "session"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "session"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "sign"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "sign"
+            ]
+          }
+        }
+      ]
+    },
+    "templates": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "template": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          },
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "query": {
+            "type": "object"
+          },
+          "headers": {
+            "type": "object"
+          },
+          "body": {},
+          "response": {
+            "$ref": "#/$defs/response"
+          },
+          "encoding": {
+            "type": "string",
+            "enum": [
+              "json",
+              "form",
+              "xml",
+              "text"
+            ],
+            "description": "Body wire encoding. Omitted means json; inherited from a request template."
+          },
+          "optionalHeaders": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$"
+            },
+            "uniqueItems": true,
+            "description": "Case-insensitive header names to omit when their rendered value is empty or null. An operation replaces the inherited list; [] clears it."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "transport",
+    "http",
+    "credentials",
+    "auth"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        },
+        "method": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "query": {
+          "type": "object"
+        },
+        "headers": {
+          "type": "object"
+        },
+        "body": {},
+        "encoding": {
+          "type": "string",
+          "enum": [
+            "json",
+            "form",
+            "xml",
+            "text"
+          ],
+          "description": "Body wire encoding. Omitted means json; inherited from a request template."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "string",
+          "minLength": 1
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "total": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "object"
+        },
+        "skipIf": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "verify": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "object"
+        },
+        "assert": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "operation",
+        "assert"
+      ],
+      "additionalProperties": false
+    },
+    "login": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        },
+        "method": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "query": {
+          "type": "object"
+        },
+        "headers": {
+          "type": "object"
+        },
+        "body": {},
+        "success": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extract": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "encoding": {
+          "type": "string",
+          "enum": [
+            "json",
+            "form",
+            "xml",
+            "text"
+          ],
+          "description": "Body wire encoding. Omitted means json; inherited from a request template."
+        }
+      },
+      "required": [
+        "method",
+        "path",
+        "extract"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

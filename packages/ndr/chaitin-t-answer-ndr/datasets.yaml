@@ -1,0 +1,47 @@
+{
+  "datasets": [
+    {
+      "id": "asset-inventory",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "list_assets",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "raw": "r"
+      }
+    },
+    {
+      "id": "alert-detections",
+      "kind": "alert",
+      "data_types": [
+        "other"
+      ],
+      "operation": "list_alerts",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "timestamp(r.timestamp)",
+        "data_type": "'other'",
+        "alert_name": "has(r.name) ? r.name : ''",
+        "src_ip": "has(r.src_ip) ? r.src_ip : ''",
+        "dst_ip": "has(r.dest_ip) ? r.dest_ip : ''",
+        "raw": "r"
+      }
+    }
+  ]
+}

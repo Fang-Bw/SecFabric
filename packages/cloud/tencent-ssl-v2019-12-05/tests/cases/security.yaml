@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "name": "security boundary certificate.get",
+      "operation": "certificate.get",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true,
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "secret_id": "fake-access-key",
+        "secret_key": "fake-gateway-secret"
+      },
+      "input": {
+        "certificate_id": "certificate-41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "bodyJSON": {
+              "CertificateId": "certificate-41"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "RequestId": "request-41",
+                "CertificateId": "certificate-41",
+                "Domain": "app.example.invalid",
+                "CertificateType": "SVR",
+                "StatusName": "ISSUED",
+                "InsertTime": "2025-01-02T00:00:00Z",
+                "CertEndTime": "2028-01-02T00:00:00Z",
+                "CertPrivateKey": "fake-upstream-private-key"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "!has(result.data.CertPrivateKey)"
+      }
+    }
+  ]
+}

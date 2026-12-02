@@ -1,0 +1,211 @@
+{
+  "operations": [
+    {
+      "id": "alerts.list",
+      "title": {
+        "en": "ListAlerts",
+        "zh": "查询告警"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__alertmanager_0-27-0#ListAlerts",
+      "input": {
+        "type": "object",
+        "properties": {
+          "silenced": {
+            "type": "boolean"
+          },
+          "inhibited": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "filter": {
+            "type": "string"
+          },
+          "receiver": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/alerts",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, (has(input.silenced) ? {'silenced': input.silenced} : {})), (has(input.inhibited) ? {'inhibited': input.inhibited} : {})), (has(input.active) ? {'active': input.active} : {})), (has(input.filter) && input.filter != '' ? {'filter': input.filter} : {})), (has(input.receiver) && input.receiver != '' ? {'receiver': input.receiver} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    },
+    {
+      "id": "groups.list",
+      "title": {
+        "en": "GetAlertGroups",
+        "zh": "查询告警分组"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__alertmanager_0-27-0#GetAlertGroups",
+      "input": {
+        "type": "object",
+        "properties": {
+          "silenced": {
+            "type": "boolean"
+          },
+          "inhibited": {
+            "type": "boolean"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "filter": {
+            "type": "string"
+          },
+          "receiver": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/alerts/groups",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, (has(input.silenced) ? {'silenced': input.silenced} : {})), (has(input.inhibited) ? {'inhibited': input.inhibited} : {})), (has(input.active) ? {'active': input.active} : {})), (has(input.filter) && input.filter != '' ? {'filter': input.filter} : {})), (has(input.receiver) && input.receiver != '' ? {'receiver': input.receiver} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    },
+    {
+      "id": "silences.list",
+      "title": {
+        "en": "ListSilences",
+        "zh": "查询静默配置"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__alertmanager_0-27-0#ListSilences",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/silences",
+        "query": {
+          "$expr": "mergeObjects({}, (has(input.filter) && input.filter != '' ? {'filter': input.filter} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    },
+    {
+      "id": "silence.get",
+      "title": {
+        "en": "GetSilence",
+        "zh": "读取静默配置"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__alertmanager_0-27-0#GetSilence",
+      "input": {
+        "type": "object",
+        "properties": {
+          "silence_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "silence_id"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/silence/${input.silence_id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "status.get",
+      "title": {
+        "en": "GetStatus",
+        "zh": "读取运行状态"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__alertmanager_0-27-0#GetStatus",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/status"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "receivers.list",
+      "title": {
+        "en": "ListReceivers",
+        "zh": "查询告警接收器"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__alertmanager_0-27-0#ListReceivers",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/receivers"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    }
+  ]
+}

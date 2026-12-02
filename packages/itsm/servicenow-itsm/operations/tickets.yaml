@@ -1,0 +1,297 @@
+{
+  "operations": [
+    {
+      "id": "table.list",
+      "title": {
+        "en": "Table List",
+        "zh": "查询工单列表"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "updated_at": {
+            "type": "string",
+            "default": "",
+            "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$"
+          },
+          "updated_op": {
+            "type": "string",
+            "default": ">=",
+            "enum": [
+              ">=",
+              ">",
+              "<",
+              "<=",
+              "="
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "table",
+        "path": "/api/now/v1/table/${config.table}",
+        "query": {
+          "sysparm_display_value": "false",
+          "sysparm_exclude_reference_link": "true",
+          "sysparm_query": "${(input.updated_at != '' ? 'sys_updated_on' + input.updated_op + input.updated_at + '^' : '') + 'ORDERBYsys_updated_on^ORDERBYsys_id'}"
+        }
+      },
+      "response": {
+        "items": "resp.body.result"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "sysparm_offset",
+        "limitParam": "sysparm_limit",
+        "pageSize": 100,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "table.get",
+      "title": {
+        "en": "Table Get",
+        "zh": "读取工单"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "table",
+        "path": "/api/now/v1/table/${config.table}/${input.ticket_id}",
+        "query": {
+          "sysparm_display_value": "false",
+          "sysparm_exclude_reference_link": "true"
+        }
+      }
+    },
+    {
+      "id": "table.create",
+      "title": {
+        "en": "Table Create",
+        "zh": "创建工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "table",
+        "method": "POST",
+        "path": "/api/now/v1/table/${config.table}",
+        "body": "${input.fields}",
+        "query": {
+          "sysparm_display_value": "false",
+          "sysparm_exclude_reference_link": "true"
+        }
+      }
+    },
+    {
+      "id": "table.patch",
+      "title": {
+        "en": "Table Patch",
+        "zh": "修改工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "fields": {
+            "type": "object"
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ticket_id",
+          "fields",
+          "safe"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "table",
+        "method": "PATCH",
+        "path": "/api/now/v1/table/${config.table}/${input.ticket_id}",
+        "body": "${input.fields}",
+        "query": {
+          "sysparm_display_value": "false",
+          "sysparm_exclude_reference_link": "true"
+        }
+      }
+    },
+    {
+      "id": "table.cancel",
+      "title": {
+        "en": "Table Cancel",
+        "zh": "取消工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "table",
+        "method": "PATCH",
+        "path": "/api/now/v1/table/${config.table}/${input.ticket_id}",
+        "query": {
+          "sysparm_display_value": "false",
+          "sysparm_exclude_reference_link": "true",
+          "sysparm_input_display_value": "true"
+        },
+        "body": "${input.fields}"
+      }
+    },
+    {
+      "id": "journal.list",
+      "title": {
+        "en": "Journal List",
+        "zh": "读取评论日志"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          },
+          "element": {
+            "type": "string",
+            "enum": [
+              "comments",
+              "work_notes"
+            ]
+          }
+        },
+        "required": [
+          "ticket_id",
+          "element"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "table",
+        "path": "/api/now/v1/table/sys_journal_field",
+        "query": {
+          "sysparm_display_value": "false",
+          "sysparm_exclude_reference_link": "true",
+          "sysparm_query": "${'element_id=' + input.ticket_id + '^element=' + input.element + '^ORDERBYDESCsys_created_on^ORDERBYDESCsys_id'}",
+          "sysparm_limit": "1",
+          "sysparm_fields": "sys_id,element_id,element,value,sys_created_on"
+        }
+      },
+      "response": {
+        "items": "resp.body.result"
+      }
+    },
+    {
+      "id": "reference.lookup",
+      "title": {
+        "en": "Resolve assignment reference",
+        "zh": "解析处理组或处理人"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "enum": [
+              "sys_user_group",
+              "sys_user"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "table",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "table",
+        "path": "/api/now/v1/table/${input.table}",
+        "query": {
+          "name": "${input.name}",
+          "sysparm_fields": "sys_id,name",
+          "sysparm_limit": "2",
+          "sysparm_display_value": "false",
+          "sysparm_exclude_reference_link": "true"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && size(resp.body.result) == 1 && resp.body.result[0].name == input.name",
+        "data": "resp.body.result[0]"
+      }
+    }
+  ]
+}

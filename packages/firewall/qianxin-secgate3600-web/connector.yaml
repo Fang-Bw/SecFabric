@@ -1,0 +1,84 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Appliance service URL",
+        "x-sf-title": {
+          "zh": "设备服务入口",
+          "en": "Appliance service URL"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Validate server certificate",
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Validate server certificate"
+        }
+      },
+      "username": {
+        "type": "string",
+        "default": "demo",
+        "title": "Login account",
+        "x-sf-title": {
+          "zh": "登录账户",
+          "en": "Login account"
+        }
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true,
+        "title": "Account password",
+        "x-sf-title": {
+          "zh": "账户口令",
+          "en": "Account password"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "GET",
+        "path": "/webui/login/auth",
+        "success": "resp.status == 200 && has(resp.body.uuid)",
+        "extract": {
+          "token": "resp.body.uuid"
+        },
+        "query": {
+          "user": "${config.username}",
+          "password": "${secret.password}"
+        }
+      },
+      "apply": {},
+      "ttl": "20m",
+      "reloginWhen": "resp.status == 401"
+    }
+  }
+}

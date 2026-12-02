@@ -1,0 +1,138 @@
+{
+  "name": "C1 TDP signed API versus web-console API boundary",
+  "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__tdp-host#QueryFallHostList",
+  "reference": {
+    "service": "threatbook__tdp-host",
+    "method": "ThreatBook_TDP_Host.ThreatBook_TDP_Host/QueryFallHostList",
+    "config": {
+      "baseUrl": "http://mock"
+    },
+    "secret": {
+      "tdp_authentication": "fake-b1-key"
+    },
+    "input": {
+      "time_from": 1791288000,
+      "time_to": 1791374400,
+      "keyword": "192.0.2.47",
+      "cur_page": 1,
+      "page_size": 20,
+      "sort_by": "severity",
+      "sort_flag": "desc",
+      "direction": [
+        "in",
+        "lateral",
+        "out"
+      ],
+      "threat_type": [
+        "exploit",
+        "ransom",
+        "phishing",
+        "unknown_url",
+        "file",
+        "virus",
+        "tunneling",
+        "infil",
+        "dc",
+        "persistence",
+        "shell",
+        "c2",
+        "trojan",
+        "botnet",
+        "worm",
+        "rat",
+        "dga",
+        "mining",
+        "exfil",
+        "dnslog",
+        "attack_out",
+        "hfish_honeypot",
+        "post_exploit"
+      ],
+      "status": [],
+      "disposal_status": [],
+      "result": ""
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    }
+  },
+  "sfp": {
+    "operation": "host_alert_host.list",
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true
+    },
+    "secret": {
+      "api_key": "fake-c1-key",
+      "signing_secret": "fake-c1-signing-secret"
+    },
+    "input": {
+      "body": {
+        "condition": {
+          "time_from": 1791288000,
+          "time_to": 1791374400
+        },
+        "page": {
+          "cur_page": 1,
+          "page_size": 20,
+          "sort_by": "severity",
+          "sort_flag": "desc"
+        }
+      }
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/web/host/getFallHostSumList",
+      "status": 200,
+      "body": {
+        "response_code": 0,
+        "verbose_msg": "OK",
+        "data": {
+          "items": [
+            {
+              "id": "host-47",
+              "machine": "192.0.2.47",
+              "external_ip": "198.51.100.47",
+              "direction": "lateral",
+              "threat": {
+                "name": "Fixture detection",
+                "type": "c2",
+                "severity": 3,
+                "severity_desc": "high",
+                "status_desc": "open"
+              },
+              "geo_data": {
+                "Country": "ZZ"
+              }
+            }
+          ],
+          "page": {
+            "cur_page": 1,
+            "page_size": 20,
+            "page_items_num": 1,
+            "sort_by": "severity",
+            "sort_flag": "desc"
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/host/getFallHostSumList",
+      "status": 200,
+      "body": {
+        "response_code": 0,
+        "data": {
+          "c1_fixture": "signed host response has no asserted record schema"
+        }
+      }
+    }
+  ],
+  "note": "Cross-protocol comparison only: /api/v1 with HMAC query versus /api/web with header token. Different requests are expected; no response field compatibility is inferred."
+}

@@ -1,0 +1,91 @@
+{
+  "name": "read200",
+  "sourceRef": "octobus@fe5f59b:services/leadsec__tam#AddWhitelist",
+  "reference": {
+    "service": "leadsec__tam",
+    "method": "Leadsec_TAM.LeadsecTAMService/AddWhitelist",
+    "input": {
+      "ipList": [
+        "192.0.2.41"
+      ],
+      "remark": "secfabric"
+    },
+    "config": {
+      "baseUrl": "$upstream",
+      "remark": "secfabric"
+    },
+    "secret": {
+      "username": "fixture-user",
+      "password": "fake-b4-credential"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    }
+  },
+  "sfp": {
+    "operation": "read200",
+    "input": {
+      "ip": "192.0.2.41"
+    },
+    "config": {
+      "base_url": "http://mock",
+      "username": "fixture-user",
+      "interface_verified": true
+    },
+    "secret": {
+      "credential": "fake-b4-credential"
+    },
+    "setup": [
+      {
+        "operation": "addwhitelist",
+        "input": {
+          "ips": [
+            "192.0.2.41"
+          ],
+          "remark": "secfabric"
+        }
+      }
+    ]
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/cnddos/v2.0/api/web_login/ddos",
+      "status": 200,
+      "body": {
+        "result": 0,
+        "message": {
+          "token": "fake-b4-session"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+      "status": 200,
+      "body": {
+        "result": 0,
+        "message": [
+          {
+            "ipadd": "192.0.2.41",
+            "remark": "secfabric"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/cnddos/v2.0/api/ip_bwlist/info",
+      "status": 200,
+      "body": {
+        "result": 0,
+        "message": "ok"
+      }
+    }
+  ],
+  "masks": [],
+  "note": "Reference RPC includes write verification; SFP raw write and read are separate. Read cases include the write as explicit setup."
+}

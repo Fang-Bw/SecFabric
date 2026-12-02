@@ -1,0 +1,538 @@
+{
+  "cases": [
+    {
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-b3-key",
+        "aes_key": "fake0123456789012345678901234567",
+        "aes_iv": "fake012345678901",
+        "sign_salt": "fake-b3-protocol-salt"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "input": {},
+      "name": "clients.list encrypted session protocol",
+      "operation": "clients.list",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/auth/token",
+            "bodyJSON": {
+              "encryptStr": "q3aiG+NPGmBxAQUh10r5jlPNyncQ+SLCjkZH+dqtADO3NAoRufyaNGH0xnxj8VSc08fgDCzqrwp2De4zhOdWbJyPEcjm8iEEGJjEQxE3ss5GnhGfTJvQy62rZacXRDSzUdAhn4Ue2XvKpx8JO/76YGeVlI0S6fEY2YXsARbcDEmYL75DyijhlKhVX7IZefrZJRNoKMTAUa87hURhV0yRUg=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-topsec-token"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/getCustomList",
+            "query": {
+              "nonce": "74400000",
+              "stime": "1791374400",
+              "sign": "2ef9b3d20998d9b76bfe4b69df977669",
+              "collection": "terminalManager"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-topsec-token"
+            },
+            "bodyJSON": {
+              "encryptStr": "ZZGWThBdSi/CRTvs4YSgns0JUrSKnMk6KwT+s7x8FoAsB1eBDusfgQS+3XjZlai3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "client_id": "client-71",
+                    "client_ip": "192.0.2.71",
+                    "hostname": "fake-topsec-host",
+                    "os_name": "Linux",
+                    "os_version": "fake-1",
+                    "status": 1
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.data.list[0].client_id == 'client-71'"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-b3-key",
+        "aes_key": "fake0123456789012345678901234567",
+        "aes_iv": "fake012345678901",
+        "sign_salt": "fake-b3-protocol-salt"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "input": {
+        "client_id": "client-71"
+      },
+      "name": "client.get encrypted session protocol",
+      "operation": "client.get",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/auth/token",
+            "bodyJSON": {
+              "encryptStr": "q3aiG+NPGmBxAQUh10r5jlPNyncQ+SLCjkZH+dqtADO3NAoRufyaNGH0xnxj8VSc08fgDCzqrwp2De4zhOdWbJyPEcjm8iEEGJjEQxE3ss5GnhGfTJvQy62rZacXRDSzUdAhn4Ue2XvKpx8JO/76YGeVlI0S6fEY2YXsARbcDEmYL75DyijhlKhVX7IZefrZJRNoKMTAUa87hURhV0yRUg=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-topsec-token"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/getCustomList",
+            "query": {
+              "nonce": "74400000",
+              "stime": "1791374400",
+              "sign": "2ef9b3d20998d9b76bfe4b69df977669",
+              "collection": "terminalManager"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-topsec-token"
+            },
+            "bodyJSON": {
+              "encryptStr": "XMj7DbYbiDW0nCaJtQlp5BDB8FPZqJ2izGgCCp7Gju8="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "client_id": "client-71",
+                    "client_ip": "192.0.2.71",
+                    "hostname": "fake-topsec-host",
+                    "os_name": "Linux",
+                    "os_version": "fake-1",
+                    "status": 1
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.data.list[0].client_id == 'client-71'"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-b3-key",
+        "aes_key": "fake0123456789012345678901234567",
+        "aes_iv": "fake012345678901",
+        "sign_salt": "fake-b3-protocol-salt"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "input": {},
+      "name": "alerts.stats encrypted session protocol",
+      "operation": "alerts.stats",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/auth/token",
+            "bodyJSON": {
+              "encryptStr": "q3aiG+NPGmBxAQUh10r5jlPNyncQ+SLCjkZH+dqtADO3NAoRufyaNGH0xnxj8VSc08fgDCzqrwp2De4zhOdWbJyPEcjm8iEEGJjEQxE3ss5GnhGfTJvQy62rZacXRDSzUdAhn4Ue2XvKpx8JO/76YGeVlI0S6fEY2YXsARbcDEmYL75DyijhlKhVX7IZefrZJRNoKMTAUa87hURhV0yRUg=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-topsec-token"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/audit/stat",
+            "query": {
+              "nonce": "74400000",
+              "stime": "1791374400",
+              "sign": "2ef9b3d20998d9b76bfe4b69df977669"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-topsec-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "cpu_usage": 12
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.data.cpu_usage == 12"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-b3-key",
+        "aes_key": "fake0123456789012345678901234567",
+        "aes_iv": "fake012345678901",
+        "sign_salt": "fake-b3-protocol-salt"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "input": {},
+      "name": "system.view encrypted session protocol",
+      "operation": "system.view",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/auth/token",
+            "bodyJSON": {
+              "encryptStr": "q3aiG+NPGmBxAQUh10r5jlPNyncQ+SLCjkZH+dqtADO3NAoRufyaNGH0xnxj8VSc08fgDCzqrwp2De4zhOdWbJyPEcjm8iEEGJjEQxE3ss5GnhGfTJvQy62rZacXRDSzUdAhn4Ue2XvKpx8JO/76YGeVlI0S6fEY2YXsARbcDEmYL75DyijhlKhVX7IZefrZJRNoKMTAUa87hURhV0yRUg=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-topsec-token"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/view/system_view",
+            "query": {
+              "nonce": "74400000",
+              "stime": "1791374400",
+              "sign": "2ef9b3d20998d9b76bfe4b69df977669"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-topsec-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "cpu_usage": 12
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.data.cpu_usage == 12"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-b3-key",
+        "aes_key": "fake0123456789012345678901234567",
+        "aes_iv": "fake012345678901",
+        "sign_salt": "fake-b3-protocol-salt"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "input": {},
+      "name": "system.info encrypted session protocol",
+      "operation": "system.info",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/auth/token",
+            "bodyJSON": {
+              "encryptStr": "q3aiG+NPGmBxAQUh10r5jlPNyncQ+SLCjkZH+dqtADO3NAoRufyaNGH0xnxj8VSc08fgDCzqrwp2De4zhOdWbJyPEcjm8iEEGJjEQxE3ss5GnhGfTJvQy62rZacXRDSzUdAhn4Ue2XvKpx8JO/76YGeVlI0S6fEY2YXsARbcDEmYL75DyijhlKhVX7IZefrZJRNoKMTAUa87hURhV0yRUg=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-topsec-token"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/view/system_view",
+            "query": {
+              "nonce": "74400000",
+              "stime": "1791374400",
+              "sign": "2ef9b3d20998d9b76bfe4b69df977669"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-topsec-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "cpu_usage": 12
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.data.cpu_usage == 12"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-b3-key",
+        "aes_key": "fake0123456789012345678901234567",
+        "aes_iv": "fake012345678901",
+        "sign_salt": "fake-b3-protocol-salt"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "input": {},
+      "name": "login is owned by session manager",
+      "operation": "session.login",
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-b3-key",
+        "aes_key": "fake0123456789012345678901234567",
+        "aes_iv": "fake012345678901",
+        "sign_salt": "fake-b3-protocol-salt"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "input": {},
+      "name": "encrypted login response",
+      "operation": "clients.list",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/auth/token",
+            "bodyJSON": {
+              "encryptStr": "q3aiG+NPGmBxAQUh10r5jlPNyncQ+SLCjkZH+dqtADO3NAoRufyaNGH0xnxj8VSc08fgDCzqrwp2De4zhOdWbJyPEcjm8iEEGJjEQxE3ss5GnhGfTJvQy62rZacXRDSzUdAhn4Ue2XvKpx8JO/76YGeVlI0S6fEY2YXsARbcDEmYL75DyijhlKhVX7IZefrZJRNoKMTAUa87hURhV0yRUg=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "encryptStr": "fake-encrypted-response"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_AUTH"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-b3-key",
+        "aes_key": "fake0123456789012345678901234567",
+        "aes_iv": "fake012345678901",
+        "sign_salt": "fake-b3-protocol-salt"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "input": {},
+      "name": "encrypted client response",
+      "operation": "clients.list",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/auth/token",
+            "bodyJSON": {
+              "encryptStr": "q3aiG+NPGmBxAQUh10r5jlPNyncQ+SLCjkZH+dqtADO3NAoRufyaNGH0xnxj8VSc08fgDCzqrwp2De4zhOdWbJyPEcjm8iEEGJjEQxE3ss5GnhGfTJvQy62rZacXRDSzUdAhn4Ue2XvKpx8JO/76YGeVlI0S6fEY2YXsARbcDEmYL75DyijhlKhVX7IZefrZJRNoKMTAUa87hURhV0yRUg=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-topsec-token"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/getCustomList",
+            "query": {
+              "nonce": "74400000",
+              "stime": "1791374400",
+              "sign": "2ef9b3d20998d9b76bfe4b69df977669",
+              "collection": "terminalManager"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-topsec-token"
+            },
+            "bodyJSON": {
+              "encryptStr": "ZZGWThBdSi/CRTvs4YSgns0JUrSKnMk6KwT+s7x8FoAsB1eBDusfgQS+3XjZlai3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "encryptStr": "fake-encrypted-response"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "tls_verify": false
+      },
+      "secret": {
+        "password": "fake-b3-key",
+        "aes_key": "fake0123456789012345678901234567",
+        "aes_iv": "fake012345678901",
+        "sign_salt": "fake-b3-protocol-salt"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "input": {},
+      "name": "asset-host uses collection time",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/auth/token",
+            "bodyJSON": {
+              "encryptStr": "q3aiG+NPGmBxAQUh10r5jlPNyncQ+SLCjkZH+dqtADO3NAoRufyaNGH0xnxj8VSc08fgDCzqrwp2De4zhOdWbJyPEcjm8iEEGJjEQxE3ss5GnhGfTJvQy62rZacXRDSzUdAhn4Ue2XvKpx8JO/76YGeVlI0S6fEY2YXsARbcDEmYL75DyijhlKhVX7IZefrZJRNoKMTAUa87hURhV0yRUg=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-topsec-token"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/getCustomList",
+            "query": {
+              "nonce": "74400000",
+              "stime": "1791374400",
+              "sign": "2ef9b3d20998d9b76bfe4b69df977669",
+              "collection": "terminalManager"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-topsec-token"
+            },
+            "bodyJSON": {
+              "encryptStr": "ZZGWThBdSi/CRTvs4YSgns0JUrSKnMk6KwT+s7x8FoAsB1eBDusfgQS+3XjZlai3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "client_id": "client-71",
+                    "client_ip": "192.0.2.71",
+                    "hostname": "fake-topsec-host",
+                    "os_name": "Linux",
+                    "os_version": "fake-1",
+                    "status": 1
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "host",
+            "host_ip": "192.0.2.71",
+            "host_name": "fake-topsec-host",
+            "os_version": "fake-1"
+          }
+        ]
+      },
+      "dataset": "asset-host"
+    }
+  ]
+}

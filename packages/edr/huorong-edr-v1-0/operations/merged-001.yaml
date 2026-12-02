@@ -1,0 +1,876 @@
+{
+  "operations": [
+    {
+      "id": "host_group.assign",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object"
+          },
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${input.body}",
+        "method": "POST",
+        "path": "/api/clnts/_group"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/huorong_edr_v1_0/huorong_clnts.yaml#huorong_clnts.clnts_group",
+      "title": {
+        "en": "Assign host group",
+        "zh": "分配：终端分组"
+      }
+    },
+    {
+      "id": "host.details",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object"
+          },
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${input.body}",
+        "method": "POST",
+        "path": "/api/clnts/_info"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/huorong_edr_v1_0/huorong_clnts.yaml#huorong_clnts.clnts_info",
+      "title": {
+        "en": "Details host",
+        "zh": "查询详情：终端"
+      }
+    },
+    {
+      "id": "host.extended_details",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object"
+          },
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${input.body}",
+        "method": "POST",
+        "path": "/api/clnts/_info2"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/huorong_edr_v1_0/huorong_clnts.yaml#huorong_clnts.clnts_info2",
+      "title": {
+        "en": "Extended details host",
+        "zh": "查询扩展详情：终端"
+      }
+    },
+    {
+      "id": "host.vulnerabilities",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 200,
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "title": "Limit parameter",
+            "x-sf-title": {
+              "zh": "参数 limit",
+              "en": "Limit parameter"
+            }
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "title": "Offset parameter",
+            "x-sf-title": {
+              "zh": "参数 offset",
+              "en": "Offset parameter"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "kind": "readonly",
+      "pagination": {
+        "in": "body",
+        "limitParam": "limit",
+        "maxPages": 100,
+        "offsetParam": "offset",
+        "pageSize": 200,
+        "type": "offset"
+      },
+      "request": {
+        "body": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset}"
+        },
+        "method": "POST",
+        "path": "/api/clnts/_leak"
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "string(resp.body.errno)",
+          "message": "resp.body.errmsg"
+        },
+        "items": "resp.body.data.list",
+        "success": "resp.status == 200 && has(resp.body.errno) && resp.body.errno == 0",
+        "total": "resp.body.data.risk_client"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/huorong__endpoint-security-management-system_v2-0-19-3#ListHighRiskClients",
+      "title": {
+        "en": "Vulnerabilities host",
+        "zh": "查询漏洞：终端"
+      }
+    },
+    {
+      "id": "host.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 200,
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "title": "Limit parameter",
+            "x-sf-title": {
+              "zh": "参数 limit",
+              "en": "Limit parameter"
+            }
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "title": "Offset parameter",
+            "x-sf-title": {
+              "zh": "参数 offset",
+              "en": "Offset parameter"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "kind": "readonly",
+      "pagination": {
+        "in": "body",
+        "limitParam": "limit",
+        "maxPages": 100,
+        "offsetParam": "offset",
+        "pageSize": 200,
+        "type": "offset"
+      },
+      "request": {
+        "body": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset}"
+        },
+        "method": "POST",
+        "path": "/api/clnts/_list"
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "string(resp.body.errno)",
+          "message": "resp.body.errmsg"
+        },
+        "items": "resp.body.data.list",
+        "success": "resp.status == 200 && has(resp.body.errno) && resp.body.errno == 0",
+        "total": "resp.body.data.total"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/huorong__endpoint-security-management-system_v2-0-19-3#ListClients",
+      "title": {
+        "en": "List host",
+        "zh": "列出：终端"
+      }
+    },
+    {
+      "id": "host.online",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object"
+          },
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${input.body}",
+        "method": "POST",
+        "path": "/api/clnts/_online"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/huorong_edr_v1_0/huorong_clnts.yaml#huorong_clnts.clnts_online",
+      "title": {
+        "en": "Online host",
+        "zh": "查询在线终端：终端"
+      }
+    },
+    {
+      "id": "host.rename",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object"
+          },
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${input.body}",
+        "method": "POST",
+        "path": "/api/clnts/_rename"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/huorong_edr_v1_0/huorong_clnts.yaml#huorong_clnts.clnts_rename",
+      "title": {
+        "en": "Rename host",
+        "zh": "重命名：终端"
+      }
+    },
+    {
+      "id": "virus_event.count",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "begin_time": {
+            "default": 0,
+            "type": "integer",
+            "title": "Begin time parameter",
+            "x-sf-title": {
+              "zh": "参数 begin_time",
+              "en": "Begin time parameter"
+            }
+          },
+          "end_time": {
+            "default": 4102444800,
+            "type": "integer",
+            "title": "End time parameter",
+            "x-sf-title": {
+              "zh": "参数 end_time",
+              "en": "End time parameter"
+            }
+          },
+          "limit": {
+            "default": 200,
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "title": "Limit parameter",
+            "x-sf-title": {
+              "zh": "参数 limit",
+              "en": "Limit parameter"
+            }
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "title": "Offset parameter",
+            "x-sf-title": {
+              "zh": "参数 offset",
+              "en": "Offset parameter"
+            }
+          }
+        },
+        "type": "object"
+      },
+      "kind": "readonly",
+      "pagination": {
+        "in": "body",
+        "limitParam": "limit",
+        "maxPages": 100,
+        "offsetParam": "offset",
+        "pageSize": 200,
+        "type": "offset"
+      },
+      "request": {
+        "body": {
+          "begin_time": "${input.begin_time}",
+          "end_time": "${input.end_time}",
+          "limit": "${input.limit}",
+          "offset": "${input.offset}",
+          "type": 2
+        },
+        "method": "POST",
+        "path": "/api/clnts/_virus_events"
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "string(resp.body.errno)",
+          "message": "resp.body.errmsg"
+        },
+        "items": "resp.body.data.list",
+        "success": "resp.status == 200 && has(resp.body.errno) && resp.body.errno == 0",
+        "total": "resp.body.data.total"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/huorong__endpoint-security-management-system_v2-0-19-3#ListVirusEvents",
+      "title": {
+        "en": "Count virus event",
+        "zh": "统计：病毒事件"
+      }
+    },
+    {
+      "id": "group.create",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object"
+          },
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${input.body}",
+        "method": "POST",
+        "path": "/api/group/_create"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/huorong_edr_v1_0/huorong_group.yaml#huorong_group.group_create",
+      "title": {
+        "en": "Create group",
+        "zh": "新建：分组"
+      }
+    },
+    {
+      "id": "group.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object"
+          },
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${input.body}",
+        "method": "POST",
+        "path": "/api/group/_delete"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/huorong_edr_v1_0/huorong_group.yaml#huorong_group.group_delete",
+      "title": {
+        "en": "Delete group",
+        "zh": "删除：分组"
+      }
+    },
+    {
+      "id": "group.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {},
+        "method": "POST",
+        "path": "/api/group/_list"
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "string(resp.body.errno)",
+          "message": "resp.body.errmsg"
+        },
+        "items": "resp.body.data.list",
+        "success": "resp.status == 200 && has(resp.body.errno) && resp.body.errno == 0"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/huorong__endpoint-security-management-system_v2-0-19-3#ListGroups",
+      "title": {
+        "en": "List group",
+        "zh": "列出：分组"
+      }
+    },
+    {
+      "id": "group.rename",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object"
+          },
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${input.body}",
+        "method": "POST",
+        "path": "/api/group/_rename"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/huorong_edr_v1_0/huorong_group.yaml#huorong_group.group_rename",
+      "title": {
+        "en": "Rename group",
+        "zh": "重命名：分组"
+      }
+    },
+    {
+      "id": "host.lookup",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "clients": {
+            "items": {
+              "type": "string",
+              "title": "Clients parameter",
+              "x-sf-title": {
+                "zh": "参数 clients",
+                "en": "Clients parameter"
+              }
+            },
+            "minItems": 1,
+            "type": "array",
+            "title": "Clients parameter",
+            "x-sf-title": {
+              "zh": "参数 clients",
+              "en": "Clients parameter"
+            }
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "type": "string",
+              "title": "Options parameter",
+              "x-sf-title": {
+                "zh": "参数 options",
+                "en": "Options parameter"
+              }
+            },
+            "type": "array",
+            "title": "Options parameter",
+            "x-sf-title": {
+              "zh": "参数 options",
+              "en": "Options parameter"
+            }
+          }
+        },
+        "required": [
+          "clients"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "$expr": "input.options.size()>0 ? {'clients':input.clients,'options':input.options} : {'clients':input.clients}"
+        },
+        "method": "POST",
+        "path": "/api/clnts/_info2"
+      },
+      "response": {
+        "data": "{'clients':resp.body.data.list.map(r,mergeObjects(mergeObjects(mergeObjects(mergeObjects({'base':{'id':(has(r.id) ? r.id : 0),'clientId':(has(r.client_id) ? r.client_id : (has(r.cid) ? r.cid : '')),'localIp':(has(r.local_ip) ? r.local_ip : (has(r.ip_addr) ? r.ip_addr : '')),'connectIp':(has(r.connect_ip) ? r.connect_ip : (has(r.call_ip) ? r.call_ip : '')),'mac':(has(r.mac) ? r.mac : ''),'clientName':(has(r.client_name) ? r.client_name : ''),'computerName':(has(r.computer_name) ? r.computer_name : (has(r.hostname) ? r.hostname : '')),'groupId':(has(r.group_id) ? r.group_id : (has(r.gid) ? r.gid : 0)),'osVersion':(has(r.os_version) ? r.os_version : (has(r.osver) ? r.osver : '')),'version':(has(r.version) ? r.version : (has(r.prodver) ? r.prodver : '')),'definitions':(has(r.definitions) ? r.definitions : ''),'lastConnectTime':(has(r.last_connect_time) ? r.last_connect_time : 0),'lastSeenTime':(has(r.last_seen_time) ? r.last_seen_time : 0),'firstAppearTime':(has(r.first_appear_time) ? r.first_appear_time : 0),'lastOffTime':(has(r.last_off_time) ? r.last_off_time : 0),'thisOnTime':(has(r.this_on_time) ? r.this_on_time : 0),'isOnline':(has(r.is_online) ? r.is_online : (has(r.stat) && r.stat == 2))}, 'raw':r}, has(r.hardware) && r.hardware.size()>0 ? {'hardware':r.hardware} : {}), has(r.software) && r.software.size()>0 ? {'software':r.software} : {}), has(r.assets) && r.assets.size()>0 ? {'assets':r.assets} : {}), has(r.netconf) && r.netconf.size()>0 ? {'netconf':r.netconf} : {})), 'raw':resp.body.data}",
+        "success": "resp.status == 200 && resp.body.errno == 0"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/huorong__endpoint-security-management-system_v2-0-19-3#GetClientDetails",
+      "title": {
+        "en": "Lookup host",
+        "zh": "按标识查询：终端"
+      }
+    },
+    {
+      "id": "host.online_macs",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 200,
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "title": "Limit parameter",
+            "x-sf-title": {
+              "zh": "参数 limit",
+              "en": "Limit parameter"
+            }
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "title": "Offset parameter",
+            "x-sf-title": {
+              "zh": "参数 offset",
+              "en": "Offset parameter"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset}"
+        },
+        "method": "POST",
+        "path": "/api/clnts/_online"
+      },
+      "response": {
+        "data": "{'records':resp.body.data.list.map(r, {'mac':type(r)==string ? r : r.mac}), 'total':resp.body.data.total, 'raw':resp.body.data}",
+        "success": "resp.status == 200 && resp.body.errno == 0"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/huorong__endpoint-security-management-system_v2-0-19-3#ListOnlineMacs",
+      "title": {
+        "en": "Online macs host",
+        "zh": "查询在线 MAC：终端"
+      }
+    },
+    {
+      "id": "task.create",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object"
+          },
+          "query": {
+            "default": {},
+            "type": "object"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${input.body}",
+        "method": "POST",
+        "path": "/api/task/_create"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/huorong_edr_v1_0/huorong_task.yaml#huorong_task.task_create",
+      "title": {
+        "en": "Create task",
+        "zh": "新建：终端任务"
+      }
+    },
+    {
+      "id": "task.isolate",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "clients": {
+            "items": {
+              "minLength": 1,
+              "type": "string",
+              "title": "Clients parameter",
+              "x-sf-title": {
+                "zh": "参数 clients",
+                "en": "Clients parameter"
+              }
+            },
+            "minItems": 1,
+            "type": "array",
+            "title": "Clients parameter",
+            "x-sf-title": {
+              "zh": "参数 clients",
+              "en": "Clients parameter"
+            }
+          },
+          "safe": {
+            "const": true,
+            "default": true,
+            "type": "boolean",
+            "title": "Safe parameter",
+            "x-sf-title": {
+              "zh": "参数 safe",
+              "en": "Safe parameter"
+            }
+          }
+        },
+        "required": [
+          "clients"
+        ],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "clients": "${input.clients}",
+          "param": {
+            "net_isolation": true
+          },
+          "type": "netctrl"
+        },
+        "method": "POST",
+        "path": "/api/task/_create"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status == 200 && resp.body.errno == 0"
+      },
+      "risk": "L2",
+      "sourceRef": "octobus@fe5f59b:services/huorong__endpoint-security-management-system_v2-0-19-3#CreateIsolationTask",
+      "title": {
+        "en": "Isolate task",
+        "zh": "隔离：终端任务"
+      }
+    },
+    {
+      "id": "task.release",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "clients": {
+            "items": {
+              "minLength": 1,
+              "type": "string",
+              "title": "Clients parameter",
+              "x-sf-title": {
+                "zh": "参数 clients",
+                "en": "Clients parameter"
+              }
+            },
+            "minItems": 1,
+            "type": "array",
+            "title": "Clients parameter",
+            "x-sf-title": {
+              "zh": "参数 clients",
+              "en": "Clients parameter"
+            }
+          },
+          "safe": {
+            "const": true,
+            "default": true,
+            "type": "boolean",
+            "title": "Safe parameter",
+            "x-sf-title": {
+              "zh": "参数 safe",
+              "en": "Safe parameter"
+            }
+          }
+        },
+        "required": [
+          "clients"
+        ],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "clients": "${input.clients}",
+          "param": {
+            "net_isolation": false
+          },
+          "type": "netctrl"
+        },
+        "method": "POST",
+        "path": "/api/task/_create"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status == 200 && resp.body.errno == 0"
+      },
+      "risk": "L2",
+      "sourceRef": "octobus@fe5f59b:services/huorong__endpoint-security-management-system_v2-0-19-3#CreateIsolationTask",
+      "title": {
+        "en": "Release task",
+        "zh": "解除隔离：终端任务"
+      }
+    },
+    {
+      "id": "task.scan",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "clients": {
+            "items": {
+              "minLength": 1,
+              "type": "string",
+              "title": "Clients parameter",
+              "x-sf-title": {
+                "zh": "参数 clients",
+                "en": "Clients parameter"
+              }
+            },
+            "minItems": 1,
+            "type": "array",
+            "title": "Clients parameter",
+            "x-sf-title": {
+              "zh": "参数 clients",
+              "en": "Clients parameter"
+            }
+          },
+          "mode": {
+            "default": "quick_scan",
+            "enum": [
+              "quick_scan",
+              "full_scan"
+            ],
+            "type": "string",
+            "title": "Mode parameter",
+            "x-sf-title": {
+              "zh": "参数 mode",
+              "en": "Mode parameter"
+            }
+          },
+          "safe": {
+            "const": true,
+            "default": true,
+            "type": "boolean",
+            "title": "Safe parameter",
+            "x-sf-title": {
+              "zh": "参数 safe",
+              "en": "Safe parameter"
+            }
+          }
+        },
+        "required": [
+          "clients"
+        ],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "clients": "${input.clients}",
+          "param": {
+            "cannot_cancel": false,
+            "clean_automate": false,
+            "clean_quarantine": false,
+            "scan_end_halt": false,
+            "scan_maxspeed": false,
+            "whitelist_ignore": false
+          },
+          "type": "${input.mode}"
+        },
+        "method": "POST",
+        "path": "/api/task/_create"
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status == 200 && resp.body.errno == 0"
+      },
+      "risk": "L2",
+      "sourceRef": "octobus@fe5f59b:services/huorong__endpoint-security-management-system_v2-0-19-3#CreateScanTask",
+      "title": {
+        "en": "Scan task",
+        "zh": "启动扫描：终端任务"
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "datasets": [
+    {
+      "id": "alert-events",
+      "kind": "alert",
+      "data_types": [
+        "other"
+      ],
+      "operation": "alerts.list",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "start_time": "${unixSeconds(timestamp(q.time.from))}",
+          "end_time": "${unixSeconds(timestamp(q.time.to))}"
+        }
+      },
+      "pushdown": {},
+      "limits": {
+        "maxRows": 1000
+      },
+      "map": {
+        "event_time": "r.timestamp",
+        "data_type": "'other'",
+        "src_ip": "r.agent.ip",
+        "description": "r.full_log",
+        "alert_name": "r.rule.description",
+        "severity": "has(r.rule) && type(r.rule) == map && has(r.rule.level) && (type(r.rule.level) == int || type(r.rule.level) == double) ? enumMap('severity', r.rule.level) : null"
+      },
+      "enums": {
+        "severity": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 2,
+          "9": 2,
+          "10": 2,
+          "11": 2,
+          "12": 3,
+          "13": 3,
+          "14": 3,
+          "15": 4,
+          "16": 4,
+          "*": null
+        }
+      }
+    },
+    {
+      "id": "vulnerability-agent",
+      "kind": "vulnerability",
+      "data_types": [],
+      "operation": "vulnerabilities.list",
+      "requiresConfig": [
+        "agent_id"
+      ],
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {},
+      "limits": {
+        "maxRows": 1000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "cve_id": "r.vulnerability.cve",
+        "vuln_name": "r.vulnerability.title",
+        "software_name": "has(r.vulnerability.package) ? default(r.vulnerability.package.name, null) : (has(r.package) ? default(r.package.name, null) : null)",
+        "software_version": "has(r.vulnerability.package) ? default(r.vulnerability.package.version, null) : (has(r.package) ? default(r.package.version, null) : null)"
+      }
+    }
+  ]
+}

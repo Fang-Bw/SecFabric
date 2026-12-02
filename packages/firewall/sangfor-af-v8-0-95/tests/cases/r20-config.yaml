@@ -1,0 +1,229 @@
+{
+  "cases": [
+    {
+      "name": "R20 config-address-group standard configuration fields",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/ipgroups",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "excludeOobManagePeerIPGroup": "false"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "name": "secfabric-deny",
+                    "businessType": "IP",
+                    "addressType": "IPV4",
+                    "ipRanges": [
+                      {
+                        "start": "192.0.2.123",
+                        "end": "192.0.2.123"
+                      }
+                    ]
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "address_group",
+            "config_type": "address_group",
+            "object_name": "secfabric-deny",
+            "attributes": {
+              "name": "secfabric-deny",
+              "businessType": "IP",
+              "addressType": "IPV4",
+              "ipRanges": [
+                {
+                  "start": "192.0.2.123",
+                  "end": "192.0.2.123"
+                }
+              ]
+            },
+            "object_id": "secfabric-deny",
+            "members": [
+              "192.0.2.123"
+            ]
+          }
+        ]
+      },
+      "dataset": "config-address-group",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "R20 config-policy standard configuration fields",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/securitys",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "name": "secfabric-deny",
+                    "enable": true,
+                    "policyType": "INTERNET_ACCESS",
+                    "srcZones": [
+                      "untrust"
+                    ],
+                    "dstZones": [
+                      "trust"
+                    ]
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_name": "secfabric-deny",
+            "attributes": {
+              "name": "secfabric-deny",
+              "enable": true,
+              "policyType": "INTERNET_ACCESS",
+              "srcZones": [
+                "untrust"
+              ],
+              "dstZones": [
+                "trust"
+              ]
+            },
+            "object_id": "secfabric-deny",
+            "enabled": true,
+            "src_zones": [
+              "untrust"
+            ],
+            "dst_zones": [
+              "trust"
+            ]
+          }
+        ]
+      },
+      "dataset": "config-policy",
+      "now": "2026-10-07T00:00:00Z"
+    }
+  ]
+}

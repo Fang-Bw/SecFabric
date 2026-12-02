@@ -1,0 +1,2382 @@
+{
+  "allMappedOperationsEqual": true,
+  "allMappedRequestsEqual": true,
+  "cases": [
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-engine-instance",
+          "id": "global-x-engine-instance",
+          "reason": "Reference gateway instance label is request correlation metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-request-id",
+          "id": "global-x-request-id",
+          "reason": "Per-invocation tracing identifier carries no device operation input.",
+          "type": "ignore-header"
+        },
+        {
+          "default": 0,
+          "id": "response-code-default",
+          "path": "/output/status/responseCode",
+          "reason": "OperationStatus.response_code is a proto3 int32; successful responseCode 0 may be omitted by protobuf JSON.",
+          "type": "proto3-default"
+        },
+        {
+          "id": "int64-page_no",
+          "path": "/output/pageNo",
+          "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+          "type": "int64-string"
+        },
+        {
+          "id": "int64-page_size",
+          "path": "/output/pageSize",
+          "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+          "type": "int64-string"
+        },
+        {
+          "id": "int64-total",
+          "path": "/output/total",
+          "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+          "type": "int64-string"
+        },
+        {
+          "id": "int64-entries-each-life_cycle_seconds",
+          "path": "/output/entries/*/lifeCycleSeconds",
+          "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+          "type": "int64-string"
+        },
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "id": "r12c-signature-bytes",
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "type",
+          "path": "/output/entries/0/lifeCycleSeconds",
+          "reference": "3600",
+          "sfp": 3600
+        },
+        {
+          "kind": "type",
+          "path": "/output/pageNo",
+          "reference": "1",
+          "sfp": 1
+        },
+        {
+          "kind": "type",
+          "path": "/output/pageSize",
+          "reference": "100",
+          "sfp": 100
+        },
+        {
+          "kind": "missing",
+          "path": "/output/status/responseCode",
+          "reference": null,
+          "sfp": 0
+        },
+        {
+          "kind": "type",
+          "path": "/output/total",
+          "reference": "1",
+          "sfp": 1
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept",
+          "reference": [
+            "*/*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-engine-instance",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-request-id",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/query/timestamp/0",
+          "reason": "Separate runtimes sign their current second; authentication uses the same HMAC-SHA1 algorithm and key and is independently checked by the signed mock."
+        }
+      ],
+      "name": "inbound-blacklist",
+      "note": "Unversioned signed API is added alongside unchanged dated session APIs. Firmware version acceptance remains unverified.",
+      "operation": "inbound_blacklist.list",
+      "reference": {
+        "output": {
+          "entries": [
+            {
+              "comments": "demo-story",
+              "id": "sf-block-10",
+              "lifeCycleSeconds": "3600",
+              "object": "203.0.113.66",
+              "objectType": "ip",
+              "state": "enabled",
+              "threatName": "c2"
+            }
+          ],
+          "pageNo": "1",
+          "pageSize": "100",
+          "raw": {
+            "list": [
+              {
+                "comments": "demo-story",
+                "id": "sf-block-10",
+                "lifeCycle": 3600,
+                "object": "203.0.113.66",
+                "objectType": "ip",
+                "state": "enabled",
+                "threatName": "c2"
+              }
+            ],
+            "pageNo": 1,
+            "pageSize": 100,
+            "total": 1
+          },
+          "status": {
+            "verboseMsg": "ok"
+          },
+          "total": "1"
+        },
+        "requests": [
+          {
+            "body": {
+              "objectType": "ip",
+              "pageNo": 1,
+              "pageSize": 100
+            },
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "45"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ],
+              "x-engine-instance": [
+                "unknown"
+              ],
+              "x-request-id": [
+                "unknown"
+              ]
+            },
+            "method": "POST",
+            "path": "/v3/blacklist/inbound/list",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "sign": [
+                "lYjVe9oWI1MM6xPoaOjGfzro+Y8="
+              ],
+              "timestamp": [
+                "1791467052"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "entries": [
+            {
+              "comments": "demo-story",
+              "id": "sf-block-10",
+              "lifeCycleSeconds": 3600,
+              "object": "203.0.113.66",
+              "objectType": "ip",
+              "state": "enabled",
+              "threatName": "c2"
+            }
+          ],
+          "pageNo": 1,
+          "pageSize": 100,
+          "raw": {
+            "list": [
+              {
+                "comments": "demo-story",
+                "id": "sf-block-10",
+                "lifeCycle": 3600,
+                "object": "203.0.113.66",
+                "objectType": "ip",
+                "state": "enabled",
+                "threatName": "c2"
+              }
+            ],
+            "pageNo": 1,
+            "pageSize": 100,
+            "total": 1
+          },
+          "status": {
+            "responseCode": 0,
+            "verboseMsg": "ok"
+          },
+          "total": 1
+        },
+        "requests": [
+          {
+            "body": {
+              "objectType": "ip",
+              "pageNo": 1,
+              "pageSize": 100
+            },
+            "headers": {
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "45"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "POST",
+            "path": "/v3/blacklist/inbound/list",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "sign": [
+                "lYjVe9oWI1MM6xPoaOjGfzro+Y8="
+              ],
+              "timestamp": [
+                "1791467052"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "referenceBodySHA256": "17b94a037fa04518537c7831ea1176218283066fdd08f1b95128fcf31856a98a",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "f7964c4a9f4ef6ab76ab84e0f94206d7b0d3312ca91b0750dc042da9d40cc255",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig#ListInboundBlacklistEntries",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-engine-instance",
+          "id": "global-x-engine-instance",
+          "reason": "Reference gateway instance label is request correlation metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-request-id",
+          "id": "global-x-request-id",
+          "reason": "Per-invocation tracing identifier carries no device operation input.",
+          "type": "ignore-header"
+        },
+        {
+          "default": 0,
+          "id": "response-code-default",
+          "path": "/output/status/responseCode",
+          "reason": "OperationStatus.response_code is a proto3 int32; successful responseCode 0 may be omitted by protobuf JSON.",
+          "type": "proto3-default"
+        },
+        {
+          "id": "int64-entries-each-life_cycle_seconds",
+          "path": "/output/entries/*/lifeCycleSeconds",
+          "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+          "type": "int64-string"
+        },
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "id": "r12c-signature-bytes",
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "type",
+          "path": "/output/entries/0/lifeCycleSeconds",
+          "reference": "3600",
+          "sfp": 3600
+        },
+        {
+          "kind": "missing",
+          "path": "/output/status/responseCode",
+          "reference": null,
+          "sfp": 0
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept",
+          "reference": [
+            "*/*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-engine-instance",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-request-id",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/query/timestamp/0",
+          "reason": "Per-request signature timestamp; both signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-inbound_blacklist.add",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "inbound_blacklist.add",
+      "reference": {
+        "output": {
+          "entries": [
+            {
+              "comments": "secfabric",
+              "id": "fake-created-entry",
+              "lifeCycleSeconds": "3600",
+              "object": "192.0.2.222",
+              "objectType": "ip",
+              "state": "enabled",
+              "threatName": "secfabric"
+            }
+          ],
+          "raw": {
+            "list": [
+              {
+                "comments": "secfabric",
+                "extra": {
+                  "retained": true
+                },
+                "id": "fake-created-entry",
+                "lifeCycle": 3600,
+                "object": "192.0.2.222",
+                "objectType": "ip",
+                "state": "enabled",
+                "threatName": "secfabric"
+              }
+            ]
+          },
+          "status": {
+            "verboseMsg": "ok"
+          }
+        },
+        "requests": [
+          {
+            "body": {
+              "comments": "secfabric",
+              "lifeCycle": 3600,
+              "object": [
+                "192.0.2.222"
+              ],
+              "objectType": "ip",
+              "threatName": "secfabric"
+            },
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "109"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ],
+              "x-engine-instance": [
+                "unknown"
+              ],
+              "x-request-id": [
+                "unknown"
+              ]
+            },
+            "method": "POST",
+            "path": "/v3/blacklist/inbound",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "sign": [
+                "R4WNDzpcZpPKOx/8WX2P15JG3u4="
+              ],
+              "timestamp": [
+                "1791467054"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "entries": [
+            {
+              "comments": "secfabric",
+              "id": "fake-created-entry",
+              "lifeCycleSeconds": 3600,
+              "object": "192.0.2.222",
+              "objectType": "ip",
+              "state": "enabled",
+              "threatName": "secfabric"
+            }
+          ],
+          "raw": {
+            "list": [
+              {
+                "comments": "secfabric",
+                "extra": {
+                  "retained": true
+                },
+                "id": "fake-created-entry",
+                "lifeCycle": 3600,
+                "object": "192.0.2.222",
+                "objectType": "ip",
+                "state": "enabled",
+                "threatName": "secfabric"
+              }
+            ]
+          },
+          "status": {
+            "responseCode": 0,
+            "verboseMsg": "ok"
+          }
+        },
+        "requests": [
+          {
+            "body": {
+              "comments": "secfabric",
+              "lifeCycle": 3600,
+              "object": [
+                "192.0.2.222"
+              ],
+              "objectType": "ip",
+              "threatName": "secfabric"
+            },
+            "headers": {
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "109"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "POST",
+            "path": "/v3/blacklist/inbound",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "sign": [
+                "R4WNDzpcZpPKOx/8WX2P15JG3u4="
+              ],
+              "timestamp": [
+                "1791467054"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "referenceBodySHA256": "6ca8dfd07105f9372dbb8e531873bc7691b9295e4d942260fc0234031a81b94a",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "602ebfd133950bea1d9afbe768e3049df61c287654b56839b049514706cbd823",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig#BatchBlockIP",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-engine-instance",
+          "id": "global-x-engine-instance",
+          "reason": "Reference gateway instance label is request correlation metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-request-id",
+          "id": "global-x-request-id",
+          "reason": "Per-invocation tracing identifier carries no device operation input.",
+          "type": "ignore-header"
+        },
+        {
+          "default": 0,
+          "id": "response-code-default",
+          "path": "/output/status/responseCode",
+          "reason": "OperationStatus.response_code is a proto3 int32; successful responseCode 0 may be omitted by protobuf JSON.",
+          "type": "proto3-default"
+        },
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "id": "r12c-signature-bytes",
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "missing",
+          "path": "/output/status/responseCode",
+          "reference": null,
+          "sfp": 0
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept",
+          "reference": [
+            "*/*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-engine-instance",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-request-id",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/query/timestamp/0",
+          "reason": "Per-request signature timestamp; both signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-inbound_blacklist.remove",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "inbound_blacklist.remove",
+      "reference": {
+        "output": {
+          "raw": {},
+          "status": {
+            "verboseMsg": "ok"
+          }
+        },
+        "requests": [
+          {
+            "body": {
+              "ids": [
+                "fake-entry-1"
+              ],
+              "objectType": "ip"
+            },
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "42"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ],
+              "x-engine-instance": [
+                "unknown"
+              ],
+              "x-request-id": [
+                "unknown"
+              ]
+            },
+            "method": "DELETE",
+            "path": "/v3/blacklist/inbound",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "sign": [
+                "jPcfQNsiD9LifbIEGs4Y38cCREw="
+              ],
+              "timestamp": [
+                "1791467056"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "raw": {},
+          "status": {
+            "responseCode": 0,
+            "verboseMsg": "ok"
+          }
+        },
+        "requests": [
+          {
+            "body": {
+              "ids": [
+                "fake-entry-1"
+              ],
+              "objectType": "ip"
+            },
+            "headers": {
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "42"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "DELETE",
+            "path": "/v3/blacklist/inbound",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "sign": [
+                "jPcfQNsiD9LifbIEGs4Y38cCREw="
+              ],
+              "timestamp": [
+                "1791467056"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "referenceBodySHA256": "4ddc077799fde93001b01028ec9b5bdeb6cf527c84544f958de14746b829bb74",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "4ddc077799fde93001b01028ec9b5bdeb6cf527c84544f958de14746b829bb74",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig#BatchUnblockByEntryIds",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "policy-json-body",
+          "path": "/output/body",
+          "reason": "Decode both complete JSON response strings; every field and array element remains compared.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "id": "r12c-signature-bytes",
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/body",
+          "reference": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}\n",
+          "sfp": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept",
+          "reference": [
+            "*/*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/query/timestamp/0",
+          "reason": "Per-request signature timestamp; both signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-reference.policy.asset_groups",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "policy_asset_group.list",
+      "reference": {
+        "output": {
+          "body": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}\n",
+          "message": "ok",
+          "status": 200
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/asset/group",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "sign": [
+                "X4Ts5tqyRcKXe70k6OY7pwZTYDs="
+              ],
+              "timestamp": [
+                "1791467059"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "body": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}",
+          "message": "ok",
+          "status": 200
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept-encoding": [
+                "gzip"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/v3/asset/group",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "sign": [
+                "X4Ts5tqyRcKXe70k6OY7pwZTYDs="
+              ],
+              "timestamp": [
+                "1791467059"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "referenceBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig-policy-api#ListAssetGroups",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "policy-json-body",
+          "path": "/output/body",
+          "reason": "Decode both complete JSON response strings; every field and array element remains compared.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "id": "r12c-signature-bytes",
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/body",
+          "reference": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}\n",
+          "sfp": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept",
+          "reference": [
+            "*/*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/query/timestamp/0",
+          "reason": "Per-request signature timestamp; both signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-reference.policy.assets",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "policy_asset.list",
+      "reference": {
+        "output": {
+          "body": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}\n",
+          "message": "ok",
+          "status": 200
+        },
+        "requests": [
+          {
+            "body": {},
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "2"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/asset/list",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "sign": [
+                "db96E/5A1WFSL/YxK4MsONqobd0="
+              ],
+              "timestamp": [
+                "1791467060"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "body": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}",
+          "message": "ok",
+          "status": 200
+        },
+        "requests": [
+          {
+            "body": {},
+            "headers": {
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "2"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/asset/list",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "sign": [
+                "db96E/5A1WFSL/YxK4MsONqobd0="
+              ],
+              "timestamp": [
+                "1791467060"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "referenceBodySHA256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig-policy-api#ListAssets",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "policy-json-body",
+          "path": "/output/body",
+          "reason": "Decode both complete JSON response strings; every field and array element remains compared.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "id": "r12c-signature-bytes",
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/body",
+          "reference": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}\n",
+          "sfp": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept",
+          "reference": [
+            "*/*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/query/timestamp/0",
+          "reason": "Per-request signature timestamp; both signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-reference.policy.global_blacklist",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "policy_global_blacklist.list",
+      "reference": {
+        "output": {
+          "body": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}\n",
+          "message": "ok",
+          "status": 200
+        },
+        "requests": [
+          {
+            "body": {
+              "pageNo": "2",
+              "pageSize": "25",
+              "search": "synthetic-filter"
+            },
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "58"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/globalBlacklist/list",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "pageNo": [
+                "2"
+              ],
+              "pageSize": [
+                "25"
+              ],
+              "search": [
+                "synthetic-filter"
+              ],
+              "sign": [
+                "6nXT6hFtilvAEbfbNzhsDOqnKak="
+              ],
+              "timestamp": [
+                "1791467063"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "body": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}",
+          "message": "ok",
+          "status": 200
+        },
+        "requests": [
+          {
+            "body": {
+              "pageNo": "2",
+              "pageSize": "25",
+              "search": "synthetic-filter"
+            },
+            "headers": {
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "58"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/globalBlacklist/list",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "pageNo": [
+                "2"
+              ],
+              "pageSize": [
+                "25"
+              ],
+              "search": [
+                "synthetic-filter"
+              ],
+              "sign": [
+                "6nXT6hFtilvAEbfbNzhsDOqnKak="
+              ],
+              "timestamp": [
+                "1791467063"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "referenceBodySHA256": "19dda9220a14621b19bfb312071061a1f88850d0de215999e334a28ed6aaa4e3",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "19dda9220a14621b19bfb312071061a1f88850d0de215999e334a28ed6aaa4e3",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig-policy-api#ListGlobalBlacklist",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "policy-json-body",
+          "path": "/output/body",
+          "reason": "Decode both complete JSON response strings; every field and array element remains compared.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "id": "r12c-signature-bytes",
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/body",
+          "reference": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}\n",
+          "sfp": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept",
+          "reference": [
+            "*/*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/query/timestamp/0",
+          "reason": "Per-request signature timestamp; both signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-reference.policy.global_whitelist",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "policy_global_whitelist.list",
+      "reference": {
+        "output": {
+          "body": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}\n",
+          "message": "ok",
+          "status": 200
+        },
+        "requests": [
+          {
+            "body": {
+              "pageNo": "2",
+              "pageSize": "25",
+              "search": "synthetic-filter"
+            },
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "58"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/globalWhitelist/list",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "pageNo": [
+                "2"
+              ],
+              "pageSize": [
+                "25"
+              ],
+              "search": [
+                "synthetic-filter"
+              ],
+              "sign": [
+                "wcTVSkw+5Xv+m9Rbo4zU1RC7kAI="
+              ],
+              "timestamp": [
+                "1791467065"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "body": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}",
+          "message": "ok",
+          "status": 200
+        },
+        "requests": [
+          {
+            "body": {
+              "pageNo": "2",
+              "pageSize": "25",
+              "search": "synthetic-filter"
+            },
+            "headers": {
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "58"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/globalWhitelist/list",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "pageNo": [
+                "2"
+              ],
+              "pageSize": [
+                "25"
+              ],
+              "search": [
+                "synthetic-filter"
+              ],
+              "sign": [
+                "wcTVSkw+5Xv+m9Rbo4zU1RC7kAI="
+              ],
+              "timestamp": [
+                "1791467065"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "referenceBodySHA256": "19dda9220a14621b19bfb312071061a1f88850d0de215999e334a28ed6aaa4e3",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "19dda9220a14621b19bfb312071061a1f88850d0de215999e334a28ed6aaa4e3",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig-policy-api#ListGlobalWhitelist",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "policy-json-body",
+          "path": "/output/body",
+          "reason": "Decode both complete JSON response strings; every field and array element remains compared.",
+          "type": "json-string"
+        },
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "id": "r12c-signature-bytes",
+          "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+          "type": "signature-recompute"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/output/body",
+          "reference": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}\n",
+          "sfp": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept",
+          "reference": [
+            "*/*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [
+        {
+          "path": "/requests/*/query/timestamp/0",
+          "reason": "Per-request signature timestamp; both signatures are independently recomputed."
+        }
+      ],
+      "name": "r12c-reference.policy.http_blacklist",
+      "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+      "operation": "policy_http_blacklist.list",
+      "reference": {
+        "output": {
+          "body": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}\n",
+          "message": "ok",
+          "status": 200
+        },
+        "requests": [
+          {
+            "body": {
+              "pageNo": "2",
+              "pageSize": "25",
+              "search": "synthetic-filter"
+            },
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "58"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/httpBlacklist/list",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "pageNo": [
+                "2"
+              ],
+              "pageSize": [
+                "25"
+              ],
+              "search": [
+                "synthetic-filter"
+              ],
+              "sign": [
+                "R72bn2sOAsa8vguso6JeDbowNao="
+              ],
+              "timestamp": [
+                "1791467066"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "body": "{\"data\":{\"list\":[]},\"responseCode\":0,\"verboseMsg\":\"ok\"}",
+          "message": "ok",
+          "status": 200
+        },
+        "requests": [
+          {
+            "body": {
+              "pageNo": "2",
+              "pageSize": "25",
+              "search": "synthetic-filter"
+            },
+            "headers": {
+              "accept-encoding": [
+                "gzip"
+              ],
+              "content-length": [
+                "58"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/v3/httpBlacklist/list",
+            "query": {
+              "apikey": [
+                "***"
+              ],
+              "pageNo": [
+                "2"
+              ],
+              "pageSize": [
+                "25"
+              ],
+              "search": [
+                "synthetic-filter"
+              ],
+              "sign": [
+                "R72bn2sOAsa8vguso6JeDbowNao="
+              ],
+              "timestamp": [
+                "1791467066"
+              ]
+            }
+          }
+        ]
+      },
+      "signatureProofs": [
+        {
+          "algorithm": "onesig-hmac-sha1",
+          "referenceBodySHA256": "19dda9220a14621b19bfb312071061a1f88850d0de215999e334a28ed6aaa4e3",
+          "referenceValid": true,
+          "request": 0,
+          "ruleId": "r12c-signature-bytes",
+          "sfpBodySHA256": "19dda9220a14621b19bfb312071061a1f88850d0de215999e334a28ed6aaa4e3",
+          "sfpValid": true
+        }
+      ],
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig-policy-api#ListHttpBlacklist",
+      "status": "passed"
+    }
+  ],
+  "coverage": [
+    {
+      "cases": 1,
+      "operation": "inbound_blacklist.add",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "inbound_blacklist.list",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "inbound_blacklist.remove",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "policy_asset.list",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "policy_asset_group.list",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "policy_global_blacklist.list",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "policy_global_whitelist.list",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "policy_http_blacklist.list",
+      "requestEqual": true,
+      "semanticEqual": true
+    }
+  ],
+  "createdAt": "2026-10-08T13:44:27Z",
+  "referenceCommit": "fe5f59bf46f12ee24e945864a37cf91c757b4aa6",
+  "referenceDigestAfter": "9c0f3dac726457cc39a262c8922912ef86df628bbf9c344db97b159306bd619e",
+  "referenceDigestBefore": "9c0f3dac726457cc39a262c8922912ef86df628bbf9c344db97b159306bd619e",
+  "referencePreparation": {
+    "threatbook__claudsandbox_v3": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "threatbook__ngtip_v5": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "threatbook__onesig": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "threatbook__onesig-policy-api": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "threatbook__tdp": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "threatbook__tdp-host": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "referenceToolchain": "go1.26.2",
+  "referenceUnchanged": true,
+  "rules": [
+    {
+      "header": "accept",
+      "id": "global-accept",
+      "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "accept-encoding",
+      "id": "global-accept-encoding",
+      "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "accept-language",
+      "id": "global-accept-language",
+      "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "connection",
+      "id": "global-connection",
+      "reason": "Connection reuse is transport metadata.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "content-length",
+      "id": "global-content-length",
+      "reason": "Body content is compared independently after JSON decoding.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "sec-fetch-mode",
+      "id": "global-sec-fetch-mode",
+      "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "user-agent",
+      "id": "global-user-agent",
+      "reason": "HTTP client identification does not change the modeled device operation.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "x-correlation-id",
+      "id": "global-x-correlation-id",
+      "reason": "Tracing correlation identifier carries no device operation input.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "x-engine-instance",
+      "id": "global-x-engine-instance",
+      "reason": "Reference gateway instance label is request correlation metadata.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "x-request-id",
+      "id": "global-x-request-id",
+      "reason": "Per-invocation tracing identifier carries no device operation input.",
+      "type": "ignore-header"
+    },
+    {
+      "default": 0,
+      "id": "response-code-default",
+      "path": "/output/status/responseCode",
+      "reason": "OperationStatus.response_code is a proto3 int32; successful responseCode 0 may be omitted by protobuf JSON.",
+      "type": "proto3-default"
+    },
+    {
+      "id": "int64-page_no",
+      "path": "/output/pageNo",
+      "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+      "type": "int64-string"
+    },
+    {
+      "id": "int64-page_size",
+      "path": "/output/pageSize",
+      "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+      "type": "int64-string"
+    },
+    {
+      "id": "int64-total",
+      "path": "/output/total",
+      "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+      "type": "int64-string"
+    },
+    {
+      "id": "int64-entries-each-life_cycle_seconds",
+      "path": "/output/entries/*/lifeCycleSeconds",
+      "reason": "The fixed OneSIG proto declares this field int64; protobuf JSON renders decimal strings while SFP preserves JSON numeric values.",
+      "type": "int64-string"
+    },
+    {
+      "algorithm": "onesig-hmac-sha1",
+      "id": "r12c-signature-bytes",
+      "reason": "Verify each signature over its own actual transmitted bytes using the same fake credentials; no business request fields or outputs are ignored.",
+      "type": "signature-recompute"
+    },
+    {
+      "id": "policy-json-body",
+      "path": "/output/body",
+      "reason": "Decode both complete JSON response strings; every field and array element remains compared.",
+      "type": "json-string"
+    }
+  ],
+  "status": "passed",
+  "toolchain": "go1.24.4",
+  "verification": "octobus-parity"
+}

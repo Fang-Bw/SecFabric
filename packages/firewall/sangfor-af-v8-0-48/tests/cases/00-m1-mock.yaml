@@ -1,0 +1,677 @@
+{
+  "cases": [
+    {
+      "config": {
+        "username": "demo"
+      },
+      "dataset": "config-blacklist",
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "198.51.100.201",
+            "object_id": "198.51.100.201",
+            "enabled": true,
+            "summary": "secfabric:managed",
+            "attributes": {
+              "createTime": "2026-10-07 00:00:00",
+              "description": "secfabric:managed",
+              "domain": 0,
+              "enable": true,
+              "isDefault": false,
+              "type": "BLACK",
+              "url": "198.51.100.201"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "198.51.100.202",
+            "object_id": "198.51.100.202",
+            "enabled": true,
+            "summary": "secfabric:managed",
+            "attributes": {
+              "createTime": "2026-10-07 00:00:00",
+              "description": "secfabric:managed",
+              "domain": 0,
+              "enable": true,
+              "isDefault": false,
+              "type": "BLACK",
+              "url": "198.51.100.202"
+            }
+          }
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-test-password"
+            },
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "loginResult": {
+                  "token": "fake-test-session"
+                }
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-test-session"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "items": [
+                  {
+                    "createTime": "2026-10-07 00:00:00",
+                    "description": "secfabric:managed",
+                    "domain": 0,
+                    "enable": true,
+                    "isDefault": false,
+                    "type": "BLACK",
+                    "url": "198.51.100.201"
+                  },
+                  {
+                    "createTime": "2026-10-07 00:00:00",
+                    "description": "secfabric:managed",
+                    "domain": 0,
+                    "enable": true,
+                    "isDefault": false,
+                    "type": "BLACK",
+                    "url": "198.51.100.202"
+                  }
+                ],
+                "totalItems": 2,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 2
+              },
+              "message": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "M1 two neutral blacklist rows",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-test-password"
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_uuid": "story-deny",
+        "interface_verified": true,
+        "username": "demo"
+      },
+      "expect": {
+        "assert": "output.applied",
+        "rollback": true,
+        "success": true,
+        "verify": true
+      },
+      "input": {
+        "ip": "198.51.100.201",
+        "reason": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-device-password"
+            },
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "loginResult": {
+                  "token": "fake-session-token"
+                }
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  },
+                  {
+                    "end": "198.51.100.201",
+                    "start": "198.51.100.201"
+                  }
+                ],
+                "name": "managed-blocks",
+                "uuid": "story-deny"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  },
+                  {
+                    "end": "198.51.100.201",
+                    "start": "198.51.100.201"
+                  }
+                ],
+                "name": "managed-blocks",
+                "uuid": "story-deny"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "obj": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  }
+                ]
+              }
+            },
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "PATCH",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  }
+                ],
+                "name": "managed-blocks",
+                "uuid": "story-deny"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  }
+                ],
+                "name": "managed-blocks",
+                "uuid": "story-deny"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "obj": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  },
+                  {
+                    "end": "198.51.100.201",
+                    "start": "198.51.100.201"
+                  }
+                ]
+              }
+            },
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "PATCH",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "M1 managed unblock and restore",
+      "secret": {
+        "password": "fake-device-password"
+      }
+    },
+    {
+      "capability": "network.address_group.remove_member",
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_uuid": "story-deny",
+        "interface_verified": true,
+        "username": "demo"
+      },
+      "expect": {
+        "assert": "output.applied",
+        "rollback": true,
+        "success": true,
+        "verify": true
+      },
+      "input": {
+        "group": "story-deny",
+        "member": "198.51.100.201",
+        "reason": "fake M1 member removal"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-device-password"
+            },
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "loginResult": {
+                  "token": "fake-session-token"
+                }
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  },
+                  {
+                    "end": "198.51.100.201",
+                    "start": "198.51.100.201"
+                  }
+                ],
+                "name": "managed-blocks",
+                "uuid": "story-deny"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  },
+                  {
+                    "end": "198.51.100.201",
+                    "start": "198.51.100.201"
+                  }
+                ],
+                "name": "managed-blocks",
+                "uuid": "story-deny"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "obj": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  }
+                ]
+              }
+            },
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "PATCH",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  }
+                ],
+                "name": "managed-blocks",
+                "uuid": "story-deny"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  }
+                ],
+                "name": "managed-blocks",
+                "uuid": "story-deny"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "obj": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.4",
+                    "start": "198.51.100.4"
+                  },
+                  {
+                    "end": "198.51.100.201",
+                    "start": "198.51.100.201"
+                  }
+                ]
+              }
+            },
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "PATCH",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "M1 remove managed member and restore",
+      "secret": {
+        "password": "fake-device-password"
+      }
+    },
+    {
+      "capability": "x-sangfor.policy_details.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true,
+        "username": "fake-user"
+      },
+      "expect": {
+        "success": true,
+        "assert": "output.raw.name == 'protect-lab-node-01' && output.raw.enable"
+      },
+      "input": {
+        "name": "protect-lab-node-01"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "loginResult": {
+                  "token": "fake-session"
+                }
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/securitys/protect-lab-node-01"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "name": "protect-lab-node-01",
+                "enable": true,
+                "policyType": "INTERNET_ACCESS",
+                "srcZones": [
+                  "untrust"
+                ],
+                "dstZones": [
+                  "trust"
+                ]
+              },
+              "message": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "M1 read an existing neutral policy",
+      "secret": {
+        "password": "fake-password"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_uuid": "story-deny",
+        "interface_verified": true,
+        "username": "demo"
+      },
+      "expect": {
+        "assert": "output.items.size() == 1 && output.items[0].target == '198.51.100.201' && output.items[0].kind == 'ip'",
+        "success": true
+      },
+      "input": {
+        "target": "198.51.100.201"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-device-password"
+            },
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "loginResult": {
+                  "token": "fake-session-token"
+                }
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/ipgroups/story-deny"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "ipRanges": [
+                  {
+                    "end": "198.51.100.201",
+                    "start": "198.51.100.201"
+                  }
+                ],
+                "name": "managed-blocks",
+                "uuid": "story-deny"
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "M1 read managed group member",
+      "secret": {
+        "password": "fake-device-password"
+      }
+    }
+  ]
+}

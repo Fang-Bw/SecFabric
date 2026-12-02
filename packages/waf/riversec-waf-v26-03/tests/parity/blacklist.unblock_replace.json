@@ -1,0 +1,68 @@
+{
+  "name": "blacklist.unblock_replace",
+  "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#UnblockIP",
+  "note": "Independent signed native primitive. Unblock workflow uses explicit caller-computed remaining list; all raw mutations project success only, SSO credentials suppressed. Signature uses each side actual JSON bytes; parity differences are retained.",
+  "reference": {
+    "service": "riversec__waf_26-03",
+    "method": "Riversec_Botgate_WAF.IPBlacklistService/UnblockIP",
+    "input": {
+      "ip_list": [
+        "192.0.2.2"
+      ]
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "tokenId": "fake-river-id",
+      "tokenValue": "fake-vr-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "blacklist.unblock_replace",
+    "input": {
+      "remaining_items": [
+        "192.0.2.3/32"
+      ]
+    },
+    "config": {
+      "tls_verify": true,
+      "token_id": "fake-river-id"
+    },
+    "secret": {
+      "token_value": "fake-vr-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v1/ip_black_list",
+      "status": 200,
+      "body": {
+        "err_no": 0,
+        "items": [
+          "192.0.2.2/32",
+          "192.0.2.3/32"
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ip_black_list",
+      "status": 200,
+      "body": {
+        "err_no": 0,
+        "items": [],
+        "value": "off",
+        "added_number": 1,
+        "total_number": 1,
+        "invalid_ip": []
+      }
+    }
+  ],
+  "masks": []
+}

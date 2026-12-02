@@ -1,0 +1,228 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "site.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "waf.site.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "site.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,!has(cap.name) || cap.name == '' || r.name.contains(cap.name)).map(r,{'id':r._pk,'name':r.name,'enabled':r.enable,'raw':r})}"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "block.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,r.enable && r.action.name == 'deny' && r.adapt_new_app == 'all_apps' && r.apps.size() == 0 && r.effect_time_range == '' && r.cond_suites.all(g,g.cond_terms.size() == 1 && g.cond_terms[0].field == 'sip' && g.cond_terms[0].operator == 'exact match' && !g.cond_terms[0].neg)).map(r,r.cond_suites.map(g,g.cond_terms[0].operand.map(ip,{'target':ip,'kind':ip.contains('/') ? 'cidr' : 'ip','raw':r})).flatten()).flatten().filter(r,!has(cap.target) || cap.target == '' || r.target == cap.target)}"
+      }
+    },
+    {
+      "capability": "allowlist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "allow.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,r.enable && r.action.name == 'allow' && r.adapt_new_app == 'all_apps' && r.apps.size() == 0 && r.effect_time_range == '' && r.cond_suites.all(g,g.cond_terms.size() == 1 && g.cond_terms[0].field == 'sip' && g.cond_terms[0].operator == 'exact match' && !g.cond_terms[0].neg)).map(r,r.cond_suites.map(g,g.cond_terms[0].operand.map(ip,{'target':ip,'kind':ip.contains('/') ? 'cidr' : 'ip','raw':r})).flatten()).flatten().filter(r,!has(cap.target) || cap.target == '' || r.target == cap.target)}"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "Confirm interface / 确认接口"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "Single IP required / 仅单 IP"
+        }
+      ],
+      "snapshot": {
+        "operation": "block.list",
+        "input": {}
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "block.list",
+          "input": {}
+        },
+        {
+          "id": "current_allow",
+          "operation": "allow.list",
+          "input": {}
+        },
+        {
+          "id": "guard",
+          "operation": "block.list",
+          "input": {
+            "safe": "${!steps.current.truncated && !steps.current_allow.truncated && steps.current_allow.items.size() == 0 && steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() <= 1 && steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'description':'secfabric:managed','effect_time_range':'','cond_suites':[{'cond_terms':[{'field':'sip','operator':'exact match','operand':[cap.ip],'neg':false}]}],'action':{'name':'deny'},'adapt_new_app':'all_apps','apps':[],'enable':true},{'_pk':r._pk}))}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "block.create",
+          "input": {
+            "safe": "${!steps.current.truncated && !steps.current_allow.truncated && steps.current_allow.items.size() == 0 && steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() <= 1 && steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'description':'secfabric:managed','effect_time_range':'','cond_suites':[{'cond_terms':[{'field':'sip','operator':'exact match','operand':[cap.ip],'neg':false}]}],'action':{'name':'deny'},'adapt_new_app':'all_apps','apps':[],'enable':true},{'_pk':r._pk}))}",
+            "rule": "${{'name':'secfabric-'+cap.ip,'description':'secfabric:managed','effect_time_range':'','cond_suites':[{'cond_terms':[{'field':'sip','operator':'exact match','operand':[cap.ip],'neg':false}]}],'action':{'name':'deny'},'adapt_new_app':'all_apps','apps':[],'enable':true}}"
+          },
+          "skipIf": "steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() > 0"
+        }
+      ],
+      "verify": {
+        "operation": "block.list",
+        "input": {},
+        "assert": "!result.truncated && result.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() == 1 && result.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'description':'secfabric:managed','effect_time_range':'','cond_suites':[{'cond_terms':[{'field':'sip','operator':'exact match','operand':[cap.ip],'neg':false}]}],'action':{'name':'deny'},'adapt_new_app':'all_apps','apps':[],'enable':true},{'_pk':r._pk})) && (steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() > 0 ? result.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r._pk == steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand)))[0]._pk) : (has(steps.patch) && has(steps.patch.data) && has(steps.patch.data._pk) && type(steps.patch.data._pk) == string && steps.patch.data._pk != '' && result.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r._pk == steps.patch.data._pk)))"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "block.delete",
+          "input": {
+            "safe": "${!steps.rollback_current.truncated && !steps.rollback_current_allow.truncated && steps.rollback_current_allow.items.size() == 0 && steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() <= 1 && steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'description':'secfabric:managed','effect_time_range':'','cond_suites':[{'cond_terms':[{'field':'sip','operator':'exact match','operand':[cap.ip],'neg':false}]}],'action':{'name':'deny'},'adapt_new_app':'all_apps','apps':[],'enable':true},{'_pk':r._pk})) && (steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() > 0 || (has(steps.patch) && has(steps.patch.data) && has(steps.patch.data._pk) && type(steps.patch.data._pk) == string && steps.patch.data._pk != '' && steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r._pk == steps.patch.data._pk)))}",
+            "id": "${steps.patch.data._pk}"
+          },
+          "skipIf": "steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() > 0 || steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() == 0"
+        },
+        {
+          "id": "rollback_guard",
+          "operation": "block.list",
+          "input": {
+            "safe": "${!steps.rollback_current.truncated && !steps.rollback_current_allow.truncated && steps.rollback_current_allow.items.size() == 0 && steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() <= 1 && steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'description':'secfabric:managed','effect_time_range':'','cond_suites':[{'cond_terms':[{'field':'sip','operator':'exact match','operand':[cap.ip],'neg':false}]}],'action':{'name':'deny'},'adapt_new_app':'all_apps','apps':[],'enable':true},{'_pk':r._pk})) && (steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() > 0 || (has(steps.patch) && has(steps.patch.data) && has(steps.patch.data._pk) && type(steps.patch.data._pk) == string && steps.patch.data._pk != '' && steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r._pk == steps.patch.data._pk)))}"
+          }
+        },
+        {
+          "id": "rollback_current_allow",
+          "operation": "allow.list",
+          "input": {}
+        },
+        {
+          "id": "rollback_current",
+          "operation": "block.list",
+          "input": {}
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "Confirm interface / 确认接口"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "Single IP required / 仅单 IP"
+        }
+      ],
+      "snapshot": {
+        "operation": "block.list",
+        "input": {}
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "block.list",
+          "input": {}
+        },
+        {
+          "id": "current_allow",
+          "operation": "allow.list",
+          "input": {}
+        },
+        {
+          "id": "guard",
+          "operation": "block.list",
+          "input": {
+            "safe": "${!steps.current.truncated && !steps.current_allow.truncated && steps.current_allow.items.size() == 0 && steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() <= 1 && steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'description':'secfabric:managed','effect_time_range':'','cond_suites':[{'cond_terms':[{'field':'sip','operator':'exact match','operand':[cap.ip],'neg':false}]}],'action':{'name':'deny'},'adapt_new_app':'all_apps','apps':[],'enable':true},{'_pk':r._pk}))}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "block.delete",
+          "input": {
+            "safe": "${!steps.current.truncated && !steps.current_allow.truncated && steps.current_allow.items.size() == 0 && steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() <= 1 && steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'description':'secfabric:managed','effect_time_range':'','cond_suites':[{'cond_terms':[{'field':'sip','operator':'exact match','operand':[cap.ip],'neg':false}]}],'action':{'name':'deny'},'adapt_new_app':'all_apps','apps':[],'enable':true},{'_pk':r._pk}))}",
+            "id": "${steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand)))[0]._pk}"
+          },
+          "skipIf": "steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() == 0"
+        }
+      ],
+      "verify": {
+        "operation": "block.list",
+        "input": {},
+        "assert": "!result.truncated && result.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() == 0"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "block.create",
+          "input": {
+            "safe": "${!steps.rollback_current.truncated && !steps.rollback_current_allow.truncated && steps.rollback_current_allow.items.size() == 0 && steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() <= 1 && steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'description':'secfabric:managed','effect_time_range':'','cond_suites':[{'cond_terms':[{'field':'sip','operator':'exact match','operand':[cap.ip],'neg':false}]}],'action':{'name':'deny'},'adapt_new_app':'all_apps','apps':[],'enable':true},{'_pk':r._pk}))}",
+            "rule": "${{'name':'secfabric-'+cap.ip,'description':'secfabric:managed','effect_time_range':'','cond_suites':[{'cond_terms':[{'field':'sip','operator':'exact match','operand':[cap.ip],'neg':false}]}],'action':{'name':'deny'},'adapt_new_app':'all_apps','apps':[],'enable':true}}"
+          },
+          "skipIf": "steps.current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() == 0 || steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() > 0"
+        },
+        {
+          "id": "rollback_guard",
+          "operation": "block.list",
+          "input": {
+            "safe": "${!steps.rollback_current.truncated && !steps.rollback_current_allow.truncated && steps.rollback_current_allow.items.size() == 0 && steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).size() <= 1 && steps.rollback_current.items.filter(r,r.cond_suites.exists(g,g.cond_terms.exists(t,t.field == 'sip' && cap.ip in t.operand))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'description':'secfabric:managed','effect_time_range':'','cond_suites':[{'cond_terms':[{'field':'sip','operator':'exact match','operand':[cap.ip],'neg':false}]}],'action':{'name':'deny'},'adapt_new_app':'all_apps','apps':[],'enable':true},{'_pk':r._pk}))}"
+          }
+        },
+        {
+          "id": "rollback_current_allow",
+          "operation": "allow.list",
+          "input": {}
+        },
+        {
+          "id": "rollback_current",
+          "operation": "block.list",
+          "input": {}
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "name": "vsys.list",
+  "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#ListVsys",
+  "note": "Independent protocol fixture. Sparse records intentionally retain only fields evidenced at the pinned revision.",
+  "reference": {
+    "service": "hillstone__waf_v5-5-r12",
+    "method": "HILLSTONE_WAF_V55R12.HILLSTONE_WAF_V55R12/ListVsys",
+    "endpointFormat": "hostport",
+    "input": {},
+    "config": {
+      "host": "$upstream",
+      "protocol": "http",
+      "lang": "zh_CN"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-r13b-password"
+    }
+  },
+  "sfp": {
+    "operation": "vsys.list",
+    "input": {},
+    "config": {
+      "base_url": "http://mock.invalid",
+      "username": "demo",
+      "lang": "zh_CN",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-r13b-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/rest/api/login",
+      "status": 200,
+      "headers": {
+        "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+      },
+      "body": {
+        "success": true,
+        "result": [
+          {
+            "token": "fake-r13b-session",
+            "username": "demo",
+            "role": "admin",
+            "vsysId": "0",
+            "fromrootvsys": "true"
+          }
+        ],
+        "total": 0
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/rest/api/vsys",
+      "status": 200,
+      "body": {
+        "success": true,
+        "result": [
+          {
+            "id": "0",
+            "name": "root"
+          }
+        ],
+        "total": 1
+      }
+    }
+  ],
+  "masks": []
+}

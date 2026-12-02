@@ -1,0 +1,193 @@
+{
+  "operations": [
+    {
+      "id": "attacks.ips",
+      "title": {
+        "en": "ListAttackIPs",
+        "zh": "查询攻击来源 IP"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/threatbook__hfish#ListAttackIPs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/attack/ip",
+        "query": {
+          "page": "${input.page}",
+          "limit": "${input.limit}"
+        },
+        "body": {},
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.response_code) || resp.body.response_code == 0)",
+        "data": "resp.body.data",
+        "items": "resp.body.data.attack_ip.map(item, mergeObjects(item, {'first_attack_time': has(item.first_attack_time) && item.first_attack_time != null && item.first_attack_time.size() == 19 && item.first_attack_time.contains(' ') ? item.first_attack_time.replace(' ', 'T') + default(config.time_offset, '+08:00') : (has(item.first_attack_time) ? item.first_attack_time : null), 'last_attack_time': has(item.last_attack_time) && item.last_attack_time != null && item.last_attack_time.size() == 19 && item.last_attack_time.contains(' ') ? item.last_attack_time.replace(' ', 'T') + default(config.time_offset, '+08:00') : (has(item.last_attack_time) ? item.last_attack_time : null)}))"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "limit",
+        "pageSize": 20,
+        "maxPages": 250,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "attacks.details",
+      "title": {
+        "en": "ListAttackDetails",
+        "zh": "查询蜜罐攻击详情"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/threatbook__hfish#ListAttackDetails",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          },
+          "ip": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/attack/detail",
+        "query": {
+          "page": "${has(input.page) ? input.page : null}",
+          "limit": "${has(input.limit) ? input.limit : null}",
+          "ip": "${has(input.ip) ? input.ip : null}",
+          "type": "${has(input.type) ? input.type : null}"
+        },
+        "body": {},
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.response_code) || resp.body.response_code == 0)",
+        "data": "resp.body.data",
+        "items": "resp.body.data.detail_list.map(item, mergeObjects(item, {'create_time': has(item.create_time) && item.create_time.size() == 19 && item.create_time.contains(' ') ? item.create_time.replace(' ', 'T') + default(config.time_offset, '+08:00') : item.create_time}))",
+        "total": "resp.body.data.total_num"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "limit",
+        "pageSize": 20,
+        "maxPages": 250,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "attacks.accounts",
+      "title": {
+        "en": "ListAttackAccounts",
+        "zh": "捕获账号（隐藏）"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/threatbook__hfish#ListAttackAccounts",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/attack/account",
+        "query": {
+          "page": "${input.page}",
+          "limit": "${input.limit}"
+        },
+        "body": {},
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.response_code) || resp.body.response_code == 0)",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "system.info",
+      "title": {
+        "en": "GetSystemInfo",
+        "zh": "读取蜜罐运行状态"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/threatbook__hfish#GetSystemInfo",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/hfish/sys_info",
+        "query": {}
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.response_code) || resp.body.response_code == 0)",
+        "data": "resp.body.data"
+      }
+    }
+  ]
+}

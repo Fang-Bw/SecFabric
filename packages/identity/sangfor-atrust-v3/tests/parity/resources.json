@@ -1,0 +1,68 @@
+{
+  "name": "resources",
+  "sourceRef": "octobus@fe5f59b:services/sangfor__atrust-openapi_v3#ListResources",
+  "note": "Inventory fields and body/query pagination derive from the fixed reference. Signed headers use independent runtime nonce and timestamp; signatures are verified in mock integration tests.",
+  "reference": {
+    "service": "sangfor__atrust-openapi_v3",
+    "method": "Sangfor_Atrust_OpenAPI_V3.Sangfor_Atrust_OpenAPI_V3/ListResources",
+    "input": {
+      "page_index": 1,
+      "page_size": 100
+    },
+    "config": {
+      "baseUrl": "$upstream",
+      "lang": "zh-CN"
+    },
+    "secret": {
+      "apiId": "fake-atrust-key",
+      "apiSecret": "fake-atrust-secret"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.0",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "resource.list",
+    "input": {},
+    "config": {
+      "lang": "zh-CN",
+      "tls_verify": true
+    },
+    "secret": {
+      "app_id": "fake-atrust-key",
+      "app_secret": "fake-atrust-secret"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v3/resource/queryAll",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "msg": "ok",
+        "traceId": "sf-fixture-trace",
+        "data": {
+          "data": [
+            {
+              "id": "sf-app-10",
+              "name": "ops-portal",
+              "groupName": "internal"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "masks": [
+    {
+      "path": "/requests/*/headers/x-ca-nonce/0",
+      "reason": "Fresh UUID nonce differs across invocations; independently authored mock verifies nonce participates in the HMAC-SHA256 key."
+    },
+    {
+      "path": "/requests/*/headers/x-ca-timestamp/0",
+      "reason": "Separate runtimes sign their current second; signature verification is covered by package/mock integration."
+    }
+  ]
+}

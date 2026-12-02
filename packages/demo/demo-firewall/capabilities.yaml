@@ -1,0 +1,71 @@
+# Target contracts are inherited from the builtin capability dictionary (D16).
+# network.*_ip.ip: x-sf-target=ip-or-cidr; network.*_domain.domain: domain; host.*.host: host.
+bindings:
+  - fieldSource: first-party
+    capability: device.health
+    steps:
+      - { id: info, operation: system.info, input: {} }
+    output: { status: ok, version: '${steps.info.data.version}', raw: '${steps.info.data}' }
+  - fieldSource: first-party
+    capability: blocklist.read
+    steps:
+      - { id: list, operation: blocklist.list, input: {} }
+    output:
+      items: "${steps.list.items.map(r, {'target': r.ip, 'kind': r.ip.contains('/') ? 'cidr' : 'ip', 'expiresAt': r.expireAt, 'raw': r})}"
+  - fieldSource: first-party
+    capability: network.block_ip
+    snapshot: { operation: blocklist.get, input: { ip: '${cap.ip}' } }
+    steps:
+      - { id: current, operation: blocklist.get, input: { ip: '${cap.ip}' } }
+      - id: add
+        operation: blocklist.add
+        skipIf: steps.current.data.exists
+        input: { ip: '${cap.ip}', expireAt: '${rfc3339(now + duration(cap.ttl))}', comment: '${cap.reason}' }
+    output: { applied: true }
+    verify:
+      operation: blocklist.get
+      input: { ip: '${cap.ip}' }
+      assert: result.data.exists
+    rollback:
+      - id: remove
+        operation: blocklist.remove
+        skipIf: steps.current.data.exists
+        input: { ip: '${cap.ip}' }
+    onVerifyFail: rollback
+  - fieldSource: first-party
+    capability: network.unblock_ip
+    snapshot: { operation: blocklist.get, input: { ip: '${cap.ip}' } }
+    steps:
+      - { id: current, operation: blocklist.get, input: { ip: '${cap.ip}' } }
+      - { id: remove, operation: blocklist.remove, input: { ip: '${cap.ip}' } }
+    output: { applied: true }
+    verify:
+      operation: blocklist.get
+      input: { ip: '${cap.ip}' }
+      assert: '!result.data.exists'
+    rollback:
+      - id: restore
+        operation: blocklist.add
+        skipIf: '!steps.current.data.exists'
+        input: { ip: '${cap.ip}', expireAt: '${steps.current.data.expireAt}', comment: '${steps.current.data.comment}' }
+    onVerifyFail: rollback
+  - fieldSource: first-party
+    capability: device.status.read
+    steps:
+      - { id: read, operation: system.status, input: {} }
+    output: "${steps.read.data}"
+  - fieldSource: first-party
+    capability: allowlist.read
+    steps:
+      - { id: read, operation: allowlist.list, input: { target: "${has(cap.target) ? cap.target: ''}" } }
+    output: { items: "${steps.read.items}" }
+  - fieldSource: first-party
+    capability: network.address_group.read
+    steps:
+      - { id: read, operation: address_group.list, input: { name: "${has(cap.name) ? cap.name: ''}" } }
+    output: { items: "${steps.read.items}" }
+  - fieldSource: first-party
+    capability: network.policy.read
+    steps:
+      - { id: read, operation: policy.list, input: { name: "${has(cap.name) ? cap.name: ''}" } }
+    output: { items: "${steps.read.items}" }

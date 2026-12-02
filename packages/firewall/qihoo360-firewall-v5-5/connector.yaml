@@ -1,0 +1,89 @@
+{
+  "auth": {
+    "session": {
+      "apply": {
+        "headers": {
+          "Authorization": "${auth.token}"
+        }
+      },
+      "login": {
+        "body": {
+          "pwd": "${secret.password}",
+          "user": "${secret.username}"
+        },
+        "extract": {
+          "token": "(type(resp.body.authorization) == bool ? (resp.body.authorization ? 'True' : 'False') : string(resp.body.authorization))"
+        },
+        "method": "POST",
+        "path": "/login",
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true && has(resp.body.authorization) && type(resp.body.authorization) in [string,int,double,bool] && !(resp.body.authorization == null || resp.body.authorization == false || resp.body.authorization == 0 || resp.body.authorization == '' || (type(resp.body.authorization) in [list,map] && resp.body.authorization.size() == 0))"
+      },
+      "reloginWhen": "resp.status < 200 || resp.status >= 300 || (type(resp.body) == map && ((has(resp.body.code) && resp.body.code in [401,'401']) || [has(resp.body.message) && !(resp.body.message == null || resp.body.message == false || resp.body.message == 0 || resp.body.message == '' || (type(resp.body.message) in [list,map] && resp.body.message.size() == 0)) ? (type(resp.body.message) in [list,map] ? jsonCompact(resp.body.message) : (type(resp.body.message) == bool ? (resp.body.message ? 'True' : 'False') : string(resp.body.message))) : (has(resp.body.msg) && !(resp.body.msg == null || resp.body.msg == false || resp.body.msg == 0 || resp.body.msg == '' || (type(resp.body.msg) in [list,map] && resp.body.msg.size() == 0)) ? (type(resp.body.msg) in [list,map] ? jsonCompact(resp.body.msg) : (type(resp.body.msg) == bool ? (resp.body.msg ? 'True' : 'False') : string(resp.body.msg))) : (has(resp.body.error) && !(resp.body.error == null || resp.body.error == false || resp.body.error == 0 || resp.body.error == '' || (type(resp.body.error) in [list,map] && resp.body.error.size() == 0)) ? (type(resp.body.error) in [list,map] ? jsonCompact(resp.body.error) : (type(resp.body.error) == bool ? (resp.body.error ? 'True' : 'False') : string(resp.body.error))) : ('')))].exists(m, m.lowerAscii().contains('authorization') || m.lowerAscii().contains('token'))))",
+      "ttl": "20m"
+    },
+    "type": "session"
+  },
+  "credentials": {
+    "properties": {
+      "base_url": {
+        "title": "Appliance service URL",
+        "type": "string",
+        "x-sf-input": "url",
+        "x-sf-title": {
+          "zh": "设备服务入口",
+          "en": "Appliance service URL"
+        }
+      },
+      "password": {
+        "title": "Account password",
+        "type": "string",
+        "x-sf-input": "password",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "账户口令",
+          "en": "Account password"
+        }
+      },
+      "tls_verify": {
+        "default": true,
+        "title": "Validate server certificate",
+        "type": "boolean",
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Validate server certificate"
+        }
+      },
+      "username": {
+        "title": "Login account",
+        "type": "string",
+        "x-sf-input": "text",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "登录账户",
+          "en": "Login account"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "type": "object"
+  },
+  "http": {
+    "baseURL": "${config.base_url}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "maxConcurrency": 4,
+    "maxResponseBytes": "20MiB",
+    "rateLimit": {
+      "burst": 10,
+      "rps": 5
+    },
+    "timeout": "30s",
+    "tlsVerify": "${config.tls_verify}"
+  },
+  "transport": "http"
+}

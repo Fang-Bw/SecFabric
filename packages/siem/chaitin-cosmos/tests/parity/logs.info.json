@@ -1,0 +1,61 @@
+{
+  "name": "logs.info",
+  "sourceRef": "octobus@fe5f59b:services/chaitin__cosmos#SearchLogInfo",
+  "reference": {
+    "service": "chaitin__cosmos",
+    "method": "Chaitin_COSMOS.Chaitin_COSMOS/SearchLogInfo",
+    "config": {
+      "endpoint": "$upstream"
+    },
+    "secret": {
+      "api_token": "fake-siem-token"
+    },
+    "input": {
+      "ids": [
+        "log-52"
+      ]
+    },
+    "endpointBindings": {
+      "endpoint": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "logs.info",
+    "input": {
+      "ids": [
+        "log-52"
+      ]
+    },
+    "config": {
+      "tls_verify": true
+    },
+    "secret": {
+      "api_token": "fake-siem-token"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/pedestal/rpc",
+      "status": 200,
+      "body": {
+        "jsonrpc": "2.0",
+        "id": "0",
+        "result": {
+          "data": [
+            {
+              "log_id": "log-52",
+              "src_ip": "192.0.2.52",
+              "event": "synthetic event"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "note": "Native result preserves full upstream JSON; reference protobuf output wrappers may differ."
+}

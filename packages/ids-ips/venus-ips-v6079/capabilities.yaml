@@ -1,0 +1,146 @@
+{
+  "definitions": [
+    {
+      "id": "x-venus.domain.block",
+      "kind": "mutation",
+      "risk": "L2",
+      "title": {
+        "en": "Block a domain using IPS native expiry",
+        "zh": "按 IPS 原生期限封禁域名"
+      },
+      "input": {
+        "type": "object",
+        "required": [
+          "domain",
+          "end_time",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "type": "string",
+            "format": "hostname",
+            "x-sf-target": "domain"
+          },
+          "end_time": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "required": [
+          "applied"
+        ],
+        "properties": {
+          "applied": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "software",
+          "operation": "getsoftwarestatus",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "${steps.software.data.data.version}",
+        "raw": "${steps.software.data}"
+      }
+    },
+    {
+      "capability": "device.status.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "cpu",
+          "operation": "getsystemresourceinfo",
+          "input": {}
+        },
+        {
+          "id": "software",
+          "operation": "getsoftwarestatus",
+          "input": {}
+        }
+      ],
+      "output": {
+        "cpu": "${double(steps.cpu.data.data[0].cpu_usage)}",
+        "version": "${steps.software.data.data.version}"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "list",
+          "operation": "listblockpolicy",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.list.items.filter(r,r.type == 2 && (!has(cap.target) || cap.target == '' || r.block_content == cap.target)).map(r,{'target':r.block_content,'kind':'domain','raw':r})}"
+      }
+    },
+    {
+      "capability": "x-venus.domain.block",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified,false)",
+          "message": "Confirm the native expiry and domain policy semantics / 请确认原生期限与域名策略语义"
+        }
+      ],
+      "snapshot": {
+        "operation": "listblockpolicy",
+        "input": {}
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "listblockpolicy",
+          "input": {}
+        },
+        {
+          "id": "add",
+          "operation": "addblockpolicy",
+          "skipIf": "steps.current.items.exists(r,r.type == 2 && r.block_content == cap.domain)",
+          "input": {
+            "body": {
+              "type": 2,
+              "block_content": "${cap.domain}",
+              "end_time": "${cap.end_time}"
+            }
+          }
+        }
+      ],
+      "verify": {
+        "operation": "listblockpolicy",
+        "input": {},
+        "assert": "!result.truncated && result.items.exists(r,r.type == 2 && r.block_content == cap.domain)"
+      },
+      "irreversible": {
+        "en": "The source does not establish ownership labels or native expiry units. Automatic deletion could remove policy owned by another operator; this L2 action has no rollback or platform TTL.",
+        "zh": "来源未确认托管标记与原生期限单位；自动删除可能移除他人策略。本 L2 操作不提供回滚或平台 TTL。"
+      },
+      "onVerifyFail": "alert",
+      "output": {
+        "applied": true
+      }
+    }
+  ]
+}

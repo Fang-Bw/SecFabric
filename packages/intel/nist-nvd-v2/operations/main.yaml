@@ -1,0 +1,115 @@
+{
+  "operations": [
+    {
+      "id": "cve.lookup",
+      "title": {
+        "zh": "cve.lookup",
+        "en": "cve.lookup"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/nist__nvd-v2#LookupCve",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cve_id": {
+            "type": "string",
+            "pattern": "^[Cc][Vv][Ee]-[0-9]{4}-[0-9]{4,}$"
+          }
+        },
+        "required": [
+          "cve_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/json/cves/2.0",
+        "query": {
+          "cveId": "${input.cve_id.upperAscii()}"
+        },
+        "optionalHeaders": [
+          "apiKey"
+        ]
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "default(resp.body.vulnerabilities, []).map(v, v.cve)"
+      }
+    },
+    {
+      "id": "cve.search",
+      "title": {
+        "zh": "cve.search",
+        "en": "cve.search"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/nist__nvd-v2#SearchCves",
+      "input": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "default": ""
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "",
+              "LOW",
+              "MEDIUM",
+              "HIGH",
+              "CRITICAL"
+            ],
+            "default": ""
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20
+          },
+          "pub_start_date": {
+            "type": "string",
+            "default": ""
+          },
+          "pub_end_date": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/json/cves/2.0",
+        "query": {
+          "resultsPerPage": "${input.limit}",
+          "startIndex": "${input.skip}",
+          "keywordSearch": "${input.keyword != '' ? input.keyword : null}",
+          "cvssV3Severity": "${input.severity != '' ? input.severity : null}",
+          "pubStartDate": "${input.pub_start_date != '' ? input.pub_start_date : null}",
+          "pubEndDate": "${input.pub_end_date != '' ? input.pub_end_date : null}"
+        },
+        "optionalHeaders": [
+          "apiKey"
+        ]
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "default(resp.body.vulnerabilities, []).map(v, v.cve)"
+      }
+    }
+  ]
+}

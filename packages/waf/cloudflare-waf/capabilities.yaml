@@ -1,0 +1,200 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "security.get",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "rules.list",
+          "input": {
+            "mode": "block",
+            "value": "${has(cap.target) ? cap.target : ''}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,r.configuration.target in ['ip','ip_range']).map(r,{'target':r.configuration.value,'kind':r.configuration.target == 'ip_range' ? 'cidr' : r.configuration.target,'raw':r})}"
+      }
+    },
+    {
+      "capability": "allowlist.read",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "rules.list",
+          "input": {
+            "mode": "whitelist",
+            "value": "${has(cap.target) ? cap.target : ''}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,r.configuration.target in ['ip','ip_range']).map(r,{'target':r.configuration.value,'kind':r.configuration.target == 'ip_range' ? 'cidr' : r.configuration.target,'raw':r})}"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-request",
+      "precheck": [
+        {
+          "expr": "config.interface_verified && !cap.ip.contains('/') && !cap.ip.contains(':')",
+          "message": "Confirm API compatibility; single IPv4 only / 确认接口兼容，仅单 IPv4"
+        }
+      ],
+      "snapshot": {
+        "operation": "rules.list",
+        "input": {
+          "value": "${cap.ip}",
+          "mode": "block"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "rules.list",
+          "input": {
+            "value": "${cap.ip}",
+            "mode": "block"
+          }
+        },
+        {
+          "id": "guard",
+          "operation": "rules.list",
+          "input": {
+            "value": "${cap.ip}",
+            "mode": "block",
+            "safe": "${!steps.current.truncated && steps.current.items.size() <= 1 && steps.current.items.all(r,r.mode == 'block' && r.configuration == {'target':'ip','value':cap.ip} && r.notes == 'secfabric:managed')}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "rules.create",
+          "skipIf": "steps.current.items.size() == 1",
+          "input": {
+            "ip": "${cap.ip}",
+            "safe": "${!steps.current.truncated && steps.current.items.size() <= 1 && steps.current.items.all(r,r.mode == 'block' && r.configuration == {'target':'ip','value':cap.ip} && r.notes == 'secfabric:managed') && !steps.guard.truncated && steps.guard.items == steps.current.items}"
+          }
+        }
+      ],
+      "verify": {
+        "operation": "rules.list",
+        "input": {
+          "value": "${cap.ip}",
+          "mode": "block"
+        },
+        "assert": "!result.truncated && result.items.size() == 1 && result.items.all(r,r.mode == 'block' && r.configuration == {'target':'ip','value':cap.ip} && r.notes == 'secfabric:managed') && (steps.current.items.size() == 1 ? result.items[0].id == steps.current.items[0].id : result.items[0].id == steps.patch.data.result.id)"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "rules.delete",
+          "skipIf": "steps.current.items.size() == 1 || steps.rollback_current.items.size() == 0",
+          "input": {
+            "id": "${steps.patch.data.result.id}",
+            "safe": "${!steps.rollback_current.truncated && steps.rollback_current.items.size() == 1 && steps.rollback_current.items[0] == steps.patch.data.result && !steps.rollback_guard.truncated && steps.rollback_guard.items == steps.rollback_current.items}"
+          }
+        },
+        {
+          "id": "rollback_guard",
+          "operation": "rules.list",
+          "input": {
+            "value": "${cap.ip}",
+            "mode": "block",
+            "safe": "${!steps.rollback_current.truncated && (steps.current.items.size() == 1 || steps.rollback_current.items.size() == 0 || (steps.rollback_current.items.size() == 1 && steps.rollback_current.items[0] == steps.patch.data.result))}"
+          }
+        },
+        {
+          "id": "rollback_current",
+          "operation": "rules.list",
+          "input": {
+            "value": "${cap.ip}",
+            "mode": "block"
+          }
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "octobus-request",
+      "precheck": [
+        {
+          "expr": "config.interface_verified && !cap.ip.contains('/') && !cap.ip.contains(':')",
+          "message": "Confirm API compatibility; single IPv4 only / 确认接口兼容，仅单 IPv4"
+        }
+      ],
+      "snapshot": {
+        "operation": "rules.list",
+        "input": {
+          "value": "${cap.ip}",
+          "mode": "block"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "rules.list",
+          "input": {
+            "value": "${cap.ip}",
+            "mode": "block"
+          }
+        },
+        {
+          "id": "guard",
+          "operation": "rules.list",
+          "input": {
+            "value": "${cap.ip}",
+            "mode": "block",
+            "safe": "${!steps.current.truncated && steps.current.items.size() <= 1 && steps.current.items.all(r,r.mode == 'block' && r.configuration == {'target':'ip','value':cap.ip} && r.notes == 'secfabric:managed')}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "rules.delete",
+          "skipIf": "steps.current.items.size() == 0",
+          "input": {
+            "id": "${steps.current.items[0].id}",
+            "safe": "${!steps.current.truncated && steps.current.items.size() <= 1 && steps.current.items.all(r,r.mode == 'block' && r.configuration == {'target':'ip','value':cap.ip} && r.notes == 'secfabric:managed') && !steps.guard.truncated && steps.guard.items == steps.current.items}"
+          }
+        }
+      ],
+      "verify": {
+        "operation": "rules.list",
+        "input": {
+          "value": "${cap.ip}",
+          "mode": "block"
+        },
+        "assert": "!result.truncated && result.items.size() == 0"
+      },
+      "irreversible": {
+        "en": "Deletion cannot restore the same vendor rule ID or all server-managed fields. Independent L2 approval; no TTL or rollback.",
+        "zh": "删除后无法恢复相同规则 ID 及全部服务器字段；单独 L2 审批，无 TTL 或自动回滚。"
+      },
+      "onVerifyFail": "alert",
+      "output": {
+        "applied": true
+      }
+    }
+  ]
+}

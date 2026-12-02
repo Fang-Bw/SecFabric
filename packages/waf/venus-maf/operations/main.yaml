@@ -1,0 +1,313 @@
+{
+  "operations": [
+    {
+      "id": "health.login",
+      "title": {
+        "en": "HealthCheck",
+        "zh": "HealthCheck"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/venus__maf#HealthCheck",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v3/login",
+        "body": {
+          "username": "${config.username}",
+          "password": "${sha256Hex(secret.password)}"
+        },
+        "headers": {
+          "device-type": "${config.device_type}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.code) && resp.body.code == 0 && ((has(resp.body.data.authorization) && resp.body.data.authorization != \"\") || (has(resp.body.authorization) && resp.body.authorization != \"\") || (has(resp.body.token) && resp.body.token != \"\"))",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "sites.create",
+      "title": {
+        "en": "CreateSite",
+        "zh": "CreateSite"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/venus__maf#CreateSite",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "name",
+            "description": "Native name field. / 原生 name 字段。",
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "default": "",
+            "title": "description",
+            "description": "Native description field. / 原生 description 字段。"
+          },
+          "enable": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 1,
+            "title": "enable",
+            "description": "Native enable field. / 原生 enable 字段。"
+          },
+          "http_type": {
+            "type": "string",
+            "enum": [
+              "http",
+              "https"
+            ],
+            "default": "http",
+            "title": "http_type",
+            "description": "Native http_type field. / 原生 http_type 字段。"
+          },
+          "ip": {
+            "type": "string",
+            "format": "ipv4",
+            "title": "ip",
+            "description": "Native ip field. / 原生 ip 字段。"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "title": "port",
+            "description": "Native port field. / 原生 port 字段。"
+          },
+          "server_name": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "minItems": 1,
+            "maxItems": 1000,
+            "title": "server_name",
+            "description": "Native server_name field. / 原生 server_name 字段。"
+          },
+          "net_mode": {
+            "type": "integer",
+            "default": 0,
+            "title": "net_mode",
+            "description": "Native net_mode field. / 原生 net_mode 字段。"
+          },
+          "safe_mode": {
+            "type": "integer",
+            "default": 0,
+            "title": "safe_mode",
+            "description": "Native safe_mode field. / 原生 safe_mode 字段。"
+          },
+          "upstream": {
+            "type": "object",
+            "properties": {
+              "http_type": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "https"
+                ],
+                "title": "http_type",
+                "description": "Native http_type field. / 原生 http_type 字段。",
+                "default": "http"
+              },
+              "load_balance_algo": {
+                "type": "string",
+                "enum": [
+                  "round_robin",
+                  "ip_hash"
+                ],
+                "title": "load_balance_algo",
+                "description": "Native load_balance_algo field. / 原生 load_balance_algo 字段。",
+                "default": "round_robin"
+              },
+              "server_addr": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ip": {
+                      "type": "string",
+                      "format": "ipv4",
+                      "title": "ip",
+                      "description": "Native ip field. / 原生 ip 字段。"
+                    },
+                    "port": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 65535,
+                      "title": "port",
+                      "description": "Native port field. / 原生 port 字段。"
+                    },
+                    "weight": {
+                      "type": "integer",
+                      "default": 0,
+                      "minimum": 0,
+                      "title": "weight",
+                      "description": "Native weight field. / 原生 weight 字段。"
+                    }
+                  },
+                  "required": [
+                    "ip",
+                    "port"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 1000,
+                "title": "server_addr",
+                "description": "Native server_addr field. / 原生 server_addr 字段。"
+              }
+            },
+            "required": [
+              "http_type",
+              "load_balance_algo",
+              "server_addr"
+            ],
+            "additionalProperties": false,
+            "title": "upstream",
+            "description": "Native upstream field. / 原生 upstream 字段。"
+          }
+        },
+        "required": [
+          "name",
+          "ip",
+          "port",
+          "server_name",
+          "upstream"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v3/protect/vs/add",
+        "body": "${mergeObjects(input,{\"name\":input.name.trim(),\"description\":input.description.trim()})}",
+        "headers": {
+          "authorization": "${secret.authorization}",
+          "device-type": "${config.device_type}",
+          "auth-token": "${config.auth_token}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && ((type(resp.body) == string && resp.body.trim().lowerAscii() == \"success\") || (type(resp.body) == map && has(resp.body.code) && resp.body.code == 0))",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "sites.delete",
+      "title": {
+        "en": "DeleteSite",
+        "zh": "DeleteSite"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/venus__maf#DeleteSite",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "title": "id",
+            "description": "Native id field. / 原生 id 字段。"
+          },
+          "name": {
+            "type": "string",
+            "default": "",
+            "title": "name",
+            "description": "Native name field. / 原生 name 字段。"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v3/protect/vs/delete",
+        "body": "${[{\"id\":input.id,\"name\":input.name.trim()}]}",
+        "headers": {
+          "authorization": "${secret.authorization}",
+          "device-type": "${config.device_type}",
+          "auth-token": "${config.auth_token}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && ((type(resp.body) == string && resp.body.trim().lowerAscii() == \"success\") || (type(resp.body) == map && has(resp.body.code) && resp.body.code == 0))",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "sites.list",
+      "title": {
+        "en": "ListSites",
+        "zh": "ListSites"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/venus__maf#ListSites",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "title": "page",
+            "description": "Native page field. / 原生 page 字段。"
+          },
+          "page_size": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 100,
+            "title": "page_size",
+            "description": "Native page_size field. / 原生 page_size 字段。"
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "Native name field. / 原生 name 字段。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v3/protect/vs/find",
+        "query": {
+          "$expr": "mergeObjects({\"page\":string(int(double(input.page))),\"pageSize\":string(int(double(input.page_size)))}, has(input.name) && input.name.trim() != \"\" ? {\"name\":input.name.trim()} : {})"
+        },
+        "headers": {
+          "authorization": "${secret.authorization}",
+          "device-type": "${config.device_type}",
+          "auth-token": "${config.auth_token}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.code) && resp.body.code == 0 && has(resp.body.data.list) && type(resp.body.data.list) == list && has(resp.body.data.total)",
+        "data": "resp.body.data"
+      }
+    }
+  ]
+}

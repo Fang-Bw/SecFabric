@@ -1,0 +1,38 @@
+{
+  "cases": [
+    {
+      "name": "events.html protocol",
+      "operation": "events.html",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/ips/eventList/detail/false/dns/false",
+            "headers": {
+              "Cookie": "fake-b3-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": "<html><body><table id=\"mytable\"><tr><td colspan=\"5\">No events</td></tr></table></body></html>",
+            "headers": {
+              "Content-Type": "text/html; charset=utf-8"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.contains('mytable')"
+      }
+    }
+  ]
+}

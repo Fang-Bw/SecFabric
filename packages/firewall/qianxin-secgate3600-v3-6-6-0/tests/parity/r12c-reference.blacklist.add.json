@@ -1,0 +1,78 @@
+{
+  "name": "r12c-reference.blacklist.add",
+  "sourceRef": "octobus@fe5f59b:services/qianxin__fw-secgate3600_v3-6-6#BlockIP",
+  "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+  "reference": {
+    "service": "qianxin__fw-secgate3600_v3-6-6",
+    "input": {
+      "items": [
+        {
+          "ipStart": "192.0.2.222",
+          "ipEnd": "192.0.2.222",
+          "enable": "enable",
+          "desc": "secfabric",
+          "schedule": "always"
+        }
+      ]
+    },
+    "config": {
+      "host": "$upstream"
+    },
+    "secret": {
+      "username": "fake-user",
+      "password": "fake-pass"
+    },
+    "setup": [
+      {
+        "method": "QIANXIN_FW_SecGate3600_V3_6_6.QIANXIN_FW_SecGate3600_V3_6_6/Login",
+        "input": {}
+      }
+    ],
+    "method": "QIANXIN_FW_SecGate3600_V3_6_6.QIANXIN_FW_SecGate3600_V3_6_6/BlockIP",
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1"
+    },
+    "endpointBindings": {
+      "host": "url"
+    }
+  },
+  "sfp": {
+    "operation": "deny_list.add",
+    "input": {
+      "ip": "192.0.2.222"
+    },
+    "config": {
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-pass",
+      "username": "fake-user"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/v1.0/login",
+      "status": 200,
+      "body": {
+        "result": {
+          "error_code": "success",
+          "token": "fake-session"
+        },
+        "success": true
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1.0/rest/",
+      "status": 200,
+      "body": {
+        "head": {
+          "error_code": 0,
+          "error_string": "ok"
+        }
+      }
+    }
+  ],
+  "masks": []
+}

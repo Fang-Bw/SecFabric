@@ -1,0 +1,161 @@
+{
+  "operations": [
+    {
+      "id": "session.login",
+      "title": {
+        "zh": "登录会话",
+        "en": "Login session"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-45#Login",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/login",
+        "body": {
+          "name": "${config.username}",
+          "password": "${secret.password}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "blacklist.create",
+      "title": {
+        "zh": "创建拒绝名单",
+        "en": "Create blacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-45#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "x-sf-title": {
+              "zh": "参数 targets",
+              "en": "Targets"
+            }
+          },
+          "description": {
+            "type": "string",
+            "default": "secfabric:managed",
+            "x-sf-title": {
+              "zh": "说明",
+              "en": "Description"
+            }
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/whiteblacklist",
+        "body": "${input.targets.map(ip, {'url':ip,'type':'BLACK','enable':true,'description':input.description})}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code in [0,17]",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "zh": "删除拒绝名单",
+        "en": "Delete blacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-45#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "x-sf-title": {
+              "zh": "参数 targets",
+              "en": "Targets"
+            }
+          },
+          "description": {
+            "type": "string",
+            "default": "secfabric:managed",
+            "x-sf-title": {
+              "zh": "说明",
+              "en": "Description"
+            }
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/whiteblacklist",
+        "body": "${input.targets.map(ip, {'url':ip,'type':'BLACK'})}",
+        "query": {
+          "_method": "delete"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code in [0,1004]",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "session.logout",
+      "title": {
+        "zh": "退出会话",
+        "en": "Logout session"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-45#Logout",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/logout",
+        "body": {}
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

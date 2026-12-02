@@ -1,0 +1,1360 @@
+{
+  "cases": [
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_FORBIDDEN",
+        "success": false
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 13
+            },
+            "status": 403
+          }
+        }
+      ],
+      "name": "security_event.list scenario 001",
+      "operation": "security_event.list",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "capability": "x-sangfor.sip.get_security_events.read",
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "expect": {
+        "assert": "result.data.raw.count == 1",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/riskevent",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "eventDes": "Fixture security observation",
+                    "ip": "192.0.2.41",
+                    "priority": 3
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "x-sangfor.sip.get_security_events.read scenario 002",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "expect": {
+        "assert": "result.items.size() == 1 && result.total == 1",
+        "success": true
+      },
+      "input": {
+        "from_time": 0,
+        "max_count": 10000,
+        "to_time": 1791331200
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/ipgroup",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "ipRange": [
+                      "192.0.2.0-192.0.2.255"
+                    ],
+                    "name": "fixture-group",
+                    "type": 1
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "ipgroup.list scenario 012",
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "ipgroup.list",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "dataset": "sip-get-plaintext-transmissions",
+      "expect": {
+        "rows": [
+          {
+            "data_type": "exposure",
+            "description": "http://fixture.invalid/login",
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "192.0.2.48"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/plaintexttransmission",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "ip": "192.0.2.48",
+                    "level": 2,
+                    "ruleId": "fixture-rule",
+                    "url": "http://fixture.invalid/login"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "sip-get-plaintext-transmissions scenario 013",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "expect": {
+        "assert": "result.items.size() == 1 && result.total == 1",
+        "success": true
+      },
+      "input": {
+        "from_time": 0,
+        "max_count": 10000,
+        "to_time": 1791331200
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/plaintexttransmission",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "ip": "192.0.2.48",
+                    "level": 2,
+                    "ruleId": "fixture-rule",
+                    "url": "http://fixture.invalid/login"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "plaintext_transfer.list scenario 014",
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "plaintext_transfer.list",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "dataset": "sip-get-risk-business",
+      "expect": {
+        "rows": [
+          {
+            "data_type": "host",
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "192.0.2.42"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/riskbusiness",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "dealStatus": 0,
+                    "groupName": "fixture-business",
+                    "ip": "192.0.2.42",
+                    "riskLevel": 3
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "sip-get-risk-business scenario 015",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "expect": {
+        "assert": "result.items.size() == 1 && result.total == 1",
+        "success": true
+      },
+      "input": {
+        "from_time": 0,
+        "max_count": 10000,
+        "to_time": 1791331200
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/riskbusiness",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "dealStatus": 0,
+                    "groupName": "fixture-business",
+                    "ip": "192.0.2.42",
+                    "riskLevel": 3
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "risky_service.list scenario 016",
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "risky_service.list",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "dataset": "sip-get-risk-terminals",
+      "expect": {
+        "rows": [
+          {
+            "data_type": "host",
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "192.0.2.43",
+            "host_name": "fixture-terminal"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/riskterminal",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "fallLevel": 2,
+                    "hostName": "fixture-terminal",
+                    "ip": "192.0.2.43"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "sip-get-risk-terminals scenario 017",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "expect": {
+        "assert": "result.items.size() == 1 && result.total == 1",
+        "success": true
+      },
+      "input": {
+        "from_time": 0,
+        "max_count": 10000,
+        "to_time": 1791331200
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/riskterminal",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "fallLevel": 2,
+                    "hostName": "fixture-terminal",
+                    "ip": "192.0.2.43"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "risky_endpoint.list scenario 018",
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "risky_endpoint.list",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "expect": {
+        "assert": "result.items.size() == 1 && result.total == 1",
+        "success": true
+      },
+      "input": {
+        "from_time": 0,
+        "max_count": 10000,
+        "to_time": 1791331200
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/riskevent",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "eventDes": "Fixture security observation",
+                    "ip": "192.0.2.41",
+                    "priority": 3
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "security_event.list scenario 019",
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "security_event.list",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "dataset": "sip-get-servers",
+      "expect": {
+        "rows": [
+          {
+            "data_type": "host",
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "192.0.2.44",
+            "os_version": "FixtureOS"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/business",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "assetIp": "192.0.2.44",
+                    "findType": "fixture",
+                    "status": 0,
+                    "system": "FixtureOS"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "sip-get-servers scenario 020",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "expect": {
+        "assert": "result.items.size() == 1 && result.total == 1",
+        "success": true
+      },
+      "input": {
+        "from_time": 0,
+        "max_count": 10000,
+        "to_time": 1791331200
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/business",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "assetIp": "192.0.2.44",
+                    "findType": "fixture",
+                    "status": 0,
+                    "system": "FixtureOS"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "server.list scenario 021",
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "server.list",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "dataset": "sip-get-terminals",
+      "expect": {
+        "rows": [
+          {
+            "data_type": "host",
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "192.0.2.45",
+            "host_name": "fixture-client"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/terminal",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "findType": "fixture",
+                    "hostName": "fixture-client",
+                    "ip": "192.0.2.45",
+                    "type": 3
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "sip-get-terminals scenario 022",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "expect": {
+        "assert": "result.items.size() == 1 && result.total == 1",
+        "success": true
+      },
+      "input": {
+        "from_time": 0,
+        "max_count": 10000,
+        "to_time": 1791331200
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/terminal",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "findType": "fixture",
+                    "hostName": "fixture-client",
+                    "ip": "192.0.2.45",
+                    "type": 3
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "endpoint.list scenario 023",
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "endpoint.list",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "dataset": "sip-get-vulnerabilities",
+      "expect": {
+        "rows": [
+          {
+            "data_type": "",
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "192.0.2.47",
+            "vuln_name": "Fixture vulnerability"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/hole",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "holeId": 7101,
+                    "holeName": "Fixture vulnerability",
+                    "ip": "192.0.2.47",
+                    "level": 3
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "sip-get-vulnerabilities scenario 024",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "expect": {
+        "assert": "result.items.size() == 1 && result.total == 1",
+        "success": true
+      },
+      "input": {
+        "from_time": 0,
+        "max_count": 10000,
+        "to_time": 1791331200
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/hole",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "holeId": 7101,
+                    "holeName": "Fixture vulnerability",
+                    "ip": "192.0.2.47",
+                    "level": 3
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "vulnerability.list scenario 025",
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "vulnerability.list",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "dataset": "sip-get-weak-passwords",
+      "expect": {
+        "rows": [
+          {
+            "account_name": "fixture-user",
+            "data_type": "weak_password",
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "192.0.2.46",
+            "port": 21,
+            "risk_name": "Fixture weak credential"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/weakpasswd",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "dstPort": 21,
+                    "ip": "192.0.2.46",
+                    "user": "fixture-user",
+                    "weakType": "Fixture weak credential"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "sip-get-weak-passwords scenario 026",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "platform_name": "fixture-platform",
+        "tls_verify": true,
+        "username": "fixture-user"
+      },
+      "expect": {
+        "assert": "result.items.size() == 1 && result.total == 1",
+        "success": true
+      },
+      "input": {
+        "from_time": 0,
+        "max_count": 10000,
+        "to_time": 1791331200
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clientId": 0,
+              "clientProduct": "",
+              "clientVersion": "",
+              "desc": "",
+              "platformName": "fixture-platform",
+              "userName": "fixture-user"
+            },
+            "method": "POST",
+            "path": "/sangforinter/v1/auth/party/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "token": "fake-sip-session"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sangforinter/v1/data/weakpasswd",
+            "query": {
+              "fromActionTime": "0",
+              "maxCount": "10000",
+              "toActionTime": "1791331200",
+              "token": "fake-sip-session"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "items": [
+                  {
+                    "dstPort": 21,
+                    "ip": "192.0.2.46",
+                    "user": "fixture-user",
+                    "weakType": "Fixture weak credential"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "weak_password.list scenario 027",
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "weak_password.list",
+      "secret": {
+        "password": "fake-sip-password"
+      }
+    }
+  ]
+}

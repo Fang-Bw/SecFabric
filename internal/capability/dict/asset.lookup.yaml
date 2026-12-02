@@ -1,0 +1,205 @@
+{
+  "id": "asset.lookup",
+  "kind": "readonly",
+  "risk": "L0",
+  "title": {
+    "zh": "资产归属查询",
+    "en": "Asset ownership lookup"
+  },
+  "input": {
+    "type": "object",
+    "properties": {
+      "ip": {
+        "type": "string",
+        "title": "IP address",
+        "x-sf-title": {
+          "zh": "IP 地址",
+          "en": "IP address"
+        },
+        "minLength": 1,
+        "anyOf": [
+          {
+            "format": "ipv4"
+          },
+          {
+            "format": "ipv6"
+          }
+        ]
+      },
+      "hostname": {
+        "type": "string",
+        "title": "Hostname",
+        "x-sf-title": {
+          "zh": "主机名",
+          "en": "Hostname"
+        },
+        "minLength": 1
+      },
+      "ci_id": {
+        "type": "string",
+        "title": "CI ID",
+        "x-sf-title": {
+          "zh": "CI ID",
+          "en": "CI ID"
+        },
+        "minLength": 1
+      }
+    },
+    "anyOf": [
+      {
+        "required": [
+          "ip"
+        ]
+      },
+      {
+        "required": [
+          "hostname"
+        ]
+      },
+      {
+        "required": [
+          "ci_id"
+        ]
+      }
+    ],
+    "additionalProperties": false,
+    "x-sf-description": {
+      "zh": "IP 地址、主机名或 CI ID 至少填写一项。",
+      "en": "Provide at least one of IP address, hostname or CI ID."
+    },
+    "description": "Provide at least one of IP address, hostname or CI ID."
+  },
+  "output": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "title": "Assets",
+        "x-sf-title": {
+          "zh": "资产",
+          "en": "Assets"
+        },
+        "items": {
+          "type": "object",
+          "properties": {
+            "ci_id": {
+              "type": "string",
+              "title": "CI ID",
+              "x-sf-title": {
+                "zh": "CI ID",
+                "en": "CI ID"
+              }
+            },
+            "ci_class": {
+              "type": "string",
+              "title": "CI class",
+              "x-sf-title": {
+                "zh": "CI 类型",
+                "en": "CI class"
+              }
+            },
+            "name": {
+              "type": "string",
+              "title": "Name",
+              "x-sf-title": {
+                "zh": "名称",
+                "en": "Name"
+              }
+            },
+            "owner": {
+              "type": "string",
+              "title": "Owner",
+              "x-sf-title": {
+                "zh": "责任人",
+                "en": "Owner"
+              }
+            },
+            "owner_group": {
+              "type": "string",
+              "title": "Owner group",
+              "x-sf-title": {
+                "zh": "负责团队",
+                "en": "Owner group"
+              }
+            },
+            "department": {
+              "type": "string",
+              "title": "Department",
+              "x-sf-title": {
+                "zh": "部门",
+                "en": "Department"
+              }
+            },
+            "business_name": {
+              "type": "string",
+              "title": "Business name",
+              "x-sf-title": {
+                "zh": "业务名称",
+                "en": "Business name"
+              }
+            },
+            "environment": {
+              "type": "string",
+              "title": "Environment",
+              "x-sf-title": {
+                "zh": "环境",
+                "en": "Environment"
+              }
+            },
+            "criticality": {
+              "type": "string",
+              "title": "Criticality",
+              "x-sf-title": {
+                "zh": "重要性",
+                "en": "Criticality"
+              },
+              "enum": [
+                "critical",
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "ips": {
+              "type": "array",
+              "title": "IP addresses",
+              "x-sf-title": {
+                "zh": "IP 地址",
+                "en": "IP addresses"
+              },
+              "items": {
+                "type": "string"
+              }
+            },
+            "contacts": {
+              "type": "array",
+              "title": "Contacts",
+              "x-sf-title": {
+                "zh": "联系人",
+                "en": "Contacts"
+              },
+              "items": {}
+            },
+            "raw": {
+              "title": "Raw data",
+              "x-sf-title": {
+                "zh": "原始数据",
+                "en": "Raw data"
+              }
+            }
+          },
+          "required": [
+            "ci_id",
+            "ci_class",
+            "name",
+            "ips",
+            "raw"
+          ]
+        }
+      }
+    },
+    "required": [
+      "items"
+    ]
+  }
+}

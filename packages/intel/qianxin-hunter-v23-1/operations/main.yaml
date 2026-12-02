@@ -1,0 +1,92 @@
+{
+  "operations": [
+    {
+      "id": "search",
+      "title": {
+        "en": "Search",
+        "zh": "Search"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__hunter_v23-1#Search",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "enum": [
+              10,
+              50,
+              100
+            ],
+            "default": 10
+          },
+          "is_web": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "status_code": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/openApi/search",
+        "query": {
+          "api-key": "${secret.api_key}",
+          "search": "${base64Encode(has(input.query) ? input.query : config.query).replace('+','-').replace('/','_').replace('=','')}",
+          "page": "${input.page}",
+          "page_size": "${input.page_size}",
+          "is_web": "${has(input.is_web) ? input.is_web : null}",
+          "start_time": "${has(input.start_time) ? input.start_time : null}",
+          "end_time": "${has(input.end_time) ? input.end_time : null}",
+          "status_code": "${has(input.status_code) ? input.status_code : null}",
+          "fields": "${has(input.fields) ? input.fields : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.code == 200",
+        "data": "resp.body",
+        "items": "resp.body.data.arr",
+        "error": {
+          "code": "'VENDOR_REJECTED'",
+          "message": "'The upstream rejected this operation'"
+        },
+        "total": "int(resp.body.data.total)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "pageSize": 10,
+        "maxPages": 10,
+        "startPage": 1
+      }
+    }
+  ]
+}

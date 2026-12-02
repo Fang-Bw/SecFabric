@@ -1,0 +1,49 @@
+{
+  "datasets": [
+    {
+      "id": "asset-software",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "listprojects",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 2000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "software_name": "r.name",
+        "software_version": "r.version"
+      }
+    },
+    {
+      "id": "vulnerability",
+      "kind": "vulnerability",
+      "data_types": [],
+      "operation": "listfindings",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 2000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "cve_id": "r.vulnerability.vulnId",
+        "software_name": "r.component.name"
+      },
+      "requiresConfig": [
+        "project_uuid"
+      ]
+    }
+  ]
+}

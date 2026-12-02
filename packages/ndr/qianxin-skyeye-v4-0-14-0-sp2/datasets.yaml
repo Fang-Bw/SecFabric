@@ -1,0 +1,33 @@
+{
+  "datasets": [
+    {
+      "data_types": [
+        "other"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "alert-detections",
+      "kind": "alert",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "alert_name": "r.threat_name",
+        "data_type": "'other'",
+        "dst_ip": "r.alarm_sip",
+        "event_time": "timestamp(int(r.latest_time)/1000)",
+        "host_ip": "r.alarm_sip",
+        "raw": "r",
+        "severity": "has(r.hazard_level) && r.hazard_level == '高危' ? dyn(3) : null",
+        "src_ip": "r.attack_sip"
+      },
+      "operation": "alert.list",
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "end_time": "${unixMillis(timestamp(q.time.to))}",
+          "start_time": "${unixMillis(timestamp(q.time.from))}"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "datasets": [
+    {
+      "id": "servers",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "servers.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "30s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "ci_id": "string(r._id)",
+        "ci_class": "r.ci_type",
+        "host_name": "default(r.server_name,default(r.vserver_name,''))",
+        "host_ip": "default(r.private_ip,'') == '' ? dyn(null) : r.private_ip",
+        "owner": "(size((default(r.op_duty,null) == null ? [] : (type(default(r.op_duty,null)) == list ? default(r.op_duty,null) : [default(r.op_duty,null)])).filter(p, type(p) == string && p != '')) == 1 ? (default(r.op_duty,null) == null ? [] : (type(default(r.op_duty,null)) == list ? default(r.op_duty,null) : [default(r.op_duty,null)])).filter(p, type(p) == string && p != '')[0] : '')",
+        "contacts": "(default(r.op_duty,null) == null ? [] : (type(default(r.op_duty,null)) == list ? default(r.op_duty,null) : [default(r.op_duty,null)])).filter(p, type(p) == string && p != '') + (default(r.rd_duty,null) == null ? [] : (type(default(r.rd_duty,null)) == list ? default(r.rd_duty,null) : [default(r.rd_duty,null)])).filter(p, type(p) == string && p != '')",
+        "environment": "default(r.env,null)",
+        "location": "default(r.idc,null)",
+        "os_version": "default(r.os_version,null)",
+        "raw": "r"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "ci_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ci_id": "${q.value}"
+          }
+        }
+      }
+    },
+    {
+      "id": "vms",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "vms.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "30s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "ci_id": "string(r._id)",
+        "ci_class": "r.ci_type",
+        "host_name": "default(r.server_name,default(r.vserver_name,''))",
+        "host_ip": "default(r.private_ip,'') == '' ? dyn(null) : r.private_ip",
+        "owner": "(size((default(r.op_duty,null) == null ? [] : (type(default(r.op_duty,null)) == list ? default(r.op_duty,null) : [default(r.op_duty,null)])).filter(p, type(p) == string && p != '')) == 1 ? (default(r.op_duty,null) == null ? [] : (type(default(r.op_duty,null)) == list ? default(r.op_duty,null) : [default(r.op_duty,null)])).filter(p, type(p) == string && p != '')[0] : '')",
+        "contacts": "(default(r.op_duty,null) == null ? [] : (type(default(r.op_duty,null)) == list ? default(r.op_duty,null) : [default(r.op_duty,null)])).filter(p, type(p) == string && p != '') + (default(r.rd_duty,null) == null ? [] : (type(default(r.rd_duty,null)) == list ? default(r.rd_duty,null) : [default(r.rd_duty,null)])).filter(p, type(p) == string && p != '')",
+        "environment": "default(r.env,null)",
+        "location": "default(r.idc,null)",
+        "os_version": "default(r.os_version,null)",
+        "raw": "r"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "ci_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ci_id": "${q.value}"
+          }
+        }
+      }
+    },
+    {
+      "id": "businesses",
+      "kind": "asset",
+      "data_types": [
+        "business"
+      ],
+      "operation": "businesses.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "30s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'business'",
+        "ci_id": "string(r._id)",
+        "ci_class": "r.ci_type",
+        "business_id": "string(r._id)",
+        "business_name": "default(r.project_name,default(r.product_name,default(r.bu_name,'')))",
+        "owner": "default(r.product_owner,default(r.bu_owner,(size((default(r.op_duty,null) == null ? [] : (type(default(r.op_duty,null)) == list ? default(r.op_duty,null) : [default(r.op_duty,null)])).filter(p, type(p) == string && p != '')) == 1 ? (default(r.op_duty,null) == null ? [] : (type(default(r.op_duty,null)) == list ? default(r.op_duty,null) : [default(r.op_duty,null)])).filter(p, type(p) == string && p != '')[0] : '')))",
+        "contacts": "(default(r.op_duty,null) == null ? [] : (type(default(r.op_duty,null)) == list ? default(r.op_duty,null) : [default(r.op_duty,null)])).filter(p, type(p) == string && p != '') + (default(r.rd_duty,null) == null ? [] : (type(default(r.rd_duty,null)) == list ? default(r.rd_duty,null) : [default(r.rd_duty,null)])).filter(p, type(p) == string && p != '') + (default(r.product_owner_email,null) == null ? [] : (type(default(r.product_owner_email,null)) == list ? default(r.product_owner_email,null) : [default(r.product_owner_email,null)])).filter(p, type(p) == string && p != '') + (default(r.bu_owner_email,null) == null ? [] : (type(default(r.bu_owner_email,null)) == list ? default(r.bu_owner_email,null) : [default(r.bu_owner_email,null)])).filter(p, type(p) == string && p != '')",
+        "raw": "r"
+      }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "name": "search",
+  "sourceRef": "octobus@fe5f59b:services/fofa__network-space-mapper#Search",
+  "note": "Synthetic response independently authored from protocol field facts. No live vendor validation.",
+  "reference": {
+    "service": "fofa__network-space-mapper",
+    "method": "FOFA.FOFA/Search",
+    "input": {
+      "query": "ip=\"192.0.2.71\"",
+      "page": 1,
+      "size": 100,
+      "fields": "host,ip,port,protocol"
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "key": "fake-domestic-key",
+      "email": "fake@example.invalid"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "search",
+    "input": {
+      "query": "ip=\"192.0.2.71\"",
+      "page": 1,
+      "size": 100,
+      "fields": "host,ip,port,protocol"
+    },
+    "config": {
+      "base_url": "http://mock.invalid",
+      "query": "ip=\"192.0.2.71\""
+    },
+    "secret": {
+      "api_key": "fake-domestic-key",
+      "email": "fake@example.invalid"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/search/all",
+      "status": 200,
+      "body": {
+        "error": false,
+        "size": 1,
+        "page": 1,
+        "results": [
+          [
+            "https://evidence.example",
+            "192.0.2.71",
+            "443",
+            "https"
+          ]
+        ]
+      }
+    }
+  ]
+}

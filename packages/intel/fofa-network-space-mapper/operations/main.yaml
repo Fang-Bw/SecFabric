@@ -1,0 +1,154 @@
+{
+  "operations": [
+    {
+      "id": "search",
+      "title": {
+        "en": "Search",
+        "zh": "Search"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/fofa__network-space-mapper#Search",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 100
+          },
+          "fields": {
+            "type": "string",
+            "default": "host,ip,port,protocol"
+          },
+          "full": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search/all",
+        "query": {
+          "key": "${secret.api_key}",
+          "email": "${secret.email}",
+          "qbase64": "${base64Encode(has(input.query) ? input.query : config.query)}",
+          "page": "${input.page}",
+          "size": "${input.size}",
+          "fields": "${input.fields}",
+          "full": "${input.full ? dyn('true') : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && !resp.body.error",
+        "data": "resp.body",
+        "items": "resp.body.results",
+        "error": {
+          "code": "'VENDOR_REJECTED'",
+          "message": "'The upstream rejected this operation'"
+        },
+        "total": "int(resp.body.size)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 100,
+        "maxPages": 10,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "get.account.info",
+      "title": {
+        "en": "GetAccountInfo",
+        "zh": "GetAccountInfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/fofa__network-space-mapper#GetAccountInfo",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/info/my",
+        "query": {
+          "key": "${secret.api_key}",
+          "email": "${secret.email}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && !resp.body.error",
+        "data": "resp.body",
+        "error": {
+          "code": "'VENDOR_REJECTED'",
+          "message": "'The upstream rejected this operation'"
+        }
+      }
+    },
+    {
+      "id": "get.stats",
+      "title": {
+        "en": "GetStats",
+        "zh": "GetStats"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/fofa__network-space-mapper#GetStats",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fields": {
+            "type": "string",
+            "default": "protocol,port,country"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search/stats",
+        "query": {
+          "key": "${secret.api_key}",
+          "email": "${secret.email}",
+          "qbase64": "${base64Encode(input.query)}",
+          "fields": "${input.fields}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && !resp.body.error",
+        "data": "resp.body",
+        "error": {
+          "code": "'VENDOR_REJECTED'",
+          "message": "'The upstream rejected this operation'"
+        }
+      }
+    }
+  ]
+}

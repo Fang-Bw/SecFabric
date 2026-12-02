@@ -1,0 +1,64 @@
+{
+  "name": "whitelist.enable",
+  "sourceRef": "octobus@fe5f59b:services/leadsec__waf#SetWhitelistEnabled",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "leadsec__waf",
+    "method": "Venus_WAF.Venus_WAF/SetWhitelistEnabled",
+    "input": {
+      "name": "secfabric-fixture",
+      "enable": 1
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-b2-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1"
+    }
+  },
+  "sfp": {
+    "operation": "whitelist.enable",
+    "input": {
+      "mode": 1,
+      "name": "secfabric-fixture",
+      "enable": 1
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/mgr/login",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "authorization": "fake-b2-session"
+        }
+      },
+      "headers": {
+        "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/whitelist/enableItem",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "msg": "ok"
+      }
+    }
+  ],
+  "masks": []
+}

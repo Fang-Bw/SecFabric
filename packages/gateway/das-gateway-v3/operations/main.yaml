@@ -1,0 +1,100 @@
+{
+  "operations": [
+    {
+      "id": "blockip",
+      "title": {
+        "zh": "BlockIP",
+        "en": "BlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/das__gateway_v3#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "ips"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v3/Objects/Blacklist",
+        "body": {
+          "$expr": "{'blist_entry':input.ips.map(ip, {'blist':ip,'age':'-1','reason':'API Block-IP','enable':'1'})}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "unblockip",
+      "title": {
+        "zh": "UnblockIP",
+        "en": "UnblockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/das__gateway_v3#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v3/Objects/Blacklist/blist/${input.ip}",
+        "body": {}
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "probe.unavailable",
+      "title": {
+        "zh": "BlockIP",
+        "en": "BlockIP"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/das__gateway_v3#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "cases": [
+    {
+      "name": "M1 health schema",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/info",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "userName": "demo",
+              "role": "admin"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok' && output.version == '' && has(output.raw)"
+      },
+      "tags": [
+        "generated"
+      ],
+      "capability": "device.health"
+    }
+  ]
+}

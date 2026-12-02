@@ -1,0 +1,423 @@
+{
+  "cases": [
+    {
+      "name": "M1 managed unblock and restore",
+      "capability": "network.unblock_ip",
+      "input": {
+        "ip": "198.51.100.201",
+        "reason": "fake M1 removal"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/system/auth/public_key/"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw19o5xAsbGpN8onfkomF\n9yEGvpLGHDkUEINfJQYPVy9ls0sv15Qy835Ijj6C+6477sm3ZfZtkSQiUNsnr3la\n0c8Qk8f1ul+QG8/LF+q2zdbnfMKMOC3RqsHQnBL3JIi05ZPWtuLW28AZBZR+JwbJ\nPA88zluS+EdLsP9XJY/41kbFNsGZngXcP0SSa7Co4h5IhFEVLuMyQJCDTAk4B7S5\nc/KtLIUhCiSUKHvV6KauMhS5k3rgNKWAt5xxdsGiFBe8JIEt1Cn2c07RgaPEw045\nCUUA/cuMXYuz7jUQdwPESRlEcNLRkju+nrzIDgqbOpj4zsmvyBPH/Wo75zcaOYC8\npQIDAQAB\n-----END PUBLIC KEY-----\n"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v2/system/user/login/",
+            "bodyJSON": {
+              "username": "demo"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "token": "fake-r13b-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/security/basic_rules/",
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-r13b-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "count": 1,
+                "page": 1,
+                "per_page": 50,
+                "result": [
+                  {
+                    "_pk": "m1-deny-1",
+                    "name": "secfabric-198.51.100.201",
+                    "description": "secfabric:managed",
+                    "effect_time_range": "",
+                    "cond_suites": [
+                      {
+                        "cond_terms": [
+                          {
+                            "field": "sip",
+                            "operator": "exact match",
+                            "operand": [
+                              "198.51.100.201"
+                            ],
+                            "neg": false
+                          }
+                        ]
+                      }
+                    ],
+                    "action": {
+                      "name": "deny"
+                    },
+                    "adapt_new_app": "all_apps",
+                    "apps": [],
+                    "enable": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/security/basic_rules/",
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-r13b-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "count": 1,
+                "page": 1,
+                "per_page": 50,
+                "result": [
+                  {
+                    "_pk": "m1-deny-1",
+                    "name": "secfabric-198.51.100.201",
+                    "description": "secfabric:managed",
+                    "effect_time_range": "",
+                    "cond_suites": [
+                      {
+                        "cond_terms": [
+                          {
+                            "field": "sip",
+                            "operator": "exact match",
+                            "operand": [
+                              "198.51.100.201"
+                            ],
+                            "neg": false
+                          }
+                        ]
+                      }
+                    ],
+                    "action": {
+                      "name": "deny"
+                    },
+                    "adapt_new_app": "all_apps",
+                    "apps": [],
+                    "enable": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/security/control_rules/",
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-r13b-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "count": 0,
+                "page": 1,
+                "per_page": 50,
+                "result": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/security/basic_rules/",
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-r13b-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "count": 1,
+                "page": 1,
+                "per_page": 50,
+                "result": [
+                  {
+                    "_pk": "m1-deny-1",
+                    "name": "secfabric-198.51.100.201",
+                    "description": "secfabric:managed",
+                    "effect_time_range": "",
+                    "cond_suites": [
+                      {
+                        "cond_terms": [
+                          {
+                            "field": "sip",
+                            "operator": "exact match",
+                            "operand": [
+                              "198.51.100.201"
+                            ],
+                            "neg": false
+                          }
+                        ]
+                      }
+                    ],
+                    "action": {
+                      "name": "deny"
+                    },
+                    "adapt_new_app": "all_apps",
+                    "apps": [],
+                    "enable": true
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api/v1/security/basic_rules/m1-deny-1/",
+            "headers": {
+              "Authorization": "Bearer fake-r13b-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {}
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/security/basic_rules/",
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-r13b-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "count": 0,
+                "page": 1,
+                "per_page": 50,
+                "result": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/security/basic_rules/",
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-r13b-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "count": 0,
+                "page": 1,
+                "per_page": 50,
+                "result": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/security/control_rules/",
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-r13b-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "count": 0,
+                "page": 1,
+                "per_page": 50,
+                "result": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/security/basic_rules/",
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-r13b-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "count": 0,
+                "page": 1,
+                "per_page": 50,
+                "result": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/security/basic_rules/",
+            "headers": {
+              "Authorization": "Bearer fake-r13b-token"
+            },
+            "bodyJSON": {
+              "name": "secfabric-198.51.100.201",
+              "description": "secfabric:managed",
+              "effect_time_range": "",
+              "cond_suites": [
+                {
+                  "cond_terms": [
+                    {
+                      "field": "sip",
+                      "operator": "exact match",
+                      "operand": [
+                        "198.51.100.201"
+                      ],
+                      "neg": false
+                    }
+                  ]
+                }
+              ],
+              "action": {
+                "name": "deny"
+              },
+              "adapt_new_app": "all_apps",
+              "apps": [],
+              "enable": true
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "_pk": "block-17",
+                "name": "secfabric-198.51.100.201",
+                "description": "secfabric:managed",
+                "effect_time_range": "",
+                "cond_suites": [
+                  {
+                    "cond_terms": [
+                      {
+                        "field": "sip",
+                        "operator": "exact match",
+                        "operand": [
+                          "198.51.100.201"
+                        ],
+                        "neg": false
+                      }
+                    ]
+                  }
+                ],
+                "action": {
+                  "name": "deny"
+                },
+                "adapt_new_app": "all_apps",
+                "apps": [],
+                "enable": true
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "output.applied"
+      }
+    }
+  ]
+}

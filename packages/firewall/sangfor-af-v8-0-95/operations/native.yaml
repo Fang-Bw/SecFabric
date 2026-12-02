@@ -1,0 +1,1462 @@
+{
+  "operations": [
+    {
+      "id": "session.login",
+      "title": {
+        "zh": "登录会话",
+        "en": "Login session"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#Login",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/login",
+        "body": {
+          "name": "${config.username}",
+          "password": "${secret.password}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "session.keepalive",
+      "title": {
+        "zh": "续期会话",
+        "en": "Keepalive session"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#KeepAlive",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/keepalive"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "session.logout",
+      "title": {
+        "zh": "退出会话",
+        "en": "Logout session"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#Logout",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/logout",
+        "body": {
+          "loginResult": {
+            "token": "${auth.token}"
+          },
+          "namespace": "public"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "deny_list.list",
+      "title": {
+        "zh": "列出拒绝名单",
+        "en": "List deny list"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#ListBlackWhiteList",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 search",
+              "en": "Search"
+            }
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "",
+              "BLACK",
+              "WHITE"
+            ],
+            "default": "BLACK",
+            "x-sf-title": {
+              "zh": "对象类型",
+              "en": "Type"
+            }
+          },
+          "url": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 url",
+              "en": "Url"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/whiteblacklist",
+        "query": {
+          "_search": "${input.search == '' ? null : input.search}",
+          "type": "${input.type}",
+          "url": "${input.url == '' ? null : input.url}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}",
+        "items": "resp.body.data.items"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "_start",
+        "limitParam": "_length",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "blacklist.create",
+      "title": {
+        "zh": "创建拒绝名单",
+        "en": "Create blacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#AddBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "x-sf-title": {
+              "zh": "参数 targets",
+              "en": "Targets"
+            }
+          },
+          "description": {
+            "type": "string",
+            "default": "secfabric:managed",
+            "x-sf-title": {
+              "zh": "说明",
+              "en": "Description"
+            }
+          },
+          "enable": {
+            "type": "boolean",
+            "default": true,
+            "x-sf-title": {
+              "zh": "参数 enable",
+              "en": "Enable"
+            }
+          },
+          "override": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 override",
+              "en": "Override"
+            }
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true,
+            "x-sf-title": {
+              "zh": "参数 safe",
+              "en": "Safe"
+            }
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/whiteblacklist",
+        "body": "${input.targets.map(ip, {'url':ip,'type':'BLACK','description':input.description,'enable':input.enable})}",
+        "query": {
+          "override": "${input.override == '' ? null : input.override}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code in [0,17]",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "zh": "删除拒绝名单",
+        "en": "Delete blacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#RemoveBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "x-sf-title": {
+              "zh": "参数 targets",
+              "en": "Targets"
+            }
+          },
+          "description": {
+            "type": "string",
+            "default": "secfabric:managed",
+            "x-sf-title": {
+              "zh": "说明",
+              "en": "Description"
+            }
+          },
+          "enable": {
+            "type": "boolean",
+            "default": true,
+            "x-sf-title": {
+              "zh": "参数 enable",
+              "en": "Enable"
+            }
+          },
+          "override": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 override",
+              "en": "Override"
+            }
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true,
+            "x-sf-title": {
+              "zh": "参数 safe",
+              "en": "Safe"
+            }
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/whiteblacklist",
+        "body": "${input.targets.map(ip, {'url':ip})}",
+        "query": {
+          "_method": "delete"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code in [0,1004]",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "blocked.list",
+      "title": {
+        "zh": "列出临时阻断地址",
+        "en": "List blocked"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#ListBlockedIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 search",
+              "en": "Search"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/blockip",
+        "query": {
+          "_search": "${input.search == '' ? null : input.search}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}",
+        "items": "resp.body.data.items"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "_start",
+        "limitParam": "_length",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "blocked.create",
+      "title": {
+        "zh": "创建临时阻断地址",
+        "en": "Create blocked"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "SRC",
+              "DST",
+              "DNS",
+              "URL"
+            ],
+            "default": "SRC",
+            "x-sf-title": {
+              "zh": "参数 target_type",
+              "en": "Target type"
+            }
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "x-sf-title": {
+              "zh": "参数 targets",
+              "en": "Targets"
+            }
+          },
+          "destination_port": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 65535,
+            "x-sf-title": {
+              "zh": "参数 destination_port",
+              "en": "Destination port"
+            }
+          },
+          "block_time": {
+            "type": "string",
+            "pattern": "^\\d+[mhd]$",
+            "default": "1d",
+            "x-sf-title": {
+              "zh": "参数 block_time",
+              "en": "Block time"
+            }
+          },
+          "attack": {
+            "type": "string",
+            "default": "PLT-MANUAL",
+            "x-sf-title": {
+              "zh": "参数 attack",
+              "en": "Attack"
+            }
+          },
+          "creator": {
+            "type": "string",
+            "default": "AF",
+            "x-sf-title": {
+              "zh": "参数 creator",
+              "en": "Creator"
+            }
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/blockip",
+        "body": "${mergeObjects(mergeObjects({'ipType':input.target_type,'blockTime':input.block_time,'attack':input.attack}, {({'SRC':'srcIP','DST':'dstIP','DNS':'dns','URL':'url'})[input.target_type]:input.targets}), input.destination_port > 0 ? {'dstPort':input.destination_port} : {})}",
+        "query": {
+          "creator": "${input.creator}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code in [0,17]",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "blocked.delete",
+      "title": {
+        "zh": "删除临时阻断地址",
+        "en": "Delete blocked"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "srcIP": {
+                  "type": "string",
+                  "x-sf-title": {
+                    "zh": "参数 srcIP",
+                    "en": "Srcip"
+                  }
+                },
+                "dstIP": {
+                  "type": "string",
+                  "x-sf-title": {
+                    "zh": "参数 dstIP",
+                    "en": "Dstip"
+                  }
+                },
+                "dns": {
+                  "type": "string",
+                  "x-sf-title": {
+                    "zh": "参数 dns",
+                    "en": "Dns"
+                  }
+                },
+                "url": {
+                  "type": "string",
+                  "x-sf-title": {
+                    "zh": "参数 url",
+                    "en": "Url"
+                  }
+                },
+                "dstPort": {
+                  "type": "integer",
+                  "x-sf-title": {
+                    "zh": "参数 dstPort",
+                    "en": "Dstport"
+                  }
+                },
+                "attack": {
+                  "type": "string",
+                  "default": "PLT-MANUAL",
+                  "x-sf-title": {
+                    "zh": "参数 attack",
+                    "en": "Attack"
+                  }
+                },
+                "scope": {
+                  "type": "string",
+                  "default": "GLOBAL",
+                  "x-sf-title": {
+                    "zh": "参数 scope",
+                    "en": "Scope"
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "x-sf-title": {
+              "zh": "参数 items",
+              "en": "Items"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/blockip",
+        "body": "${input.items}",
+        "query": {
+          "_method": "delete"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code in [0,1004]",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "business.create",
+      "title": {
+        "zh": "创建业务对象",
+        "en": "Create business"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#BusinessBlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target_type": {
+            "type": "string",
+            "enum": [
+              "SRC",
+              "DST",
+              "DNS",
+              "URL"
+            ],
+            "default": "SRC",
+            "x-sf-title": {
+              "zh": "参数 target_type",
+              "en": "Target type"
+            }
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "x-sf-title": {
+              "zh": "参数 targets",
+              "en": "Targets"
+            }
+          },
+          "destination_port": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "maximum": 65535,
+            "x-sf-title": {
+              "zh": "参数 destination_port",
+              "en": "Destination port"
+            }
+          },
+          "block_time": {
+            "type": "string",
+            "pattern": "^\\d+[mhd]$",
+            "default": "1d",
+            "x-sf-title": {
+              "zh": "参数 block_time",
+              "en": "Block time"
+            }
+          },
+          "attack": {
+            "type": "string",
+            "default": "PLT-MANUAL",
+            "x-sf-title": {
+              "zh": "参数 attack",
+              "en": "Attack"
+            }
+          },
+          "creator": {
+            "type": "string",
+            "default": "AF",
+            "x-sf-title": {
+              "zh": "参数 creator",
+              "en": "Creator"
+            }
+          }
+        },
+        "required": [
+          "targets"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/blockip",
+        "body": "${mergeObjects(mergeObjects(mergeObjects({'ipType':input.target_type,'blockTime':input.block_time,'attack':input.attack}, {({'SRC':'srcIP','DST':'dstIP','DNS':'dns','URL':'url'})[input.target_type]:input.targets}), input.destination_port > 0 ? {'dstPort':input.destination_port} : {}), {'scope':'BUSINESS'})}",
+        "query": {
+          "creator": "${input.creator}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code in [0,17]",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "business.delete",
+      "title": {
+        "zh": "删除业务对象",
+        "en": "Delete business"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#BusinessUnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "srcIP": {
+                  "type": "string",
+                  "x-sf-title": {
+                    "zh": "参数 srcIP",
+                    "en": "Srcip"
+                  }
+                },
+                "dstIP": {
+                  "type": "string",
+                  "x-sf-title": {
+                    "zh": "参数 dstIP",
+                    "en": "Dstip"
+                  }
+                },
+                "dns": {
+                  "type": "string",
+                  "x-sf-title": {
+                    "zh": "参数 dns",
+                    "en": "Dns"
+                  }
+                },
+                "url": {
+                  "type": "string",
+                  "x-sf-title": {
+                    "zh": "参数 url",
+                    "en": "Url"
+                  }
+                },
+                "dstPort": {
+                  "type": "integer",
+                  "x-sf-title": {
+                    "zh": "参数 dstPort",
+                    "en": "Dstport"
+                  }
+                },
+                "attack": {
+                  "type": "string",
+                  "default": "PLT-MANUAL",
+                  "x-sf-title": {
+                    "zh": "参数 attack",
+                    "en": "Attack"
+                  }
+                },
+                "scope": {
+                  "type": "string",
+                  "default": "GLOBAL",
+                  "x-sf-title": {
+                    "zh": "参数 scope",
+                    "en": "Scope"
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "x-sf-title": {
+              "zh": "参数 items",
+              "en": "Items"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/blockip",
+        "body": "${input.items.map(r,mergeObjects(r, {'scope':'BUSINESS'}))}",
+        "query": {
+          "_method": "delete"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code in [0,1004]",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "block_time.get",
+      "title": {
+        "zh": "读取阻断时长",
+        "en": "Read block time"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#GetBlockTime",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/blockiptime"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "block_time.set",
+      "title": {
+        "zh": "设置阻断时长",
+        "en": "Set block time"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#SetBlockTime",
+      "input": {
+        "type": "object",
+        "properties": {
+          "block_time": {
+            "type": "string",
+            "pattern": "^\\d+[mhd]$",
+            "x-sf-title": {
+              "zh": "参数 block_time",
+              "en": "Block time"
+            }
+          }
+        },
+        "required": [
+          "block_time"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/namespaces/public/blockiptime",
+        "body": {
+          "blockTime": "${input.block_time}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "address.list",
+      "title": {
+        "zh": "列出地址组",
+        "en": "List address"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#ListIPGroups",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 search",
+              "en": "Search"
+            }
+          },
+          "name_prefix": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 name_prefix",
+              "en": "Name prefix"
+            }
+          },
+          "business_type": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 business_type",
+              "en": "Business type"
+            }
+          },
+          "address_type": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 address_type",
+              "en": "Address type"
+            }
+          },
+          "important": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 important",
+              "en": "Important"
+            }
+          },
+          "order": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 order",
+              "en": "Order"
+            }
+          },
+          "sort_by": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 sort_by",
+              "en": "Sort by"
+            }
+          },
+          "select": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 select",
+              "en": "Select"
+            }
+          },
+          "has_ref": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 has_ref",
+              "en": "Has ref"
+            }
+          },
+          "exclude_all": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 exclude_all",
+              "en": "Exclude all"
+            }
+          },
+          "has_sensitive_data": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 has_sensitive_data",
+              "en": "Has sensitive data"
+            }
+          },
+          "get_ref_by": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 get_ref_by",
+              "en": "Get ref by"
+            }
+          },
+          "exclude_oob_manage_peer_ip_group": {
+            "type": "boolean",
+            "default": false,
+            "x-sf-title": {
+              "zh": "参数 exclude_oob_manage_peer_ip_group",
+              "en": "Exclude oob manage peer ip group"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/ipgroups",
+        "query": {
+          "_search": "${input.search == '' ? null : input.search}",
+          "__nameprefix": "${input.name_prefix == '' ? null : input.name_prefix}",
+          "businessType": "${input.business_type == '' ? null : input.business_type}",
+          "addressType": "${input.address_type == '' ? null : input.address_type}",
+          "important": "${input.important == '' ? null : input.important}",
+          "_order": "${input.order == '' ? null : input.order}",
+          "_sortby": "${input.sort_by == '' ? null : input.sort_by}",
+          "_select": "${input.select == '' ? null : input.select}",
+          "hasref": "${input.has_ref == '' ? null : input.has_ref}",
+          "excludeAll": "${input.exclude_all == '' ? null : input.exclude_all}",
+          "hasSensitiveData": "${input.has_sensitive_data == '' ? null : input.has_sensitive_data}",
+          "getRefBy": "${input.get_ref_by == '' ? null : input.get_ref_by}",
+          "excludeOobManagePeerIPGroup": "${input.exclude_oob_manage_peer_ip_group}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}",
+        "items": "resp.body.data.items"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "_start",
+        "limitParam": "_length",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "address.get",
+      "title": {
+        "zh": "读取地址组",
+        "en": "Read address"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#GetIPGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象名称",
+              "en": "Name"
+            }
+          },
+          "search": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 search",
+              "en": "Search"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/ipgroups/${input.name}",
+        "query": {
+          "_search": "${input.search == '' ? null : input.search}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "address.create",
+      "title": {
+        "zh": "创建地址组",
+        "en": "Create address"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#AddIPGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象名称",
+              "en": "Name"
+            }
+          },
+          "businessType": {
+            "type": "string",
+            "default": "IP",
+            "x-sf-title": {
+              "zh": "参数 businessType",
+              "en": "Businesstype"
+            }
+          },
+          "addressType": {
+            "type": "string",
+            "default": "IPV4",
+            "x-sf-title": {
+              "zh": "参数 addressType",
+              "en": "Addresstype"
+            }
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "说明",
+              "en": "Description"
+            }
+          },
+          "ipRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "minLength": 1,
+                  "x-sf-title": {
+                    "zh": "参数 start",
+                    "en": "Start"
+                  }
+                },
+                "end": {
+                  "type": "string",
+                  "x-sf-title": {
+                    "zh": "参数 end",
+                    "en": "End"
+                  }
+                },
+                "bits": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 128,
+                  "x-sf-title": {
+                    "zh": "参数 bits",
+                    "en": "Bits"
+                  }
+                }
+              },
+              "required": [
+                "start"
+              ],
+              "additionalProperties": false
+            },
+            "x-sf-title": {
+              "zh": "参数 ipRanges",
+              "en": "Ipranges"
+            }
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-sf-title": {
+              "zh": "参数 domains",
+              "en": "Domains"
+            }
+          },
+          "domainsDetectMode": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 domainsDetectMode",
+              "en": "Domainsdetectmode"
+            }
+          },
+          "refIpGroup": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-sf-title": {
+              "zh": "参数 refIpGroup",
+              "en": "Refipgroup"
+            }
+          },
+          "important": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 important",
+              "en": "Important"
+            }
+          },
+          "dataStatus": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 dataStatus",
+              "en": "Datastatus"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/ipgroups",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code in [0,17]",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "address.delete",
+      "title": {
+        "zh": "删除地址组",
+        "en": "Delete address"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#DeleteIPGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象名称",
+              "en": "Name"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/namespaces/public/ipgroups/${input.name}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code in [0,1004]",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "session.list",
+      "title": {
+        "zh": "列出会话",
+        "en": "List session"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#QuerySessions",
+      "input": {
+        "type": "object",
+        "properties": {
+          "private_offset": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 private_offset",
+              "en": "Private offset"
+            }
+          },
+          "filter": {
+            "type": "object",
+            "default": {},
+            "x-sf-title": {
+              "zh": "筛选条件",
+              "en": "Filter"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/sessions",
+        "body": "${input.filter}",
+        "query": {
+          "_method": "get",
+          "_privateoffset": "${input.private_offset == '' ? null : input.private_offset}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}",
+        "items": "resp.body.data.items"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "_start",
+        "limitParam": "_length",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "session.block",
+      "title": {
+        "zh": "阻断会话",
+        "en": "Block session"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#BlockSession",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4",
+            "x-sf-title": {
+              "zh": "目标 IP",
+              "en": "Ip"
+            }
+          },
+          "destination": {
+            "type": "string",
+            "format": "ipv4",
+            "x-sf-title": {
+              "zh": "参数 destination",
+              "en": "Destination"
+            }
+          },
+          "protocol": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255,
+            "x-sf-title": {
+              "zh": "参数 protocol",
+              "en": "Protocol"
+            }
+          },
+          "sourcePort": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "x-sf-title": {
+              "zh": "参数 sourcePort",
+              "en": "Sourceport"
+            }
+          },
+          "destinationPort": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "x-sf-title": {
+              "zh": "参数 destinationPort",
+              "en": "Destinationport"
+            }
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true,
+            "x-sf-title": {
+              "zh": "参数 safe",
+              "en": "Safe"
+            }
+          }
+        },
+        "required": [
+          "ip",
+          "destination",
+          "protocol",
+          "sourcePort",
+          "destinationPort"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/namespaces/public/sessions/status",
+        "body": {
+          "srcIp": "${input.ip}",
+          "dstIp": "${input.destination}",
+          "proto": "${input.protocol}",
+          "srcPort": "${input.sourcePort}",
+          "dstPort": "${input.destinationPort}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    },
+    {
+      "id": "policy.list",
+      "title": {
+        "zh": "列出安全策略",
+        "en": "List policy"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#ListSecurityPolicies",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 search",
+              "en": "Search"
+            }
+          },
+          "policy_type": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 policy_type",
+              "en": "Policy type"
+            }
+          },
+          "srcip": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 srcip",
+              "en": "Srcip"
+            }
+          },
+          "dstip": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 dstip",
+              "en": "Dstip"
+            }
+          },
+          "order": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 order",
+              "en": "Order"
+            }
+          },
+          "sort_by": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 sort_by",
+              "en": "Sort by"
+            }
+          },
+          "select": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 select",
+              "en": "Select"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/securitys",
+        "query": {
+          "_search": "${input.search == '' ? null : input.search}",
+          "policyType": "${input.policy_type == '' ? null : input.policy_type}",
+          "srcip": "${input.srcip == '' ? null : input.srcip}",
+          "dstip": "${input.dstip == '' ? null : input.dstip}",
+          "_order": "${input.order == '' ? null : input.order}",
+          "_sortby": "${input.sort_by == '' ? null : input.sort_by}",
+          "_select": "${input.select == '' ? null : input.select}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}",
+        "items": "resp.body.data.items"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "_start",
+        "limitParam": "_length",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "policy.get",
+      "title": {
+        "zh": "读取安全策略",
+        "en": "Read policy"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#GetSecurityPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象名称",
+              "en": "Name"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/securitys/${input.name}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'code':resp.body.code,'message':resp.body.message,'data':resp.body.data,'rawJson':jsonCompact(resp.body)}"
+      }
+    }
+  ]
+}

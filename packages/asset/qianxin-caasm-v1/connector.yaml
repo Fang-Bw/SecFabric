@@ -1,0 +1,55 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 50
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "credential": {
+        "type": "string",
+        "x-sf-secret": true
+      },
+      "app_key": {
+        "type": "string",
+        "x-sf-secret": true
+      }
+    },
+    "required": [
+      "base_url",
+      "credential",
+      "app_key"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "ts": "string(unixSeconds(now))",
+        "nonce": "string(100000 + int(uuid().replace('-','').replace('a','0').replace('b','1').replace('c','2').replace('d','3').replace('e','4').replace('f','5').substring(0,8)) % 900000)",
+        "signature": "hmacSHA256Hex(secret.credential, 'appKey:' + secret.app_key + '&nonce:' + vars.nonce + '&timestamp:' + vars.ts)"
+      },
+      "headers": {
+        "auth-credentials": "appKey=${secret.app_key},nonce=${vars.nonce},timestamp=${vars.ts},version=1.0.0,signature=${vars.signature}"
+      }
+    }
+  }
+}

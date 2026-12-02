@@ -1,0 +1,565 @@
+{
+  "cases": [
+    {
+      "name": "alerts.query protocol",
+      "operation": "alerts.query",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/platform/mmlogin",
+            "bodyJSON": {
+              "mmToken": "fake-b3-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "mmToken": "fake-b3-jwt"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/xsiem/alert/query",
+            "headers": {
+              "Authorization": "Bearer fake-b3-jwt"
+            },
+            "bodyJSON": {
+              "page": 1,
+              "size": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.data) == 0"
+      }
+    },
+    {
+      "name": "alerts.count protocol",
+      "operation": "alerts.count",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/platform/mmlogin",
+            "bodyJSON": {
+              "mmToken": "fake-b3-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "mmToken": "fake-b3-jwt"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/xsiem/alert/aggCount",
+            "headers": {
+              "Authorization": "Bearer fake-b3-jwt"
+            },
+            "bodyJSON": {
+              "aggType": 0,
+              "defAggType": 0
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 2
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.count == 2"
+      }
+    },
+    {
+      "name": "alerts.aggregate protocol",
+      "operation": "alerts.aggregate",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {
+        "query": {
+          "group": "severity"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/platform/mmlogin",
+            "bodyJSON": {
+              "mmToken": "fake-b3-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "mmToken": "fake-b3-jwt"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/xsiem/alert/aggDetail",
+            "headers": {
+              "Authorization": "Bearer fake-b3-jwt"
+            },
+            "bodyJSON": {
+              "group": "severity"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "alarmCount": 2
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.alarmCount == 2"
+      }
+    },
+    {
+      "name": "alerts.status.update protocol",
+      "operation": "alerts.status.update",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {
+        "ids": [
+          "fixture-alarm-1"
+        ],
+        "status": "closed"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/platform/mmlogin",
+            "bodyJSON": {
+              "mmToken": "fake-b3-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "mmToken": "fake-b3-jwt"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/api/xsiem/alarm/batchStatus",
+            "headers": {
+              "Authorization": "Bearer fake-b3-jwt"
+            },
+            "bodyJSON": {
+              "ids": [
+                "fixture-alarm-1"
+              ],
+              "status": "closed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "devices.list protocol",
+      "operation": "devices.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/platform/mmlogin",
+            "bodyJSON": {
+              "mmToken": "fake-b3-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "mmToken": "fake-b3-jwt"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/xsiem/connector2/page",
+            "headers": {
+              "Authorization": "Bearer fake-b3-jwt"
+            },
+            "bodyJSON": {
+              "page": 1,
+              "size": 20,
+              "categoryBelongList": [
+                ""
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "fixture-connector-1",
+                    "name": "fixture-source",
+                    "sourceName": "syslog",
+                    "flowStatus": "ok",
+                    "port": 1514,
+                    "updatedTime": "2025-02-01 00:00:00"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1"
+      }
+    },
+    {
+      "name": "config-devices normalized current state",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/platform/mmlogin",
+            "bodyJSON": {
+              "mmToken": "fake-b3-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "mmToken": "fake-b3-jwt"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/xsiem/connector2/page",
+            "headers": {
+              "Authorization": "Bearer fake-b3-jwt"
+            },
+            "bodyJSON": {
+              "page": 1,
+              "size": 20,
+              "categoryBelongList": [
+                ""
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "fixture-connector-1",
+                    "name": "fixture-source",
+                    "sourceName": "syslog",
+                    "flowStatus": "ok",
+                    "port": 1514,
+                    "updatedTime": "2025-02-01 00:00:00"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "log_forward",
+            "config_type": "log_forward",
+            "object_id": "fixture-connector-1",
+            "object_name": "fixture-source",
+            "attributes": {
+              "id": "fixture-connector-1",
+              "name": "fixture-source",
+              "sourceName": "syslog",
+              "flowStatus": "ok",
+              "port": 1514,
+              "updatedTime": "2025-02-01 00:00:00"
+            }
+          }
+        ]
+      },
+      "dataset": "config-devices",
+      "now": "2026-10-07T12:00:00Z"
+    },
+    {
+      "name": "collectors.list protocol",
+      "operation": "collectors.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/platform/mmlogin",
+            "bodyJSON": {
+              "mmToken": "fake-b3-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "mmToken": "fake-b3-jwt"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/xsiem/transform/page",
+            "headers": {
+              "Authorization": "Bearer fake-b3-jwt"
+            },
+            "bodyJSON": {
+              "page": 1,
+              "size": 20,
+              "name": "",
+              "sourceName": "",
+              "port": 0,
+              "connectorIdList": [],
+              "flowStatus": "",
+              "categoryBelongIdList": []
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "fixture-connector-1",
+                    "name": "fixture-source",
+                    "sourceName": "syslog",
+                    "flowStatus": "ok",
+                    "port": 1514,
+                    "updatedTime": "2025-02-01 00:00:00"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1"
+      }
+    },
+    {
+      "name": "config-collectors normalized current state",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/platform/mmlogin",
+            "bodyJSON": {
+              "mmToken": "fake-b3-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "mmToken": "fake-b3-jwt"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/xsiem/transform/page",
+            "headers": {
+              "Authorization": "Bearer fake-b3-jwt"
+            },
+            "bodyJSON": {
+              "page": 1,
+              "size": 20,
+              "name": "",
+              "sourceName": "",
+              "port": 0,
+              "connectorIdList": [],
+              "flowStatus": "",
+              "categoryBelongIdList": []
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "total": 1,
+                "items": [
+                  {
+                    "id": "fixture-connector-1",
+                    "name": "fixture-source",
+                    "sourceName": "syslog",
+                    "flowStatus": "ok",
+                    "port": 1514,
+                    "updatedTime": "2025-02-01 00:00:00"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "log_forward",
+            "config_type": "log_forward",
+            "object_id": "fixture-connector-1",
+            "object_name": "fixture-source",
+            "attributes": {
+              "id": "fixture-connector-1",
+              "name": "fixture-source",
+              "sourceName": "syslog",
+              "flowStatus": "ok",
+              "port": 1514,
+              "updatedTime": "2025-02-01 00:00:00"
+            }
+          }
+        ]
+      },
+      "dataset": "config-collectors",
+      "now": "2026-10-07T12:00:00Z"
+    }
+  ]
+}

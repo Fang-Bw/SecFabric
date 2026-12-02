@@ -1,0 +1,360 @@
+{
+  "cases": [
+    {
+      "name": "Search protocol",
+      "operation": "search",
+      "input": {
+        "query": "ip=\"192.0.2.71\"",
+        "page": 1,
+        "page_size": 10
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openApi/search"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "arr": [
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "intel-ip current-state IOC translation",
+      "dataset": "intel-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "time": {
+        "earliest": "2000-01-01T00:00:00Z",
+        "latest": "2000-01-02T00:00:00Z"
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.71"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openApi/search"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "arr": [
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          }
+        ],
+        "input": {
+          "query": "ip=\"192.0.2.71\""
+        }
+      }
+    },
+    {
+      "name": "intel-ip retrieves the second page",
+      "dataset": "intel-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "time": {
+        "earliest": "2000-01-01T00:00:00Z",
+        "latest": "2000-01-02T00:00:00Z"
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.71"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openApi/search",
+            "query": {
+              "page": "1",
+              "page_size": "10"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "arr": [
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  }
+                ],
+                "total": 11
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openApi/search",
+            "query": {
+              "page": "2",
+              "page_size": "10"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "arr": [
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  }
+                ],
+                "total": 11
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-v23-1"
+          }
+        ],
+        "input": {
+          "query": "ip=\"192.0.2.71\""
+        }
+      }
+    },
+    {
+      "name": "device.health binding",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openApi/search"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "arr": [
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok'"
+      },
+      "capability": "device.health"
+    }
+  ]
+}

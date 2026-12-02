@@ -1,0 +1,61 @@
+{
+  "name": "GetSystemResourceInfo",
+  "sourceRef": "octobus@fe5f59b:services/venus__ips_v6079#GetSystemResourceInfo",
+  "reference": {
+    "service": "venus__ips_v6079",
+    "method": "Venus_IPSV6079.IPSV6079Service/GetSystemResourceInfo",
+    "config": {
+      "baseUrl": "http://mock",
+      "username": "demo",
+      "deviceType": "SOC"
+    },
+    "secret": {
+      "password": "fake-venus-password"
+    },
+    "input": {},
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "getsystemresourceinfo",
+    "config": {
+      "base_url": "http://mock",
+      "username": "demo"
+    },
+    "secret": {
+      "password": "fake-venus-password"
+    },
+    "input": {}
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/v3/login",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "authorization": "fake-session"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/sys_resource_info",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": [
+          {
+            "device_type": 1,
+            "cpu_usage": "21"
+          }
+        ]
+      }
+    }
+  ],
+  "masks": [],
+  "note": "SFP returns vendor JSON directly; the reference wraps it in a JSON string with request ID."
+}

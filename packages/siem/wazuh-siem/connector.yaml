@@ -1,0 +1,49 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "headers": {}
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "username": {
+        "type": "string",
+        "default": "demo"
+      },
+      "agent_id": {
+        "type": "string",
+        "default": ""
+      }
+    },
+    "required": [
+      "base_url",
+      "password",
+      "username"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "basic",
+    "basic": {
+      "username": "${config.username}",
+      "password": "${secret.password}"
+    }
+  }
+}

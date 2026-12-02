@@ -1,0 +1,56 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify,true)}",
+    "timeout": "30s",
+    "maxResponseBytes": "8MiB",
+    "maxConcurrency": 2
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Appliance service URL",
+        "x-sf-title": {
+          "zh": "设备服务入口",
+          "en": "Appliance service URL"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Validate server certificate",
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Validate server certificate"
+        }
+      },
+      "access_token": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true,
+        "title": "Access token parameter",
+        "x-sf-title": {
+          "zh": "参数 access_token",
+          "en": "Access token parameter"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "access_token"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": {
+      "in": "header",
+      "name": "NGSOC-Access-Token",
+      "value": "${secret.access_token}"
+    }
+  }
+}

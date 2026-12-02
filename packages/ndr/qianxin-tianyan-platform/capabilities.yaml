@@ -1,0 +1,83 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "asset.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-qianxin.alarm.mark_handled",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "cap.alarm_id != ''",
+          "message": "Alarm identity is required / 必须指定告警 ID"
+        }
+      ],
+      "steps": [
+        {
+          "id": "mark",
+          "operation": "alarm.update_status",
+          "input": {
+            "ids": "${[cap.alarm_id]}",
+            "status": 1
+          }
+        }
+      ],
+      "irreversible": {
+        "en": "Previous disposition cannot be reliably read back; no automatic restore is available.",
+        "zh": "无法可靠读取此前处置状态，不提供自动恢复。"
+      },
+      "output": {
+        "applied": true
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "id": "x-qianxin.alarm.mark_handled",
+      "kind": "mutation",
+      "risk": "L2",
+      "title": {
+        "en": "Mark alarm handled",
+        "zh": "标记告警已处置"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "alarm_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-target": "opaque"
+          }
+        },
+        "required": [
+          "alarm_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "applied"
+        ]
+      }
+    }
+  ]
+}

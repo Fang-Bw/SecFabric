@@ -1,0 +1,162 @@
+{
+  "cases": [
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.result == [{'id':'synthetic-one','name':'synthetic-one'},{'id':'synthetic-two','name':'synthetic-two'}]",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "password": "ZmFrZS1jb252ZXJzaW9uLXNlY3JldA==",
+              "username": "ZmFrZS1jb252ZXJzaW9uLXNlY3JldA=="
+            },
+            "method": "POST",
+            "path": "/rest/api/login"
+          },
+          "respond": {
+            "body": {
+              "result": [
+                {
+                  "fromrootvsys": 1,
+                  "role": "admin",
+                  "token": "fake-session-token",
+                  "vsysId": 0
+                }
+              ],
+              "success": true
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "headers": {
+              "Cookie": "username=fake-conversion-secret; token=fake-session-token; fromrootvsys=1; role=admin; vsysId=0"
+            },
+            "method": "GET",
+            "path": "/rest/api/ad"
+          },
+          "respond": {
+            "body": {
+              "result": [
+                {
+                  "id": "synthetic-one",
+                  "name": "synthetic-one"
+                },
+                {
+                  "id": "synthetic-two",
+                  "name": "synthetic-two"
+                }
+              ],
+              "success": true
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "m2-mock ad.get",
+      "operation": "ad.get",
+      "probe": false,
+      "secret": {
+        "password": "fake-conversion-secret",
+        "username": "fake-conversion-secret"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.result == [{'id':'synthetic-one','name':'synthetic-one'},{'id':'synthetic-two','name':'synthetic-two'}]",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "password": "ZmFrZS1jb252ZXJzaW9uLXNlY3JldA==",
+              "username": "ZmFrZS1jb252ZXJzaW9uLXNlY3JldA=="
+            },
+            "method": "POST",
+            "path": "/rest/api/login"
+          },
+          "respond": {
+            "body": {
+              "result": [
+                {
+                  "fromrootvsys": 1,
+                  "role": "admin",
+                  "token": "fake-session-token",
+                  "vsysId": 0
+                }
+              ],
+              "success": true
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-session-token"
+            },
+            "headers": {
+              "Cookie": "username=fake-conversion-secret; token=fake-session-token; fromrootvsys=1; role=admin; vsysId=0"
+            },
+            "method": "GET",
+            "path": "/rest/api/website"
+          },
+          "respond": {
+            "body": {
+              "result": [
+                {
+                  "id": "synthetic-one",
+                  "name": "synthetic-one"
+                },
+                {
+                  "id": "synthetic-two",
+                  "name": "synthetic-two"
+                }
+              ],
+              "success": true
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "m2-mock website.get",
+      "operation": "website.get",
+      "probe": false,
+      "secret": {
+        "password": "fake-conversion-secret",
+        "username": "fake-conversion-secret"
+      }
+    }
+  ]
+}

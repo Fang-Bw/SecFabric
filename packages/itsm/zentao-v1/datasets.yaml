@@ -1,0 +1,39 @@
+{
+  "datasets": [
+    {
+      "id": "incident-tickets",
+      "kind": "incident",
+      "data_types": [
+        "incident",
+        "task"
+      ],
+      "operation": "records.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 10000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "has(r.steps) ? 'task' : 'incident'",
+        "ticket_id": "string(r.id)",
+        "ticket_number": "string(r.id)",
+        "title": "r.title",
+        "status": "(type(r.status) == string ? r.status : string(r.status.code)) in ['active','resolved','closed','wait','doing','done'] ? {'active':'new','resolved':'resolved','closed':'closed','wait':'new','doing':'in_progress','done':'resolved'}[(type(r.status) == string ? r.status : string(r.status.code))] : dyn(null)",
+        "status_raw": "(type(r.status) == string ? r.status : string(r.status.code))",
+        "priority": "string(r.pri) in ['1','2','3','4'] ? 'p' + string(r.pri) : dyn(null)",
+        "priority_raw": "string(r.pri)",
+        "assignee": "has(r.assignedTo) && r.assignedTo != null ? (type(r.assignedTo) == string ? r.assignedTo : default(r.assignedTo.account,'')) : ''",
+        "requester": "has(r.openedBy) && r.openedBy != null ? (type(r.openedBy) == string ? r.openedBy : default(r.openedBy.account,'')) : ''",
+        "category": "default(r.type,'')",
+        "created_time": "string(default(r.openedDate,'')).matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? timestamp(default(r.openedDate,'')) : null",
+        "updated_time": "string(default(r.lastEditedDate,default(r.editedDate,''))).matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? timestamp(default(r.lastEditedDate,default(r.editedDate,''))) : null",
+        "resolved_time": "string(default(r.resolvedDate,'')).matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? timestamp(default(r.resolvedDate,'')) : null",
+        "raw": "r"
+      }
+    }
+  ]
+}

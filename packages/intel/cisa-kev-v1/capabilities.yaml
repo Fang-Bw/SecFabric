@@ -1,0 +1,52 @@
+{
+  "definitions": [
+    {
+      "id": "x-cisa.kev.check",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "zh": "kev.check",
+        "en": "kev.check"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "cve_id": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-cisa.kev.check",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "kev.check",
+          "input": {
+            "cve_id": "${cap.cve_id}"
+          }
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    }
+  ]
+}

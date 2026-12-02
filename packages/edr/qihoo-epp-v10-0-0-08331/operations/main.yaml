@@ -1,0 +1,275 @@
+{
+  "operations": [
+    {
+      "id": "dashboard.get",
+      "title": {
+        "en": "GetDashboardInfo",
+        "zh": "GetDashboardInfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/360__360-epp_v10-0-0-08331#GetDashboardInfo",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/daping/general/info",
+        "query": {}
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.errno) || resp.body.errno == 0)",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "terminals.list",
+      "title": {
+        "en": "ListTerminals",
+        "zh": "ListTerminals"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/360__360-epp_v10-0-0-08331#ListTerminals",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 20
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "group_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/terminal/list",
+        "query": {
+          "page": "${input.page}",
+          "rows": "${input.page_size}",
+          "keyword": "${default(input.keyword,null)}",
+          "group_id": "${default(input.group_id,null)}",
+          "status": "${default(input.status,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.errno) || resp.body.errno == 0)",
+        "data": "resp.body.data",
+        "items": "resp.body.data.list",
+        "total": "resp.body.data.total"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "rows",
+        "pageSize": 20,
+        "startPage": 1,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "terminal.get",
+      "title": {
+        "en": "GetTerminalDetail",
+        "zh": "GetTerminalDetail"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/360__360-epp_v10-0-0-08331#GetTerminalDetail",
+      "input": {
+        "type": "object",
+        "properties": {
+          "terminal_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "terminal_id"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/terminal/detail",
+        "query": {
+          "id": "${input.terminal_id}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.errno) || resp.body.errno == 0)",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "alarms.list",
+      "title": {
+        "en": "ListAlarms",
+        "zh": "ListAlarms"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/360__360-epp_v10-0-0-08331#ListAlarms",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 20
+          },
+          "alarm_type": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          }
+        }
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/alarmcenter/getloglist",
+        "query": {
+          "page": "${input.page}",
+          "rows": "${input.page_size}",
+          "type": "${default(input.alarm_type,null)}",
+          "start_time": "${default(input.start_time,null)}",
+          "end_time": "${default(input.end_time,null)}",
+          "severity": "${default(input.severity,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.errno) || resp.body.errno == 0)",
+        "data": "resp.body.data",
+        "items": "resp.body.data.list.map(r, {'id': default(r.id, null), 'title': default(r.title, null), 'terminal_ip': default(r.terminal_ip, null), 'created_time': default(r.created_time, null), 'status': default(r.status, null), 'sf_event_time': has(r.created_time) ? (r.created_time.contains('T') ? r.created_time : (has(config.timestamp_offset) ? r.created_time.replace(' ', 'T') + config.timestamp_offset : '')) : ''})",
+        "total": "resp.body.data.total"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "rows",
+        "pageSize": 20,
+        "startPage": 1,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "virus.stats",
+      "title": {
+        "en": "GetVirusStats",
+        "zh": "GetVirusStats"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/360__360-epp_v10-0-0-08331#GetVirusStats",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/daping/Virus/info",
+        "query": {}
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.errno) || resp.body.errno == 0)",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "leak.stats",
+      "title": {
+        "en": "GetLeakFixStats",
+        "zh": "GetLeakFixStats"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/360__360-epp_v10-0-0-08331#GetLeakFixStats",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/daping/Leakfix/info",
+        "query": {}
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.errno) || resp.body.errno == 0)",
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "terminal.hardware",
+      "title": {
+        "en": "GetTerminalHardware",
+        "zh": "GetTerminalHardware"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/360__360-epp_v10-0-0-08331#GetTerminalHardware",
+      "input": {
+        "type": "object",
+        "properties": {
+          "terminal_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "terminal_id"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/terminal/hardware",
+        "query": {
+          "id": "${input.terminal_id}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.errno) || resp.body.errno == 0)",
+        "data": "resp.body.data"
+      }
+    }
+  ]
+}

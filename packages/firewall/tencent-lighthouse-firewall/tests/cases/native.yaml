@@ -1,0 +1,393 @@
+{
+  "cases": [
+    {
+      "name": "rules.list",
+      "operation": "rules.list",
+      "config": {
+        "tls_verify": true,
+        "region": "ap-guangzhou",
+        "secret_id": "fake-b2-access-id",
+        "instance_id": "fixture-instance"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "bodyJSON": {
+              "InstanceId": "fixture-instance",
+              "Offset": 0,
+              "Limit": 100
+            },
+            "headers": {
+              "X-TC-Action": "DescribeFirewallRules"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "TotalCount": 0,
+                "FirewallRuleSet": [],
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "rules.create",
+      "operation": "rules.create",
+      "config": {
+        "tls_verify": true,
+        "region": "ap-guangzhou",
+        "secret_id": "fake-b2-access-id",
+        "instance_id": "fixture-instance"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "rules": [
+          {
+            "Protocol": "TCP",
+            "Port": "ALL",
+            "CidrBlock": "192.0.2.71/32",
+            "Action": "DROP",
+            "FirewallRuleDescription": "secfabric:managed"
+          }
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "bodyJSON": {
+              "InstanceId": "fixture-instance",
+              "FirewallRules": [
+                {
+                  "Protocol": "TCP",
+                  "Port": "ALL",
+                  "CidrBlock": "192.0.2.71/32",
+                  "Action": "DROP",
+                  "FirewallRuleDescription": "secfabric:managed"
+                }
+              ]
+            },
+            "headers": {
+              "X-TC-Action": "CreateFirewallRules"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "rules.delete",
+      "operation": "rules.delete",
+      "config": {
+        "tls_verify": true,
+        "region": "ap-guangzhou",
+        "secret_id": "fake-b2-access-id",
+        "instance_id": "fixture-instance"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "rules": [
+          {
+            "Protocol": "TCP",
+            "Port": "ALL",
+            "CidrBlock": "192.0.2.71/32",
+            "Action": "DROP",
+            "FirewallRuleDescription": "secfabric:managed"
+          }
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "bodyJSON": {
+              "InstanceId": "fixture-instance",
+              "FirewallRules": [
+                {
+                  "Protocol": "TCP",
+                  "Port": "ALL",
+                  "CidrBlock": "192.0.2.71/32",
+                  "Action": "DROP",
+                  "FirewallRuleDescription": "secfabric:managed"
+                }
+              ]
+            },
+            "headers": {
+              "X-TC-Action": "DeleteFirewallRules"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "rules.modify",
+      "operation": "rules.modify",
+      "config": {
+        "tls_verify": true,
+        "region": "ap-guangzhou",
+        "secret_id": "fake-b2-access-id",
+        "instance_id": "fixture-instance"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "rules": [
+          {
+            "FirewallRule": {
+              "Protocol": "TCP",
+              "Port": "ALL",
+              "CidrBlock": "192.0.2.71/32",
+              "Action": "DROP",
+              "FirewallRuleDescription": "secfabric:managed"
+            },
+            "NewFirewallRule": {
+              "Protocol": "TCP",
+              "Port": "443",
+              "CidrBlock": "192.0.2.71/32",
+              "Action": "DROP",
+              "FirewallRuleDescription": "secfabric:managed"
+            }
+          }
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "bodyJSON": {
+              "InstanceId": "fixture-instance",
+              "FirewallRules": [
+                {
+                  "FirewallRule": {
+                    "Protocol": "TCP",
+                    "Port": "ALL",
+                    "CidrBlock": "192.0.2.71/32",
+                    "Action": "DROP",
+                    "FirewallRuleDescription": "secfabric:managed"
+                  },
+                  "NewFirewallRule": {
+                    "Protocol": "TCP",
+                    "Port": "443",
+                    "CidrBlock": "192.0.2.71/32",
+                    "Action": "DROP",
+                    "FirewallRuleDescription": "secfabric:managed"
+                  }
+                }
+              ]
+            },
+            "headers": {
+              "X-TC-Action": "ModifyFirewallRules"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "template.apply",
+      "operation": "template.apply",
+      "config": {
+        "tls_verify": true,
+        "region": "ap-guangzhou",
+        "secret_id": "fake-b2-access-id",
+        "instance_id": "fixture-instance"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "template_id": "fixture-template",
+        "instance_ids": [
+          "fixture-instance"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "bodyJSON": {
+              "TemplateId": "fixture-template",
+              "InstanceIds": [
+                "fixture-instance"
+              ]
+            },
+            "headers": {
+              "X-TC-Action": "ApplyFirewallTemplate"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "tcp.block",
+      "operation": "tcp.block",
+      "config": {
+        "tls_verify": true,
+        "region": "ap-guangzhou",
+        "secret_id": "fake-b2-access-id",
+        "instance_id": "fixture-instance"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "ip": "192.0.2.71"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "bodyJSON": {
+              "InstanceId": "fixture-instance",
+              "FirewallRules": [
+                {
+                  "Protocol": "TCP",
+                  "Port": "ALL",
+                  "CidrBlock": "192.0.2.71/32",
+                  "Action": "DROP",
+                  "FirewallRuleDescription": "secfabric:managed"
+                }
+              ]
+            },
+            "headers": {
+              "X-TC-Action": "CreateFirewallRules"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "tcp.unblock",
+      "operation": "tcp.unblock",
+      "config": {
+        "tls_verify": true,
+        "region": "ap-guangzhou",
+        "secret_id": "fake-b2-access-id",
+        "instance_id": "fixture-instance"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "ip": "192.0.2.71"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "bodyJSON": {
+              "InstanceId": "fixture-instance",
+              "FirewallRules": [
+                {
+                  "Protocol": "TCP",
+                  "Port": "ALL",
+                  "CidrBlock": "192.0.2.71/32",
+                  "Action": "DROP",
+                  "FirewallRuleDescription": "secfabric:managed"
+                }
+              ]
+            },
+            "headers": {
+              "X-TC-Action": "DeleteFirewallRules"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    }
+  ]
+}

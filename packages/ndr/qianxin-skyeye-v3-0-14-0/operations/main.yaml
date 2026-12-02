@@ -1,0 +1,418 @@
+{
+  "operations": [
+    {
+      "id": "alarm.list",
+      "title": {
+        "en": "QueryAlarmList",
+        "zh": "QueryAlarmList"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__skyeye_v3.0.14.0#QueryAlarmList",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_time": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string",
+            "default": "0"
+          },
+          "threat_type": {
+            "type": "string"
+          },
+          "threat_name": {
+            "type": "string"
+          },
+          "hazard_level": {
+            "type": "integer"
+          },
+          "host_state": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "alarm_sip": {
+            "type": "string"
+          },
+          "attack_sip": {
+            "type": "string"
+          },
+          "attack_stage": {
+            "type": "string"
+          },
+          "asset_group": {
+            "type": "string"
+          },
+          "attack_dimension": {
+            "type": "string"
+          },
+          "alarm_id": {
+            "type": "string"
+          },
+          "focus_label": {
+            "type": "string"
+          },
+          "is_alarm_black_ip": {
+            "type": "integer"
+          },
+          "black_ip": {
+            "type": "string"
+          },
+          "is_white": {
+            "type": "integer"
+          },
+          "is_accurate": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 200
+          },
+          "order_by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_time",
+          "end_time"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/skyeye/v1/alarm/alarm/list",
+        "query": {
+          "start_time": "${default(input.start_time, null)}",
+          "end_time": "${default(input.end_time, null)}",
+          "data_source": "${default(input.data_source, null)}",
+          "threat_type": "${default(input.threat_type, null)}",
+          "threat_name": "${default(input.threat_name, null)}",
+          "hazard_level": "${default(input.hazard_level, null)}",
+          "host_state": "${default(input.host_state, null)}",
+          "status": "${default(input.status, null)}",
+          "alarm_sip": "${default(input.alarm_sip, null)}",
+          "attack_sip": "${default(input.attack_sip, null)}",
+          "attack_stage": "${default(input.attack_stage, null)}",
+          "asset_group": "${default(input.asset_group, null)}",
+          "attack_dimension": "${default(input.attack_dimension, null)}",
+          "alarm_id": "${default(input.alarm_id, null)}",
+          "focus_label": "${default(input.focus_label, null)}",
+          "is_alarm_black_ip": "${default(input.is_alarm_black_ip, null)}",
+          "black_ip": "${default(input.black_ip, null)}",
+          "is_white": "${default(input.is_white, null)}",
+          "is_accurate": "${default(input.is_accurate, null)}",
+          "offset": "${default(input.offset, null)}",
+          "limit": "${default(input.limit, null)}",
+          "order_by": "${default(input.order_by, null)}",
+          "r": "${string(unixMillis(now))}",
+          "staff_name": "${config.staff_name}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data",
+        "items": "resp.body.data.items"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "query",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 200,
+        "maxPages": 25
+      }
+    },
+    {
+      "id": "alarm.packet",
+      "title": {
+        "en": "QueryAlarmPacket",
+        "zh": "QueryAlarmPacket"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__skyeye_v3.0.14.0#QueryAlarmPacket",
+      "input": {
+        "type": "object",
+        "properties": {
+          "alarm_sip": {
+            "type": "string"
+          },
+          "attack_sip": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "alarm_id": {
+            "type": "string"
+          },
+          "skyeye_type": {
+            "type": "string"
+          },
+          "ioc": {
+            "type": "string"
+          },
+          "branch_id": {
+            "type": "string"
+          },
+          "host_state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alarm_sip",
+          "attack_sip",
+          "start_time",
+          "end_time",
+          "alarm_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/skyeye/v1/alarm/alarm/info/packet",
+        "query": {
+          "alarm_sip": "${default(input.alarm_sip, null)}",
+          "attack_sip": "${default(input.attack_sip, null)}",
+          "start_time": "${default(input.start_time, null)}",
+          "end_time": "${default(input.end_time, null)}",
+          "alarm_id": "${default(input.alarm_id, null)}",
+          "skyeye_type": "${default(input.skyeye_type, null)}",
+          "ioc": "${default(input.ioc, null)}",
+          "branch_id": "${default(input.branch_id, null)}",
+          "host_state": "${default(input.host_state, null)}",
+          "r": "${string(unixMillis(now))}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data",
+        "items": "resp.body.data.items"
+      }
+    },
+    {
+      "id": "alarm.pcap",
+      "title": {
+        "en": "DownloadAlarmPcap",
+        "zh": "DownloadAlarmPcap"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__skyeye_v3.0.14.0#DownloadAlarmPcap",
+      "input": {
+        "type": "object",
+        "properties": {
+          "alarm_sip": {
+            "type": "string"
+          },
+          "attack_sip": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "skyeye_type": {
+            "type": "string"
+          },
+          "ioc": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "branch_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "alarm_sip",
+          "attack_sip",
+          "start_time",
+          "end_time"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/skyeye/v1/alarm/alarm/info/pcap/download",
+        "query": {
+          "alarm_sip": "${default(input.alarm_sip, null)}",
+          "attack_sip": "${default(input.attack_sip, null)}",
+          "start_time": "${default(input.start_time, null)}",
+          "end_time": "${default(input.end_time, null)}",
+          "skyeye_type": "${default(input.skyeye_type, null)}",
+          "ioc": "${default(input.ioc, null)}",
+          "type": "${default(input.type, null)}",
+          "branch_id": "${default(input.branch_id, null)}",
+          "r": "${string(unixMillis(now))}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "network_log.search",
+      "title": {
+        "en": "QueryNetworkLog",
+        "zh": "QueryNetworkLog"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__skyeye_v3.0.14.0#QueryNetworkLog",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_time": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "index": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 200
+          },
+          "branch_id": {
+            "type": "string"
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "asset_group_ids": {
+            "type": "string"
+          },
+          "stime": {
+            "type": "string"
+          },
+          "etime": {
+            "type": "string"
+          },
+          "interval": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string"
+          },
+          "key_fields": {
+            "type": "string"
+          },
+          "graph_conf": {
+            "type": "string"
+          },
+          "curBranch": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_time",
+          "end_time",
+          "index",
+          "category",
+          "mode",
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/skyeye/v1/analysis/log-search/list",
+        "query": {
+          "start_time": "${default(input.start_time, null)}",
+          "end_time": "${default(input.end_time, null)}",
+          "index": "${default(input.index, null)}",
+          "category": "${default(input.category, null)}",
+          "mode": "${default(input.mode, null)}",
+          "offset": "${default(input.offset, null)}",
+          "limit": "${default(input.limit, null)}",
+          "branch_id": "${default(input.branch_id, null)}",
+          "keyword": "${default(input.keyword, null)}",
+          "asset_group_ids": "${default(input.asset_group_ids, null)}",
+          "stime": "${default(input.stime, null)}",
+          "etime": "${default(input.etime, null)}",
+          "interval": "${default(input.interval, null)}",
+          "page": "${default(input.page, null)}",
+          "size": "${default(input.size, null)}",
+          "key_fields": "${default(input.key_fields, null)}",
+          "graph_conf": "${default(input.graph_conf, null)}",
+          "curBranch": "${default(input.curBranch, null)}",
+          "r": "${string(unixMillis(now))}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data.data",
+        "items": "resp.body.data.data.search.hits.map(h,has(h._source) ? h._source : h)",
+        "total": "int(resp.body.data.data.search.total)"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "query",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 200,
+        "maxPages": 25
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "datasets": [
+    {
+      "id": "observables",
+      "kind": "intel",
+      "data_types": [
+        "ip",
+        "domain",
+        "url"
+      ],
+      "operation": "observables.search",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "search": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 1000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "r.entity_type in ['IPv4-Addr','IPv6-Addr'] ? 'ip' : r.entity_type == 'Domain-Name' ? 'domain' : r.entity_type == 'Url' ? 'url' : ''",
+        "ioc_value": "r.observable_value",
+        "vendor_type": "r.entity_type"
+      },
+      "fieldSource": "octobus-request"
+    }
+  ]
+}

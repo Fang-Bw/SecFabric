@@ -1,0 +1,155 @@
+{
+  "cases": [
+    {
+      "name": "native-001: session.login",
+      "operation": "session.login",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/webui/login/auth",
+            "query": {
+              "user": "demo",
+              "password": "fake-b2-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "uuid": "fake-b2-session"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {'authenticated':true}"
+      }
+    },
+    {
+      "name": "native-002: blacklist.add",
+      "operation": "blacklist.add",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "mask": "255.255.255.255",
+        "description": "secfabric:managed"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/webui/login/auth",
+            "query": {
+              "user": "demo",
+              "password": "fake-b2-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "uuid": "fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webui/blacklist/set",
+            "bodyJSON": {
+              "ip": "192.0.2.71",
+              "mask": "255.255.255.255",
+              "desc": "secfabric:managed"
+            },
+            "query": {
+              "uuid": "fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "native-003: blacklist.remove",
+      "operation": "blacklist.remove",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "mask": "255.255.255.255",
+        "description": "secfabric:managed"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/webui/login/auth",
+            "query": {
+              "user": "demo",
+              "password": "fake-b2-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "uuid": "fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webui/blacklist/set",
+            "bodyJSON": {
+              "ip": "192.0.2.71",
+              "mask": "255.255.255.255",
+              "desc": "secfabric:managed",
+              "undo": "1"
+            },
+            "query": {
+              "uuid": "fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    }
+  ]
+}

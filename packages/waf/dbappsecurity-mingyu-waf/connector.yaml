@@ -1,0 +1,79 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "maxConcurrency": 1
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "username": {
+        "type": "string",
+        "default": "demo"
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "before": [
+        {
+          "method": "GET",
+          "path": "/api/v2/system/auth/public_key/",
+          "success": "resp.status == 200 && resp.body.code == 'SUCCESS'",
+          "extract": {
+            "publicKey": "resp.body.data"
+          }
+        }
+      ],
+      "login": {
+        "method": "POST",
+        "path": "/api/v2/system/user/login/",
+        "body": {
+          "username": "${config.username}",
+          "password": "${rsaPKCS1v15EncryptBase64(auth.publicKey, secret.password)}"
+        },
+        "success": "resp.status == 200 && resp.body.code == 'SUCCESS'",
+        "extract": {
+          "token": "resp.body.data.token"
+        }
+      },
+      "apply": {
+        "headers": {
+          "Authorization": "${'Bearer '+auth.token}"
+        }
+      },
+      "ttl": "20m",
+      "reloginWhen": "resp.status == 401 || (has(resp.body.code) && resp.body.code == 'GENERAL_TOKEN_INVALID')"
+    }
+  }
+}

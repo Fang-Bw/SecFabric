@@ -1,0 +1,368 @@
+{
+  "bindings": [
+    {
+      "capability": "network.address_group.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "address.list",
+          "input": {
+            "name": "${has(cap.name) && cap.name != '' ? cap.name : config.managed_group}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.map(r, {'id':r.name, 'name':r.name, 'raw':r})}"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "address.list",
+          "input": {
+            "name": "${config.managed_group}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items[0].ip.split(',').filter(m,m!='').filter(m, !has(cap.target) || cap.target == '' || m.split('/')[0] == cap.target).map(m, {'target':m.split('/')[0], 'kind':'ip', 'source':'managed-address-group', 'raw':m})}"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "先确认接口兼容 / Confirm interface compatibility"
+        },
+        {
+          "expr": "config.managed_group == config.managed_group && config.managed_group.startsWith(\"secfabric-\")",
+          "message": "仅允许指定托管组 / Only the configured managed group is allowed"
+        },
+        {
+          "expr": "!cap.ip.contains(\"/\") && !cap.ip.contains(\":\")",
+          "message": "当前绑定仅支持单个 IPv4 / This binding supports a single IPv4 address"
+        },
+        {
+          "expr": "config.block_group_enforced",
+          "message": "托管组必须被拒绝策略引用 / Confirm the managed group is enforced by a deny policy"
+        }
+      ],
+      "snapshot": {
+        "operation": "address.list",
+        "input": {
+          "name": "${config.managed_group}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "address.list",
+          "input": {
+            "name": "${config.managed_group}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "address.update",
+          "input": {
+            "name": "${config.managed_group}",
+            "old_name": "${config.managed_group}",
+            "ips": "${steps.current.items[0].ip.split(',').filter(m,m!='') + [cap.ip + '/32']}",
+            "description": "secfabric managed",
+            "safe": "${steps.current.items.size() == 1 && steps.current.items[0].name == config.managed_group && steps.current.items[0].desc == 'secfabric managed' && steps.current.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && steps.current.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(steps.current.items[0].expIp) || steps.current.items[0].expIp == '')}"
+          },
+          "skipIf": "steps.current.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.ip)"
+        }
+      ],
+      "verify": {
+        "operation": "address.list",
+        "input": {
+          "name": "${config.managed_group}"
+        },
+        "assert": "result.items.size() == 1 && result.items[0].name == config.managed_group && result.items[0].desc == 'secfabric managed' && result.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && result.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(result.items[0].expIp) || result.items[0].expIp == '') && result.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.ip)"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "address.update",
+          "input": {
+            "name": "${config.managed_group}",
+            "old_name": "${config.managed_group}",
+            "ips": "${steps.rollback_current.items[0].ip.split(',').filter(m,m!='').filter(m, m.split('/')[0] != cap.ip)}",
+            "description": "secfabric managed",
+            "safe": "${steps.rollback_current.items.size() == 1 && steps.rollback_current.items[0].name == config.managed_group && steps.rollback_current.items[0].desc == 'secfabric managed' && steps.rollback_current.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && steps.rollback_current.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(steps.rollback_current.items[0].expIp) || steps.rollback_current.items[0].expIp == '')}"
+          },
+          "skipIf": "steps.current.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.ip)"
+        },
+        {
+          "id": "rollback_current",
+          "operation": "address.list",
+          "input": {
+            "name": "${config.managed_group}"
+          }
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "先确认接口兼容 / Confirm interface compatibility"
+        },
+        {
+          "expr": "config.managed_group == config.managed_group && config.managed_group.startsWith(\"secfabric-\")",
+          "message": "仅允许指定托管组 / Only the configured managed group is allowed"
+        },
+        {
+          "expr": "!cap.ip.contains(\"/\") && !cap.ip.contains(\":\")",
+          "message": "当前绑定仅支持单个 IPv4 / This binding supports a single IPv4 address"
+        },
+        {
+          "expr": "config.block_group_enforced",
+          "message": "托管组必须被拒绝策略引用 / Confirm the managed group is enforced by a deny policy"
+        }
+      ],
+      "snapshot": {
+        "operation": "address.list",
+        "input": {
+          "name": "${config.managed_group}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "address.list",
+          "input": {
+            "name": "${config.managed_group}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "address.update",
+          "input": {
+            "name": "${config.managed_group}",
+            "old_name": "${config.managed_group}",
+            "ips": "${steps.current.items[0].ip.split(',').filter(m,m!='').filter(m, m.split('/')[0] != cap.ip)}",
+            "description": "secfabric managed",
+            "safe": "${steps.current.items.size() == 1 && steps.current.items[0].name == config.managed_group && steps.current.items[0].desc == 'secfabric managed' && steps.current.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && steps.current.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(steps.current.items[0].expIp) || steps.current.items[0].expIp == '')}"
+          },
+          "skipIf": "!steps.current.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.ip)"
+        }
+      ],
+      "verify": {
+        "operation": "address.list",
+        "input": {
+          "name": "${config.managed_group}"
+        },
+        "assert": "result.items.size() == 1 && result.items[0].name == config.managed_group && result.items[0].desc == 'secfabric managed' && result.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && result.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(result.items[0].expIp) || result.items[0].expIp == '') && !result.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.ip)"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "address.update",
+          "input": {
+            "name": "${config.managed_group}",
+            "old_name": "${config.managed_group}",
+            "ips": "${steps.rollback_current.items[0].ip.split(',').filter(m,m!='') + steps.current.items[0].ip.split(',').filter(m,m!='').filter(m, m.split('/')[0] == cap.ip)}",
+            "description": "secfabric managed",
+            "safe": "${steps.rollback_current.items.size() == 1 && steps.rollback_current.items[0].name == config.managed_group && steps.rollback_current.items[0].desc == 'secfabric managed' && steps.rollback_current.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && steps.rollback_current.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(steps.rollback_current.items[0].expIp) || steps.rollback_current.items[0].expIp == '')}"
+          },
+          "skipIf": "!steps.current.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.ip) || steps.rollback_current.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.ip)"
+        },
+        {
+          "id": "rollback_current",
+          "operation": "address.list",
+          "input": {
+            "name": "${config.managed_group}"
+          }
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    },
+    {
+      "capability": "network.address_group.add_member",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "先确认接口兼容 / Confirm interface compatibility"
+        },
+        {
+          "expr": "cap.group == config.managed_group && config.managed_group.startsWith(\"secfabric-\")",
+          "message": "仅允许指定托管组 / Only the configured managed group is allowed"
+        },
+        {
+          "expr": "!cap.member.contains(\"/\") && !cap.member.contains(\":\")",
+          "message": "当前绑定仅支持单个 IPv4 / This binding supports a single IPv4 address"
+        }
+      ],
+      "snapshot": {
+        "operation": "address.list",
+        "input": {
+          "name": "${cap.group}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "address.list",
+          "input": {
+            "name": "${cap.group}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "address.update",
+          "input": {
+            "name": "${cap.group}",
+            "old_name": "${cap.group}",
+            "ips": "${steps.current.items[0].ip.split(',').filter(m,m!='') + [cap.member + '/32']}",
+            "description": "secfabric managed",
+            "safe": "${steps.current.items.size() == 1 && steps.current.items[0].name == config.managed_group && steps.current.items[0].desc == 'secfabric managed' && steps.current.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && steps.current.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(steps.current.items[0].expIp) || steps.current.items[0].expIp == '')}"
+          },
+          "skipIf": "steps.current.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.member)"
+        }
+      ],
+      "verify": {
+        "operation": "address.list",
+        "input": {
+          "name": "${cap.group}"
+        },
+        "assert": "result.items.size() == 1 && result.items[0].name == config.managed_group && result.items[0].desc == 'secfabric managed' && result.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && result.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(result.items[0].expIp) || result.items[0].expIp == '') && result.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.member)"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "address.update",
+          "input": {
+            "name": "${cap.group}",
+            "old_name": "${cap.group}",
+            "ips": "${steps.rollback_current.items[0].ip.split(',').filter(m,m!='').filter(m, m.split('/')[0] != cap.member)}",
+            "description": "secfabric managed",
+            "safe": "${steps.rollback_current.items.size() == 1 && steps.rollback_current.items[0].name == config.managed_group && steps.rollback_current.items[0].desc == 'secfabric managed' && steps.rollback_current.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && steps.rollback_current.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(steps.rollback_current.items[0].expIp) || steps.rollback_current.items[0].expIp == '')}"
+          },
+          "skipIf": "steps.current.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.member)"
+        },
+        {
+          "id": "rollback_current",
+          "operation": "address.list",
+          "input": {
+            "name": "${cap.group}"
+          }
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    },
+    {
+      "capability": "network.address_group.remove_member",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "先确认接口兼容 / Confirm interface compatibility"
+        },
+        {
+          "expr": "cap.group == config.managed_group && config.managed_group.startsWith(\"secfabric-\")",
+          "message": "仅允许指定托管组 / Only the configured managed group is allowed"
+        },
+        {
+          "expr": "!cap.member.contains(\"/\") && !cap.member.contains(\":\")",
+          "message": "当前绑定仅支持单个 IPv4 / This binding supports a single IPv4 address"
+        }
+      ],
+      "snapshot": {
+        "operation": "address.list",
+        "input": {
+          "name": "${cap.group}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "address.list",
+          "input": {
+            "name": "${cap.group}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "address.update",
+          "input": {
+            "name": "${cap.group}",
+            "old_name": "${cap.group}",
+            "ips": "${steps.current.items[0].ip.split(',').filter(m,m!='').filter(m, m.split('/')[0] != cap.member)}",
+            "description": "secfabric managed",
+            "safe": "${steps.current.items.size() == 1 && steps.current.items[0].name == config.managed_group && steps.current.items[0].desc == 'secfabric managed' && steps.current.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && steps.current.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(steps.current.items[0].expIp) || steps.current.items[0].expIp == '')}"
+          },
+          "skipIf": "!steps.current.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.member)"
+        }
+      ],
+      "verify": {
+        "operation": "address.list",
+        "input": {
+          "name": "${cap.group}"
+        },
+        "assert": "result.items.size() == 1 && result.items[0].name == config.managed_group && result.items[0].desc == 'secfabric managed' && result.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && result.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(result.items[0].expIp) || result.items[0].expIp == '') && !result.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.member)"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "address.update",
+          "input": {
+            "name": "${cap.group}",
+            "old_name": "${cap.group}",
+            "ips": "${steps.rollback_current.items[0].ip.split(',').filter(m,m!='') + steps.current.items[0].ip.split(',').filter(m,m!='').filter(m, m.split('/')[0] == cap.member)}",
+            "description": "secfabric managed",
+            "safe": "${steps.rollback_current.items.size() == 1 && steps.rollback_current.items[0].name == config.managed_group && steps.rollback_current.items[0].desc == 'secfabric managed' && steps.rollback_current.items[0].ip.split(',').filter(m,m!='').all(m,m.endsWith('/32')) && steps.rollback_current.items[0].all(k,k in ['name','ip','desc','expIp']) && (!has(steps.rollback_current.items[0].expIp) || steps.rollback_current.items[0].expIp == '')}"
+          },
+          "skipIf": "!steps.current.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.member) || steps.rollback_current.items[0].ip.split(',').filter(m,m!='').exists(m, m.split('/')[0] == cap.member)"
+        },
+        {
+          "id": "rollback_current",
+          "operation": "address.list",
+          "input": {
+            "name": "${cap.group}"
+          }
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    },
+    {
+      "capability": "network.policy.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "policy.get",
+          "input": {
+            "name": "${has(cap.name) && cap.name != '' ? cap.name : config.policy_name}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.map(r,{'id':r.name,'name':r.name,'enabled':r.enabled == '1','action':r.action,'raw':r})}"
+      }
+    }
+  ]
+}

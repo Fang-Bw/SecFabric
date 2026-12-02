@@ -1,0 +1,299 @@
+{
+  "cases": [
+    {
+      "name": "status.read request and response contract",
+      "operation": "status.read",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/status",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ=",
+              "kbn-xsrf": "octobus",
+              "kbn-version": "7.17.26"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "name": "fixture-ui",
+              "version": {
+                "number": "7.17.26"
+              },
+              "status": {
+                "overall": {
+                  "state": "green"
+                },
+                "statuses": []
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"name\":\"fixture-ui\",\"version\":{\"number\":\"7.17.26\"},\"status\":{\"overall\":{\"state\":\"green\"},\"statuses\":[]}}"
+      }
+    },
+    {
+      "name": "objects.find request and response contract",
+      "operation": "objects.find",
+      "input": {
+        "type": "dashboard"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/saved_objects/_find",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ=",
+              "kbn-xsrf": "octobus",
+              "kbn-version": "7.17.26"
+            },
+            "query": {
+              "type": "dashboard",
+              "page": "1",
+              "per_page": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "saved_objects": [
+                {
+                  "id": "dashboard-52",
+                  "type": "dashboard",
+                  "attributes": {
+                    "title": "Synthetic dashboard"
+                  },
+                  "updated_at": "2026-10-07T00:00:00Z",
+                  "references": []
+                }
+              ],
+              "total": 1,
+              "page": 1,
+              "per_page": 20
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"saved_objects\":[{\"id\":\"dashboard-52\",\"type\":\"dashboard\",\"attributes\":{\"title\":\"Synthetic dashboard\"},\"updated_at\":\"2026-10-07T00:00:00Z\",\"references\":[]}],\"total\":1,\"page\":1,\"per_page\":20}"
+      }
+    },
+    {
+      "name": "dashboards.list request and response contract",
+      "operation": "dashboards.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/saved_objects/_find",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ=",
+              "kbn-xsrf": "octobus",
+              "kbn-version": "7.17.26"
+            },
+            "query": {
+              "type": "dashboard",
+              "page": "1",
+              "per_page": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "saved_objects": [
+                {
+                  "id": "dashboard-52",
+                  "type": "dashboard",
+                  "attributes": {
+                    "title": "Synthetic dashboard"
+                  },
+                  "updated_at": "2026-10-07T00:00:00Z",
+                  "references": []
+                }
+              ],
+              "total": 1,
+              "page": 1,
+              "per_page": 20
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"saved_objects\":[{\"id\":\"dashboard-52\",\"type\":\"dashboard\",\"attributes\":{\"title\":\"Synthetic dashboard\"},\"updated_at\":\"2026-10-07T00:00:00Z\",\"references\":[]}],\"total\":1,\"page\":1,\"per_page\":20}"
+      }
+    },
+    {
+      "name": "rules.find request and response contract",
+      "operation": "rules.find",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/alerting/rules/_find",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ=",
+              "kbn-xsrf": "octobus",
+              "kbn-version": "7.17.26"
+            },
+            "query": {
+              "page": "1",
+              "per_page": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": [
+                {
+                  "id": "rule-52",
+                  "name": "Synthetic rule",
+                  "enabled": true
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"data\":[{\"id\":\"rule-52\",\"name\":\"Synthetic rule\",\"enabled\":true}],\"total\":1}"
+      }
+    },
+    {
+      "name": "config-saved-objects normalized fields",
+      "input": {
+        "type": "dashboard"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/saved_objects/_find",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ=",
+              "kbn-xsrf": "octobus",
+              "kbn-version": "7.17.26"
+            },
+            "query": {
+              "type": "dashboard",
+              "page": "1",
+              "per_page": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "saved_objects": [
+                {
+                  "id": "dashboard-52",
+                  "type": "dashboard",
+                  "attributes": {
+                    "title": "Synthetic dashboard"
+                  },
+                  "updated_at": "2026-10-07T00:00:00Z",
+                  "references": []
+                }
+              ],
+              "total": 1,
+              "page": 1,
+              "per_page": 20
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "dashboard-52",
+            "object_name": "Synthetic dashboard",
+            "updated_time": "2026-10-07T00:00:00Z",
+            "attributes": {
+              "id": "dashboard-52",
+              "type": "dashboard",
+              "attributes": {
+                "title": "Synthetic dashboard"
+              },
+              "updated_at": "2026-10-07T00:00:00Z",
+              "references": []
+            }
+          }
+        ]
+      },
+      "dataset": "config-saved-objects",
+      "now": "2026-10-08T00:00:00Z"
+    },
+    {
+      "name": "Generic API hidden from execution",
+      "operation": "api.call",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    }
+  ]
+}

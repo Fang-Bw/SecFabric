@@ -1,0 +1,37 @@
+{
+  "datasets": [
+    {
+      "id": "incident-tickets",
+      "kind": "incident",
+      "data_types": [
+        "incident",
+        "service_request"
+      ],
+      "operation": "tickets.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "r.finalclass == 'Incident' ? 'incident' : 'service_request'",
+        "ticket_id": "r.id",
+        "ticket_number": "r.ref",
+        "title": "r.title",
+        "status": "r.status in ['new','assigned','pending','resolved','closed','escalated_tto','escalated_ttr','waiting_for_approval','approved','rejected'] ? {'new':'new','assigned':'assigned','pending':'pending','resolved':'resolved','closed':'closed','escalated_tto':'new','escalated_ttr':'in_progress','waiting_for_approval':'pending','approved':'new','rejected':'canceled'}[r.status] : dyn(null)",
+        "status_raw": "r.status",
+        "priority": "string(r.priority) in ['1','2','3','4'] ? {'1':'p1','2':'p2','3':'p3','4':'p4'}[string(r.priority)] : dyn(null)",
+        "priority_raw": "string(r.priority)",
+        "assignee": "string(default(r.agent_id, '0')) == '0' ? '' : string(r.agent_id)",
+        "assignment_group": "string(default(r.team_id, '0')) == '0' ? '' : string(r.team_id)",
+        "requester": "string(r.caller_id)",
+        "category": "string(default(r.servicesubcategory_id, '0')) == '0' ? '' : string(r.servicesubcategory_id)",
+        "related_assets": "[]"
+      }
+    }
+  ]
+}

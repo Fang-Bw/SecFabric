@@ -1,0 +1,56 @@
+{
+  "name": "access_control.switch.read",
+  "sourceRef": "octobus@fe5f59b:services/ctyun__accessone#QueryAccessControlSwitch",
+  "note": "Independently authored wire fixture; output projection differences remain explicit.",
+  "sfp": {
+    "operation": "access_control.switch.read",
+    "input": {},
+    "config": {
+      "base_url": "http://mock.invalid",
+      "tls_verify": true,
+      "domain": "app.example.invalid",
+      "product_code": "test-product",
+      "interface_verified": false
+    },
+    "secret": {
+      "ak": "fake-access-key",
+      "sk": "fake-gateway-secret"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/ctapi/v1/scdn/domain/queryAccessControlAct",
+      "status": 200,
+      "body": {
+        "code": "100000",
+        "data": {
+          "mod": "ON"
+        }
+      }
+    }
+  ],
+  "masks": [],
+  "reference": {
+    "service": "ctyun__accessone",
+    "method": "Ctyun_AccessOne.Ctyun_AccessOne/QueryAccessControlSwitch",
+    "input": {
+      "domain": "app.example.invalid",
+      "product_code": "test-product"
+    },
+    "config": {
+      "ctyun_gateway": "$upstream"
+    },
+    "secret": {
+      "ctyun_ak": "fake-access-key",
+      "ctyun_sk": "fake-gateway-secret"
+    },
+    "endpointBindings": {
+      "ctyun_gateway": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  }
+}

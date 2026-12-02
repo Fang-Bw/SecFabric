@@ -1,0 +1,76 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "10s",
+    "maxConcurrency": 2,
+    "maxResponseBytes": "4MiB",
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "username": {
+        "type": "string",
+        "default": "fixture-user"
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ]
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/v2.0/api/web_login/ddos",
+        "body": {
+          "language": "zh-cn",
+          "username": "${config.username}",
+          "userpwd": "${secret.password}",
+          "customize_time_out": 1800,
+          "captchaId": "",
+          "verifyValue": ""
+        },
+        "success": "resp.status == 200 && resp.body.result == '0'",
+        "extract": {
+          "token": "resp.body.message.token"
+        }
+      },
+      "apply": {
+        "headers": {
+          "Authorization": "${\"Bearer \" + auth.token}"
+        }
+      },
+      "ttl": "20m",
+      "reloginWhen": "resp.status == 401",
+      "logout": {
+        "method": "POST",
+        "path": "/v2.0/api/web_logout/ddos",
+        "body": {}
+      }
+    }
+  }
+}

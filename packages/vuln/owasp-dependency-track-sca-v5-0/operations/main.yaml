@@ -1,0 +1,243 @@
+{
+  "operations": [
+    {
+      "id": "listprojects",
+      "title": {
+        "zh": "ListProjects",
+        "en": "ListProjects"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/owasp__dependency-track-sca_v5-0#ListProjects",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "notAssignedToTeamWithUuid": {
+            "type": "string"
+          },
+          "excludeInactive": {
+            "type": "boolean"
+          },
+          "onlyRoot": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/project",
+        "query": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset}",
+          "name": "${has(input.name) ? input.name : null}",
+          "notAssignedToTeamWithUuid": "${has(input.notAssignedToTeamWithUuid) ? input.notAssignedToTeamWithUuid : null}",
+          "excludeInactive": "${has(input.excludeInactive) ? input.excludeInactive : null}",
+          "onlyRoot": "${has(input.onlyRoot) ? input.onlyRoot : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "type(resp.body) == list ? resp.body : resp.body.results"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "in": "query",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "createproject",
+      "title": {
+        "zh": "CreateProject",
+        "en": "CreateProject"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/owasp__dependency-track-sca_v5-0#CreateProject",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "project"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/project",
+        "body": "${input.project}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "getprojectmetrics",
+      "title": {
+        "zh": "GetProjectMetrics",
+        "en": "GetProjectMetrics"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/owasp__dependency-track-sca_v5-0#GetProjectMetrics",
+      "input": {
+        "type": "object",
+        "properties": {
+          "projectUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectUuid"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/metrics/project/${input.projectUuid}/current"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "uploadbom",
+      "title": {
+        "zh": "UploadBom",
+        "en": "UploadBom"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/owasp__dependency-track-sca_v5-0#UploadBom",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bom": {
+            "type": "string"
+          },
+          "projectUuid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bom",
+          "projectUuid"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/bom",
+        "body": {
+          "bom": "${input.bom}",
+          "project": "${input.projectUuid}",
+          "autoCreate": false
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "listfindings",
+      "title": {
+        "zh": "ListFindings",
+        "en": "ListFindings"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/owasp__dependency-track-sca_v5-0#ListFindings",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "projectUuid": {
+            "type": "string"
+          },
+          "suppressed": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/finding/project/${default(input.projectUuid, config.project_uuid)}",
+        "query": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset}",
+          "suppressed": "${has(input.suppressed) ? input.suppressed : null}",
+          "source": "${has(input.source) ? input.source : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "type(resp.body) == list ? resp.body : resp.body.results"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "in": "query",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    }
+  ]
+}

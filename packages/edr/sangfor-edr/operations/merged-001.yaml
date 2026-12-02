@@ -1,0 +1,1223 @@
+{
+  "operations": [
+    {
+      "id": "incident.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_types": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "终端类型",
+              "en": "Agent types"
+            }
+          },
+          "begin_time": {
+            "default": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "Begin time"
+            }
+          },
+          "detect_sources": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "检测来源",
+              "en": "Detect sources"
+            }
+          },
+          "disposal_states": {
+            "default": [
+              0,
+              2,
+              3
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "处置状态列表",
+              "en": "Disposal states"
+            }
+          },
+          "end_time": {
+            "default": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "End time"
+            }
+          },
+          "event_disposal_states": {
+            "default": [],
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "事件处置状态",
+              "en": "Event disposal states"
+            }
+          },
+          "event_types": {
+            "default": [
+              1,
+              2,
+              3,
+              0
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "事件类型列表",
+              "en": "Event types"
+            }
+          },
+          "pageLimit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "单页上限",
+              "en": "Page limit"
+            }
+          },
+          "pageNo": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page no"
+            }
+          },
+          "threat_levels": {
+            "default": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "威胁等级列表",
+              "en": "Threat levels"
+            }
+          },
+          "wl_switch": {
+            "default": 0,
+            "enum": [
+              0,
+              1
+            ],
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "名单筛选开关",
+              "en": "Wl switch"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "pagination": {
+        "in": "body",
+        "limitParam": "pageLimit",
+        "maxPages": 100,
+        "pageParam": "pageNo",
+        "pageSize": 50,
+        "startPage": 1,
+        "type": "page"
+      },
+      "request": {
+        "body": {
+          "checkCount": 501,
+          "filter": {
+            "agentType": "${size(input.agent_types) == 0 ? null : input.agent_types}",
+            "beginTime": "${input.begin_time == 0 ? unixMillis(now) - 604800000 : input.begin_time}",
+            "detectSource": "${size(input.detect_sources) == 0 ? null : input.detect_sources}",
+            "disposalState": "${input.disposal_states}",
+            "endTime": "${input.end_time == 0 ? unixMillis(now) : input.end_time}",
+            "eventDisposalState": "${size(input.event_disposal_states) == 0 ? null : input.event_disposal_states}",
+            "eventType": "${input.event_types}",
+            "highConfidence": true,
+            "threatLevel": "${input.threat_levels}",
+            "wlSwitch": "${input.wl_switch}"
+          },
+          "method": "get",
+          "pageLimit": "${input.pageLimit}",
+          "pageNo": "${input.pageNo}",
+          "req": {
+            "tid": "0",
+            "token": "${secret.login_token}",
+            "uid": "${config.username}",
+            "uuid": "${default(config.request_id,'') == '' ? 'sf-id-' + string(unixMillis(now)) : config.request_id}"
+          },
+          "sortField": 1,
+          "sortType": 0
+        },
+        "method": "POST",
+        "path": "/api/edrgoweb/v1/advthreats/queryincidentinfo",
+        "query": {
+          "_method": "get",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "items": "resp.body.data.incidentList",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)",
+        "total": "resp.body.data.totalNum"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_advanced_threat.incidents",
+      "title": {
+        "zh": "列出事件",
+        "en": "List incident"
+      }
+    },
+    {
+      "id": "warning.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "begin_time": {
+            "default": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "Begin time"
+            }
+          },
+          "end_time": {
+            "default": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "End time"
+            }
+          },
+          "pageLimit": {
+            "default": 50,
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "单页上限",
+              "en": "Page limit"
+            }
+          },
+          "pageNo": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page no"
+            }
+          },
+          "threat_levels": {
+            "default": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "威胁等级列表",
+              "en": "Threat levels"
+            }
+          },
+          "wl_switch": {
+            "default": 0,
+            "enum": [
+              0,
+              1
+            ],
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "名单筛选开关",
+              "en": "Wl switch"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "pagination": {
+        "in": "body",
+        "limitParam": "pageLimit",
+        "maxPages": 100,
+        "pageParam": "pageNo",
+        "pageSize": 50,
+        "startPage": 1,
+        "type": "page"
+      },
+      "request": {
+        "body": {
+          "checkCount": 501,
+          "filter": {
+            "threatLevel": "${input.threat_levels}",
+            "wlSwitch": "${input.wl_switch}"
+          },
+          "method": "get",
+          "pageLimit": "${input.pageLimit}",
+          "pageNo": "${input.pageNo}",
+          "req": {
+            "tid": "0",
+            "token": "${secret.login_token}",
+            "uid": "${config.username}",
+            "uuid": "${default(config.request_id,'') == '' ? 'sf-id-' + string(unixMillis(now)) : config.request_id}"
+          },
+          "sortField": 1,
+          "sortType": 0
+        },
+        "method": "POST",
+        "path": "/api/edrgoweb/v1/advthreats/querywarninglogs",
+        "query": {
+          "_method": "get",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "items": "resp.body.data.warningLogDatas",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)",
+        "total": "resp.body.data.totalNum"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_advanced_threat.warning_logs",
+      "title": {
+        "zh": "列出威胁警告",
+        "en": "List warning"
+      }
+    },
+    {
+      "id": "asset_classification.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "scene_type": {
+            "default": "server_and_pc",
+            "enum": [
+              "server_and_pc"
+            ],
+            "type": "string",
+            "x-sf-title": {
+              "zh": "资产场景类型",
+              "en": "Scene type"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "sceneType": "${input.scene_type}"
+        },
+        "method": "POST",
+        "path": "/api/edrgoweb/v1/asset/inventory/classify",
+        "query": {
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_asset_inventory.yaml#sangfor_edr_asset_inventory.classify",
+      "title": {
+        "zh": "读取资产分类",
+        "en": "Read asset classification"
+      }
+    },
+    {
+      "id": "browser_login.unsupported",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "POST",
+        "path": "/unsupported-auth"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_auth.browser_login",
+      "title": {
+        "zh": "浏览器登录（不支持）",
+        "en": "Browser login (unsupported)"
+      }
+    },
+    {
+      "id": "endpoint_overview.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期条件",
+              "en": "Date"
+            }
+          },
+          "date_range": {
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期范围",
+              "en": "Date range"
+            }
+          },
+          "days": {
+            "default": 7,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "天数",
+              "en": "Days"
+            }
+          },
+          "filter": {
+            "default": {
+              "agent_state": -1,
+              "host_type": "",
+              "info": "",
+              "limit": 50,
+              "page": 1,
+              "risk_level": "",
+              "zone_id": ""
+            },
+            "type": "object",
+            "x-sf-title": {
+              "zh": "筛选条件",
+              "en": "Filter"
+            }
+          }
+        },
+        "required": [
+          "date_range"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "app_args": {
+            "name": "app.web.event_center.head",
+            "options": {}
+          },
+          "auto": 1,
+          "date_range": "${input.date_range}",
+          "opr": "get_agent_overview",
+          "query_id": "${default(config.request_id,'') == '' ? string(unixMillis(now)) : config.request_id}"
+        },
+        "method": "POST",
+        "path": "/launch.php",
+        "query": {
+          "opr": "get_agent_overview",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_dashboard.agent_overview",
+      "title": {
+        "zh": "读取终端概览",
+        "en": "Read endpoint overview"
+      }
+    },
+    {
+      "id": "affected_endpoint.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期条件",
+              "en": "Date"
+            }
+          },
+          "date_range": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期范围",
+              "en": "Date range"
+            }
+          },
+          "days": {
+            "default": 7,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "天数",
+              "en": "Days"
+            }
+          },
+          "filter": {
+            "default": {
+              "agent_state": -1,
+              "host_type": "",
+              "info": "",
+              "limit": 50,
+              "page": 1,
+              "risk_level": "",
+              "zone_id": ""
+            },
+            "type": "object",
+            "x-sf-title": {
+              "zh": "筛选条件",
+              "en": "Filter"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "app_args": {
+            "name": "app.web.event_center.head",
+            "options": {}
+          },
+          "auto": 1,
+          "opr": "get_influenced_agent_overview",
+          "query_id": "${default(config.request_id,'') == '' ? string(unixMillis(now)) : config.request_id}"
+        },
+        "method": "POST",
+        "path": "/launch.php",
+        "query": {
+          "opr": "get_influenced_agent_overview",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_dashboard.influenced_agent_overview",
+      "title": {
+        "zh": "读取受影响终端",
+        "en": "Read affected endpoint"
+      }
+    },
+    {
+      "id": "ransomware_summary.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期条件",
+              "en": "Date"
+            }
+          },
+          "date_range": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期范围",
+              "en": "Date range"
+            }
+          },
+          "days": {
+            "default": 7,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "天数",
+              "en": "Days"
+            }
+          },
+          "filter": {
+            "default": {
+              "agent_state": -1,
+              "host_type": "",
+              "info": "",
+              "limit": 50,
+              "page": 1,
+              "risk_level": "",
+              "zone_id": ""
+            },
+            "type": "object",
+            "x-sf-title": {
+              "zh": "筛选条件",
+              "en": "Filter"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "app_args": {
+            "name": "app.web.event_center.ransom_virus_protection",
+            "options": {}
+          },
+          "auto": 1,
+          "opr": "ransom_virus_defense_interface",
+          "query_id": "${default(config.request_id,'') == '' ? string(unixMillis(now)) : config.request_id}"
+        },
+        "method": "POST",
+        "path": "/launch.php",
+        "query": {
+          "opr": "ransom_virus_defense_interface",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_dashboard.ransomware_defense",
+      "title": {
+        "zh": "读取勒索防护概览",
+        "en": "Read ransomware summary"
+      }
+    },
+    {
+      "id": "virus_activity.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期条件",
+              "en": "Date"
+            }
+          },
+          "date_range": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期范围",
+              "en": "Date range"
+            }
+          },
+          "days": {
+            "default": 7,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "天数",
+              "en": "Days"
+            }
+          },
+          "filter": {
+            "default": {
+              "agent_state": -1,
+              "host_type": "",
+              "info": "",
+              "limit": 50,
+              "page": 1,
+              "risk_level": "",
+              "zone_id": ""
+            },
+            "type": "object",
+            "x-sf-title": {
+              "zh": "筛选条件",
+              "en": "Filter"
+            }
+          }
+        },
+        "required": [
+          "date"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "app_args": {
+            "name": "app.web.event_center.real_time_events",
+            "options": {}
+          },
+          "auto": 1,
+          "date": "${input.date}",
+          "day_sum": "${input.days}",
+          "opr": "real_time_virus",
+          "query_id": "${default(config.request_id,'') == '' ? string(unixMillis(now)) : config.request_id}"
+        },
+        "method": "POST",
+        "path": "/launch.php",
+        "query": {
+          "opr": "real_time_virus",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_dashboard.realtime_virus",
+      "title": {
+        "zh": "读取病毒活动",
+        "en": "Read virus activity"
+      }
+    },
+    {
+      "id": "resource_usage.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期条件",
+              "en": "Date"
+            }
+          },
+          "date_range": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期范围",
+              "en": "Date range"
+            }
+          },
+          "days": {
+            "default": 7,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "天数",
+              "en": "Days"
+            }
+          },
+          "filter": {
+            "default": {
+              "agent_state": -1,
+              "host_type": "",
+              "info": "",
+              "limit": 50,
+              "page": 1,
+              "risk_level": "",
+              "zone_id": ""
+            },
+            "type": "object",
+            "x-sf-title": {
+              "zh": "筛选条件",
+              "en": "Filter"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "app_args": {
+            "name": "app.web.event_center.head",
+            "options": {}
+          },
+          "auto": 1,
+          "opr": "get_realtime_resource_usage",
+          "query_id": "${default(config.request_id,'') == '' ? string(unixMillis(now)) : config.request_id}"
+        },
+        "method": "POST",
+        "path": "/launch.php",
+        "query": {
+          "opr": "get_realtime_resource_usage",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_dashboard.resource_usage",
+      "title": {
+        "zh": "读取资源用量",
+        "en": "Read resource usage"
+      }
+    },
+    {
+      "id": "endpoint_ranking.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期条件",
+              "en": "Date"
+            }
+          },
+          "date_range": {
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期范围",
+              "en": "Date range"
+            }
+          },
+          "days": {
+            "default": 7,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "天数",
+              "en": "Days"
+            }
+          },
+          "filter": {
+            "default": {
+              "agent_state": -1,
+              "host_type": "",
+              "info": "",
+              "limit": 50,
+              "page": 1,
+              "risk_level": "",
+              "zone_id": ""
+            },
+            "type": "object",
+            "x-sf-title": {
+              "zh": "筛选条件",
+              "en": "Filter"
+            }
+          }
+        },
+        "required": [
+          "date_range"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "app_args": {
+            "name": "app.web.event_center.head",
+            "options": {}
+          },
+          "auto": 1,
+          "date_range": "${input.date_range}",
+          "day_sum": "${input.days}",
+          "opr": "get_top5_agents",
+          "query_id": "${default(config.request_id,'') == '' ? string(unixMillis(now)) : config.request_id}"
+        },
+        "method": "POST",
+        "path": "/launch.php",
+        "query": {
+          "opr": "get_top5_agents",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_dashboard.top_agents",
+      "title": {
+        "zh": "读取终端排行",
+        "en": "Read endpoint ranking"
+      }
+    },
+    {
+      "id": "vulnerability_summary.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期条件",
+              "en": "Date"
+            }
+          },
+          "date_range": {
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期范围",
+              "en": "Date range"
+            }
+          }
+        },
+        "required": [
+          "date_range"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "recentCheckTime": "${input.date_range}",
+          "tid": "0",
+          "token": "${secret.login_token}",
+          "uid": "${config.username}",
+          "uuid": "sf-id-6"
+        },
+        "method": "POST",
+        "path": "/api/edrgoweb/v1/vulner/list/homepageVulner",
+        "query": {
+          "_method": "post",
+          "req_type": "polling",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_dashboard.vulnerability_overview",
+      "title": {
+        "zh": "读取漏洞概览",
+        "en": "Read vulnerability summary"
+      }
+    },
+    {
+      "id": "threat_endpoint.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期条件",
+              "en": "Date"
+            }
+          },
+          "date_range": {
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期范围",
+              "en": "Date range"
+            }
+          },
+          "days": {
+            "default": 7,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "天数",
+              "en": "Days"
+            }
+          },
+          "filter": {
+            "default": {
+              "agent_state": -1,
+              "host_type": "",
+              "info": "",
+              "limit": 50,
+              "page": 1,
+              "risk_level": "",
+              "zone_id": ""
+            },
+            "type": "object",
+            "x-sf-title": {
+              "zh": "筛选条件",
+              "en": "Filter"
+            }
+          }
+        },
+        "required": [
+          "date_range"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "app_args": {
+            "name": "app.web.event_center.pending_event",
+            "option": {}
+          },
+          "day_sum": "${input.date_range}",
+          "filter": "${input.filter}",
+          "opr": "list_agent_event",
+          "query_id": "${default(config.request_id,'') == '' ? string(unixMillis(now)) : config.request_id}"
+        },
+        "method": "POST",
+        "path": "/launch.php",
+        "query": {
+          "opr": "list_agent_event",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_threat_assets.agent_events",
+      "title": {
+        "zh": "列出风险终端",
+        "en": "List threat endpoint"
+      }
+    },
+    {
+      "id": "endpoint_risk.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期条件",
+              "en": "Date"
+            }
+          },
+          "date_range": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期范围",
+              "en": "Date range"
+            }
+          },
+          "days": {
+            "default": 7,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "天数",
+              "en": "Days"
+            }
+          },
+          "filter": {
+            "default": {
+              "agent_state": -1,
+              "host_type": "",
+              "info": "",
+              "limit": 50,
+              "page": 1,
+              "risk_level": "",
+              "zone_id": ""
+            },
+            "type": "object",
+            "x-sf-title": {
+              "zh": "筛选条件",
+              "en": "Filter"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "app_args": {
+            "name": "app.web.event_center.pending_event",
+            "options": {}
+          },
+          "opr": "list_risk_agent_total_count",
+          "query_id": "${default(config.request_id,'') == '' ? string(unixMillis(now)) : config.request_id}"
+        },
+        "method": "POST",
+        "path": "/launch.php",
+        "query": {
+          "opr": "list_risk_agent_total_count",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_threat_assets.risk_summary",
+      "title": {
+        "zh": "读取终端风险概览",
+        "en": "Read endpoint risk"
+      }
+    },
+    {
+      "id": "zone.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期条件",
+              "en": "Date"
+            }
+          },
+          "date_range": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "日期范围",
+              "en": "Date range"
+            }
+          },
+          "days": {
+            "default": 7,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "天数",
+              "en": "Days"
+            }
+          },
+          "filter": {
+            "default": {
+              "agent_state": -1,
+              "host_type": "",
+              "info": "",
+              "limit": 50,
+              "page": 1,
+              "risk_level": "",
+              "zone_id": ""
+            },
+            "type": "object",
+            "x-sf-title": {
+              "zh": "筛选条件",
+              "en": "Filter"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "app_args": {
+            "name": "app.web.host_mgr.host_mgr_new",
+            "option": {}
+          },
+          "data": {
+            "local": true
+          },
+          "opr": "list_zones",
+          "query_id": "${default(config.request_id,'') == '' ? string(unixMillis(now)) : config.request_id}"
+        },
+        "method": "POST",
+        "path": "/launch.php",
+        "query": {
+          "opr": "list_zones",
+          "s": "${secret.login_token}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_edr_webcli#sangfor_edr_threat_assets.zones",
+      "title": {
+        "zh": "列出终端分区",
+        "en": "List zone"
+      }
+    }
+  ]
+}

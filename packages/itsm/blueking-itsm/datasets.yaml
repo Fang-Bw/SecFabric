@@ -1,0 +1,40 @@
+{
+  "datasets": [
+    {
+      "id": "incident-tickets",
+      "kind": "incident",
+      "data_types": [
+        "incident",
+        "service_request",
+        "change",
+        "problem"
+      ],
+      "operation": "tickets.list",
+      "fieldSource": "vendor-docs",
+      "requiresConfig": [
+        "service_id"
+      ],
+      "time": {
+        "field": "event_time"
+      },
+      "map": {
+        "ticket_id": "r.ticket_id",
+        "ticket_number": "r.ticket_number",
+        "title": "r.title",
+        "status_raw": "r.status_raw",
+        "created_time": "r.created_time",
+        "updated_time": "r.updated_time",
+        "requester": "r.requester",
+        "url": "r.url",
+        "raw": "r.raw",
+        "data_type": "r.data_type",
+        "event_time": "now",
+        "status": "r.status_raw in ['RUNNING','FINISHED','TERMINATED','SUSPENDED','REVOKED'] ? {'RUNNING':'in_progress','FINISHED':'closed','TERMINATED':'canceled','SUSPENDED':'pending','REVOKED':'canceled'}[r.status_raw] : dyn(null)"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      }
+    }
+  ]
+}

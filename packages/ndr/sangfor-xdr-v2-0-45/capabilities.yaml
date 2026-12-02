@@ -1,0 +1,331 @@
+{
+  "definitions": [
+    {
+      "id": "x-sangfor.v2.search_incidents.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "SearchIncidents",
+        "zh": "SearchIncidents"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "object",
+            "default": {}
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "x-sangfor.v2.search_alerts.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "SearchAlerts",
+        "zh": "SearchAlerts"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "object",
+            "default": {}
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "x-sangfor.v2.search_assets.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "SearchAssets",
+        "zh": "SearchAssets"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "object",
+            "default": {}
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "x-sangfor.v2.search_risk_hosts.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "SearchRiskHosts",
+        "zh": "SearchRiskHosts"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "object",
+            "default": {}
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "x-sangfor.v2.search_vulnerabilities.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "SearchVulnerabilities",
+        "zh": "SearchVulnerabilities"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "object",
+            "default": {}
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "x-sangfor.v2.get_alert_context.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "GetAlertContext",
+        "zh": "GetAlertContext"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "x-sangfor.v2.get_incident_context.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "GetIncidentContext",
+        "zh": "GetIncidentContext"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-sangfor.v2.search_incidents.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "incident.list",
+          "input": {
+            "filters": "${cap.filters}"
+          }
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-sangfor.v2.search_alerts.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "alert.list",
+          "input": {
+            "filters": "${cap.filters}"
+          }
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-sangfor.v2.search_assets.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "asset.list",
+          "input": {
+            "filters": "${cap.filters}"
+          }
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-sangfor.v2.search_risk_hosts.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "risk_host.list",
+          "input": {
+            "filters": "${cap.filters}"
+          }
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-sangfor.v2.search_vulnerabilities.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "vulnerability.list",
+          "input": {
+            "filters": "${cap.filters}"
+          }
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-sangfor.v2.get_alert_context.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "alert_context.get",
+          "input": {
+            "uuid": "${cap.uuid}"
+          }
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-sangfor.v2.get_incident_context.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "proof",
+          "operation": "incident_context.get",
+          "input": {
+            "uuid": "${cap.uuid}"
+          }
+        },
+        {
+          "id": "processes",
+          "operation": "incident_processes.list",
+          "input": {
+            "uuid": "${cap.uuid}"
+          }
+        },
+        {
+          "id": "files",
+          "operation": "incident_files.list",
+          "input": {
+            "uuid": "${cap.uuid}"
+          }
+        },
+        {
+          "id": "hosts",
+          "operation": "incident_hosts.list",
+          "input": {
+            "uuid": "${cap.uuid}"
+          }
+        },
+        {
+          "id": "external_ips",
+          "operation": "incident_external_ips.list",
+          "input": {
+            "uuid": "${cap.uuid}"
+          }
+        },
+        {
+          "id": "internal_ips",
+          "operation": "incident_internal_ips.list",
+          "input": {
+            "uuid": "${cap.uuid}"
+          }
+        },
+        {
+          "id": "dns",
+          "operation": "incident_dns.list",
+          "input": {
+            "uuid": "${cap.uuid}"
+          }
+        }
+      ],
+      "output": {
+        "proof": "${steps.proof.data.data}",
+        "processes": "${steps.processes.data.data}",
+        "files": "${steps.files.data.data}",
+        "hosts": "${steps.hosts.data.data}",
+        "external_ips": "${steps.external_ips.data.data}",
+        "internal_ips": "${steps.internal_ips.data.data}",
+        "dns": "${steps.dns.data.data}"
+      }
+    }
+  ]
+}

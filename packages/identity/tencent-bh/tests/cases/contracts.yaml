@@ -1,0 +1,1229 @@
+{
+  "cases": [
+    {
+      "name": "ListSessions request contract",
+      "operation": "listsessions",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 20,
+        "start_time": "2026-10-08T00:00:00Z",
+        "end_time": "2026-10-09T00:00:00Z",
+        "kind": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "SearchSession"
+            },
+            "bodyJSON": {
+              "Offset": 0,
+              "Limit": 20,
+              "StartTime": "2026-10-08T00:00:00Z",
+              "EndTime": "2026-10-09T00:00:00Z",
+              "Kind": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "SessionSet": [
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  }
+                ],
+                "TotalCount": 1,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ListDevices request contract",
+      "operation": "listdevices",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "DescribeDevices"
+            },
+            "bodyJSON": {
+              "Offset": 0,
+              "Limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "DeviceSet": [
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  }
+                ],
+                "TotalCount": 1,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ListUsers request contract",
+      "operation": "listusers",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "DescribeUsers"
+            },
+            "bodyJSON": {
+              "Offset": 0,
+              "Limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "UserSet": [
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  }
+                ],
+                "TotalCount": 1,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "KillSession request contract",
+      "operation": "killsession",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "input": {
+        "session_id": "session-41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "KillSession"
+            },
+            "bodyJSON": {
+              "SessionId": "session-41"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "LockUser request contract",
+      "operation": "lockuser",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "input": {
+        "user_id": 41
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "LockUser"
+            },
+            "bodyJSON": {
+              "IdSet": [
+                41
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "UnlockUser request contract",
+      "operation": "unlockuser",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "input": {
+        "user_id": 41
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "UnlockUser"
+            },
+            "bodyJSON": {
+              "IdSet": [
+                41
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "asset-host normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "DescribeDevices"
+            },
+            "bodyJSON": {
+              "Offset": 0,
+              "Limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "DeviceSet": [
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  }
+                ],
+                "TotalCount": 1,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "host",
+            "host_ip": "192.0.2.41",
+            "host_name": "fixture-host",
+            "os_type": "Linux"
+          }
+        ]
+      },
+      "dataset": "asset-host",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "asset-account normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "DescribeUsers"
+            },
+            "bodyJSON": {
+              "Offset": 0,
+              "Limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "UserSet": [
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  }
+                ],
+                "TotalCount": 1,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "account",
+            "account_id": "123",
+            "account_name": "fixture-user"
+          }
+        ]
+      },
+      "dataset": "asset-account",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "event-login normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "SearchSession"
+            },
+            "bodyJSON": {
+              "Offset": 0,
+              "Limit": 20,
+              "StartTime": "2026-10-08T00:00:00Z",
+              "EndTime": "2026-10-09T00:00:00Z",
+              "Kind": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "SessionSet": [
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  }
+                ],
+                "TotalCount": 1,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T03:00:00Z",
+            "data_type": "login",
+            "login_user": "fixture-user",
+            "host_name": "fixture-host"
+          }
+        ]
+      },
+      "dataset": "event-login",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "listsessions traverses two pages",
+      "operation": "listsessions",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 20,
+        "start_time": "2026-10-08T00:00:00Z",
+        "end_time": "2026-10-09T00:00:00Z",
+        "kind": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "SearchSession"
+            },
+            "bodyJSON": {
+              "Offset": 0,
+              "Limit": 20,
+              "StartTime": "2026-10-08T00:00:00Z",
+              "EndTime": "2026-10-09T00:00:00Z",
+              "Kind": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "SessionSet": [
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  },
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  }
+                ],
+                "TotalCount": 21,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "SearchSession"
+            },
+            "bodyJSON": {
+              "Offset": 20,
+              "Limit": 20,
+              "StartTime": "2026-10-08T00:00:00Z",
+              "EndTime": "2026-10-09T00:00:00Z",
+              "Kind": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "SessionSet": [
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  }
+                ],
+                "TotalCount": 21,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    },
+    {
+      "name": "listdevices traverses two pages",
+      "operation": "listdevices",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "DescribeDevices"
+            },
+            "bodyJSON": {
+              "Offset": 0,
+              "Limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "DeviceSet": [
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  },
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  }
+                ],
+                "TotalCount": 21,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "DescribeDevices"
+            },
+            "bodyJSON": {
+              "Offset": 20,
+              "Limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "DeviceSet": [
+                  {
+                    "Id": 41,
+                    "Name": "fixture-host",
+                    "PrivateIp": "192.0.2.41",
+                    "OsName": "Linux"
+                  }
+                ],
+                "TotalCount": 21,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    },
+    {
+      "name": "listusers traverses two pages",
+      "operation": "listusers",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "DescribeUsers"
+            },
+            "bodyJSON": {
+              "Offset": 0,
+              "Limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "UserSet": [
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  },
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  }
+                ],
+                "TotalCount": 21,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "DescribeUsers"
+            },
+            "bodyJSON": {
+              "Offset": 20,
+              "Limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "UserSet": [
+                  {
+                    "UserName": "fixture-user",
+                    "Id": 123
+                  }
+                ],
+                "TotalCount": 21,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    },
+    {
+      "name": "SearchSession by Id omits search conditions",
+      "operation": "listsessions",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "input": {
+        "id": "session-41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "SearchSession"
+            },
+            "bodyJSON": {
+              "Id": "session-41",
+              "Offset": 0,
+              "Limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "SessionSet": [
+                  {
+                    "Id": "session-41",
+                    "UserName": "fixture-user",
+                    "DeviceName": "fixture-host",
+                    "StartTime": "2026-10-08T03:00:00Z",
+                    "Status": 1
+                  }
+                ],
+                "TotalCount": 1,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "asset-account missing Id remains null",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "DescribeUsers"
+            },
+            "bodyJSON": {
+              "Offset": 0,
+              "Limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "UserSet": [
+                  {
+                    "UserName": "fixture-user"
+                  }
+                ],
+                "TotalCount": 1,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "account",
+            "account_id": null,
+            "account_name": "fixture-user"
+          }
+        ]
+      },
+      "dataset": "asset-account",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "asset-account null Id remains null",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-guangzhou"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "secret_id": "fake-b4-secret-id"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "X-TC-Action": "DescribeUsers"
+            },
+            "bodyJSON": {
+              "Offset": 0,
+              "Limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "UserSet": [
+                  {
+                    "UserName": "fixture-user",
+                    "Id": null
+                  }
+                ],
+                "TotalCount": 1,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "account",
+            "account_id": null,
+            "account_name": "fixture-user"
+          }
+        ]
+      },
+      "dataset": "asset-account",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    }
+  ]
+}

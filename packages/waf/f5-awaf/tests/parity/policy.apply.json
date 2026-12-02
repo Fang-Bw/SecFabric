@@ -1,0 +1,122 @@
+{
+  "name": "policy.apply",
+  "sourceRef": "octobus@fe5f59b:services/f5__awaf#BlockIP",
+  "note": "Independently authored pinned HTTP facts. Native response is preserved. All differences remain visible; no appliance certification. Reference RPC performs a full orchestration, while this SFP operation is one HTTP constituent used by governed bindings. Request count differences and raw output differences are intentional and retained.",
+  "reference": {
+    "service": "f5__awaf",
+    "method": "f5.awaf.v1.F5AWAF/BlockIP",
+    "input": {
+      "token": "fake-r13b-token",
+      "addresses": [
+        "192.0.2.17"
+      ],
+      "policyName": "secfabric-deny",
+      "description": "secfabric:managed"
+    },
+    "config": {
+      "host": "$upstream",
+      "port": 443,
+      "verify_ssl": false,
+      "default_policy_name": "secfabric-deny"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-r13b-password"
+    },
+    "endpointFormat": "host-port",
+    "setup": [
+      {
+        "method": "f5.awaf.v1.F5AWAF/Login",
+        "input": {}
+      }
+    ]
+  },
+  "sfp": {
+    "operation": "policy.apply",
+    "input": {},
+    "config": {
+      "username": "demo",
+      "tls_verify": false,
+      "interface_verified": true,
+      "policy_id": "secfabric-policy",
+      "policy_name": "secfabric-deny",
+      "policy_owned": true,
+      "policy_enforced": true
+    },
+    "secret": {
+      "password": "fake-r13b-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/mgmt/shared/authn/login",
+      "status": 200,
+      "body": {
+        "token": {
+          "token": "fake-r13b-token",
+          "name": "fake-token-id"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/mgmt/tm/asm/tasks/apply-policy",
+      "status": 200,
+      "body": {
+        "status": "COMPLETED"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/mgmt/tm/asm/policies",
+      "status": 200,
+      "body": {
+        "items": [
+          {
+            "id": "secfabric-policy",
+            "name": "secfabric-deny",
+            "enforcementMode": "blocking",
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/mgmt/tm/asm/policies/secfabric-policy/whitelist-ips",
+      "status": 200,
+      "body": {
+        "items": []
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/mgmt/tm/asm/policies/secfabric-policy/whitelist-ips",
+      "status": 200,
+      "body": {
+        "id": "entry-17",
+        "ipAddress": "192.0.2.17",
+        "blockRequests": "always"
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/mgmt/tm/asm/policies/secfabric-policy/whitelist-ips/entry-17",
+      "status": 200,
+      "body": {
+        "id": "entry-17",
+        "ipAddress": "192.0.2.17",
+        "blockRequests": "always"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/mgmt/tm/asm/policies/secfabric-policy/whitelist-ips/entry-17",
+      "status": 200,
+      "body": {}
+    }
+  ],
+  "masks": [],
+  "upstreamTLS": true
+}

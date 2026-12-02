@@ -1,0 +1,64 @@
+{
+  "name": "alarms.list-defaults",
+  "sourceRef": "octobus@fe5f59b:services/ailpha__platform#ListMergeAlarms",
+  "reference": {
+    "service": "ailpha__platform",
+    "method": "AiLPHA_Platform.AiLPHA_Platform/ListMergeAlarms",
+    "config": {
+      "endpoint": "$upstream"
+    },
+    "secret": {
+      "apiKey": "fake-siem-key"
+    },
+    "input": {},
+    "endpointBindings": {
+      "endpoint": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "alarms.list",
+    "input": {},
+    "config": {
+      "tls_verify": true
+    },
+    "secret": {
+      "api_key": "fake-siem-key"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/openapi/v2.0/merge-alarms",
+      "status": 200,
+      "body": {
+        "$page": 1,
+        "$size": 20,
+        "total": 1,
+        "data": [
+          {
+            "baasAlarmUuid": "alarm-52",
+            "aggCondition": "aggregate-52",
+            "windowId": "window-52",
+            "alarmName": [
+              "Synthetic alarm"
+            ],
+            "threatSeverity": "Medium",
+            "alarmStatus": "unprocessed",
+            "srcAddress": [
+              "192.0.2.52"
+            ],
+            "destAddress": [
+              "198.51.100.52"
+            ],
+            "canDisposalTheAlarm": true
+          }
+        ]
+      }
+    }
+  ],
+  "note": "Intentional default divergence retained as failing evidence: native collection starts at page 1 with size 20. The pinned reference emits zero pagination defaults (Kibana) or omits optional pagination (AiLPHA). Explicit-positive companion case compares matching request inputs."
+}

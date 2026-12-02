@@ -1,0 +1,88 @@
+cases:
+  - name: system info
+    operation: system.info
+    config: &config { base_url: 'http://mock', username: demo }
+    secret: &secret { password: fake-demo-password }
+    input: {}
+    mock:
+      - &login
+        match:
+          method: POST
+          path: /api/v1/login
+          bodyJSON: { username: demo, password: fake-demo-password }
+        respond: { status: 200, body: { code: 0, data: { token: fake-session } } }
+      - match: { method: GET, path: /api/v1/system/info, cookies: { SESSIONID: fake-session } }
+        respond: { status: 200, body: { code: 0, data: { version: 1.0.0-demo, hostname: demo-firewall } } }
+    expect: { success: true, assert: "output.version == '1.0.0-demo'" }
+  - name: paginated blocklist
+    operation: blocklist.list
+    config: *config
+    secret: *secret
+    input: {}
+    mock:
+      - *login
+      - match: { method: GET, path: /api/v1/blacklist, query: { offset: '0', limit: '2' }, cookies: { SESSIONID: fake-session } }
+        respond:
+          status: 200
+          body: { code: 0, data: { items: [{ ip: 192.0.2.1, expireAt: '', comment: test }, { ip: 192.0.2.2, expireAt: '', comment: test }], total: 3 } }
+      - match: { method: GET, path: /api/v1/blacklist, query: { offset: '2', limit: '2' }, cookies: { SESSIONID: fake-session } }
+        respond: { status: 200, body: { code: 0, data: { items: [{ ip: 192.0.2.3, expireAt: '', comment: test }], total: 3 } } }
+    expect: { success: true, assert: 'result.items.size() == 3 && result.total == 3' }
+  - name: get CIDR path
+    operation: blocklist.get
+    config: *config
+    secret: *secret
+    input: { ip: 192.0.2.0/24 }
+    mock:
+      - *login
+      - match: { method: GET, path: /api/v1/blacklist/192.0.2.0%2F24, cookies: { SESSIONID: fake-session } }
+        respond: { status: 200, body: { code: 0, data: { exists: true, ip: 192.0.2.0/24, expireAt: '', comment: test } } }
+    expect: { success: true, assert: "output.exists && output.ip == '192.0.2.0/24'" }
+  - name: block IP
+    operation: blocklist.add
+    config: *config
+    secret: *secret
+    input: { ip: 192.0.2.1, comment: test }
+    mock:
+      - *login
+      - match: { method: POST, path: /api/v1/blacklist, cookies: { SESSIONID: fake-session }, bodyJSON: { ip: 192.0.2.1, expireAt: '', comment: test } }
+        respond: { status: 200, body: { code: 0, data: { applied: true } } }
+    expect: { success: true, assert: output.applied }
+  - name: unblock IP
+    operation: blocklist.remove
+    config: *config
+    secret: *secret
+    input: { ip: 192.0.2.1 }
+    mock:
+      - *login
+      - match: { method: DELETE, path: /api/v1/blacklist/192.0.2.1, cookies: { SESSIONID: fake-session } }
+        respond: { status: 200, body: { code: 0, data: { applied: true } } }
+    expect: { success: true, assert: output.applied }
+  - name: block capability
+    capability: network.block_ip
+    config: *config
+    secret: *secret
+    input: { ip: 192.0.2.1, ttl: 24h, reason: test }
+    mock:
+      - *login
+      - match: { method: GET, path: /api/v1/blacklist/192.0.2.1 }
+        respond: { status: 200, body: { code: 0, data: { exists: false } } }
+      - match: { method: GET, path: /api/v1/blacklist/192.0.2.1 }
+        respond: { status: 200, body: { code: 0, data: { exists: false } } }
+      - match: { method: POST, path: /api/v1/blacklist }
+        respond: { status: 200, body: { code: 0, data: { applied: true } } }
+      - match: { method: GET, path: /api/v1/blacklist/192.0.2.1 }
+        respond: { status: 200, body: { code: 0, data: { exists: true } } }
+      - match: { method: DELETE, path: /api/v1/blacklist/192.0.2.1 }
+        respond: { status: 200, body: { code: 0, data: { applied: true } } }
+    expect: { success: true, verify: true, rollback: true }
+  - name: readonly health capability
+    capability: device.health
+    config: *config
+    secret: *secret
+    input: {}
+    mock:
+      - *login
+      - match: { method: GET, path: /api/v1/system/info, cookies: { SESSIONID: fake-session } }
+        respond: { status: 200, body: { code: 0, data: { version: 1.0.0-demo, hostname: demo-firewall } } }
+    expect: { success: true, assert: "result.data.status == 'ok' && output.version == '1.0.0-demo'" }

@@ -1,0 +1,84 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "API endpoint / API 地址",
+        "description": "API endpoint used by the native API. / 原生 API 使用的API 地址。"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS / 验证 TLS",
+        "description": "Verify TLS used by the native API. / 原生 API 使用的验证 TLS。"
+      },
+      "access_key_id": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Access key ID / 访问密钥 ID",
+        "description": "Access key ID used by the native API. / 原生 API 使用的访问密钥 ID。"
+      },
+      "access_key_secret": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true,
+        "title": "Access key secret / 访问密钥密码",
+        "description": "Access key secret used by the native API. / 原生 API 使用的访问密钥密码。"
+      },
+      "region_id": {
+        "type": "string",
+        "default": "cn-hangzhou",
+        "minLength": 1,
+        "title": "Region ID / 地域 ID",
+        "description": "Region ID used by the native API. / 原生 API 使用的地域 ID。"
+      },
+      "instance_id": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Instance ID / 实例 ID",
+        "description": "Instance ID used by the native API. / 原生 API 使用的实例 ID。"
+      }
+    },
+    "required": [
+      "base_url",
+      "access_key_id",
+      "access_key_secret",
+      "region_id"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "date": "rfc3339(now)",
+        "nonce": "uuid()",
+        "hash": "sha256Hex(request.bodyText)",
+        "canonical": "request.method + \"\\n\" + request.path + \"\\n\" + request.query.replace(\"+\", \"%20\") + \"\\n\" + \"host:\" + request.host + \"\\n\" + \"x-acs-action:\" + request.headers[\"x-acs-action\"] + \"\\n\" + \"x-acs-content-sha256:\" + vars.hash + \"\\n\" + \"x-acs-date:\" + vars.date + \"\\n\" + \"x-acs-signature-nonce:\" + vars.nonce + \"\\n\" + \"x-acs-version:\" + request.headers[\"x-acs-version\"] + \"\\n\\n\" + \"host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version\\n\" + vars.hash"
+      },
+      "headers": {
+        "x-acs-date": "${vars.date}",
+        "x-acs-signature-nonce": "${vars.nonce}",
+        "x-acs-content-sha256": "${vars.hash}",
+        "Authorization": "${\"ACS3-HMAC-SHA256 Credential=\" + config.access_key_id + \",SignedHeaders=host;x-acs-action;x-acs-content-sha256;x-acs-date;x-acs-signature-nonce;x-acs-version,Signature=\" + hmacSHA256Hex(secret.access_key_secret, \"ACS3-HMAC-SHA256\\n\" + sha256Hex(vars.canonical))}"
+      }
+    }
+  }
+}

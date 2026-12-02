@@ -1,0 +1,167 @@
+{
+  "datasets": [
+    {
+      "id": "samples",
+      "kind": "x-prometheus.metric",
+      "operation": "query.instant",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "timestamp(int(r.value[0])) + duration(string(int((double(r.value[0]) - double(int(r.value[0]))) * 1000000000.0)) + 'ns')",
+        "data_type": "''",
+        "x-prometheus.metric_name": "default(r.metric.__name__, '')",
+        "x-prometheus.value": "double(r.value[1])",
+        "x-prometheus.dimension": "'job'",
+        "x-prometheus.dimension_value": "default(r.metric.job, '')",
+        "x-prometheus.window_end": "timestamp(int(r.value[0])) + duration(string(int((double(r.value[0]) - double(int(r.value[0]))) * 1000000000.0)) + 'ns')"
+      },
+      "fieldSource": "vendor-docs",
+      "requiresConfig": [
+        "promql"
+      ]
+    },
+    {
+      "id": "alerts",
+      "kind": "alert",
+      "operation": "alerts.list",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "r.activeAt",
+        "data_type": "'other'",
+        "alert_name": "default(r.labels.alertname, '')",
+        "description": "default(r.annotations.summary, '')",
+        "vendor_type": "default(r.state, '')",
+        "severity": "has(r.labels) && type(r.labels) == map && has(r.labels.severity) && type(r.labels.severity) == string ? enumMap('severity', r.labels.severity) : null"
+      },
+      "fieldSource": "octobus-request",
+      "data_types": [
+        "other"
+      ],
+      "enums": {
+        "severity": {
+          "warning": 2,
+          "critical": 4,
+          "*": null
+        }
+      }
+    },
+    {
+      "id": "targets",
+      "kind": "config",
+      "operation": "targets.list",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'object'",
+        "config_type": "'object'",
+        "object_name": "r.scrapePool",
+        "attributes": "r"
+      },
+      "fieldSource": "vendor-docs",
+      "data_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "rules",
+      "kind": "config",
+      "operation": "rules.list",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'object'",
+        "config_type": "'object'",
+        "object_name": "r.name",
+        "attributes": "r"
+      },
+      "fieldSource": "octobus-request",
+      "data_types": [
+        "object"
+      ]
+    }
+  ],
+  "extensions": [
+    {
+      "key": "x-prometheus.metric",
+      "title": {
+        "en": "Prometheus sample",
+        "zh": "Prometheus 样本"
+      },
+      "fields": [
+        {
+          "key": "x-prometheus.metric_name",
+          "title": {
+            "en": "metric_name",
+            "zh": "指标名称"
+          },
+          "type": "STRING",
+          "tier": "core",
+          "default_column": true
+        },
+        {
+          "key": "x-prometheus.value",
+          "title": {
+            "en": "value",
+            "zh": "样本值"
+          },
+          "type": "NUMBER",
+          "tier": "core",
+          "default_column": true
+        },
+        {
+          "key": "x-prometheus.dimension",
+          "title": {
+            "en": "dimension",
+            "zh": "维度"
+          },
+          "type": "STRING",
+          "tier": "core",
+          "default_column": true
+        },
+        {
+          "key": "x-prometheus.dimension_value",
+          "title": {
+            "en": "dimension_value",
+            "zh": "维度值"
+          },
+          "type": "STRING",
+          "tier": "core",
+          "default_column": true
+        },
+        {
+          "key": "x-prometheus.window_end",
+          "title": {
+            "en": "window_end",
+            "zh": "样本时间"
+          },
+          "type": "TIME",
+          "tier": "core",
+          "default_column": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,762 @@
+{
+  "cases": [
+    {
+      "name": "AddBlacklist request contract",
+      "operation": "addblacklist",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ips": [
+          "192.0.2.41"
+        ],
+        "remark": "secfabric"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/cnddos/v2.0/api/web_login/ddos",
+            "headers": {
+              "HTTP_SIGN": "PAGE"
+            },
+            "bodyJSON": {
+              "language": "zh-cn",
+              "username": "Zml4dHVyZS11c2Vy",
+              "userpwd": "ZmFrZS1iNC1jcmVkZW50aWFs",
+              "captchaId": "",
+              "vrifyValue": "",
+              "customize_time_out": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": {
+                "token": "fake-b4-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/cnddos/v2.0/api/ip_bwlist/info",
+            "bodyJSON": {
+              "ipadd": [
+                "192.0.2.41"
+              ],
+              "ipdirection": 1,
+              "ipstate": 100,
+              "remark": "secfabric"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "read100 request contract",
+      "operation": "read100",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "192.0.2.41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/cnddos/v2.0/api/web_login/ddos",
+            "headers": {
+              "HTTP_SIGN": "PAGE"
+            },
+            "bodyJSON": {
+              "language": "zh-cn",
+              "username": "Zml4dHVyZS11c2Vy",
+              "userpwd": "ZmFrZS1iNC1jcmVkZW50aWFs",
+              "captchaId": "",
+              "vrifyValue": "",
+              "customize_time_out": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": {
+                "token": "fake-b4-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+            "query": {
+              "pagenum": "1",
+              "pagesize": "100",
+              "ordercolumn": "ipadd",
+              "ordermode": "asc",
+              "listtype": "100",
+              "condition": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": [
+                {
+                  "ipadd": "192.0.2.41",
+                  "remark": "secfabric"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "AddWhitelist request contract",
+      "operation": "addwhitelist",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ips": [
+          "192.0.2.41"
+        ],
+        "remark": "secfabric"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/cnddos/v2.0/api/web_login/ddos",
+            "headers": {
+              "HTTP_SIGN": "PAGE"
+            },
+            "bodyJSON": {
+              "language": "zh-cn",
+              "username": "Zml4dHVyZS11c2Vy",
+              "userpwd": "ZmFrZS1iNC1jcmVkZW50aWFs",
+              "captchaId": "",
+              "vrifyValue": "",
+              "customize_time_out": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": {
+                "token": "fake-b4-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/cnddos/v2.0/api/ip_bwlist/info",
+            "bodyJSON": {
+              "ipadd": [
+                "192.0.2.41"
+              ],
+              "ipdirection": 1,
+              "ipstate": 200,
+              "remark": "secfabric"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "read200 request contract",
+      "operation": "read200",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "192.0.2.41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/cnddos/v2.0/api/web_login/ddos",
+            "headers": {
+              "HTTP_SIGN": "PAGE"
+            },
+            "bodyJSON": {
+              "language": "zh-cn",
+              "username": "Zml4dHVyZS11c2Vy",
+              "userpwd": "ZmFrZS1iNC1jcmVkZW50aWFs",
+              "captchaId": "",
+              "vrifyValue": "",
+              "customize_time_out": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": {
+                "token": "fake-b4-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+            "query": {
+              "pagenum": "1",
+              "pagesize": "100",
+              "ordercolumn": "ipadd",
+              "ordermode": "asc",
+              "listtype": "200",
+              "condition": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": [
+                {
+                  "ipadd": "192.0.2.41",
+                  "remark": "secfabric"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "capability": "x-leadsec.blacklist.add",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "192.0.2.41",
+        "reason": "fixture reason"
+      },
+      "name": "irreversible L2 chain snapshots applies verifies",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/cnddos/v2.0/api/web_login/ddos",
+            "headers": {
+              "HTTP_SIGN": "PAGE"
+            },
+            "bodyJSON": {
+              "language": "zh-cn",
+              "username": "Zml4dHVyZS11c2Vy",
+              "userpwd": "ZmFrZS1iNC1jcmVkZW50aWFs",
+              "captchaId": "",
+              "vrifyValue": "",
+              "customize_time_out": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": {
+                "token": "fake-b4-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+            "query": {
+              "pagenum": "1",
+              "pagesize": "100",
+              "ordercolumn": "ipadd",
+              "ordermode": "asc",
+              "listtype": "100",
+              "condition": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": []
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+            "query": {
+              "pagenum": "1",
+              "pagesize": "100",
+              "ordercolumn": "ipadd",
+              "ordermode": "asc",
+              "listtype": "100",
+              "condition": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": []
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/cnddos/v2.0/api/ip_bwlist/info",
+            "bodyJSON": {
+              "ipadd": [
+                "192.0.2.41"
+              ],
+              "ipdirection": 1,
+              "ipstate": 100,
+              "remark": "secfabric:fixture reason"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": "ok"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+            "query": {
+              "pagenum": "1",
+              "pagesize": "100",
+              "ordercolumn": "ipadd",
+              "ordermode": "asc",
+              "listtype": "100",
+              "condition": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": [
+                {
+                  "ipadd": "192.0.2.41",
+                  "remark": "secfabric:fixture reason"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "assert": "output.applied == true"
+      }
+    },
+    {
+      "capability": "x-leadsec.blacklist.add",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "192.0.2.41",
+        "reason": "fixture reason"
+      },
+      "name": "existing unmanaged entry preserved without overwrite",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/cnddos/v2.0/api/web_login/ddos",
+            "headers": {
+              "HTTP_SIGN": "PAGE"
+            },
+            "bodyJSON": {
+              "language": "zh-cn",
+              "username": "Zml4dHVyZS11c2Vy",
+              "userpwd": "ZmFrZS1iNC1jcmVkZW50aWFs",
+              "captchaId": "",
+              "vrifyValue": "",
+              "customize_time_out": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": {
+                "token": "fake-b4-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+            "query": {
+              "pagenum": "1",
+              "pagesize": "100",
+              "ordercolumn": "ipadd",
+              "ordermode": "asc",
+              "listtype": "100",
+              "condition": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": [
+                {
+                  "ipadd": "192.0.2.41",
+                  "remark": "secfabric:fixture reason"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+            "query": {
+              "pagenum": "1",
+              "pagesize": "100",
+              "ordercolumn": "ipadd",
+              "ordermode": "asc",
+              "listtype": "100",
+              "condition": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": [
+                {
+                  "ipadd": "192.0.2.41",
+                  "remark": "secfabric:fixture reason"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+            "query": {
+              "pagenum": "1",
+              "pagesize": "100",
+              "ordercolumn": "ipadd",
+              "ordermode": "asc",
+              "listtype": "100",
+              "condition": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": [
+                {
+                  "ipadd": "192.0.2.41",
+                  "remark": "secfabric:fixture reason"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true
+      }
+    },
+    {
+      "capability": "x-leadsec.blacklist.add",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "interface_verified": false
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "192.0.2.41",
+        "reason": "fixture reason"
+      },
+      "name": "unverified interface rejected before login",
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "capability": "x-leadsec.blacklist.add",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "192.0.2.41",
+        "reason": "fixture reason"
+      },
+      "name": "post write verification failure reported",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/cnddos/v2.0/api/web_login/ddos",
+            "headers": {
+              "HTTP_SIGN": "PAGE"
+            },
+            "bodyJSON": {
+              "language": "zh-cn",
+              "username": "Zml4dHVyZS11c2Vy",
+              "userpwd": "ZmFrZS1iNC1jcmVkZW50aWFs",
+              "captchaId": "",
+              "vrifyValue": "",
+              "customize_time_out": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": {
+                "token": "fake-b4-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+            "query": {
+              "pagenum": "1",
+              "pagesize": "100",
+              "ordercolumn": "ipadd",
+              "ordermode": "asc",
+              "listtype": "100",
+              "condition": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": []
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+            "query": {
+              "pagenum": "1",
+              "pagesize": "100",
+              "ordercolumn": "ipadd",
+              "ordermode": "asc",
+              "listtype": "100",
+              "condition": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": []
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/cnddos/v2.0/api/ip_bwlist/info",
+            "bodyJSON": {
+              "ipadd": [
+                "192.0.2.41"
+              ],
+              "ipdirection": 1,
+              "ipstate": 100,
+              "remark": "secfabric:fixture reason"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": "ok"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+            "query": {
+              "pagenum": "1",
+              "pagesize": "100",
+              "ordercolumn": "ipadd",
+              "ordermode": "asc",
+              "listtype": "100",
+              "condition": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": 0,
+              "message": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_VERIFY_FAILED"
+      }
+    }
+  ]
+}

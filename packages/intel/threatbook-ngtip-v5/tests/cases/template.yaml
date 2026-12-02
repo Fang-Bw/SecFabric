@@ -1,0 +1,919 @@
+{
+  "cases": [
+    {
+      "name": "协议验收 ip_reputation.read / template / 1",
+      "operation": "ip_reputation.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/ip",
+            "query": {
+              "resource": "192.0.2.47",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": [
+                {
+                  "ioc": "192.0.2.47",
+                  "intelligence": [
+                    {
+                      "severity": "malicious",
+                      "judgments": [
+                        "fixture-indicator"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "协议验收 ip_reputation.read / template / 2",
+      "operation": "ip_reputation.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/ip",
+            "query": {
+              "resource": "192.0.2.47",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "协议验收 probe / template / 3",
+      "dataset": "intel-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/ip",
+            "query": {
+              "resource": "192.0.2.47",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": [
+                {
+                  "ioc": "192.0.2.47",
+                  "intelligence": [
+                    {
+                      "severity": "malicious",
+                      "judgments": [
+                        "fixture-indicator"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47",
+            "reputation": "malicious"
+          }
+        ],
+        "input": {
+          "resource": "192.0.2.47"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.47"
+      }
+    },
+    {
+      "name": "协议验收 domain_compromise.read / template / 4",
+      "operation": "domain_compromise.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "node.example.invalid"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/dns",
+            "query": {
+              "resource": "node.example.invalid",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": [
+                {
+                  "ioc": "node.example.invalid",
+                  "intelligence": [
+                    {
+                      "severity": "malicious",
+                      "judgments": [
+                        "fixture-indicator"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "协议验收 domain_compromise.read / template / 5",
+      "operation": "domain_compromise.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "node.example.invalid"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/dns",
+            "query": {
+              "resource": "node.example.invalid",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "协议验收 probe / template / 6",
+      "dataset": "intel-domain",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/dns",
+            "query": {
+              "resource": "node.example.invalid",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": [
+                {
+                  "ioc": "node.example.invalid",
+                  "intelligence": [
+                    {
+                      "severity": "malicious",
+                      "judgments": [
+                        "fixture-indicator"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "domain",
+            "ioc_value": "node.example.invalid",
+            "reputation": "malicious"
+          }
+        ],
+        "input": {
+          "resource": "node.example.invalid"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "node.example.invalid"
+      }
+    },
+    {
+      "name": "协议验收 file_reputation.read / template / 7",
+      "operation": "file_reputation.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/hash",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": [
+                {
+                  "ioc": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "intelligence": [
+                    {
+                      "threat_level": "malicious",
+                      "judgments": [
+                        "fixture-indicator"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "协议验收 file_reputation.read / template / 8",
+      "operation": "file_reputation.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/hash",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "协议验收 probe / template / 9",
+      "dataset": "intel-hash",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/hash",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": [
+                {
+                  "ioc": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "intelligence": [
+                    {
+                      "threat_level": "malicious",
+                      "judgments": [
+                        "fixture-indicator"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "hash",
+            "ioc_value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "reputation": "malicious"
+          }
+        ],
+        "input": {
+          "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      }
+    },
+    {
+      "name": "协议验收 ip_location.read / template / 10",
+      "operation": "ip_location.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/location",
+            "query": {
+              "resource": "192.0.2.47",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": [
+                {
+                  "ip": "192.0.2.47",
+                  "location": {
+                    "country": "ZZ",
+                    "province": "Fixture"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "协议验收 ip_location.read / template / 11",
+      "operation": "ip_location.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/location",
+            "query": {
+              "resource": "192.0.2.47",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "协议验收 probe / template / 12",
+      "dataset": "intel-ip-location",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/location",
+            "query": {
+              "resource": "192.0.2.47",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": [
+                {
+                  "ip": "192.0.2.47",
+                  "location": {
+                    "country": "ZZ",
+                    "province": "Fixture"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47"
+          }
+        ],
+        "input": {
+          "resource": "192.0.2.47"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.47"
+      }
+    },
+    {
+      "name": "协议验收 vulnerability.search / template / 13",
+      "operation": "vulnerability.search",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "limit": 20,
+        "vuln_id": "CVE-2026-12345"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/vuln",
+            "query": {
+              "vuln_id": "CVE-2026-12345",
+              "limit": 20,
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "total_records": 1,
+                "items": [
+                  {
+                    "basic_info": {
+                      "vuln_id": "CVE-2026-12345"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "协议验收 vulnerability.search / template / 14",
+      "operation": "vulnerability.search",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "limit": 20,
+        "vuln_id": "CVE-2026-12345"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/vuln",
+            "query": {
+              "vuln_id": "CVE-2026-12345",
+              "limit": 20,
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "协议验收 ip_reputation.read / template / 15",
+      "operation": "ip_reputation.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/ip",
+            "query": {
+              "resource": "192.0.2.47",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "协议验收 domain_compromise.read / template / 16",
+      "operation": "domain_compromise.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "node.example.invalid"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/dns",
+            "query": {
+              "resource": "node.example.invalid",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "协议验收 file_reputation.read / template / 17",
+      "operation": "file_reputation.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/hash",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "协议验收 ip_location.read / template / 18",
+      "operation": "ip_location.read",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/location",
+            "query": {
+              "resource": "192.0.2.47",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "协议验收 vulnerability.search / template / 19",
+      "operation": "vulnerability.search",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "limit": 20,
+        "vuln_id": "CVE-2026-12345"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/vuln",
+            "query": {
+              "vuln_id": "CVE-2026-12345",
+              "limit": 20,
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    }
+  ]
+}

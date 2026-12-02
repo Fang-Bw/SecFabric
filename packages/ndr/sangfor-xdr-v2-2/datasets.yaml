@@ -1,0 +1,60 @@
+{
+  "datasets": [
+    {
+      "data_types": [
+        "other"
+      ],
+      "fieldSource": "flocks",
+      "id": "alerts",
+      "kind": "alert",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "alert_name": "default(r.name,null)",
+        "data_type": "'other'",
+        "dst_ip": "default(r.dstIp,null)",
+        "event_time": "timestamp(int(r.lastTimestamp) < 100000000000 ? int(r.lastTimestamp) : int(r.lastTimestamp) / 1000) + duration(string(int(r.lastTimestamp) < 100000000000 ? 0 : int(r.lastTimestamp) % 1000) + 'ms')",
+        "host_ip": "default(r.hostIp,null)",
+        "severity": "has(r.riskLevel) && r.riskLevel in [0,1,2,3,4] ? dyn(4 - int(r.riskLevel)) : null",
+        "src_ip": "default(r.srcIp,null)",
+        "tags": "default(r.riskTag,null)",
+        "x-sangfor.alert_id": "default(r.uuId,null)",
+        "x-sangfor.first_seen": "has(r.firstTimestamp) && r.firstTimestamp != null ? timestamp(int(r.firstTimestamp) < 100000000000 ? int(r.firstTimestamp) : int(r.firstTimestamp) / 1000) + duration(string(int(r.firstTimestamp) < 100000000000 ? 0 : int(r.firstTimestamp) % 1000) + 'ms') : null"
+      },
+      "operation": "alert.list",
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "end_time": "${unixSeconds(timestamp(q.time.to)) + (unixMillis(timestamp(q.time.to)) % 1000 != 0 ? 1 : 0)}",
+          "start_time": "${unixSeconds(timestamp(q.time.from))}"
+        }
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "fields": [
+        {
+          "key": "x-sangfor.first_seen",
+          "tier": "other",
+          "title": {
+            "en": "First seen",
+            "zh": "首次发现时间"
+          },
+          "type": "TIME"
+        },
+        {
+          "key": "x-sangfor.alert_id",
+          "tier": "other",
+          "title": {
+            "en": "Alert ID",
+            "zh": "告警 ID"
+          },
+          "type": "STRING"
+        }
+      ],
+      "key": "alert"
+    }
+  ]
+}

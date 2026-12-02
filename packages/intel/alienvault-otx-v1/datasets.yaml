@@ -1,0 +1,68 @@
+{
+  "datasets": [
+    {
+      "id": "intel-ip",
+      "kind": "intel",
+      "operation": "ip.general",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'ip'",
+        "ioc_value": "r.indicator",
+        "intel_source": "'AlienVault OTX'"
+      },
+      "fieldSource": "octobus-request",
+      "data_types": [
+        "ip"
+      ],
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        }
+      }
+    },
+    {
+      "id": "intel-domain",
+      "kind": "intel",
+      "operation": "domain.general",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'domain'",
+        "ioc_value": "r.indicator",
+        "intel_source": "'AlienVault OTX'"
+      },
+      "fieldSource": "octobus-request",
+      "data_types": [
+        "domain"
+      ],
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "domain": "${q.value}"
+          }
+        }
+      }
+    }
+  ]
+}

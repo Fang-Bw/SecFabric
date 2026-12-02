@@ -1,0 +1,75 @@
+{
+  "operations": [
+    {
+      "id": "scores.get",
+      "title": {
+        "zh": "scores.get",
+        "en": "scores.get"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/first__epss-v1#GetScores",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cve_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "cve_ids"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/data/v1/epss",
+        "query": {
+          "cve": "${input.cve_ids.join(\",\")}",
+          "limit": "${input.cve_ids.size()}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "default(resp.body.data, [])"
+      }
+    },
+    {
+      "id": "connectivity.probe",
+      "title": {
+        "en": "Probe configured intelligence target",
+        "zh": "查询已配置的情报探针目标"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/first__epss-v1#GetScores",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/data/v1/epss",
+        "query": {
+          "cve": "${config.probe_target}",
+          "limit": "1"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "default(resp.body.data, [])"
+      }
+    }
+  ]
+}

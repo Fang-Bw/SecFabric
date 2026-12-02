@@ -1,0 +1,1636 @@
+{
+  "cases": [
+    {
+      "name": "session.login safe projection",
+      "operation": "session.login",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {'authenticated':true}"
+      }
+    },
+    {
+      "name": "access.options",
+      "operation": "access.options",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/blacklist/add",
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "if_in": [
+                  "any"
+                ],
+                "servobj": [
+                  "any"
+                ],
+                "addr": {
+                  "obj": [
+                    {
+                      "name": "secfabric-fixture",
+                      "item": [
+                        {
+                          "type": 0,
+                          "host": "192.0.2.71",
+                          "net": "",
+                          "range1": "",
+                          "range2": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "address.create",
+      "operation": "address.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture",
+        "desc": "fixture",
+        "ip": "192.0.2.71"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/addressobject/addAddrObj",
+            "bodyJSON": {
+              "name": "secfabric-fixture",
+              "desc": "fixture",
+              "item": [
+                {
+                  "type": 0,
+                  "host": "192.0.2.71",
+                  "net": "",
+                  "range1": "",
+                  "range2": ""
+                }
+              ]
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.list",
+      "operation": "blacklist.list",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/blacklist",
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "enable": 1,
+                "blacklist": [
+                  {
+                    "name": "secfabric-fixture",
+                    "if_in": "any",
+                    "src_addrobj": "secfabric-fixture",
+                    "dst_addrobj": "any",
+                    "dst_servobj": "any",
+                    "log": 1,
+                    "log_level": 6,
+                    "enable": 1,
+                    "week_day": "7,",
+                    "day_enable_time": "0-24",
+                    "set_periodic": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "config-blacklist collected state",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/blacklist",
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "enable": 1,
+                "blacklist": [
+                  {
+                    "name": "secfabric-fixture",
+                    "if_in": "any",
+                    "src_addrobj": "secfabric-fixture",
+                    "dst_addrobj": "any",
+                    "dst_servobj": "any",
+                    "log": 1,
+                    "log_level": 6,
+                    "enable": 1,
+                    "week_day": "7,",
+                    "day_enable_time": "0-24",
+                    "set_periodic": 1
+                  },
+                  {
+                    "name": "synthetic-second",
+                    "if_in": "any",
+                    "src_addrobj": "198.51.100.242",
+                    "dst_addrobj": "any",
+                    "dst_servobj": "any",
+                    "log": 1,
+                    "log_level": 6,
+                    "enable": 1,
+                    "week_day": "7,",
+                    "day_enable_time": "0-24",
+                    "set_periodic": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "secfabric-fixture",
+            "attributes": {
+              "name": "secfabric-fixture",
+              "if_in": "any",
+              "src_addrobj": "secfabric-fixture",
+              "dst_addrobj": "any",
+              "dst_servobj": "any",
+              "log": 1,
+              "log_level": 6,
+              "enable": 1,
+              "week_day": "7,",
+              "day_enable_time": "0-24",
+              "set_periodic": 1
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "synthetic-second",
+            "attributes": {
+              "name": "synthetic-second",
+              "if_in": "any",
+              "src_addrobj": "198.51.100.242",
+              "dst_addrobj": "any",
+              "dst_servobj": "any",
+              "log": 1,
+              "log_level": 6,
+              "enable": 1,
+              "week_day": "7,",
+              "day_enable_time": "0-24",
+              "set_periodic": 1
+            }
+          }
+        ]
+      },
+      "dataset": "config-blacklist",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "blacklist.ip",
+      "operation": "blacklist.ip",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture",
+        "if_in": "any",
+        "src_addrobj": "secfabric-fixture",
+        "dst_addrobj": "any",
+        "dst_servobj": "any",
+        "log": 1,
+        "log_level": 6,
+        "enable": 1,
+        "week_day": "7,",
+        "day_enable_time": "0-24",
+        "set_periodic": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/blacklist/add_submit",
+            "bodyJSON": {
+              "name": "secfabric-fixture",
+              "if_in": "any",
+              "src_addrobj": "secfabric-fixture",
+              "dst_addrobj": "any",
+              "dst_servobj": "any",
+              "log": 1,
+              "log_level": 6,
+              "enable": 1,
+              "week_day": "7,",
+              "day_enable_time": "0-24",
+              "set_periodic": 1
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.create",
+      "operation": "blacklist.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture",
+        "if_in": "any",
+        "src_addrobj": "secfabric-fixture",
+        "dst_addrobj": "any",
+        "dst_servobj": "any",
+        "log": 1,
+        "log_level": 6,
+        "enable": 1,
+        "week_day": "7,",
+        "day_enable_time": "0-24",
+        "set_periodic": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/blacklist/add_submit",
+            "bodyJSON": {
+              "name": "secfabric-fixture",
+              "if_in": "any",
+              "src_addrobj": "secfabric-fixture",
+              "dst_addrobj": "any",
+              "dst_servobj": "any",
+              "log": 1,
+              "log_level": 6,
+              "enable": 1,
+              "week_day": "7,",
+              "day_enable_time": "0-24",
+              "set_periodic": 1
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.update",
+      "operation": "blacklist.update",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture",
+        "if_in": "any",
+        "src_addrobj": "secfabric-fixture",
+        "dst_addrobj": "any",
+        "dst_servobj": "any",
+        "log": 1,
+        "log_level": 6,
+        "enable": 1,
+        "week_day": "7,",
+        "day_enable_time": "0-24",
+        "set_periodic": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/blacklist/edit_submit",
+            "bodyJSON": {
+              "name": "secfabric-fixture",
+              "if_in": "any",
+              "src_addrobj": "secfabric-fixture",
+              "dst_addrobj": "any",
+              "dst_servobj": "any",
+              "log": 1,
+              "log_level": 6,
+              "enable": 1,
+              "week_day": "7,",
+              "day_enable_time": "0-24",
+              "set_periodic": 1
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.enable",
+      "operation": "blacklist.enable",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "mode": 2,
+        "name": "secfabric-fixture",
+        "enable": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/blacklist/enableItem",
+            "bodyJSON": {
+              "mode": 2,
+              "name": "secfabric-fixture",
+              "enable": 1
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.delete",
+      "operation": "blacklist.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/blacklist/delete",
+            "bodyJSON": {
+              "name": "secfabric-fixture"
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.delete_ip",
+      "operation": "blacklist.delete_ip",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/blacklist/delete",
+            "bodyJSON": {
+              "name": "secfabric-fixture"
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.priority",
+      "operation": "blacklist.priority",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "priority": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/blacklist/setpriority",
+            "bodyJSON": {
+              "priority": 1
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "whitelist.list",
+      "operation": "whitelist.list",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/whitelist",
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "enable": 1,
+                "blacklist": [
+                  {
+                    "name": "secfabric-fixture",
+                    "if_in": "any",
+                    "src_addrobj": "secfabric-fixture",
+                    "dst_addrobj": "any",
+                    "dst_servobj": "any",
+                    "log": 1,
+                    "log_level": 6,
+                    "enable": 1,
+                    "week_day": "7,",
+                    "day_enable_time": "0-24",
+                    "set_periodic": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "config-whitelist collected state",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/whitelist",
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "enable": 1,
+                "blacklist": [
+                  {
+                    "name": "secfabric-fixture",
+                    "if_in": "any",
+                    "src_addrobj": "secfabric-fixture",
+                    "dst_addrobj": "any",
+                    "dst_servobj": "any",
+                    "log": 1,
+                    "log_level": 6,
+                    "enable": 1,
+                    "week_day": "7,",
+                    "day_enable_time": "0-24",
+                    "set_periodic": 1
+                  },
+                  {
+                    "name": "synthetic-second",
+                    "if_in": "any",
+                    "src_addrobj": "198.51.100.242",
+                    "dst_addrobj": "any",
+                    "dst_servobj": "any",
+                    "log": 1,
+                    "log_level": 6,
+                    "enable": 1,
+                    "week_day": "7,",
+                    "day_enable_time": "0-24",
+                    "set_periodic": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "secfabric-fixture",
+            "attributes": {
+              "name": "secfabric-fixture",
+              "if_in": "any",
+              "src_addrobj": "secfabric-fixture",
+              "dst_addrobj": "any",
+              "dst_servobj": "any",
+              "log": 1,
+              "log_level": 6,
+              "enable": 1,
+              "week_day": "7,",
+              "day_enable_time": "0-24",
+              "set_periodic": 1
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "synthetic-second",
+            "attributes": {
+              "name": "synthetic-second",
+              "if_in": "any",
+              "src_addrobj": "198.51.100.242",
+              "dst_addrobj": "any",
+              "dst_servobj": "any",
+              "log": 1,
+              "log_level": 6,
+              "enable": 1,
+              "week_day": "7,",
+              "day_enable_time": "0-24",
+              "set_periodic": 1
+            }
+          }
+        ]
+      },
+      "dataset": "config-whitelist",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "whitelist.ip",
+      "operation": "whitelist.ip",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture",
+        "if_in": "any",
+        "src_addrobj": "secfabric-fixture",
+        "dst_addrobj": "any",
+        "dst_servobj": "any",
+        "log": 1,
+        "log_level": 6,
+        "enable": 1,
+        "week_day": "7,",
+        "day_enable_time": "0-24",
+        "set_periodic": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/whitelist/add_submit",
+            "bodyJSON": {
+              "name": "secfabric-fixture",
+              "if_in": "any",
+              "src_addrobj": "secfabric-fixture",
+              "dst_addrobj": "any",
+              "dst_servobj": "any",
+              "log": 1,
+              "log_level": 6,
+              "enable": 1,
+              "week_day": "7,",
+              "day_enable_time": "0-24",
+              "set_periodic": 1
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "whitelist.create",
+      "operation": "whitelist.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture",
+        "if_in": "any",
+        "src_addrobj": "secfabric-fixture",
+        "dst_addrobj": "any",
+        "dst_servobj": "any",
+        "log": 1,
+        "log_level": 6,
+        "enable": 1,
+        "week_day": "7,",
+        "day_enable_time": "0-24",
+        "set_periodic": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/whitelist/add_submit",
+            "bodyJSON": {
+              "name": "secfabric-fixture",
+              "if_in": "any",
+              "src_addrobj": "secfabric-fixture",
+              "dst_addrobj": "any",
+              "dst_servobj": "any",
+              "log": 1,
+              "log_level": 6,
+              "enable": 1,
+              "week_day": "7,",
+              "day_enable_time": "0-24",
+              "set_periodic": 1
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "whitelist.update",
+      "operation": "whitelist.update",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture",
+        "if_in": "any",
+        "src_addrobj": "secfabric-fixture",
+        "dst_addrobj": "any",
+        "dst_servobj": "any",
+        "log": 1,
+        "log_level": 6,
+        "enable": 1,
+        "week_day": "7,",
+        "day_enable_time": "0-24",
+        "set_periodic": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/whitelist/edit_submit",
+            "bodyJSON": {
+              "name": "secfabric-fixture",
+              "if_in": "any",
+              "src_addrobj": "secfabric-fixture",
+              "dst_addrobj": "any",
+              "dst_servobj": "any",
+              "log": 1,
+              "log_level": 6,
+              "enable": 1,
+              "week_day": "7,",
+              "day_enable_time": "0-24",
+              "set_periodic": 1
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "whitelist.enable",
+      "operation": "whitelist.enable",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "mode": 1,
+        "name": "secfabric-fixture",
+        "enable": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/whitelist/enableItem",
+            "bodyJSON": {
+              "mode": 1,
+              "name": "secfabric-fixture",
+              "enable": 1
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "whitelist.delete",
+      "operation": "whitelist.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/whitelist/delete",
+            "bodyJSON": {
+              "name": "secfabric-fixture"
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "whitelist.delete_ip",
+      "operation": "whitelist.delete_ip",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/whitelist/delete",
+            "bodyJSON": {
+              "name": "secfabric-fixture"
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "whitelist.priority",
+      "operation": "whitelist.priority",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "priority": 1
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/whitelist/setpriority",
+            "bodyJSON": {
+              "priority": 1
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "device.health preserves safe raw evidence",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok' && output.raw == {'authenticated':true}"
+      },
+      "capability": "device.health"
+    }
+  ]
+}

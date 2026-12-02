@@ -1,0 +1,62 @@
+{
+  "name": "alerts.list",
+  "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#ListAlerts",
+  "note": "Independent synthetic fixture; native output is retained, while the reference projects it through protobuf.",
+  "reference": {
+    "service": "prometheus__prometheus_3-0-1",
+    "method": "CNCF_Prometheus_3_0_1.CNCF_Prometheus_3_0_1/ListAlerts",
+    "input": {},
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "bearerToken": "fake-observe-token"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "alerts.list",
+    "input": {},
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true,
+      "promql": "up"
+    },
+    "secret": {
+      "token": "fake-observe-token"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v1/alerts",
+      "status": 200,
+      "body": {
+        "status": "success",
+        "data": {
+          "alerts": [
+            {
+              "state": "firing",
+              "activeAt": "2026-10-07T12:00:00Z",
+              "value": "1",
+              "labels": {
+                "alertname": "QueueDelay",
+                "severity": "warning"
+              },
+              "annotations": {
+                "summary": "Queue delay above budget"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "masks": []
+}

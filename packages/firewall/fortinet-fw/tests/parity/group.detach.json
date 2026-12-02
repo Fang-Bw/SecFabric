@@ -1,0 +1,80 @@
+{
+  "name": "group.detach",
+  "sourceRef": "octobus@fe5f59b:services/fortinet__fw#DetachSubGroupFromPolicyAddrGroup",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "fortinet__fw",
+    "method": "Fortinet_FW.Fortinet_FW/DetachSubGroupFromPolicyAddrGroup",
+    "input": {
+      "policy_book_name": "secfabric-managed",
+      "sub_group_name": "secfabric-child"
+    },
+    "config": {
+      "host": "$upstream"
+    },
+    "secret": {
+      "token": "fake-b2-token"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "group.detach",
+    "input": {
+      "group": "secfabric-managed",
+      "members": []
+    },
+    "config": {
+      "tls_verify": true,
+      "vdom": "",
+      "group_name": "secfabric-managed",
+      "managed_group": false,
+      "interface_verified": false
+    },
+    "secret": {
+      "token": "fake-b2-token"
+    },
+    "setup": [
+      {
+        "operation": "group.get",
+        "input": {
+          "group": "secfabric-managed"
+        }
+      }
+    ]
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v2/cmdb/firewall/addrgrp/secfabric-managed",
+      "status": 200,
+      "body": {
+        "status": "success",
+        "http_status": 200,
+        "results": [
+          {
+            "name": "secfabric-managed",
+            "member": [
+              {
+                "name": "secfabric-child"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v2/cmdb/firewall/addrgrp/secfabric-managed",
+      "status": 200,
+      "body": {
+        "status": "success",
+        "http_status": 200,
+        "results": []
+      }
+    }
+  ],
+  "masks": []
+}

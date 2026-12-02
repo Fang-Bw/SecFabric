@@ -1,0 +1,123 @@
+{
+  "definitions": [
+    {
+      "id": "x-misp.events.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "x-misp.events.read",
+        "zh": "x-misp.events.read"
+      },
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "x-misp.attribute.add",
+      "kind": "mutation",
+      "risk": "L2",
+      "title": {
+        "en": "x-misp.attribute.add",
+        "zh": "x-misp.attribute.add"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-target": "opaque"
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "event_id",
+          "value",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "boolean"
+          },
+          "raw": {}
+        },
+        "required": [
+          "applied",
+          "raw"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-misp.events.read",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "events.search",
+          "input": {}
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-misp.attribute.add",
+      "fieldSource": "octobus-request",
+      "irreversible": {
+        "en": "The pinned API has no compensating deletion; this creates a persistent upstream record.",
+        "zh": "参考接口没有补偿删除方法；执行会创建持久记录。"
+      },
+      "precheck": [
+        {
+          "expr": "true",
+          "message": "Inputs are validated by the capability schema."
+        }
+      ],
+      "steps": [
+        {
+          "id": "write",
+          "operation": "attributes.add",
+          "input": {
+            "event_id": "${cap.event_id}",
+            "attribute": {
+              "value": "${cap.value}",
+              "type": "${cap.type}"
+            }
+          }
+        }
+      ],
+      "output": {
+        "applied": true,
+        "raw": "${steps.write.data}"
+      }
+    }
+  ]
+}

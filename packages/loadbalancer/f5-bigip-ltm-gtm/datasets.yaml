@@ -1,0 +1,90 @@
+{
+  "datasets": [
+    {
+      "id": "config-load-balancer",
+      "kind": "config",
+      "data_types": [
+        "load_balancer"
+      ],
+      "operation": "config.virtual.read",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {},
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'load_balancer'",
+        "config_type": "'load_balancer'",
+        "object_id": "r.id",
+        "object_name": "r.id",
+        "enabled": "default(r.enabled,null)",
+        "attributes": "mergeObjects(r.raw,{'poolMembers':r.members})",
+        "vs_address": "r.vs_address",
+        "vs_port": "r.vs_port",
+        "pool_name": "r.pool",
+        "members": "r.members.map(m,(m.address.contains(':') ? '['+m.address+']' : m.address)+':'+m.port)"
+      }
+    },
+    {
+      "id": "config-nat",
+      "kind": "config",
+      "data_types": [
+        "nat"
+      ],
+      "operation": "config.nat.read",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {},
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'nat'",
+        "config_type": "'nat'",
+        "object_id": "r.id",
+        "object_name": "r.id",
+        "enabled": "default(r.enabled,null)",
+        "attributes": "r.raw",
+        "nat_type": "r.nat_type",
+        "src_addrs": "r.orig_src",
+        "xlate_src": "default(r.xlate_src,null)",
+        "src_zones": "r.zones"
+      }
+    },
+    {
+      "id": "config-gslb",
+      "kind": "config",
+      "data_types": [
+        "gslb"
+      ],
+      "operation": "config.gslb.read",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {},
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'gslb'",
+        "config_type": "'gslb'",
+        "object_id": "r.id",
+        "object_name": "r.id",
+        "enabled": "default(r.enabled,null)",
+        "attributes": "mergeObjects(r.raw,{'resolvedPools':r.pools})",
+        "domains": "[r.domain]",
+        "pool_name": "r.pools.size()==1 ? r.pools[0].name : null",
+        "backend_addrs": "r.pools.map(p,p.members.map(m,(m.vs_address.contains(':') ? '['+m.vs_address+']' : m.vs_address)+':'+m.vs_port)).flatten()"
+      }
+    }
+  ]
+}

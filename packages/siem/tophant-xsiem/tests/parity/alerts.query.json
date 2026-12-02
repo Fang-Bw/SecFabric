@@ -1,0 +1,67 @@
+{
+  "name": "alerts.query",
+  "sourceRef": "octobus@fe5f59b:services/tophant__xsiem#QueryAlerts",
+  "sfp": {
+    "operation": "alerts.query",
+    "input": {},
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": false
+    },
+    "secret": {
+      "api_key": "fake-b3-key"
+    }
+  },
+  "masks": [],
+  "reference": {
+    "service": "tophant__xsiem",
+    "method": "tophant.xsiem.XsiemService/QueryAlerts",
+    "input": {
+      "page": 1,
+      "size": 20
+    },
+    "config": {
+      "xsiemHost": "$upstream",
+      "insecure": true,
+      "timeoutMs": 10000
+    },
+    "secret": {
+      "mmToken": "fake-b3-key"
+    },
+    "endpointBindings": {
+      "xsiemHost": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/platform/mmlogin",
+      "status": 200,
+      "body": {
+        "data": {
+          "mmToken": "fake-b3-jwt"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/xsiem/alert/query",
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "alert-71",
+            "alarmName": "Synthetic alert",
+            "severity": "high",
+            "status": "new"
+          }
+        ]
+      }
+    }
+  ],
+  "note": "Independent synthetic responses. Explicit xsiemHost binding records JWT exchange and the complete business request; no outside host or signature masks are used."
+}

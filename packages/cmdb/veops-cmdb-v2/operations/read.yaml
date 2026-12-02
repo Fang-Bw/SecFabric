@@ -1,0 +1,213 @@
+{
+  "operations": [
+    {
+      "id": "servers.list",
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/veops/cmdb/blob/v2.6.2/docs/cmdb_api.md",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ip": {
+            "type": "string",
+            "anyOf": [
+              {
+                "format": "ipv4"
+              },
+              {
+                "format": "ipv6"
+              }
+            ]
+          },
+          "hostname": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253,
+            "pattern": "^[\\p{L}\\p{N}_.-]+$"
+          },
+          "ci_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "request": {
+        "template": "search",
+        "params": {
+          "q": "${'_type:server' + (has(input.ip) ? ',private_ip:' + input.ip : '') + (has(input.hostname) ? ',server_name:' + input.hostname : '') + (has(input.ci_id) ? ',_id:' + input.ci_id : '')}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.result) && has(resp.body.numfound)",
+        "data": "resp.body",
+        "items": "resp.body.result.filter(r, (!has(input.hostname) || default(r.server_name,'') == input.hostname) && (!has(input.ip) || default(r.private_ip,'') == input.ip) && (!has(input.ci_id) || string(r._id) == input.ci_id))"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "count",
+        "pageSize": 100,
+        "maxPages": 50,
+        "hasMore": "int(resp.body.page) * int(input.count) < int(resp.body.numfound)"
+      }
+    },
+    {
+      "id": "vms.list",
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/veops/cmdb/blob/v2.6.2/docs/cmdb_api.md",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ip": {
+            "type": "string",
+            "anyOf": [
+              {
+                "format": "ipv4"
+              },
+              {
+                "format": "ipv6"
+              }
+            ]
+          },
+          "hostname": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 253,
+            "pattern": "^[\\p{L}\\p{N}_.-]+$"
+          },
+          "ci_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "request": {
+        "template": "search",
+        "params": {
+          "q": "${'_type:vserver' + (has(input.ip) ? ',private_ip:' + input.ip : '') + (has(input.hostname) ? ',vserver_name:' + input.hostname : '') + (has(input.ci_id) ? ',_id:' + input.ci_id : '')}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.result) && has(resp.body.numfound)",
+        "data": "resp.body",
+        "items": "resp.body.result.filter(r, (!has(input.hostname) || default(r.vserver_name,'') == input.hostname) && (!has(input.ip) || default(r.private_ip,'') == input.ip) && (!has(input.ci_id) || string(r._id) == input.ci_id))"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "count",
+        "pageSize": 100,
+        "maxPages": 50,
+        "hasMore": "int(resp.body.page) * int(input.count) < int(resp.body.numfound)"
+      }
+    },
+    {
+      "id": "businesses.list",
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/veops/cmdb/blob/v2.6.2/docs/cmdb_api.md",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "search",
+        "params": {
+          "q": "${'_type:(bu;product;project)'}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.result) && has(resp.body.numfound)",
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "resp.body.numfound"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "count",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "ancestors.list",
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/veops/cmdb/blob/v2.6.2/docs/cmdb_api.md#二ci关系接口",
+      "input": {
+        "type": "object",
+        "required": [
+          "root_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "root_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v0.1/ci_relations/s",
+        "query": {
+          "root_id": "${input.root_id}",
+          "level": "1,2,3",
+          "reverse": "1",
+          "q": "_type:(bu;product;project)",
+          "count": "${input.count}",
+          "page": "${input.page}",
+          "sort": "_id",
+          "_key": "${secret.api_key}",
+          "_secret": "${sha1Hex('/api/v0.1/ci_relations/s' + secret.api_secret + string(input.count) + '1,2,3' + string(input.page) + '_type:(bu;product;project)' + '1' + input.root_id + '_id')}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.result) && has(resp.body.numfound)",
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "resp.body.numfound"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "count",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "models.list",
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/veops/cmdb/blob/v2.6.2/cmdb-api/api/views/cmdb/ci_type.py",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v0.1/ci_types",
+        "query": {
+          "_key": "${secret.api_key}",
+          "_secret": "${sha1Hex('/api/v0.1/ci_types' + secret.api_secret)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.ci_types)",
+        "data": "resp.body",
+        "items": "resp.body.ci_types",
+        "total": "size(resp.body.ci_types)"
+      }
+    }
+  ]
+}

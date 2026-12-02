@@ -1,0 +1,157 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify,true)}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 20,
+      "burst": 20
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "4MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "title": "GLPI 服务地址",
+        "x-sf-title": {
+          "en": "GLPI origin",
+          "zh": "GLPI 服务地址"
+        },
+        "minLength": 1,
+        "format": "uri"
+      },
+      "username": {
+        "type": "string",
+        "title": "用户名",
+        "x-sf-title": {
+          "en": "Username",
+          "zh": "用户名"
+        },
+        "minLength": 1
+      },
+      "client_id": {
+        "type": "string",
+        "title": "OAuth 客户端 ID",
+        "x-sf-title": {
+          "en": "OAuth client ID",
+          "zh": "OAuth 客户端 ID"
+        },
+        "minLength": 1
+      },
+      "client_secret": {
+        "type": "string",
+        "title": "OAuth 客户端密钥",
+        "x-sf-title": {
+          "en": "OAuth client secret",
+          "zh": "OAuth 客户端密钥"
+        },
+        "x-sf-secret": true,
+        "minLength": 1
+      },
+      "password": {
+        "type": "string",
+        "title": "密码",
+        "x-sf-title": {
+          "en": "Password",
+          "zh": "密码"
+        },
+        "x-sf-secret": true,
+        "minLength": 1
+      },
+      "entity": {
+        "type": "string",
+        "title": "实体 ID（可选）",
+        "x-sf-title": {
+          "en": "Entity ID (optional)",
+          "zh": "实体 ID（可选）"
+        },
+        "default": "",
+        "pattern": "^$|^[0-9]+$"
+      },
+      "profile": {
+        "type": "string",
+        "title": "权限配置 ID（可选）",
+        "x-sf-title": {
+          "en": "Profile ID (optional)",
+          "zh": "权限配置 ID（可选）"
+        },
+        "default": "",
+        "pattern": "^$|^[0-9]+$"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "校验 TLS 证书",
+        "x-sf-title": {
+          "en": "Verify TLS",
+          "zh": "校验 TLS 证书"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password",
+      "client_id",
+      "client_secret"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/api.php/token",
+        "encoding": "form",
+        "body": {
+          "grant_type": "password",
+          "scope": "api",
+          "client_id": "${config.client_id}",
+          "client_secret": "${secret.client_secret}",
+          "username": "${config.username}",
+          "password": "${secret.password}"
+        },
+        "success": "resp.status == 200 && resp.body.token_type == 'Bearer' && resp.body.access_token != ''",
+        "extract": {
+          "token": "resp.body.access_token"
+        }
+      },
+      "apply": {
+        "headers": {
+          "Authorization": "${'Bearer ' + auth.token}"
+        }
+      },
+      "ttl": "10m",
+      "reloginWhen": "resp.status == 401"
+    }
+  },
+  "templates": {
+    "glpi": {
+      "method": "GET",
+      "response": {
+        "success": "resp.status in [200,201,204,206]",
+        "data": "resp.body",
+        "error": {
+          "code": "'GLPI_HTTP'",
+          "message": "'GLPI API request rejected'"
+        }
+      },
+      "headers": {
+        "GLPI-Entity": "${default(config.entity,'')}",
+        "GLPI-Profile": "${default(config.profile,'')}"
+      },
+      "optionalHeaders": [
+        "GLPI-Entity",
+        "GLPI-Profile"
+      ]
+    }
+  }
+}

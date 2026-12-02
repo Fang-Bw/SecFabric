@@ -1,0 +1,61 @@
+operations:
+  - id: system.info
+    title: { en: System information, zh: 系统信息 }
+    kind: readonly
+    risk: L0
+    idempotent: true
+    input: { type: object }
+    output: { type: object }
+    request: { template: json_api, path: /api/v1/system/info }
+  - id: blocklist.list
+    title: { en: List blocked addresses, zh: 查询黑名单 }
+    kind: readonly
+    risk: L0
+    idempotent: true
+    input: { type: object }
+    request: { template: json_api, path: /api/v1/blacklist }
+    response:
+      items: resp.body.data.items
+      total: resp.body.data.total
+    pagination:
+      type: offset
+      offsetParam: offset
+      limitParam: limit
+      pageSize: 2
+      maxPages: 50
+  - id: blocklist.get
+    title: { en: Get blocked address, zh: 查询封禁地址 }
+    kind: readonly
+    risk: L0
+    idempotent: true
+    input:
+      type: object
+      required: [ip]
+      properties:
+        ip: { type: string, format: sf-ip-or-cidr }
+    request: { template: json_api, path: '/api/v1/blacklist/${input.ip}' }
+  - id: blocklist.add
+    title: { en: Add blocked address, zh: 添加封禁地址 }
+    kind: mutation
+    input:
+      type: object
+      required: [ip]
+      properties:
+        ip: { type: string, format: sf-ip-or-cidr }
+        expireAt: { type: string, default: '' }
+        comment: { type: string, default: '' }
+    request:
+      template: json_api
+      method: POST
+      path: /api/v1/blacklist
+      body: { ip: '${input.ip}', expireAt: '${input.expireAt}', comment: '${input.comment}' }
+  - id: blocklist.remove
+    title: { en: Remove blocked address, zh: 移除封禁地址 }
+    kind: mutation
+    idempotent: true
+    input:
+      type: object
+      required: [ip]
+      properties:
+        ip: { type: string, format: sf-ip-or-cidr }
+    request: { template: json_api, method: DELETE, path: '/api/v1/blacklist/${input.ip}' }

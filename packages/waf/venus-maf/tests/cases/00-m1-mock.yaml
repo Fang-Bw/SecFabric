@@ -1,0 +1,68 @@
+{
+  "cases": [
+    {
+      "name": "M1 populated readonly inventory",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "page": 1,
+        "page_size": 2
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/protect/vs/find",
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            },
+            "query": {
+              "page": "1",
+              "pageSize": "2"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "list": [
+                  {
+                    "id": 1,
+                    "name": "m1-site-1",
+                    "ip": "198.51.100.201",
+                    "port": 80
+                  },
+                  {
+                    "id": 2,
+                    "name": "m1-site-2",
+                    "ip": "198.51.100.202",
+                    "port": 80
+                  }
+                ],
+                "total": 2,
+                "page": 1,
+                "pageSize": 2
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.items.size() == 2"
+      },
+      "capability": "x-venus.sites.read"
+    }
+  ]
+}

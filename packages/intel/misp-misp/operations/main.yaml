@@ -1,0 +1,299 @@
+{
+  "operations": [
+    {
+      "id": "events.search",
+      "title": {
+        "en": "events.search",
+        "zh": "events.search"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/misp__misp#SearchEvents",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "object",
+            "additionalProperties": true,
+            "default": {
+              "returnFormat": "json",
+              "limit": "1000",
+              "page": "1"
+            },
+            "properties": {
+              "returnFormat": {
+                "type": "string",
+                "const": "json",
+                "default": "json"
+              },
+              "limit": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$",
+                "default": "1000"
+              },
+              "page": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$",
+                "default": "1"
+              }
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/events/restSearch",
+        "body": "${input.filters}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.errors) || size(resp.body.errors) == 0)",
+        "data": "resp.body",
+        "items": "resp.body.response"
+      },
+      "pagination": {
+        "type": "cursor",
+        "in": "body",
+        "limitParam": "_sf_bound",
+        "cursorParam": "_sf_cursor",
+        "pageSize": 1000,
+        "maxPages": 1,
+        "nextCursor": "size(resp.body.response) >= int(input.filters.limit) ? 'bounded-more-results' : ''"
+      }
+    },
+    {
+      "id": "attributes.search",
+      "title": {
+        "en": "attributes.search",
+        "zh": "attributes.search"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/misp__misp#SearchAttributes",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filters": {
+            "type": "object",
+            "additionalProperties": true,
+            "default": {
+              "returnFormat": "json",
+              "limit": "1000",
+              "page": "1"
+            },
+            "properties": {
+              "returnFormat": {
+                "type": "string",
+                "const": "json",
+                "default": "json"
+              },
+              "limit": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$",
+                "default": "1000"
+              },
+              "page": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$",
+                "default": "1"
+              }
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/attributes/restSearch",
+        "body": "${input.filters}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.errors) || size(resp.body.errors) == 0) && (size(resp.body.response) < int(input.filters.limit) || size(resp.body.response.filter(r,r.type in ['ip-src','ip-dst','domain','hostname','url','md5','sha1','sha256'])) > 0)",
+        "data": "resp.body",
+        "items": "resp.body.response.filter(r,r.type in ['ip-src','ip-dst','domain','hostname','url','md5','sha1','sha256'])"
+      },
+      "pagination": {
+        "type": "cursor",
+        "in": "body",
+        "limitParam": "_sf_bound",
+        "cursorParam": "_sf_cursor",
+        "pageSize": 1000,
+        "maxPages": 1,
+        "nextCursor": "size(resp.body.response) >= int(input.filters.limit) ? 'bounded-more-results' : ''"
+      }
+    },
+    {
+      "id": "events.get",
+      "title": {
+        "en": "events.get",
+        "zh": "events.get"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/misp__misp#GetEvent",
+      "input": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "event_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/events/${input.event_id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "events.create",
+      "title": {
+        "en": "events.create",
+        "zh": "events.create"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/misp__misp#CreateEvent",
+      "input": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "info"
+            ],
+            "properties": {
+              "info": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "required": [
+          "event"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/events/add",
+        "body": {
+          "Event": "${input.event}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "attributes.add",
+      "title": {
+        "en": "attributes.add",
+        "zh": "attributes.add"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/misp__misp#AddAttribute",
+      "input": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attribute": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "value",
+              "type"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "required": [
+          "event_id",
+          "attribute"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/attributes/add/${input.event_id}",
+        "body": {
+          "Attribute": "${input.attribute}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "tags.search",
+      "title": {
+        "en": "tags.search",
+        "zh": "tags.search"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/misp__misp#SearchTags",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/tags/search/${input.name}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    }
+  ]
+}

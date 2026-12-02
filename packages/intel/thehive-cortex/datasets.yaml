@@ -1,0 +1,38 @@
+{
+  "datasets": [
+    {
+      "id": "analysis-jobs",
+      "kind": "intel",
+      "data_types": [
+        "ip",
+        "domain",
+        "url",
+        "hash"
+      ],
+      "operation": "jobs.list",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "data": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 1000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "r.dataType in ['ip','domain','url','hash'] ? r.dataType : ''",
+        "ioc_value": "r.data",
+        "vendor_type": "r.status"
+      },
+      "fieldSource": "octobus-request"
+    }
+  ]
+}

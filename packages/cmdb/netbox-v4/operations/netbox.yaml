@@ -1,0 +1,348 @@
+{
+  "operations": [
+    {
+      "id": "system.status",
+      "title": {
+        "zh": "系统状态",
+        "en": "Status"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/netbox-community/netbox/blob/v4.5.0/netbox/netbox/api/views.py#StatusView",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/status/"
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'NetBox API request failed'"
+        }
+      }
+    },
+    {
+      "id": "devices.list",
+      "title": {
+        "zh": "设备清单",
+        "en": "Devices"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/netbox-community/netbox/blob/v4.5.0/netbox/dcim/api/serializers_/devices.py",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxItems": 15001
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/dcim/devices/",
+        "query": {
+          "id": "${default(input.id, null)}",
+          "name": "${default(input.name, null)}",
+          "ordering": "id"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'NetBox API request failed'"
+        },
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "vms.list",
+      "title": {
+        "zh": "虚拟机清单",
+        "en": "Vms"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/netbox-community/netbox/blob/v4.5.0/netbox/virtualization/api/serializers_/virtualmachines.py",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxItems": 15001
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/virtualization/virtual-machines/",
+        "query": {
+          "id": "${default(input.id, null)}",
+          "name": "${default(input.name, null)}",
+          "ordering": "id"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'NetBox API request failed'"
+        },
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "ips.list",
+      "title": {
+        "zh": "IP 地址清单",
+        "en": "Ips"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/netbox-community/netbox/blob/v4.5.0/netbox/ipam/api/serializers_/ip.py",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxItems": 15001
+          },
+          "address": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/ipam/ip-addresses/",
+        "query": {
+          "id": "${default(input.id, null)}",
+          "address": "${default(input.address, null)}",
+          "ordering": "id"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'NetBox API request failed'"
+        },
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "tenants.list",
+      "title": {
+        "zh": "租户清单",
+        "en": "Tenants"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/netbox-community/netbox/blob/v4.5.0/netbox/tenancy/api/serializers_/tenants.py",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxItems": 15001
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/tenancy/tenants/",
+        "query": {
+          "id": "${default(input.id, null)}",
+          "ordering": "id"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'NetBox API request failed'"
+        },
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "assignments.list",
+      "title": {
+        "zh": "联系人分配",
+        "en": "Assignments"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/netbox-community/netbox/blob/v4.5.0/netbox/tenancy/api/serializers_/contacts.py",
+      "input": {
+        "type": "object",
+        "properties": {
+          "object_type": {
+            "type": "string"
+          },
+          "object_id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxItems": 15001
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/tenancy/contact-assignments/",
+        "query": {
+          "object_type": "${default(input.object_type, null)}",
+          "object_id": "${default(input.object_id, null)}",
+          "ordering": "id"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'NetBox API request failed'"
+        },
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "contacts.list",
+      "title": {
+        "zh": "联系人详情",
+        "en": "Contacts"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/netbox-community/netbox/blob/v4.5.0/netbox/tenancy/api/serializers_/contacts.py",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxItems": 15001
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/tenancy/contacts/",
+        "query": {
+          "id": "${default(input.id, null)}",
+          "ordering": "id"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'NetBox API request failed'"
+        },
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,661 @@
+{
+  "cases": [
+    {
+      "name": "IpReputation request contract",
+      "operation": "ip.reputation",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "lang": "zh",
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/scene/ip_reputation",
+            "query": {
+              "resource": "192.0.2.47",
+              "lang": "zh",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "192.0.2.47": {
+                  "basic": {
+                    "carrier": "Fixture provider",
+                    "location": {
+                      "country": "Test country",
+                      "country_code": "ZZ",
+                      "province": "",
+                      "city": "",
+                      "lng": "0",
+                      "lat": "0"
+                    }
+                  },
+                  "asn": {
+                    "number": 64512,
+                    "rank": 1,
+                    "info": "Fixture network"
+                  },
+                  "confidence_level": "high",
+                  "is_malicious": true,
+                  "severity": "medium",
+                  "judgments": [
+                    "Scanner",
+                    "Exploit"
+                  ],
+                  "update_time": "2026-10-06 12:00:00",
+                  "scene": "Datacenter",
+                  "tags_classes": []
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1 && result.items[0].ioc_value == '192.0.2.47' && !has(result.items[0].resource) && !has(result.items[0].kind)"
+      }
+    },
+    {
+      "name": "IpReputation upstream failure",
+      "operation": "ip.reputation",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "lang": "zh",
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/scene/ip_reputation",
+            "query": {
+              "resource": "192.0.2.47",
+              "lang": "zh",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "intel-ip normalized rows and pushdown",
+      "dataset": "intel-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/scene/ip_reputation",
+            "query": {
+              "resource": "192.0.2.47",
+              "lang": "zh",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "192.0.2.47": {
+                  "basic": {
+                    "carrier": "Fixture provider",
+                    "location": {
+                      "country": "Test country",
+                      "country_code": "ZZ",
+                      "province": "",
+                      "city": "",
+                      "lng": "0",
+                      "lat": "0"
+                    }
+                  },
+                  "asn": {
+                    "number": 64512,
+                    "rank": 1,
+                    "info": "Fixture network"
+                  },
+                  "confidence_level": "high",
+                  "is_malicious": true,
+                  "severity": "medium",
+                  "judgments": [
+                    "Scanner",
+                    "Exploit"
+                  ],
+                  "update_time": "2026-10-06 12:00:00",
+                  "scene": "Datacenter",
+                  "tags_classes": []
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47",
+            "vendor_type": "Scanner,Exploit"
+          }
+        ],
+        "input": {
+          "resource": "192.0.2.47"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.47"
+      }
+    },
+    {
+      "name": "DomainQuery request contract",
+      "operation": "domain.query",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "lang": "zh",
+        "exclude": "cas",
+        "resource": "node.example.invalid"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/domain/query",
+            "query": {
+              "resource": "node.example.invalid",
+              "lang": "zh",
+              "exclude": "cas",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "node.example.invalid": {
+                  "judgments": [
+                    "Phishing"
+                  ],
+                  "tags_classes": [],
+                  "intelligences": {
+                    "threatbook_lab": [],
+                    "x_reward": [],
+                    "open_source": []
+                  },
+                  "cur_ips": [],
+                  "cur_whois": {},
+                  "samples": [],
+                  "categories": [],
+                  "sum_sub_domains": 0,
+                  "sum_cur_ips": 0
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1 && result.items[0].ioc_value == 'node.example.invalid' && !has(result.items[0].resource) && !has(result.items[0].kind)"
+      }
+    },
+    {
+      "name": "DomainQuery upstream failure",
+      "operation": "domain.query",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "lang": "zh",
+        "exclude": "cas",
+        "resource": "node.example.invalid"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/domain/query",
+            "query": {
+              "resource": "node.example.invalid",
+              "lang": "zh",
+              "exclude": "cas",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "intel-domain normalized rows and pushdown",
+      "dataset": "intel-domain",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/domain/query",
+            "query": {
+              "resource": "node.example.invalid",
+              "lang": "zh",
+              "exclude": "cas",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "node.example.invalid": {
+                  "judgments": [
+                    "Phishing"
+                  ],
+                  "tags_classes": [],
+                  "intelligences": {
+                    "threatbook_lab": [],
+                    "x_reward": [],
+                    "open_source": []
+                  },
+                  "cur_ips": [],
+                  "cur_whois": {},
+                  "samples": [],
+                  "categories": [],
+                  "sum_sub_domains": 0,
+                  "sum_cur_ips": 0
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "domain",
+            "ioc_value": "node.example.invalid",
+            "vendor_type": "Phishing"
+          }
+        ],
+        "input": {
+          "resource": "node.example.invalid"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "node.example.invalid"
+      }
+    },
+    {
+      "name": "IpReputation request contract rejected business status",
+      "operation": "ip.reputation",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "lang": "zh",
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/scene/ip_reputation",
+            "query": {
+              "resource": "192.0.2.47",
+              "lang": "zh",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "DomainQuery request contract rejected business status",
+      "operation": "domain.query",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "lang": "zh",
+        "exclude": "cas",
+        "resource": "node.example.invalid"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/domain/query",
+            "query": {
+              "resource": "node.example.invalid",
+              "lang": "zh",
+              "exclude": "cas",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "R19 intel-ip multiple IOC keys preserve individual rows",
+      "dataset": "intel-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "198.51.100.19,192.0.2.47"
+      },
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/scene/ip_reputation",
+            "query": {
+              "resource": "198.51.100.19,192.0.2.47",
+              "lang": "zh",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "192.0.2.47": {
+                  "basic": {
+                    "carrier": "Fixture provider",
+                    "location": {
+                      "country": "Test country",
+                      "country_code": "ZZ",
+                      "province": "",
+                      "city": "",
+                      "lng": "0",
+                      "lat": "0"
+                    }
+                  },
+                  "asn": {
+                    "number": 64512,
+                    "rank": 1,
+                    "info": "Fixture network"
+                  },
+                  "confidence_level": "high",
+                  "is_malicious": true,
+                  "severity": "medium",
+                  "judgments": [
+                    "Scanner",
+                    "Exploit"
+                  ],
+                  "update_time": "2026-10-06 12:00:00",
+                  "scene": "Datacenter",
+                  "tags_classes": []
+                },
+                "198.51.100.19": {
+                  "basic": {
+                    "carrier": "Fixture provider",
+                    "location": {
+                      "country": "Test country",
+                      "country_code": "ZZ",
+                      "province": "",
+                      "city": "",
+                      "lng": "0",
+                      "lat": "0"
+                    }
+                  },
+                  "asn": {
+                    "number": 64512,
+                    "rank": 1,
+                    "info": "Fixture network"
+                  },
+                  "confidence_level": "high",
+                  "is_malicious": false,
+                  "severity": "medium",
+                  "judgments": [
+                    "Whitelist"
+                  ],
+                  "update_time": "2026-10-06 12:00:00",
+                  "scene": "Datacenter",
+                  "tags_classes": []
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47",
+            "vendor_type": "Scanner,Exploit"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "198.51.100.19",
+            "vendor_type": "Whitelist"
+          }
+        ],
+        "input": {
+          "resource": "198.51.100.19,192.0.2.47"
+        }
+      }
+    },
+    {
+      "name": "R19 intel-domain excluded judgments remain absent",
+      "dataset": "intel-domain",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "exclude": "judgments"
+      },
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/domain/query",
+            "query": {
+              "resource": "node.example.invalid",
+              "lang": "zh",
+              "exclude": "judgments",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "node.example.invalid": {
+                  "tags_classes": [],
+                  "intelligences": {
+                    "threatbook_lab": [],
+                    "x_reward": [],
+                    "open_source": []
+                  },
+                  "cur_ips": [],
+                  "cur_whois": {},
+                  "samples": [],
+                  "categories": [],
+                  "sum_sub_domains": 0,
+                  "sum_cur_ips": 0
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "domain",
+            "ioc_value": "node.example.invalid",
+            "vendor_type": null
+          }
+        ],
+        "input": {
+          "resource": "node.example.invalid",
+          "exclude": "judgments"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "node.example.invalid"
+      }
+    }
+  ]
+}

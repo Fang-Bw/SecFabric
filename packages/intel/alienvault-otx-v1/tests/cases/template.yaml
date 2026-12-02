@@ -1,0 +1,801 @@
+{
+  "cases": [
+    {
+      "name": "ip.general preserves native response",
+      "operation": "ip.general",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "indicator": "192.0.2.47",
+              "reputation": 0,
+              "asn": "AS64500",
+              "country_name": "Example",
+              "country_code": "ZZ",
+              "latitude": 0,
+              "longitude": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"indicator\":\"192.0.2.47\",\"reputation\":0,\"asn\":\"AS64500\",\"country_name\":\"Example\",\"country_code\":\"ZZ\",\"latitude\":0,\"longitude\":0}"
+      }
+    },
+    {
+      "name": "ip.general HTTP 401",
+      "operation": "ip.general",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "ip.general HTTP 404",
+      "operation": "ip.general",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 404,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_NOT_FOUND"
+      }
+    },
+    {
+      "name": "ip.general HTTP 503",
+      "operation": "ip.general",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 503,
+            "body": {
+              "message": "synthetic error"
+            }
+          },
+          "times": 3
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_UNAVAILABLE"
+      }
+    },
+    {
+      "name": "ip.malware preserves native response",
+      "operation": "ip.malware",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/malware",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 2,
+              "data": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"count\":2,\"data\":[]}"
+      }
+    },
+    {
+      "name": "ip.malware HTTP 401",
+      "operation": "ip.malware",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/malware",
+            "query": {}
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "ip.malware HTTP 404",
+      "operation": "ip.malware",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/malware",
+            "query": {}
+          },
+          "respond": {
+            "status": 404,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_NOT_FOUND"
+      }
+    },
+    {
+      "name": "ip.malware HTTP 503",
+      "operation": "ip.malware",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/malware",
+            "query": {}
+          },
+          "respond": {
+            "status": 503,
+            "body": {
+              "message": "synthetic error"
+            }
+          },
+          "times": 3
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_UNAVAILABLE"
+      }
+    },
+    {
+      "name": "domain.general preserves native response",
+      "operation": "domain.general",
+      "input": {
+        "domain": "observed.example"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "indicator": "observed.example"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"indicator\":\"observed.example\"}"
+      }
+    },
+    {
+      "name": "domain.general HTTP 401",
+      "operation": "domain.general",
+      "input": {
+        "domain": "observed.example"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "domain.general HTTP 404",
+      "operation": "domain.general",
+      "input": {
+        "domain": "observed.example"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 404,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_NOT_FOUND"
+      }
+    },
+    {
+      "name": "domain.general HTTP 503",
+      "operation": "domain.general",
+      "input": {
+        "domain": "observed.example"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 503,
+            "body": {
+              "message": "synthetic error"
+            }
+          },
+          "times": 3
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_UNAVAILABLE"
+      }
+    },
+    {
+      "name": "domain.malware preserves native response",
+      "operation": "domain.malware",
+      "input": {
+        "domain": "observed.example"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/malware",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "data": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"count\":1,\"data\":[]}"
+      }
+    },
+    {
+      "name": "domain.malware HTTP 401",
+      "operation": "domain.malware",
+      "input": {
+        "domain": "observed.example"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/malware",
+            "query": {}
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "domain.malware HTTP 404",
+      "operation": "domain.malware",
+      "input": {
+        "domain": "observed.example"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/malware",
+            "query": {}
+          },
+          "respond": {
+            "status": 404,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_NOT_FOUND"
+      }
+    },
+    {
+      "name": "domain.malware HTTP 503",
+      "operation": "domain.malware",
+      "input": {
+        "domain": "observed.example"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/malware",
+            "query": {}
+          },
+          "respond": {
+            "status": 503,
+            "body": {
+              "message": "synthetic error"
+            }
+          },
+          "times": 3
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_UNAVAILABLE"
+      }
+    },
+    {
+      "name": "intel-ip normalized current state",
+      "dataset": "intel-ip",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "indicator": "192.0.2.47",
+              "reputation": 0,
+              "asn": "AS64500",
+              "country_name": "Example",
+              "country_code": "ZZ",
+              "latitude": 0,
+              "longitude": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47",
+            "intel_source": "AlienVault OTX"
+          }
+        ],
+        "input": {
+          "ip": "192.0.2.47"
+        }
+      }
+    },
+    {
+      "name": "intel-domain normalized current state",
+      "dataset": "intel-domain",
+      "input": {
+        "domain": "observed.example"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "indicator": "observed.example"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "domain",
+            "ioc_value": "observed.example",
+            "intel_source": "AlienVault OTX"
+          }
+        ],
+        "input": {
+          "domain": "observed.example"
+        }
+      }
+    },
+    {
+      "name": "intel-ip exact IOC pushdown",
+      "dataset": "intel-ip",
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "indicator": "192.0.2.47",
+              "reputation": 0,
+              "asn": "AS64500",
+              "country_name": "Example",
+              "country_code": "ZZ",
+              "latitude": 0,
+              "longitude": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47",
+            "intel_source": "AlienVault OTX"
+          }
+        ],
+        "input": {
+          "ip": "192.0.2.47"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.47"
+      }
+    },
+    {
+      "name": "intel-domain exact IOC pushdown",
+      "dataset": "intel-domain",
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "indicator": "observed.example"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "domain",
+            "ioc_value": "observed.example",
+            "intel_source": "AlienVault OTX"
+          }
+        ],
+        "input": {
+          "domain": "observed.example"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "observed.example"
+      }
+    },
+    {
+      "name": "x-alienvault.ip.check complete read chain",
+      "capability": "x-alienvault.ip.check",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "indicator": "192.0.2.47",
+              "reputation": 0,
+              "asn": "AS64500",
+              "country_name": "Example",
+              "country_code": "ZZ",
+              "latitude": 0,
+              "longitude": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/malware",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 2,
+              "data": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"general\":{\"indicator\":\"192.0.2.47\",\"reputation\":0,\"asn\":\"AS64500\",\"country_name\":\"Example\",\"country_code\":\"ZZ\",\"latitude\":0,\"longitude\":0},\"malware\":{\"count\":2,\"data\":[]}}"
+      }
+    },
+    {
+      "name": "x-alienvault.domain.check complete read chain",
+      "capability": "x-alienvault.domain.check",
+      "input": {
+        "domain": "observed.example"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "indicator": "observed.example"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/domain/observed.example/malware",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "data": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"general\":{\"indicator\":\"observed.example\"},\"malware\":{\"count\":1,\"data\":[]}}"
+      }
+    },
+    {
+      "name": "configured readonly connectivity probe",
+      "operation": "connectivity.probe",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "probe_target": "192.0.2.47"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/indicators/IPv4/192.0.2.47/general",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "indicator": "192.0.2.47",
+              "reputation": 0,
+              "asn": "AS64500",
+              "country_name": "Example",
+              "country_code": "ZZ",
+              "latitude": 0,
+              "longitude": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"indicator\":\"192.0.2.47\",\"reputation\":0,\"asn\":\"AS64500\",\"country_name\":\"Example\",\"country_code\":\"ZZ\",\"latitude\":0,\"longitude\":0}"
+      },
+      "probe": true
+    }
+  ]
+}

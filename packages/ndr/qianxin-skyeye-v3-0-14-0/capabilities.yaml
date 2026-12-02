@@ -1,0 +1,23 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "alarm.list",
+          "input": {
+            "start_time": "${string(unixMillis(now - duration('1h')))}",
+            "end_time": "${string(unixMillis(now))}"
+          }
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.read.data}"
+      }
+    }
+  ]
+}

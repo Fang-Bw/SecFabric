@@ -1,0 +1,80 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json;charset=utf-8"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Device URL",
+        "x-sf-title": {
+          "en": "Device URL",
+          "zh": "设备地址"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS certificate",
+        "x-sf-title": {
+          "en": "Verify TLS certificate",
+          "zh": "验证 TLS 证书"
+        }
+      },
+      "access_key": {
+        "type": "string",
+        "title": "Access key ID",
+        "x-sf-title": {
+          "en": "Access key ID",
+          "zh": "访问密钥 ID"
+        }
+      },
+      "secret_key": {
+        "type": "string",
+        "x-sf-secret": true,
+        "title": "Secret key",
+        "x-sf-title": {
+          "en": "Secret key",
+          "zh": "密钥"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "access_key",
+      "secret_key"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "date": "utcFormat(now,'%Y-%m-%dT%H:%M:%SZ')",
+        "prefix": "'bce-auth-v1/'+config.access_key+'/'+vars.date+'/1800'",
+        "key": "hmacSHA256Hex(secret.secret_key,vars.prefix)",
+        "canonical": "request.method+'\\n'+request.path+'\\n'+request.query.replace('+','%20')+'\\ncontent-type:application%2Fjson%3Bcharset%3Dutf-8\\nhost:'+urlQueryEscape(request.host)+'\\nx-bce-date:'+urlQueryEscape(vars.date)",
+        "signature": "hmacSHA256Hex(vars.key,vars.canonical)"
+      },
+      "headers": {
+        "x-bce-date": "${vars.date}",
+        "Authorization": "${vars.prefix+'/content-type;host;x-bce-date/'+vars.signature}"
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "bindings": [
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "irreversible": {
+        "zh": "仅确认提交封禁；没有读取接口以恢复先前状态。L2 审批，不支持 TTL。",
+        "en": "Blocking acknowledgment only; no reader establishes prior state. L2 approval and no TTL."
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified,false)",
+          "message": "Confirm interface / 确认接口"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "Single IP / 单个 IP"
+        }
+      ],
+      "steps": [
+        {
+          "id": "block",
+          "operation": "blacklist.add",
+          "input": {
+            "ips": "${[cap.ip]}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "onVerifyFail": "alert"
+    }
+  ]
+}

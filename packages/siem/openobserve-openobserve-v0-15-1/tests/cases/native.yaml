@@ -1,0 +1,347 @@
+{
+  "cases": [
+    {
+      "name": "organizations.list request and response",
+      "operation": "organizations.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "org_id": "org-71",
+        "stream": "logs"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/organizations",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLW9ic2VydmUtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": [
+                {
+                  "id": "org-71",
+                  "name": "Observation lab",
+                  "identifier": "org-71"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"data\":[{\"id\":\"org-71\",\"name\":\"Observation lab\",\"identifier\":\"org-71\"}]}"
+      }
+    },
+    {
+      "name": "streams.list request and response",
+      "operation": "streams.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "org_id": "org-71",
+        "stream": "logs"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {
+        "org_id": "org-71"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/org-71/streams",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLW9ic2VydmUtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "streams": [
+                {
+                  "name": "logs",
+                  "stream_type": "logs",
+                  "created_at": "2026-10-07T12:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"streams\":[{\"name\":\"logs\",\"stream_type\":\"logs\",\"created_at\":\"2026-10-07T12:00:00Z\"}]}"
+      }
+    },
+    {
+      "name": "schema.get request and response",
+      "operation": "schema.get",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "org_id": "org-71",
+        "stream": "logs"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {
+        "org_id": "org-71",
+        "stream": "logs"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/org-71/streams/logs/schema",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLW9ic2VydmUtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "schema": [
+                {
+                  "name": "_timestamp",
+                  "type": "Int64"
+                },
+                {
+                  "name": "message",
+                  "type": "Utf8"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"schema\":[{\"name\":\"_timestamp\",\"type\":\"Int64\"},{\"name\":\"message\",\"type\":\"Utf8\"}]}"
+      }
+    },
+    {
+      "name": "data.search request and response",
+      "operation": "data.search",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "org_id": "org-71",
+        "stream": "logs"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {
+        "org_id": "org-71",
+        "stream": "logs",
+        "query": "SELECT * FROM \"logs\"",
+        "start_time": 1791374400000000,
+        "end_time": 1791374460000000,
+        "size": 100,
+        "from": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/org-71/logs/_search",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLW9ic2VydmUtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "query": {
+                "sql": "SELECT * FROM \"logs\"",
+                "sql_mode": "full",
+                "start_time": 1791374400000000,
+                "end_time": 1791374460000000
+              },
+              "size": 100,
+              "from": 0
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "took": 1,
+              "total": 1,
+              "hits": [
+                {
+                  "_timestamp": 1791374400000000,
+                  "message": "Job completed"
+                }
+              ],
+              "scan_size": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"took\":1,\"total\":1,\"hits\":[{\"_timestamp\":1791374400000000,\"message\":\"Job completed\"}],\"scan_size\":1}"
+      }
+    },
+    {
+      "name": "functions.list request and response",
+      "operation": "functions.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "org_id": "org-71",
+        "stream": "logs"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {
+        "org_id": "org-71"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/org-71/functions",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLW9ic2VydmUtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "functions": [
+                {
+                  "name": "normalize",
+                  "created_at": "2026-10-07T12:00:00Z",
+                  "updated_at": "2026-10-07T12:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"functions\":[{\"name\":\"normalize\",\"created_at\":\"2026-10-07T12:00:00Z\",\"updated_at\":\"2026-10-07T12:00:00Z\"}]}"
+      }
+    },
+    {
+      "name": "forbidden response fails closed",
+      "operation": "organizations.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "org_id": "org-71",
+        "stream": "logs"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/organizations",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLW9ic2VydmUtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": "denied"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "reject incomplete search time range",
+      "operation": "data.search",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "org_id": "org-71",
+        "stream": "logs"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {
+        "org_id": "org-71",
+        "stream": "logs",
+        "query": "SELECT * FROM \"logs\"",
+        "start_time": 1791374400000000,
+        "size": 100,
+        "from": 0
+      },
+      "mock": [],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "device.health normalized output",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "org_id": "org-71",
+        "stream": "logs"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/organizations",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLW9ic2VydmUtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": [
+                {
+                  "id": "org-71",
+                  "name": "Observation lab",
+                  "identifier": "org-71"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == 'ok'"
+      },
+      "capability": "device.health"
+    }
+  ]
+}

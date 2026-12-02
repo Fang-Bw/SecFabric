@@ -1,0 +1,63 @@
+{
+  "name": "rules.list",
+  "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#ListRules",
+  "note": "Independent synthetic fixture; native output is retained, while the reference projects it through protobuf.",
+  "reference": {
+    "service": "prometheus__prometheus_3-0-1",
+    "method": "CNCF_Prometheus_3_0_1.CNCF_Prometheus_3_0_1/ListRules",
+    "input": {},
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "bearerToken": "fake-observe-token"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "rules.list",
+    "input": {},
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true,
+      "promql": "up"
+    },
+    "secret": {
+      "token": "fake-observe-token"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v1/rules",
+      "status": 200,
+      "body": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "queue",
+              "file": "rules.yml",
+              "interval": 60,
+              "rules": [
+                {
+                  "name": "QueueDelay",
+                  "query": "queue_delay > 2",
+                  "type": "alerting",
+                  "health": "ok"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "masks": []
+}

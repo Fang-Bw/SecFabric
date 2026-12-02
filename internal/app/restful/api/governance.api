@@ -1,0 +1,190 @@
+syntax = "v1"
+
+type (
+ ChangeRequest {
+  Capability string `json:"capability"`
+  Selector QuerySelector `json:"selector"`
+  Input map[string]interface{} `json:"input,optional"`
+  Reason string `json:"reason"`
+  TTL string `json:"ttl,optional"`
+  IdempotencyKey string `json:"idempotencyKey,optional"`
+  AllowInternal bool `json:"allowInternal,optional"`
+  DryRun bool `json:"dryRun,optional"`
+ }
+ TargetValue {
+  Kind string `json:"kind"`
+  Value string `json:"value"`
+ }
+ RollbackRecord {
+ ActorKind string `json:"actorKind"`
+ ActorName string `json:"actorName"`
+ At string `json:"at"`
+ Reason string `json:"reason"`
+ Retry bool `json:"retry"`
+ }
+ ChangeDetail {
+ Rollbacks []RollbackRecord `json:"rollbacks"`
+  TTL string `json:"ttl"`
+  TargetValues []TargetValue `json:"targetValues"`
+  ExcludedScope int `json:"excludedScope"`
+  CanApprove bool `json:"canApprove"`
+  ID int64 `json:"id"`
+  Capability string `json:"capability"`
+  CapabilityTitle map[string]string `json:"capabilityTitle,optional"`
+  Effect string `json:"effect,optional,omitempty"`
+  Input map[string]interface{} `json:"input"`
+  Reason string `json:"reason"`
+  Risk string `json:"risk"`
+  Status string `json:"status"`
+  RequesterName string `json:"requesterName"`
+  RequesterUserID int64 `json:"requesterUserId"`
+  ApprovalsRequired int64 `json:"approvalsRequired"`
+  ApprovedBy string `json:"approvedBy"`
+  ExpireAt *string `json:"expireAt"`
+  CreatedAt string `json:"createdAt"`
+  UpdatedAt string `json:"updatedAt"`
+  Drift bool `json:"drift"`
+  Error string `json:"error"`
+  Plan []map[string]interface{} `json:"plan"`
+  Targets []map[string]interface{} `json:"targets"`
+  Timeline []map[string]interface{} `json:"timeline"`
+  Approvals []map[string]interface{} `json:"approvals"`
+  Idempotent bool `json:"idempotent"`
+  DryRun bool `json:"dryRun"`
+  Guards []string `json:"guards"`
+ }
+ ChangeFilter {
+  Page int `form:"page,optional"`
+  PageSize int `form:"pageSize,optional"`
+  Status string `form:"status,optional"`
+  Risk string `form:"risk,optional"`
+  Capability string `form:"capability,optional"`
+  Requester string `form:"requester,optional"`
+  Drift *bool `form:"drift,optional"`
+ }
+ ChangesResponse {
+  Items []ChangeDetail `json:"items"`
+  Total int `json:"total"`
+  Page int `json:"page"`
+  PageSize int `json:"pageSize"`
+ }
+ ApprovalFilter { Status string `form:"status,optional"` }
+ ApprovalResponse { Items []ChangeDetail `json:"items"` }
+ DecisionRequest {
+  ID int64 `path:"id"`
+  Comment string `json:"comment"`
+ }
+ RollbackRequest {
+  ID int64 `path:"id"`
+  Reason string `json:"reason"`
+ }
+ PrefixGuards {
+  EscalatePrefixV4 int `json:"escalatePrefixV4"`
+  RejectPrefixV4 int `json:"rejectPrefixV4"`
+  EscalatePrefixV6 int `json:"escalatePrefixV6"`
+  RejectPrefixV6 int `json:"rejectPrefixV6"`
+ }
+ GuardrailSettings {
+  Guards PrefixGuards `json:"guards"`
+  MaxTTLHours int `json:"maxTTLHours"`
+  DispatchRateLimit int `json:"dispatchRateLimit,optional"`
+  DispatchRateWindowSeconds int `json:"dispatchRateWindowSeconds,optional"`
+  RateLimit int `json:"rateLimit"`
+  RateWindowSeconds int `json:"rateWindowSeconds"`
+  BatchThreshold int `json:"batchThreshold"`
+  ApprovalsRequired int `json:"approvalsRequired"`
+  AllowSelfApproval bool `json:"allowSelfApproval"`
+  Concurrency int `json:"concurrency"`
+ }
+ ProtectedInput {
+  Kind string `json:"kind"`
+  Value string `json:"value"`
+  Reason string `json:"reason"`
+ }
+ ProtectedUpdate {
+  ID int64 `path:"id"`
+  ProtectedInput
+ }
+ ProtectedTarget {
+  ID int64 `json:"id"`
+  ProtectedInput
+  CreatedAt string `json:"createdAt"`
+ }
+ ProtectedResponse { Items []ProtectedTarget `json:"items"` }
+ ProtectedImport { Text string `json:"text"`
+ Reason string `json:"reason"` }
+ WebhookInput {
+  Name string `json:"name"`
+  URL string `json:"url"`
+  Events []string `json:"events"`
+  Secret string `json:"secret,optional"`
+  Enabled bool `json:"enabled"`
+ }
+ WebhookUpdate {
+  ID int64 `path:"id"`
+  WebhookInput
+ }
+ Webhook {
+  ID int64 `json:"id"`
+  Name string `json:"name"`
+  URL string `json:"url"`
+  Events []string `json:"events"`
+  SecretSet bool `json:"secretSet"`
+  Enabled bool `json:"enabled"`
+  CreatedAt string `json:"createdAt"`
+ }
+ WebhooksResponse { Items []Webhook `json:"items"` }
+ DeliveriesResponse { Items []map[string]interface{} `json:"items"` }
+ ChangeDevicesResponse { Items []map[string]interface{} `json:"items"` }
+)
+@server(prefix: /api/v1)
+service secfabric {
+ @handler createChange
+ post /changes (ChangeRequest) returns (ChangeDetail)
+ @handler changes
+ get /changes (ChangeFilter) returns (ChangesResponse)
+ @handler changeDetail
+ get /changes/:id (IDRequest) returns (ChangeDetail)
+ @handler changeCapabilities
+ get /changes/capabilities returns (CapabilitiesResponse)
+ @handler changeDevices
+ get /changes/devices returns (ChangeDevicesResponse)
+ @handler approvals
+ get /approvals (ApprovalFilter) returns (ApprovalResponse)
+ @handler approveChange
+ post /changes/:id/approve (DecisionRequest) returns (ChangeDetail)
+ @handler rejectChange
+ post /changes/:id/reject (DecisionRequest) returns (ChangeDetail)
+ @handler cancelChange
+ post /changes/:id/cancel (DecisionRequest) returns (ChangeDetail)
+ @handler rollbackChange
+ post /changes/:id/rollback (RollbackRequest) returns (ChangeDetail)
+ @handler retryRollback
+ post /changes/:id/retry-rollback (RollbackRequest) returns (ChangeDetail)
+ @handler guardrails
+ get /settings/guardrails returns (GuardrailSettings)
+ @handler updateGuardrails
+ put /settings/guardrails (GuardrailSettings) returns (Success)
+ @handler protectedTargets
+ get /protected-targets returns (ProtectedResponse)
+ @handler createProtected
+ post /protected-targets (ProtectedInput) returns (ProtectedTarget)
+ @handler updateProtected
+ patch /protected-targets/:id (ProtectedUpdate) returns (ProtectedTarget)
+ @handler deleteProtected
+ delete /protected-targets/:id (IDRequest) returns (Success)
+ @handler importProtected
+ post /protected-targets/import (ProtectedImport) returns (ProtectedResponse)
+ @handler webhooks
+ get /webhooks returns (WebhooksResponse)
+ @handler createWebhook
+ post /webhooks (WebhookInput) returns (Webhook)
+ @handler updateWebhook
+ patch /webhooks/:id (WebhookUpdate) returns (Webhook)
+ @handler deleteWebhook
+ delete /webhooks/:id (IDRequest) returns (Success)
+ @handler testWebhook
+ post /webhooks/:id/test (IDRequest) returns (Success)
+ @handler webhookDeliveries
+ get /webhooks/:id/deliveries (IDRequest) returns (DeliveriesResponse)
+}

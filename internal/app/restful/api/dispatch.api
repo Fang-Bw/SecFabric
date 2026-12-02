@@ -1,0 +1,26 @@
+syntax = "v1"
+import "dispatch-contract.api"
+
+@server(prefix: /api/v1)
+service secfabric {
+ @handler DispatchRules
+ get /dispatch-rules (ListRequest) returns (DispatchRulesResponse)
+ @handler DispatchRuleDetail
+ get /dispatch-rules/:id (IDRequest) returns (DispatchRule)
+ @handler CreateDispatchRule
+ post /dispatch-rules (DispatchRuleInput) returns (DispatchRule)
+ @handler UpdateDispatchRule
+ put /dispatch-rules/:id (UpdateDispatchRuleRequest) returns (DispatchRule)
+ @handler DeleteDispatchRule
+ delete /dispatch-rules/:id (IDRequest) returns (Success)
+ @handler ReorderDispatchRules
+ put /dispatch-rules/order (DispatchOrderRequest) returns (Success)
+ @handler PreviewDispatch
+ post /dispatches/preview (DispatchPreviewRequest) returns (DispatchResponse)
+ @handler ExecuteDispatch
+ post /dispatches (DispatchRequest) returns (DispatchResponse)
+ @handler DispatchTargets
+ get /dispatch-targets (ListRequest) returns (DispatchTargetsResponse)
+ @handler DispatchRecords
+ get /dispatch-records (DispatchRecordListRequest) returns (DispatchRecordsResponse)
+}

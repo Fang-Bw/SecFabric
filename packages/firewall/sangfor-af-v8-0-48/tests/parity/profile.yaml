@@ -1,0 +1,117 @@
+{
+  "rules": [
+    {
+      "id": "entry-envelope",
+      "type": "output-map",
+      "reason": "WhiteBlackListEntry mutation RPC wraps the native device entry in entry. Preserve remaining siblings.",
+      "operations": [
+        "deny_list.add",
+        "deny_list.remove"
+      ],
+      "from": "/output/entry",
+      "to": "/output"
+    },
+    {
+      "id": "entry-domain-default",
+      "type": "proto3-default",
+      "reason": "WhiteBlackListEntry.domain is proto3 int32 whose default zero is omitted.",
+      "operations": [
+        "deny_list.add",
+        "deny_list.remove"
+      ],
+      "path": "/output/domain",
+      "default": 0
+    },
+    {
+      "id": "entry-is-default",
+      "type": "proto3-default",
+      "reason": "WhiteBlackListEntry.is_default is proto3 bool whose default false is omitted.",
+      "operations": [
+        "deny_list.add",
+        "deny_list.remove"
+      ],
+      "path": "/output/isDefault",
+      "default": false
+    },
+    {
+      "id": "list-domain-default",
+      "type": "proto3-default",
+      "reason": "Each WhiteBlackListEntry.domain is proto3 int32 zero when absent.",
+      "operations": [
+        "deny_list.list",
+        "access_list.list"
+      ],
+      "path": "/output/items/*/domain",
+      "default": 0
+    },
+    {
+      "id": "list-is-default",
+      "type": "proto3-default",
+      "reason": "Each WhiteBlackListEntry.is_default is proto3 bool false when absent.",
+      "operations": [
+        "deny_list.list",
+        "access_list.list"
+      ],
+      "path": "/output/items/*/isDefault",
+      "default": false
+    },
+    {
+      "id": "list-offset-default",
+      "type": "proto3-default",
+      "reason": "ListWhiteBlackListEntriesResponse.items_offset is proto3 int32 zero when absent.",
+      "operations": [
+        "deny_list.list",
+        "access_list.list"
+      ],
+      "path": "/output/itemsOffset",
+      "default": 0
+    },
+    {
+      "id": "r12c-complete-envelope",
+      "type": "output-map",
+      "from": "/output/data",
+      "to": "/output",
+      "operations": [
+        "ipgroup.get",
+        "address_group.list",
+        "policy.list",
+        "session.list",
+        "block_time.get",
+        "policy.get",
+        "session.block"
+      ],
+      "reason": "Flatten the data object while preserving code, message, complete raw JSON and all unknown envelope siblings."
+    },
+    {
+      "id": "r12c-code-default",
+      "type": "proto3-default",
+      "path": "/output/code",
+      "default": 0,
+      "operations": [
+        "ipgroup.get",
+        "address_group.list",
+        "policy.list",
+        "session.list",
+        "block_time.get",
+        "policy.get",
+        "session.block"
+      ],
+      "reason": "The response code is a proto3 integer with zero omitted."
+    },
+    {
+      "id": "r12c-response-json-text",
+      "type": "json-string",
+      "path": "/output/rawJson",
+      "operations": [
+        "ipgroup.get",
+        "address_group.list",
+        "policy.list",
+        "session.list",
+        "block_time.get",
+        "policy.get",
+        "session.block"
+      ],
+      "reason": "Compare every field of complete JSON response text after parsing; whitespace is not device semantics."
+    }
+  ]
+}

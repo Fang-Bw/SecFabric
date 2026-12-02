@@ -1,0 +1,206 @@
+{
+  "operations": [
+    {
+      "id": "rules.list",
+      "title": {
+        "en": "ListAccessRules",
+        "zh": "ListAccessRules"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/cloudflare__waf#ListAccessRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "default": ""
+          },
+          "mode": {
+            "type": "string",
+            "default": ""
+          },
+          "safe": {
+            "type": "boolean",
+            "default": true,
+            "const": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/${config.scope}/${config.scope_id}/firewall/access_rules/rules",
+        "query": {
+          "configuration.value": "${input.value == '' ? null : input.value}",
+          "mode": "${input.mode == '' ? null : input.mode}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success",
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "resp.body.result_info.total_count"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "per_page",
+        "startPage": 1,
+        "pageSize": 50,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "rules.create",
+      "title": {
+        "en": "BlockIP",
+        "zh": "BlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/cloudflare__waf#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ip",
+          "safe"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/${config.scope}/${config.scope_id}/firewall/access_rules/rules",
+        "body": {
+          "mode": "block",
+          "configuration": {
+            "target": "ip",
+            "value": "${input.ip}"
+          },
+          "notes": "secfabric:managed"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "rules.delete",
+      "title": {
+        "en": "UnblockIP",
+        "zh": "UnblockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/cloudflare__waf#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "safe"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/${config.scope}/${config.scope_id}/firewall/access_rules/rules/${input.id}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "security.get",
+      "title": {
+        "en": "GetSecurityLevel",
+        "zh": "GetSecurityLevel"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/cloudflare__waf#GetSecurityLevel",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/zones/${config.zone_id}/settings/security_level"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "security.set",
+      "title": {
+        "en": "SetSecurityLevel",
+        "zh": "SetSecurityLevel"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/cloudflare__waf#SetSecurityLevel",
+      "input": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "enum": [
+              "off",
+              "essentially_off",
+              "low",
+              "medium",
+              "high",
+              "under_attack"
+            ]
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PATCH",
+        "path": "/zones/${config.zone_id}/settings/security_level",
+        "body": {
+          "value": "${input.value}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

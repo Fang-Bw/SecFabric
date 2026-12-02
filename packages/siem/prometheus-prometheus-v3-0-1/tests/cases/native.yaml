@@ -1,0 +1,869 @@
+{
+  "cases": [
+    {
+      "name": "query.instant request and response",
+      "operation": "query.instant",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {
+        "query": "up",
+        "time": "2026-10-07T12:00:00Z",
+        "limit": 1000
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/query",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "query": "up",
+              "time": "2026-10-07T12:00:00Z",
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "resultType": "vector",
+                "result": [
+                  {
+                    "metric": {
+                      "__name__": "up",
+                      "job": "batch"
+                    },
+                    "value": [
+                      1791374400,
+                      "1"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":{\"resultType\":\"vector\",\"result\":[{\"metric\":{\"__name__\":\"up\",\"job\":\"batch\"},\"value\":[1791374400,\"1\"]}]}}"
+      }
+    },
+    {
+      "name": "query.range request and response",
+      "operation": "query.range",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {
+        "query": "up",
+        "start": "2026-10-07T12:00:00Z",
+        "end": "2026-10-07T12:01:00Z",
+        "step": "60"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/query_range",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "query": "up",
+              "start": "2026-10-07T12:00:00Z",
+              "end": "2026-10-07T12:01:00Z",
+              "step": "60"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "resultType": "matrix",
+                "result": [
+                  {
+                    "metric": {
+                      "__name__": "up"
+                    },
+                    "values": [
+                      [
+                        1791374400,
+                        "1"
+                      ],
+                      [
+                        1791374460,
+                        "0"
+                      ]
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":{\"resultType\":\"matrix\",\"result\":[{\"metric\":{\"__name__\":\"up\"},\"values\":[[1791374400,\"1\"],[1791374460,\"0\"]]}]}}"
+      }
+    },
+    {
+      "name": "targets.list request and response",
+      "operation": "targets.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/targets",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "activeTargets": [
+                  {
+                    "scrapePool": "batch",
+                    "scrapeUrl": "https://metrics.example/metrics",
+                    "health": "up",
+                    "labels": {
+                      "job": "batch"
+                    },
+                    "lastScrape": "2026-10-07T12:00:00Z",
+                    "lastError": ""
+                  }
+                ],
+                "droppedTargets": []
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":{\"activeTargets\":[{\"scrapePool\":\"batch\",\"scrapeUrl\":\"https://metrics.example/metrics\",\"health\":\"up\",\"labels\":{\"job\":\"batch\"},\"lastScrape\":\"2026-10-07T12:00:00Z\",\"lastError\":\"\"}],\"droppedTargets\":[]}}"
+      }
+    },
+    {
+      "name": "rules.list request and response",
+      "operation": "rules.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/rules",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "groups": [
+                  {
+                    "name": "queue",
+                    "file": "rules.yml",
+                    "interval": 60,
+                    "rules": [
+                      {
+                        "name": "QueueDelay",
+                        "query": "queue_delay > 2",
+                        "type": "alerting",
+                        "health": "ok"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":{\"groups\":[{\"name\":\"queue\",\"file\":\"rules.yml\",\"interval\":60,\"rules\":[{\"name\":\"QueueDelay\",\"query\":\"queue_delay > 2\",\"type\":\"alerting\",\"health\":\"ok\"}]}]}}"
+      }
+    },
+    {
+      "name": "alerts.list request and response",
+      "operation": "alerts.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "alerts": [
+                  {
+                    "state": "firing",
+                    "activeAt": "2026-10-07T12:00:00Z",
+                    "value": "1",
+                    "labels": {
+                      "alertname": "QueueDelay",
+                      "severity": "warning"
+                    },
+                    "annotations": {
+                      "summary": "Queue delay above budget"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":{\"alerts\":[{\"state\":\"firing\",\"activeAt\":\"2026-10-07T12:00:00Z\",\"value\":\"1\",\"labels\":{\"alertname\":\"QueueDelay\",\"severity\":\"warning\"},\"annotations\":{\"summary\":\"Queue delay above budget\"}}]}}"
+      }
+    },
+    {
+      "name": "series.list request and response",
+      "operation": "series.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {
+        "match": [
+          "up",
+          "queue_delay"
+        ],
+        "limit": 1000
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/series",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "match[]": [
+                "up",
+                "queue_delay"
+              ],
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": [
+                {
+                  "__name__": "up",
+                  "job": "batch"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":[{\"__name__\":\"up\",\"job\":\"batch\"}]}"
+      }
+    },
+    {
+      "name": "config.get request and response",
+      "operation": "config.get",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/status/config",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "yaml": "global:\n  scrape_interval: 60s\n"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":{\"yaml\":\"global:\\n  scrape_interval: 60s\\n\"}}"
+      }
+    },
+    {
+      "name": "labels.list request and response",
+      "operation": "labels.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/labels",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": [
+                "__name__",
+                "job"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":[\"__name__\",\"job\"]}"
+      }
+    },
+    {
+      "name": "label.values request and response",
+      "operation": "label.values",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {
+        "label": "job"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/label/job/values",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": [
+                "batch"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":[\"batch\"]}"
+      }
+    },
+    {
+      "name": "buildinfo.get request and response",
+      "operation": "buildinfo.get",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/status/buildinfo",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "version": "3.0.1",
+                "revision": "fixture-revision",
+                "branch": "main",
+                "goVersion": "go1.23"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":{\"version\":\"3.0.1\",\"revision\":\"fixture-revision\",\"branch\":\"main\",\"goVersion\":\"go1.23\"}}"
+      }
+    },
+    {
+      "name": "flags.get request and response",
+      "operation": "flags.get",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/status/flags",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "storage.tsdb.retention.time": "15d"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":{\"storage.tsdb.retention.time\":\"15d\"}}"
+      }
+    },
+    {
+      "name": "alertmanagers.list request and response",
+      "operation": "alertmanagers.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/alertmanagers",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "activeAlertmanagers": [
+                  {
+                    "url": "https://alerts.example/api/v2/alerts"
+                  }
+                ],
+                "droppedAlertmanagers": []
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":{\"activeAlertmanagers\":[{\"url\":\"https://alerts.example/api/v2/alerts\"}],\"droppedAlertmanagers\":[]}}"
+      }
+    },
+    {
+      "name": "pools.list request and response",
+      "operation": "pools.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/scrape_pools",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": [
+                "batch"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":[\"batch\"]}"
+      }
+    },
+    {
+      "name": "targets.metadata request and response",
+      "operation": "targets.metadata",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {
+        "metric": "up",
+        "limit": 10
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/targets/metadata",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "metric": "up",
+              "limit": "10"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": [
+                {
+                  "target": {
+                    "job": "batch"
+                  },
+                  "metric": "up",
+                  "type": "gauge",
+                  "help": "Target reachability",
+                  "unit": ""
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":[{\"target\":{\"job\":\"batch\"},\"metric\":\"up\",\"type\":\"gauge\",\"help\":\"Target reachability\",\"unit\":\"\"}]}"
+      }
+    },
+    {
+      "name": "metadata.list request and response",
+      "operation": "metadata.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {
+        "metric": "up",
+        "limit": 10
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/metadata",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "metric": "up",
+              "limit_per_metric": "10"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "up": [
+                  {
+                    "type": "gauge",
+                    "help": "Target reachability",
+                    "unit": ""
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"status\":\"success\",\"data\":{\"up\":[{\"type\":\"gauge\",\"help\":\"Target reachability\",\"unit\":\"\"}]}}"
+      }
+    },
+    {
+      "name": "forbidden response fails closed",
+      "operation": "query.instant",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {
+        "query": "up",
+        "time": "2026-10-07T12:00:00Z",
+        "limit": 1000
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/query",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "query": "up",
+              "time": "2026-10-07T12:00:00Z",
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": "denied"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "device.health normalized output",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/status/buildinfo",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "version": "3.0.1",
+                "revision": "fixture-revision",
+                "branch": "main",
+                "goVersion": "go1.23"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == 'ok'"
+      },
+      "capability": "device.health"
+    },
+    {
+      "name": "device.status.read normalized output",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/status/buildinfo",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "success",
+              "data": {
+                "version": "3.0.1",
+                "revision": "fixture-revision",
+                "branch": "main",
+                "goVersion": "go1.23"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.version != ''"
+      },
+      "capability": "device.status.read"
+    },
+    {
+      "name": "Prometheus API error envelope fails closed",
+      "operation": "query.instant",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "promql": "up"
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {
+        "query": "up",
+        "time": "2026-10-07T12:00:00Z",
+        "limit": 1000
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/query",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "query": "up",
+              "time": "2026-10-07T12:00:00Z",
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "error",
+              "errorType": "bad_data",
+              "error": "invalid expression"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    }
+  ]
+}

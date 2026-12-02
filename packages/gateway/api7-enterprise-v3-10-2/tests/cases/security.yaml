@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "name": "optional gateway group may be omitted",
+      "operation": "consumers.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-gateway-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/apisix/admin/consumers",
+            "query": {
+              "page": "1",
+              "page_size": "100"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "list": [
+                {
+                  "id": "sample-41",
+                  "name": "Sample configuration"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    }
+  ]
+}

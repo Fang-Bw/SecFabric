@@ -1,0 +1,130 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "search_assets",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "raw": "${steps.read.data}",
+        "version": ""
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "search_block_rules",
+          "input": {
+            "agent_id": "${config.agent_id}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r, !has(cap.target) || cap.target == '' || r.ips == cap.target || r.ips == cap.target + ':0').map(r, {'target': r.ips.endsWith(':0') ? r.ips.substring(0,size(r.ips)-2) : r.ips, 'kind': r.ips.contains('/') ? 'cidr' : 'ip', 'raw':r})}"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "has(config.agent_id) && config.agent_id != ''",
+          "message": "A probe ID is required / 需要探针 ID"
+        },
+        {
+          "expr": "!cap.ip.contains('/') && !cap.ip.contains(':')",
+          "message": "Single IPv4 address required / 仅支持单个 IPv4 地址"
+        }
+      ],
+      "snapshot": {
+        "operation": "search_block_rules",
+        "input": {
+          "agent_id": "${config.agent_id}",
+          "status": "2"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "search_block_rules",
+          "input": {
+            "agent_id": "${config.agent_id}",
+            "status": "2"
+          }
+        },
+        {
+          "id": "created",
+          "operation": "create_block_rule",
+          "skipIf": "steps.current.items.exists(r,r.ips == cap.ip || r.ips == cap.ip + ':0')",
+          "input": {
+            "safe": "${!steps.current.truncated && !steps.current.items.exists(r,r.name == 'secfabric-'+cap.ip)}",
+            "agent_ids": "${[config.agent_id]}",
+            "Ips": "${[cap.ip]}",
+            "name": "${'secfabric-'+cap.ip}",
+            "description": "${cap.reason}",
+            "dst_ip": "",
+            "protocol": "",
+            "action": "block",
+            "status": 2,
+            "block_time_type": 1,
+            "block_time_value": "${duration(cap.ttl).getSeconds()}",
+            "block_time_duration": 3600
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "verify": {
+        "operation": "search_block_rules",
+        "input": {
+          "agent_id": "${config.agent_id}",
+          "status": "2"
+        },
+        "assert": "!result.truncated && result.items.exists(r,(r.ips == cap.ip || r.ips == cap.ip + ':0') && (steps.current.items.exists(r,r.ips == cap.ip || r.ips == cap.ip + ':0') || (has(steps.created.data.data.id) && string(r.id) == string(steps.created.data.data.id) && r.name == 'secfabric-'+cap.ip)))"
+      },
+      "rollback": [
+        {
+          "id": "disable_created",
+          "operation": "update_block_rule_status",
+          "skipIf": "steps.current.items.exists(r,r.ips == cap.ip || r.ips == cap.ip + ':0') || !steps.rollback_current.items.exists(r,string(r.id) == string(steps.created.data.data.id))",
+          "input": {
+            "safe": "${!steps.rollback_current.truncated && has(steps.created) && has(steps.created.data.data.id) && steps.rollback_current.items.filter(r,string(r.id) == string(steps.created.data.data.id)).all(r,r.name == 'secfabric-'+cap.ip && (r.ips == cap.ip || r.ips == cap.ip + ':0'))}",
+            "agent_id": "${config.agent_id}",
+            "id": "${int(steps.created.data.data.id)}",
+            "status": 3
+          }
+        },
+        {
+          "id": "rollback_guard",
+          "operation": "search_block_rules",
+          "skipIf": "steps.current.items.exists(r,r.ips == cap.ip || r.ips == cap.ip + ':0')",
+          "input": {
+            "agent_id": "${config.agent_id}",
+            "status": "2",
+            "safe": "${!steps.rollback_current.truncated && has(steps.created) && has(steps.created.data.data.id) && steps.rollback_current.items.filter(r,string(r.id) == string(steps.created.data.data.id)).all(r,r.name == 'secfabric-'+cap.ip && (r.ips == cap.ip || r.ips == cap.ip + ':0'))}"
+          }
+        },
+        {
+          "id": "rollback_current",
+          "operation": "search_block_rules",
+          "input": {
+            "agent_id": "${config.agent_id}",
+            "status": "2"
+          },
+          "skipIf": "steps.current.items.exists(r,r.ips == cap.ip || r.ips == cap.ip + ':0')"
+        }
+      ],
+      "onVerifyFail": "rollback"
+    }
+  ]
+}

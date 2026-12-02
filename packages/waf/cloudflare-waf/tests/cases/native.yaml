@@ -1,0 +1,1062 @@
+{
+  "cases": [
+    {
+      "name": "rules.list",
+      "operation": "rules.list",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "fixture-rule",
+                  "mode": "block",
+                  "configuration": {
+                    "target": "ip",
+                    "value": "192.0.2.71"
+                  },
+                  "notes": "secfabric:managed"
+                }
+              ],
+              "result_info": {
+                "total_count": 1,
+                "total_pages": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1 && result.items[0].id == 'fixture-rule'"
+      }
+    },
+    {
+      "name": "rules.create",
+      "operation": "rules.create",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "safe": true
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "bodyJSON": {
+              "mode": "block",
+              "configuration": {
+                "target": "ip",
+                "value": "192.0.2.71"
+              },
+              "notes": "secfabric:managed"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": {
+                "id": "fixture-rule",
+                "mode": "block",
+                "configuration": {
+                  "target": "ip",
+                  "value": "192.0.2.71"
+                },
+                "notes": "secfabric:managed"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "rules.delete",
+      "operation": "rules.delete",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {
+        "id": "fixture-rule",
+        "safe": true
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules/fixture-rule",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": {
+                "id": "fixture-rule"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "security.get",
+      "operation": "security.get",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/settings/security_level",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": {
+                "value": "medium"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "security.set",
+      "operation": "security.set",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {
+        "value": "high"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "PATCH",
+            "path": "/zones/fixture-zone/settings/security_level",
+            "bodyJSON": {
+              "value": "high"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": {
+                "value": "high"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "network.block_ip full lifecycle",
+      "capability": "network.block_ip",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "reason": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [],
+              "result_info": {
+                "total_count": 0,
+                "total_pages": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [],
+              "result_info": {
+                "total_count": 0,
+                "total_pages": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [],
+              "result_info": {
+                "total_count": 0,
+                "total_pages": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "bodyJSON": {
+              "mode": "block",
+              "configuration": {
+                "target": "ip",
+                "value": "192.0.2.71"
+              },
+              "notes": "secfabric:managed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": {
+                "id": "fixture-rule",
+                "mode": "block",
+                "configuration": {
+                  "target": "ip",
+                  "value": "192.0.2.71"
+                },
+                "notes": "secfabric:managed"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "fixture-rule",
+                  "mode": "block",
+                  "configuration": {
+                    "target": "ip",
+                    "value": "192.0.2.71"
+                  },
+                  "notes": "secfabric:managed"
+                }
+              ],
+              "result_info": {
+                "total_count": 1,
+                "total_pages": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "fixture-rule",
+                  "mode": "block",
+                  "configuration": {
+                    "target": "ip",
+                    "value": "192.0.2.71"
+                  },
+                  "notes": "secfabric:managed"
+                }
+              ],
+              "result_info": {
+                "total_count": 1,
+                "total_pages": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "fixture-rule",
+                  "mode": "block",
+                  "configuration": {
+                    "target": "ip",
+                    "value": "192.0.2.71"
+                  },
+                  "notes": "secfabric:managed"
+                }
+              ],
+              "result_info": {
+                "total_count": 1,
+                "total_pages": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules/fixture-rule",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": {
+                "id": "fixture-rule"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "network.block_ip rejects unmanaged rules",
+      "capability": "network.block_ip",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "reason": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "fixture-rule",
+                  "mode": "block",
+                  "configuration": {
+                    "target": "ip",
+                    "value": "192.0.2.71"
+                  },
+                  "notes": "manual"
+                }
+              ],
+              "result_info": {
+                "total_count": 1,
+                "total_pages": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "fixture-rule",
+                  "mode": "block",
+                  "configuration": {
+                    "target": "ip",
+                    "value": "192.0.2.71"
+                  },
+                  "notes": "manual"
+                }
+              ],
+              "result_info": {
+                "total_count": 1,
+                "total_pages": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "network.unblock_ip full lifecycle",
+      "capability": "network.unblock_ip",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "reason": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "fixture-rule",
+                  "mode": "block",
+                  "configuration": {
+                    "target": "ip",
+                    "value": "192.0.2.71"
+                  },
+                  "notes": "secfabric:managed"
+                }
+              ],
+              "result_info": {
+                "total_count": 1,
+                "total_pages": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "fixture-rule",
+                  "mode": "block",
+                  "configuration": {
+                    "target": "ip",
+                    "value": "192.0.2.71"
+                  },
+                  "notes": "secfabric:managed"
+                }
+              ],
+              "result_info": {
+                "total_count": 1,
+                "total_pages": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "fixture-rule",
+                  "mode": "block",
+                  "configuration": {
+                    "target": "ip",
+                    "value": "192.0.2.71"
+                  },
+                  "notes": "secfabric:managed"
+                }
+              ],
+              "result_info": {
+                "total_count": 1,
+                "total_pages": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules/fixture-rule",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": {
+                "id": "fixture-rule"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [],
+              "result_info": {
+                "total_count": 0,
+                "total_pages": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": false
+      }
+    },
+    {
+      "name": "network.unblock_ip rejects unmanaged rules",
+      "capability": "network.unblock_ip",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "reason": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "fixture-rule",
+                  "mode": "block",
+                  "configuration": {
+                    "target": "ip",
+                    "value": "192.0.2.71"
+                  },
+                  "notes": "manual"
+                }
+              ],
+              "result_info": {
+                "total_count": 1,
+                "total_pages": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "configuration.value": "192.0.2.71",
+              "mode": "block",
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "fixture-rule",
+                  "mode": "block",
+                  "configuration": {
+                    "target": "ip",
+                    "value": "192.0.2.71"
+                  },
+                  "notes": "manual"
+                }
+              ],
+              "result_info": {
+                "total_count": 1,
+                "total_pages": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "rules.list HTTP 401",
+      "operation": "rules.list",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "success": false
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "rules.list HTTP 403",
+      "operation": "rules.list",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "success": false
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "rules.list HTTP 500",
+      "operation": "rules.list",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 500,
+            "body": {
+              "success": false
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 500,
+            "body": {
+              "success": false
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/firewall/access_rules/rules",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            },
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 500,
+            "body": {
+              "success": false
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "device.health preserves safe raw evidence",
+      "config": {
+        "tls_verify": true,
+        "scope": "zones",
+        "scope_id": "fixture-zone",
+        "zone_id": "fixture-zone",
+        "interface_verified": true
+      },
+      "secret": {
+        "api_token": "fake-b2-api-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/zones/fixture-zone/settings/security_level",
+            "headers": {
+              "Authorization": "Bearer fake-b2-api-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": {
+                "value": "medium"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok' && output.raw == {'success':true,'result':{'value':'medium'}}"
+      },
+      "capability": "device.health"
+    }
+  ]
+}

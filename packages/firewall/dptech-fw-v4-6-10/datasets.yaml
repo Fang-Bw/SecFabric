@@ -1,0 +1,74 @@
+{
+  "datasets": [
+    {
+      "id": "config-address-group",
+      "kind": "config",
+      "data_types": [
+        "address_group"
+      ],
+      "operation": "address.list",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'address_group'",
+        "config_type": "'address_group'",
+        "object_name": "r.name",
+        "object_id": "r.name",
+        "attributes": "r",
+        "members": "has(r.ip) ? dyn(r.ip.split(',').filter(x, x != '')) : null"
+      }
+    },
+    {
+      "id": "config-policy",
+      "kind": "config",
+      "data_types": [
+        "policy"
+      ],
+      "operation": "policy.get",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'policy'",
+        "config_type": "'policy'",
+        "object_name": "r.name",
+        "object_id": "r.name",
+        "attributes": "r",
+        "enabled": "r.enabled == '1'",
+        "rule_action": "has(r.action) ? (r.action in ['allow','deny','drop','reject'] ? r.action : 'other') : dyn(null)",
+        "src_addrs": "has(r.sourceIpObjects) ? r.sourceIpObjects.split(',').filter(x, x != '') : (has(r.sourceIpGroups) ? r.sourceIpGroups.split(',').filter(x, x != '') : dyn(null))"
+      }
+    },
+    {
+      "id": "config-packet-filter",
+      "kind": "config",
+      "data_types": [
+        "object"
+      ],
+      "operation": "filter.status",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'object'",
+        "config_type": "'object'",
+        "object_name": "'packet-filter'",
+        "enabled": "r.enable == 'true'",
+        "attributes": "r"
+      }
+    }
+  ]
+}

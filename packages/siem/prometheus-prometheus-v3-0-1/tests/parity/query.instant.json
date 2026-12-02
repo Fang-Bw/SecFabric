@@ -1,0 +1,69 @@
+{
+  "name": "query.instant",
+  "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#InstantQuery",
+  "note": "Independent synthetic fixture; native output is retained, while the reference projects it through protobuf.",
+  "reference": {
+    "service": "prometheus__prometheus_3-0-1",
+    "method": "CNCF_Prometheus_3_0_1.CNCF_Prometheus_3_0_1/InstantQuery",
+    "input": {
+      "query": "up",
+      "time": "2026-10-07T12:00:00Z",
+      "limit": 1000
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "bearerToken": "fake-observe-token"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "query.instant",
+    "input": {
+      "query": "up",
+      "time": "2026-10-07T12:00:00Z",
+      "limit": 1000
+    },
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true,
+      "promql": "up"
+    },
+    "secret": {
+      "token": "fake-observe-token"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v1/query",
+      "status": 200,
+      "body": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {
+                "__name__": "up",
+                "job": "batch"
+              },
+              "value": [
+                1791374400,
+                "1"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "masks": []
+}

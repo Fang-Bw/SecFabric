@@ -1,0 +1,197 @@
+{
+  "definitions": [
+    {
+      "id": "x-sangfor.threatexpert.get_product_info.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "GetProductInfo",
+        "zh": "GetProductInfo"
+      },
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "x-sangfor.response.get_task_status.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "GetTaskStatus",
+        "zh": "GetTaskStatus"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0
+          },
+          "taskId": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "x-sangfor.response.get_task_result.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "GetTaskResult",
+        "zh": "GetTaskResult"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-sangfor.threatexpert.get_product_info.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "product_info.get",
+          "input": {}
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-sangfor.response.get_task_status.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "task_status.get",
+          "input": {
+            "page": "${cap.page}",
+            "pageSize": "${cap.pageSize}",
+            "taskId": "${cap.taskId}"
+          }
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-sangfor.response.get_task_result.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "task_result.get",
+          "input": {
+            "taskId": "${cap.taskId}"
+          }
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "Confirm the device interface before submitting actions."
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "The requested target or mode is not supported by this interface."
+        }
+      ],
+      "steps": [
+        {
+          "id": "submit",
+          "operation": "ip.block",
+          "input": {
+            "ip": "${cap.ip}",
+            "reason": "${cap.reason}",
+            "durationMinutes": 0,
+            "deviceIds": []
+          }
+        }
+      ],
+      "output": {
+        "applied": "${default(steps.submit.data.success, default(steps.submit.data.code, -1) == 0)}"
+      },
+      "irreversible": {
+        "en": "Submission has no authoritative pre-state and no safe ownership-aware reversal. Treat as L2; no TTL or automatic rollback.",
+        "zh": "Submission has no authoritative pre-state and no safe ownership-aware reversal. Treat as L2; no TTL or automatic rollback."
+      },
+      "onVerifyFail": "alert"
+    },
+    {
+      "capability": "host.isolate",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "Confirm the device interface before submitting actions."
+        },
+        {
+          "expr": "cap.mode == 'network'",
+          "message": "The requested target or mode is not supported by this interface."
+        }
+      ],
+      "steps": [
+        {
+          "id": "submit",
+          "operation": "host.isolate",
+          "input": {
+            "hostIp": "${cap.host}",
+            "reason": "${cap.reason}",
+            "deviceIds": []
+          }
+        }
+      ],
+      "output": {
+        "applied": "${default(steps.submit.data.success, default(steps.submit.data.code, -1) == 0)}"
+      },
+      "irreversible": {
+        "en": "Submission has no authoritative pre-state and no safe ownership-aware reversal. Treat as L2; no TTL or automatic rollback.",
+        "zh": "Submission has no authoritative pre-state and no safe ownership-aware reversal. Treat as L2; no TTL or automatic rollback."
+      },
+      "onVerifyFail": "alert"
+    }
+  ]
+}

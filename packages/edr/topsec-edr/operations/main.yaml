@@ -1,0 +1,225 @@
+{
+  "operations": [
+    {
+      "id": "session.login",
+      "title": {
+        "en": "Login",
+        "zh": "Login"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__edr#Login",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/auth/token",
+        "body": {
+          "encryptStr": "${aesCBCEncryptBase64(secret.aes_key,secret.aes_iv,jsonCompact({'ng-cloud':true,'username':config.username.trim(),'password':sha256Hex(sha256Hex(sha256Hex(md5Hex(md5Hex(md5Hex(secret.password.trim())))))).upperAscii(),'captcha':'','tenant_id':'','captcha_id':''}),'pkcs7')}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.encryptStr) && has(resp.body.token) && type(resp.body.token) == string && resp.body.token != ''",
+        "data": "{'authenticated':true}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "clients.list",
+      "title": {
+        "en": "ListClients",
+        "zh": "ListClients"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/topsec__edr#ListClients",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "first_load": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/getCustomList",
+        "body": {
+          "encryptStr": "${aesCBCEncryptBase64(secret.aes_key,secret.aes_iv,jsonCompact({'page':input.page,'page_size':input.page_size,'first_load':input.first_load}),'pkcs7')}"
+        },
+        "query": {
+          "nonce": "${op.params.nonce}",
+          "stime": "${string(unixSeconds(now))}",
+          "sign": "${md5Hex(auth.token+string(unixSeconds(now))+op.params.nonce+secret.sign_salt)}",
+          "collection": "terminalManager"
+        },
+        "params": {
+          "nonce": "${string(unixMillis(now) % 100000000 + 100000000).substring(1)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.encryptStr)",
+        "data": "resp.body",
+        "items": "has(resp.body.data) ? default(resp.body.data.list,[]) : default(resp.body.list,[])"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "pageSize": 25,
+        "startPage": 1,
+        "maxPages": 200
+      }
+    },
+    {
+      "id": "client.get",
+      "title": {
+        "en": "GetClient",
+        "zh": "GetClient"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/topsec__edr#GetClient",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "client_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "client_id"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/getCustomList",
+        "body": {
+          "encryptStr": "${aesCBCEncryptBase64(secret.aes_key,secret.aes_iv,jsonCompact({'client_id':input.client_id.trim()}),'pkcs7')}"
+        },
+        "query": {
+          "nonce": "${op.params.nonce}",
+          "stime": "${string(unixSeconds(now))}",
+          "sign": "${md5Hex(auth.token+string(unixSeconds(now))+op.params.nonce+secret.sign_salt)}",
+          "collection": "terminalManager"
+        },
+        "params": {
+          "nonce": "${string(unixMillis(now) % 100000000 + 100000000).substring(1)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.encryptStr)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "alerts.stats",
+      "title": {
+        "en": "GetAlertStats",
+        "zh": "GetAlertStats"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/topsec__edr#GetAlertStats",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/audit/stat",
+        "query": {
+          "nonce": "${op.params.nonce}",
+          "stime": "${string(unixSeconds(now))}",
+          "sign": "${md5Hex(auth.token+string(unixSeconds(now))+op.params.nonce+secret.sign_salt)}"
+        },
+        "params": {
+          "nonce": "${string(unixMillis(now) % 100000000 + 100000000).substring(1)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.encryptStr)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "system.view",
+      "title": {
+        "en": "GetSystemView",
+        "zh": "GetSystemView"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/topsec__edr#GetSystemView",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/view/system_view",
+        "query": {
+          "nonce": "${op.params.nonce}",
+          "stime": "${string(unixSeconds(now))}",
+          "sign": "${md5Hex(auth.token+string(unixSeconds(now))+op.params.nonce+secret.sign_salt)}"
+        },
+        "params": {
+          "nonce": "${string(unixMillis(now) % 100000000 + 100000000).substring(1)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.encryptStr)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "system.info",
+      "title": {
+        "en": "GetSystemInfo",
+        "zh": "GetSystemInfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/topsec__edr#GetSystemInfo",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/view/system_view",
+        "query": {
+          "nonce": "${op.params.nonce}",
+          "stime": "${string(unixSeconds(now))}",
+          "sign": "${md5Hex(auth.token+string(unixSeconds(now))+op.params.nonce+secret.sign_salt)}"
+        },
+        "params": {
+          "nonce": "${string(unixMillis(now) % 100000000 + 100000000).substring(1)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.encryptStr)",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

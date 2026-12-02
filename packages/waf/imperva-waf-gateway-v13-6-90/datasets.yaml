@@ -1,0 +1,27 @@
+{
+  "datasets": [
+    {
+      "id": "config-ip-group",
+      "kind": "config",
+      "data_types": [
+        "address_group"
+      ],
+      "operation": "group.read",
+      "fieldSource": "octobus-request",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {},
+      "limits": {
+        "maxRows": 1
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'address_group'",
+        "config_type": "'address_group'",
+        "attributes": "r",
+        "members": "has(r.entries) ? dyn(r.entries.filter(x, type(x) == string || (has(x.ipAddressFrom) && x.ipAddressFrom != null && x.ipAddressFrom != '') || (has(x.networkAddress) && x.networkAddress != null && x.networkAddress != '')).map(x, type(x) == string ? x : (has(x.ipAddressFrom) && x.ipAddressFrom != null && x.ipAddressFrom != '' ? (has(x.ipAddressTo) && x.ipAddressTo != null && x.ipAddressTo != '' && x.ipAddressTo != x.ipAddressFrom ? x.ipAddressFrom + '-' + x.ipAddressTo : x.ipAddressFrom) : x.networkAddress + (has(x.cidrMask) && x.cidrMask != null ? '/' + string(x.cidrMask) : '')))) : null"
+      }
+    }
+  ]
+}

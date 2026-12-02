@@ -1,0 +1,302 @@
+{
+  "operations": [
+    {
+      "id": "logs.info",
+      "title": {
+        "en": "SearchLogInfo",
+        "zh": "SearchLogInfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__cosmos#SearchLogInfo",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/pedestal/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "method": "LogService.SearchLogInfo",
+          "params": "${{\"ids\":input.ids}}",
+          "jsonrpc": "2.0",
+          "id": "0"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "data": "resp.body",
+        "items": "resp.body.result.data"
+      }
+    },
+    {
+      "id": "logs.list",
+      "title": {
+        "en": "SearchLogList",
+        "zh": "SearchLogList"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__cosmos#SearchLogList",
+      "input": {
+        "type": "object",
+        "properties": {
+          "time_range_start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "time_range_end": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "advanced_query": {
+            "type": "string"
+          },
+          "attack_chain_phase": {
+            "type": "string"
+          },
+          "keyword": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fall": {
+            "type": "boolean"
+          },
+          "condition_query": {
+            "type": "object"
+          },
+          "filter": {
+            "type": "object",
+            "properties": {
+              "origin_event_name": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "src_ip": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "dest_ip": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "src_country": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "src_port": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "dest_port": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "attack_result": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "organization": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/pedestal/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "method": "LogService.SearchLogList",
+          "params": "${mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects({},has(input.time_range_start) ? {\"time_range_start\":input.time_range_start} : {}),has(input.time_range_end) ? {\"time_range_end\":input.time_range_end} : {}),has(input.count) ? {\"count\":input.count} : {}),has(input.offset) ? {\"offset\":input.offset} : {}),has(input.advanced_query) ? {\"advanced_query\":input.advanced_query} : {}),has(input.attack_chain_phase) ? {\"attack_chain_phase\":input.attack_chain_phase} : {}),has(input.keyword) && input.keyword.size()>0 ? {\"keyword\":input.keyword} : {}),has(input.fall) ? {\"fall\":input.fall} : {}),has(input.condition_query) ? {\"condition_query\":input.condition_query} : {}),has(input.filter) ? {\"filter\":input.filter} : {}),has(input.organization) && input.organization.size()>0 ? {\"organization\":input.organization} : {})}",
+          "jsonrpc": "2.0",
+          "id": "0"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "data": "resp.body",
+        "items": "resp.body.result.data"
+      }
+    },
+    {
+      "id": "logs.aggregate",
+      "title": {
+        "en": "SearchAggregationStatistics",
+        "zh": "SearchAggregationStatistics"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__cosmos#SearchAggregationStatistics",
+      "input": {
+        "type": "object",
+        "properties": {
+          "time_range_start": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "time_range_end": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "advanced_query": {
+            "type": "string"
+          },
+          "attack_chain_phase": {
+            "type": "string"
+          },
+          "keyword": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "fall": {
+            "type": "boolean"
+          },
+          "condition_query": {
+            "type": "object"
+          },
+          "filter": {
+            "type": "object",
+            "properties": {
+              "origin_event_name": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "src_ip": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "dest_ip": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "src_country": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "src_port": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "dest_port": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "attack_result": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "organization": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "key": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "asc": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/pedestal/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "method": "LogService.SearchAggregationStatistics",
+          "params": "${mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects({},has(input.time_range_start) ? {\"time_range_start\":input.time_range_start} : {}),has(input.time_range_end) ? {\"time_range_end\":input.time_range_end} : {}),has(input.count) ? {\"count\":input.count} : {}),has(input.advanced_query) ? {\"advanced_query\":input.advanced_query} : {}),has(input.attack_chain_phase) ? {\"attack_chain_phase\":input.attack_chain_phase} : {}),has(input.keyword) && input.keyword.size()>0 ? {\"keyword\":input.keyword} : {}),has(input.fall) ? {\"fall\":input.fall} : {}),has(input.condition_query) ? {\"condition_query\":input.condition_query} : {}),has(input.filter) ? {\"filter\":input.filter} : {}),has(input.organization) && input.organization.size()>0 ? {\"organization\":input.organization} : {}),has(input.key) ? {\"key\":input.key} : {}),has(input.asc) ? {\"asc\":input.asc} : {})}",
+          "jsonrpc": "2.0",
+          "id": "0"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "data": "resp.body",
+        "items": "resp.body.result.data"
+      }
+    }
+  ]
+}

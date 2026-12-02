@@ -1,0 +1,108 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Device URL",
+        "x-sf-title": {
+          "en": "Device URL",
+          "zh": "设备地址"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS certificate",
+        "x-sf-title": {
+          "en": "Verify TLS certificate",
+          "zh": "验证 TLS 证书"
+        }
+      },
+      "username": {
+        "type": "string",
+        "default": "demo",
+        "title": "Username",
+        "x-sf-title": {
+          "en": "Username",
+          "zh": "用户名"
+        }
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true,
+        "title": "Password",
+        "x-sf-title": {
+          "en": "Password",
+          "zh": "密码"
+        }
+      },
+      "group_name": {
+        "type": "string",
+        "default": "secfabric-managed",
+        "pattern": "^[A-Za-z0-9_.-]+$",
+        "title": "Address group name",
+        "x-sf-title": {
+          "en": "Address group name",
+          "zh": "地址组名称"
+        }
+      },
+      "policy_name": {
+        "type": "string",
+        "default": "secfabric-policy",
+        "pattern": "^[A-Za-z0-9_.-]+$",
+        "title": "Policy name",
+        "x-sf-title": {
+          "en": "Policy name",
+          "zh": "策略名称"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/SecureSphere/api/v1/auth/session",
+        "headers": {
+          "Authorization": "${'Basic '+base64Encode(config.username+':'+secret.password)}"
+        },
+        "success": "resp.status == 200 && 'session-id' in resp.body",
+        "extract": {
+          "cookie": "resp.body['session-id']"
+        }
+      },
+      "apply": {
+        "headers": {
+          "Cookie": "${auth.cookie}"
+        }
+      },
+      "ttl": "10m",
+      "reloginWhen": "resp.status == 401"
+    }
+  }
+}

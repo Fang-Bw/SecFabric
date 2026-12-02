@@ -1,0 +1,4642 @@
+{
+  "cases": [
+    {
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "output.ips == ['192.0.2.8']",
+        "success": true
+      },
+      "input": {
+        "id": "17"
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "192.0.2.8"
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-001: address_group.get",
+      "operation": "address_group.get",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "output.items.size() == 0",
+        "success": true
+      },
+      "input": {
+        "count": 2,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/ACLRuleAPI",
+            "query": {
+              "count": "2",
+              "offset": "0"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "items": []
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-002: acl.list",
+      "operation": "acl.list",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "capability": "network.address_group.read",
+      "expect": {
+        "assert": "output.items.size() == 1 && output.items[0].id == '17' && output.items[0].members == ['203.0.113.66']",
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-test-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "cidrs": [
+                      "203.0.113.66/32"
+                    ],
+                    "comment": "secfabric story",
+                    "id": "17",
+                    "name": "story-deny",
+                    "original": [
+                      "203.0.113.66"
+                    ]
+                  }
+                ],
+                "total": 1
+              },
+              "err": null,
+              "msg": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-003: network.address_group.read",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "api_token": "fake-test-token"
+      }
+    },
+    {
+      "dataset": "alert-attack-aggregate",
+      "expect": {
+        "rows": [
+          {
+            "alert_name": "sqli",
+            "data_type": "other",
+            "description": "Rejected suspicious query",
+            "dst_ip": "10.20.0.10",
+            "dst_port": 443,
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "10.20.0.10",
+            "src_ip": "203.0.113.66",
+            "vendor_type": "sqli"
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-test-token"
+            },
+            "method": "GET",
+            "path": "/api/DetectLogAggregateView"
+          },
+          "respond": {
+            "body": [
+              {
+                "attack_type": "sqli",
+                "count": "12",
+                "dst_ip": "10.20.0.10",
+                "dst_port": "443",
+                "event_id": "sf-story-1",
+                "reason": "Rejected suspicious query",
+                "src_ip": "203.0.113.66",
+                "timestamp": "2026-10-07T00:00:00Z"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-004: alert-attack-aggregate",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "api_token": "fake-test-token"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "output.items.size() == 0",
+        "success": true
+      },
+      "input": {
+        "count": 2,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/FilterV2API",
+            "query": {
+              "count": "2",
+              "offset": "0"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "items": []
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-005: attack_log.list",
+      "operation": "attack_log.list",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "output.username == 'fixture-user'",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/ProfileAPI"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "username": "fixture-user"
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-006: system.profile",
+      "operation": "system.profile",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "dataset": "config-address-group",
+      "expect": {
+        "rows": [
+          {
+            "attributes": {
+              "cidrs": [
+                "203.0.113.66/32"
+              ],
+              "comment": "secfabric story",
+              "id": "17",
+              "name": "story-deny",
+              "original": [
+                "203.0.113.66"
+              ]
+            },
+            "config_type": "address_group",
+            "data_type": "address_group",
+            "event_time": "2026-10-07T00:00:00Z",
+            "object_id": "17",
+            "object_name": "story-deny",
+            "members": [
+              "203.0.113.66"
+            ]
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-test-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "cidrs": [
+                      "203.0.113.66/32"
+                    ],
+                    "comment": "secfabric story",
+                    "id": "17",
+                    "name": "story-deny",
+                    "original": [
+                      "203.0.113.66"
+                    ]
+                  }
+                ],
+                "total": 1
+              },
+              "err": null,
+              "msg": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-007: config-address-group",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "api_token": "fake-test-token"
+      }
+    },
+    {
+      "dataset": "config-detector",
+      "expect": {
+        "rows": [
+          {
+            "attributes": {
+              "is_enabled": true
+            },
+            "config_type": "object",
+            "data_type": "object",
+            "enabled": true,
+            "event_time": "2026-10-07T00:00:00Z",
+            "object_id": "detector",
+            "object_name": "detector"
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-test-token"
+            },
+            "method": "GET",
+            "path": "/api/EnableDisableDetectorAPI"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "is_enabled": true
+              },
+              "err": null,
+              "msg": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-008: config-detector",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "api_token": "fake-test-token"
+      }
+    },
+    {
+      "capability": "x-chaitin.waf.attack_log.read",
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "output.raw.items[0].event_id == 'fixture-event'",
+        "success": true
+      },
+      "input": {
+        "count": 2,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/FilterV2API",
+            "query": {
+              "count": "2",
+              "offset": "0"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "items": [
+                  {
+                    "action": "deny",
+                    "event_id": "fixture-event"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-009: x-chaitin.waf.attack_log.read",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "expect": {
+        "success": false
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-test-token"
+            },
+            "method": "GET",
+            "path": "/api/EnableDisableDetectorAPI"
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "err": {
+                "code": 401
+              },
+              "msg": "unauthorized"
+            },
+            "status": 401
+          }
+        }
+      ],
+      "name": "merged-001-010: detector.state",
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "detector.state",
+      "secret": {
+        "api_token": "fake-test-token"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true
+      },
+      "input": {
+        "id": "17",
+        "ip": "192.0.2.8"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "id": 17,
+              "targets": [
+                "192.0.2.8"
+              ]
+            },
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "POST",
+            "path": "/api/EditIPGroupItem"
+          },
+          "respond": {
+            "body": {
+              "data": {}
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-011: address_group.add_member",
+      "operation": "address_group.add_member",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true
+      },
+      "input": {
+        "id": "17",
+        "ip": "192.0.2.8"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "id": 17,
+              "targets": [
+                "192.0.2.8"
+              ]
+            },
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "DELETE",
+            "path": "/api/EditIPGroupItem"
+          },
+          "respond": {
+            "body": {
+              "data": {}
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-012: address_group.remove_member",
+      "operation": "address_group.remove_member",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "dataset": "metric-attack",
+      "expect": {
+        "rows": [
+          {
+            "data_type": "attack",
+            "dimension": "src_ip",
+            "dimension_value": "203.0.113.66",
+            "event_time": "2026-10-07T00:00:00Z",
+            "metric_name": "attack.count",
+            "unit": "count",
+            "value": 12,
+            "window_end": "2026-10-07T00:00:00Z"
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-test-token"
+            },
+            "method": "GET",
+            "path": "/api/DetectLogAggregateView"
+          },
+          "respond": {
+            "body": [
+              {
+                "attack_type": "sqli",
+                "count": "12",
+                "dst_ip": "10.20.0.10",
+                "dst_port": "443",
+                "event_id": "sf-story-1",
+                "reason": "Rejected suspicious query",
+                "src_ip": "203.0.113.66",
+                "timestamp": "2026-10-07T00:00:00Z"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-013: metric-attack",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "api_token": "fake-test-token"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "output.applied",
+        "rollback": true,
+        "success": true,
+        "verify": true
+      },
+      "input": {
+        "ip": "192.0.2.8",
+        "reason": "fixture",
+        "ttl": "24h"
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4"
+                ]
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4"
+                ]
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "id": 17,
+              "targets": [
+                "192.0.2.8"
+              ]
+            },
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "POST",
+            "path": "/api/EditIPGroupItem"
+          },
+          "respond": {
+            "body": {
+              "data": {}
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4",
+                  "192.0.2.8"
+                ]
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "id": 17,
+              "targets": [
+                "192.0.2.8"
+              ]
+            },
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "DELETE",
+            "path": "/api/EditIPGroupItem"
+          },
+          "respond": {
+            "body": {
+              "data": {}
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-014: network.block_ip",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "output.applied",
+        "rollback": true,
+        "success": true,
+        "verify": true
+      },
+      "input": {
+        "ip": "192.0.2.8",
+        "reason": "fixture",
+        "ttl": "24h"
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4",
+                  "192.0.2.8"
+                ]
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4",
+                  "192.0.2.8"
+                ]
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4",
+                  "192.0.2.8"
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-015: network.block_ip",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "output.applied",
+        "rollback": true,
+        "success": true,
+        "verify": true
+      },
+      "input": {
+        "ip": "192.0.2.8",
+        "reason": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4"
+                ]
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4"
+                ]
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4"
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-016: network.unblock_ip",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "output.applied",
+        "rollback": true,
+        "success": true,
+        "verify": true
+      },
+      "input": {
+        "ip": "192.0.2.8",
+        "reason": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4",
+                  "192.0.2.8"
+                ]
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4",
+                  "192.0.2.8"
+                ]
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "id": 17,
+              "targets": [
+                "192.0.2.8"
+              ]
+            },
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "DELETE",
+            "path": "/api/EditIPGroupItem"
+          },
+          "respond": {
+            "body": {
+              "data": {}
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "198.51.100.4"
+                ]
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "id": 17,
+              "targets": [
+                "192.0.2.8"
+              ]
+            },
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "POST",
+            "path": "/api/EditIPGroupItem"
+          },
+          "respond": {
+            "body": {
+              "data": {}
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-017: network.unblock_ip",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "output.id == 17 && output.original == ['198.51.100.7']",
+        "success": true
+      },
+      "input": {
+        "id": "17",
+        "ip": "198.51.100.7"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "id": 17,
+              "targets": [
+                "198.51.100.7"
+              ]
+            },
+            "headers": {
+              "API-TOKEN": "fake-parity-api-token"
+            },
+            "method": "POST",
+            "path": "/api/EditIPGroupItem"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "cidrs": [
+                  "198.51.100.7/32"
+                ],
+                "id": 17,
+                "original": [
+                  "198.51.100.7"
+                ]
+              },
+              "err": null,
+              "msg": null
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-018: address_group.add_member",
+      "operation": "address_group.add_member",
+      "secret": {
+        "api_token": "fake-parity-api-token"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "output.data == null && output.err == null && output.msg == null",
+        "success": true
+      },
+      "input": {
+        "id": "17",
+        "ip": "198.51.100.7"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "id": 17,
+              "targets": [
+                "198.51.100.7"
+              ]
+            },
+            "headers": {
+              "API-TOKEN": "fake-parity-api-token"
+            },
+            "method": "DELETE",
+            "path": "/api/EditIPGroupItem"
+          },
+          "respond": {
+            "body": {
+              "data": null,
+              "err": null,
+              "msg": null
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-019: address_group.remove_member",
+      "operation": "address_group.remove_member",
+      "secret": {
+        "api_token": "fake-parity-api-token"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "output.items.size() == 1 && output.items[0].target == '192.0.2.8' && output.items[0].kind == 'ip'",
+        "success": true
+      },
+      "input": {
+        "target": "192.0.2.8"
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "id": "17"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "id": "17",
+                "ips": [
+                  "192.0.2.8"
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-020: blocklist.read",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "capability": "device.health",
+      "config": {
+        "base_url": "http://mock",
+        "block_group_enforced": true,
+        "block_group_id": "17",
+        "interface_verified": true
+      },
+      "expect": {
+        "assert": "output.status == 'ok'",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-api-token"
+            },
+            "method": "GET",
+            "path": "/api/ProfileAPI"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "username": "fixture-user"
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-021: device.health",
+      "secret": {
+        "api_token": "fake-api-token"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/ACLRuleAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-022: acl_rule_api.delete",
+      "operation": "acl_rule_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/ACLRuleExecutionLogAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-023: acl_rule_execution_log_api.delete",
+      "operation": "acl_rule_execution_log_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/ACLRuleTemplateAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-024: acl_rule_template_api.delete",
+      "operation": "acl_rule_template_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/ACLWhiteListAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-025: acl_white_list_api.delete",
+      "operation": "acl_white_list_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/CertAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-026: cert_api.delete",
+      "operation": "cert_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/ClearACLRuleAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-027: clear_acl_rule_api.delete",
+      "operation": "clear_acl_rule_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/EditIPGroupItem"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-028: edit_ip_group_item.delete",
+      "operation": "edit_ip_group_item.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/ESIndices"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-029: es_indices.delete",
+      "operation": "es_indices.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/HardwareReverseProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-030: hardware_reverse_proxy_website_api.delete",
+      "operation": "hardware_reverse_proxy_website_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/HardwareTrafficDetectionWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-031: hardware_traffic_detection_website_api.delete",
+      "operation": "hardware_traffic_detection_website_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/HardwareTransparentBridgingWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-032: hardware_transparent_bridging_website_api.delete",
+      "operation": "hardware_transparent_bridging_website_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/HardwareTransparentProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-033: hardware_transparent_proxy_website_api.delete",
+      "operation": "hardware_transparent_proxy_website_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/IPGroupAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-034: ip_group_api.delete",
+      "operation": "ip_group_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/SavedFilter"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-035: saved_filter.delete",
+      "operation": "saved_filter.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/SoftwareClusterReverseProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-036: software_cluster_reverse_proxy_website_api.delete",
+      "operation": "software_cluster_reverse_proxy_website_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/SoftwarePortMirroringWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-037: software_port_mirroring_website_api.delete",
+      "operation": "software_port_mirroring_website_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/SoftwareReverseProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-038: software_reverse_proxy_website_api.delete",
+      "operation": "software_reverse_proxy_website_api.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "DELETE",
+            "path": "/api/traffic_learning/v1/Intf"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-039: traffic_learning_v1_intf.delete",
+      "operation": "traffic_learning_v1_intf.delete",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/ACLRuleAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-040: acl_rule_api.get",
+      "operation": "acl_rule_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/ACLRuleExecutionLogAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-041: acl_rule_execution_log_api.get",
+      "operation": "acl_rule_execution_log_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/ACLRuleTemplateAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-042: acl_rule_template_api.get",
+      "operation": "acl_rule_template_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/ACLWhiteListAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-043: acl_white_list_api.get",
+      "operation": "acl_white_list_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/CertAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-044: cert_api.get",
+      "operation": "cert_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/_api/DashboardConfigAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-045: api_dashboard_config_api.get",
+      "operation": "api_dashboard_config_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/ESIndices"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-046: es_indices.get",
+      "operation": "es_indices.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/FilterHistory"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-047: filter_history.get",
+      "operation": "filter_history.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/FilterV2API"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-048: filter_v2_api.get",
+      "operation": "filter_v2_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/HardwareReverseProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-049: hardware_reverse_proxy_website_api.get",
+      "operation": "hardware_reverse_proxy_website_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/HardwareTrafficDetectionWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-050: hardware_traffic_detection_website_api.get",
+      "operation": "hardware_traffic_detection_website_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/HardwareTransparentBridgingWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-051: hardware_transparent_bridging_website_api.get",
+      "operation": "hardware_transparent_bridging_website_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/HardwareTransparentProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-052: hardware_transparent_proxy_website_api.get",
+      "operation": "hardware_transparent_proxy_website_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-053: ip_group_api.get",
+      "operation": "ip_group_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/LogAggregationConfigAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-054: log_aggregation_config_api.get",
+      "operation": "log_aggregation_config_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/LogFlagConfig"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-055: log_flag_config.get",
+      "operation": "log_flag_config.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/OverviewAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-056: overview_api.get",
+      "operation": "overview_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/SavedFilter"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-057: saved_filter.get",
+      "operation": "saved_filter.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/SoftwareClusterReverseProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-058: software_cluster_reverse_proxy_website_api.get",
+      "operation": "software_cluster_reverse_proxy_website_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/SoftwarePortMirroringWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-059: software_port_mirroring_website_api.get",
+      "operation": "software_port_mirroring_website_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/SoftwareReverseProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-060: software_reverse_proxy_website_api.get",
+      "operation": "software_reverse_proxy_website_api.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/traffic_learning/v1/AutoIntf"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-061: traffic_learning_v1_auto_intf.get",
+      "operation": "traffic_learning_v1_auto_intf.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/traffic_learning/v1/IntfConfig"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-062: traffic_learning_v1_intf_config.get",
+      "operation": "traffic_learning_v1_intf_config.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "GET",
+            "path": "/api/traffic_learning/v1/Overview"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-063: traffic_learning_v1_overview.get",
+      "operation": "traffic_learning_v1_overview.get",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/ACLRuleAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-064: acl_rule_api.post",
+      "operation": "acl_rule_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/ACLRuleTemplateAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-065: acl_rule_template_api.post",
+      "operation": "acl_rule_template_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/ACLWhiteListAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-066: acl_white_list_api.post",
+      "operation": "acl_white_list_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/_api/DashboardConfigAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-067: api_dashboard_config_api.post",
+      "operation": "api_dashboard_config_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/EditIPGroupItem"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-068: edit_ip_group_item.post",
+      "operation": "edit_ip_group_item.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/ESDownloadIndices"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-069: es_download_indices.post",
+      "operation": "es_download_indices.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/HardwareReverseProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-070: hardware_reverse_proxy_website_api.post",
+      "operation": "hardware_reverse_proxy_website_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/HardwareTrafficDetectionWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-071: hardware_traffic_detection_website_api.post",
+      "operation": "hardware_traffic_detection_website_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/HardwareTransparentBridgingWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-072: hardware_transparent_bridging_website_api.post",
+      "operation": "hardware_transparent_bridging_website_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/HardwareTransparentProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-073: hardware_transparent_proxy_website_api.post",
+      "operation": "hardware_transparent_proxy_website_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/HTTPReplayAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-074: http_replay_api.post",
+      "operation": "http_replay_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/IPGroupAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-075: ip_group_api.post",
+      "operation": "ip_group_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/report/v2/ReportTask"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-076: report_v2_report_task.post",
+      "operation": "report_v2_report_task.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/report/v2/SendReport"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-077: report_v2_send_report.post",
+      "operation": "report_v2_send_report.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/SavedFilter"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-078: saved_filter.post",
+      "operation": "saved_filter.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/SoftwareClusterReverseProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-079: software_cluster_reverse_proxy_website_api.post",
+      "operation": "software_cluster_reverse_proxy_website_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/SoftwarePortMirroringWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-080: software_port_mirroring_website_api.post",
+      "operation": "software_port_mirroring_website_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/SoftwareReverseProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-081: software_reverse_proxy_website_api.post",
+      "operation": "software_reverse_proxy_website_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/traffic_learning/v1/AutoIntf"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-082: traffic_learning_v1_auto_intf.post",
+      "operation": "traffic_learning_v1_auto_intf.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/traffic_learning/v1/Intf"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-083: traffic_learning_v1_intf.post",
+      "operation": "traffic_learning_v1_intf.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/traffic_learning/v1/ToggleIntf"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-084: traffic_learning_v1_toggle_intf.post",
+      "operation": "traffic_learning_v1_toggle_intf.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/UploadForbiddenPageAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-085: upload_forbidden_page_api.post",
+      "operation": "upload_forbidden_page_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/api/UploadSSLCertAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-086: upload_ssl_cert_api.post",
+      "operation": "upload_ssl_cert_api.post",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/ACLRuleTemplateAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-087: acl_rule_template_api.put",
+      "operation": "acl_rule_template_api.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/ESIndexLifecycle"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-088: es_index_lifecycle.put",
+      "operation": "es_index_lifecycle.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/ESIndices"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-089: es_indices.put",
+      "operation": "es_indices.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/HardwareReverseProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-090: hardware_reverse_proxy_website_api.put",
+      "operation": "hardware_reverse_proxy_website_api.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/HardwareTrafficDetectionWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-091: hardware_traffic_detection_website_api.put",
+      "operation": "hardware_traffic_detection_website_api.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/HardwareTransparentBridgingWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-092: hardware_transparent_bridging_website_api.put",
+      "operation": "hardware_transparent_bridging_website_api.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/HardwareTransparentProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-093: hardware_transparent_proxy_website_api.put",
+      "operation": "hardware_transparent_proxy_website_api.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/IPGroupAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-094: ip_group_api.put",
+      "operation": "ip_group_api.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/LogAggregationConfigAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-095: log_aggregation_config_api.put",
+      "operation": "log_aggregation_config_api.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/LogFlagConfig"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-096: log_flag_config.put",
+      "operation": "log_flag_config.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/report/v2/ReportTask"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-097: report_v2_report_task.put",
+      "operation": "report_v2_report_task.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/SavedFilter"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-098: saved_filter.put",
+      "operation": "saved_filter.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/SoftwareClusterReverseProxyWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-099: software_cluster_reverse_proxy_website_api.put",
+      "operation": "software_cluster_reverse_proxy_website_api.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-conversion-secret"
+            },
+            "method": "PUT",
+            "path": "/api/SoftwarePortMirroringWebsiteAPI"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-100: software_port_mirroring_website_api.put",
+      "operation": "software_port_mirroring_website_api.put",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    }
+  ]
+}

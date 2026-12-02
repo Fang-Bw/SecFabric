@@ -1,0 +1,152 @@
+{
+  "cases": [
+    {
+      "name": "machines.list protocol",
+      "operation": "machines.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/assetSrv/machineController/searchMachineList",
+            "headers": {
+              "token": "fake-b3-key"
+            },
+            "bodyJSON": {
+              "machineGroup": "",
+              "machineTags": "",
+              "onlineStatus": "",
+              "runStatus": "",
+              "osType": "",
+              "operationSystem": "",
+              "department": "",
+              "directPerson": "",
+              "assetLevel": "",
+              "osCategory": "",
+              "arch": "",
+              "systemLanguage": "",
+              "memorySize": "",
+              "diskSize": "",
+              "diskUsage": "",
+              "kernelVersion": "",
+              "searchInfoList": [],
+              "groupUuid": "",
+              "currentPage": 1,
+              "maxResults": 20,
+              "ifShowCurrentGroupInfo": 0
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "1",
+              "msg": "ok",
+              "data": {
+                "total": 1,
+                "list": [
+                  {
+                    "id": 71,
+                    "machineName": "lab-node-71",
+                    "ipv4": "192.0.2.71",
+                    "operationSystem": "Linux fixture",
+                    "onlineStatus": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1 && result.items[0].id == 71"
+      }
+    },
+    {
+      "name": "asset-host normalized current state",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/assetSrv/machineController/searchMachineList",
+            "headers": {
+              "token": "fake-b3-key"
+            },
+            "bodyJSON": {
+              "machineGroup": "",
+              "machineTags": "",
+              "onlineStatus": "",
+              "runStatus": "",
+              "osType": "",
+              "operationSystem": "",
+              "department": "",
+              "directPerson": "",
+              "assetLevel": "",
+              "osCategory": "",
+              "arch": "",
+              "systemLanguage": "",
+              "memorySize": "",
+              "diskSize": "",
+              "diskUsage": "",
+              "kernelVersion": "",
+              "searchInfoList": [],
+              "groupUuid": "",
+              "currentPage": 1,
+              "maxResults": 20,
+              "ifShowCurrentGroupInfo": 0
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "1",
+              "msg": "ok",
+              "data": {
+                "total": 1,
+                "list": [
+                  {
+                    "id": 71,
+                    "machineName": "lab-node-71",
+                    "ipv4": "192.0.2.71",
+                    "operationSystem": "Linux fixture",
+                    "onlineStatus": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "host",
+            "host_ip": "192.0.2.71",
+            "host_name": "lab-node-71",
+            "os_version": "Linux fixture",
+            "online": true
+          }
+        ]
+      },
+      "dataset": "asset-host",
+      "now": "2026-10-07T12:00:00Z"
+    }
+  ]
+}

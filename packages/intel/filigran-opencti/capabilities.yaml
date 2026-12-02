@@ -1,0 +1,161 @@
+{
+  "definitions": [
+    {
+      "id": "x-filigran.indicators.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "x-filigran.indicators.read",
+        "zh": "x-filigran.indicators.read"
+      },
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "x-filigran.reports.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "x-filigran.reports.read",
+        "zh": "x-filigran.reports.read"
+      },
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "x-filigran.observable.create",
+      "kind": "mutation",
+      "risk": "L2",
+      "title": {
+        "en": "x-filigran.observable.create",
+        "zh": "x-filigran.observable.create"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "IPv4-Addr",
+              "IPv6-Addr",
+              "Domain-Name",
+              "Url",
+              "Email-Addr",
+              "File"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-target": "opaque"
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "boolean"
+          },
+          "raw": {}
+        },
+        "required": [
+          "applied",
+          "raw"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-filigran.indicators.read",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "indicators.search",
+          "input": {}
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-filigran.reports.read",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "reports.search",
+          "input": {}
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-filigran.observable.create",
+      "fieldSource": "octobus-request",
+      "irreversible": {
+        "en": "The pinned API has no compensating deletion; this creates a persistent upstream record.",
+        "zh": "参考接口没有补偿删除方法；执行会创建持久记录。"
+      },
+      "precheck": [
+        {
+          "expr": "true",
+          "message": "Inputs are validated by the capability schema."
+        }
+      ],
+      "steps": [
+        {
+          "id": "write",
+          "operation": "observables.create",
+          "input": {
+            "type": "${cap.type}",
+            "value": "${cap.value}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true,
+        "raw": "${steps.write.data}"
+      }
+    }
+  ]
+}

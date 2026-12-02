@@ -1,0 +1,575 @@
+{
+  "cases": [
+    {
+      "name": "native.list",
+      "operation": "native.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/",
+            "query": {
+              "Action": "DescribeDefenseResources"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "TotalCount": 1,
+              "Resources": [
+                {
+                  "Resource": "fake-b2-resource",
+                  "Pattern": "instance_port",
+                  "Product": "ecs",
+                  "ResourceStatus": "active",
+                  "Detail": {
+                    "instanceId": "fake-b2-instance",
+                    "port": 443,
+                    "protocol": "https"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "rules.list",
+      "operation": "rules.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "Query": "{\"templateId\":7,\"scene\":\"ip_blacklist\"}"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/",
+            "query": {
+              "Action": "DescribeDefenseRules"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "Rules": [
+                {
+                  "RuleId": 11,
+                  "DefenseScene": "ip_blacklist",
+                  "Config": "[{\"name\":\"example\",\"remoteAddr\":[\"192.0.2.41\"],\"action\":\"block\",\"status\":1}]"
+                }
+              ],
+              "TotalCount": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "blacklist.list",
+      "operation": "blacklist.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "Query": "{\"templateId\":7,\"scene\":\"ip_blacklist\"}"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/",
+            "query": {
+              "Action": "DescribeDefenseRules"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "Rules": [
+                {
+                  "RuleId": 11,
+                  "DefenseScene": "ip_blacklist",
+                  "Config": "[{\"name\":\"example\",\"remoteAddr\":[\"192.0.2.41\"],\"action\":\"block\",\"status\":1}]"
+                }
+              ],
+              "TotalCount": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "rule.get",
+      "operation": "rule.get",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "TemplateId": "7",
+        "RuleId": "11"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/",
+            "query": {
+              "Action": "DescribeDefenseRule"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "Rule": {
+                "RuleId": 11,
+                "Config": "[{\"name\":\"example\",\"remoteAddr\":[\"192.0.2.41\",\"192.0.2.42\"],\"action\":\"block\",\"status\":1}]",
+                "DefenseScene": "ip_blacklist"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "unblock.read",
+      "operation": "unblock.read",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "TemplateId": "7",
+        "RuleId": "11"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/",
+            "query": {
+              "Action": "DescribeDefenseRule"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "Rule": {
+                "RuleId": 11,
+                "Config": "[{\"name\":\"example\",\"remoteAddr\":[\"192.0.2.41\",\"192.0.2.42\"],\"action\":\"block\",\"status\":1}]",
+                "DefenseScene": "ip_blacklist"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "block_ip.create",
+      "operation": "block_ip.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "TemplateId": "7",
+        "Rules": "[{\"name\":\"演示 space+slash/测试\",\"remoteAddr\":[\"192.0.2.41\"],\"action\":\"block\",\"status\":1}]"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "RuleIds": "11"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "whitelist.create",
+      "operation": "whitelist.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "TemplateId": "7",
+        "Rules": "[{\"name\":\"演示 space+slash/测试\",\"status\":1,\"conditions\":[{\"key\":\"IP\",\"opValue\":\"eq\",\"values\":\"192.0.2.41\"}],\"tags\":[\"waf\"]}]"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "RuleIds": "11"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "acl.create",
+      "operation": "acl.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "TemplateId": "7",
+        "Rules": "[{\"name\":\"演示 space+slash/测试\",\"status\":1,\"conditions\":[{\"key\":\"URL\",\"opValue\":\"eq\",\"values\":\"/test\"}],\"action\":\"block\",\"ccStatus\":0}]"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "RuleIds": "11"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "unblock.modify",
+      "operation": "unblock.modify",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "TemplateId": "7",
+        "Rules": "[{\"name\":\"演示 space+slash/测试\",\"remoteAddr\":[\"192.0.2.41\"],\"action\":\"block\",\"status\":1,\"id\":11}]"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "RuleIds": "11"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "rule.delete",
+      "operation": "rule.delete",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "TemplateId": "7",
+        "RuleIds": "11"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "unblock.delete",
+      "operation": "unblock.delete",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "TemplateId": "7",
+        "RuleIds": "11"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "metrics.top",
+      "operation": "metrics.top",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "StartTime": 1700000000,
+        "EndTime": 1700003600,
+        "Filter": "{\"DateRange\":{\"StartDate\":1700000000,\"EndDate\":1700003600}}"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/",
+            "query": {
+              "Action": "DescribeSecurityEventTopNMetric",
+              "StartTime": "1700000000",
+              "EndTime": "1700003600",
+              "Limit": "5"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "SecurityEventTopNValues": [
+                {
+                  "Name": "192.0.2.41",
+                  "Value": 9
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "templates.list",
+      "operation": "templates.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "DefenseScene": "ip_blacklist",
+        "PageSize": 5
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/",
+            "query": {
+              "Action": "DescribeDefenseTemplates"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "Templates": [
+                {
+                  "TemplateId": 7
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "native business error",
+      "operation": "native.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/",
+            "query": {
+              "Action": "DescribeDefenseResources"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Code": "Forbidden",
+              "Message": "synthetic rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    }
+  ]
+}

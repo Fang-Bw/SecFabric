@@ -1,0 +1,47 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": true,
+    "timeout": "10s",
+    "rateLimit": {
+      "rps": 10000,
+      "burst": 10000
+    },
+    "maxConcurrency": 8,
+    "maxResponseBytes": "20MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "required": [
+      "base_url",
+      "credential",
+      "username"
+    ],
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Base URL"
+      },
+      "username": {
+        "type": "string",
+        "default": "demo",
+        "title": "Username"
+      },
+      "credential": {
+        "type": "string",
+        "title": "Credential",
+        "x-sf-secret": true
+      }
+    }
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "headers": {
+        "X-Signature": "${hmacSHA256Hex(secret.credential, request.path + '?' + request.query)}"
+      }
+    }
+  }
+}

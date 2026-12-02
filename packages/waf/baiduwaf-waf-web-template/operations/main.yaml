@@ -1,0 +1,488 @@
+{
+  "operations": [
+    {
+      "id": "template.detail",
+      "title": {
+        "en": "WebTemplateDetail",
+        "zh": "WebTemplateDetail"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/baiduwaf__waf-web-template#WebTemplateDetail",
+      "input": {
+        "type": "object",
+        "properties": {
+          "templateKey": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "templateKey"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/waf/webTemplate/detail",
+        "query": {
+          "templateKey": "${input.templateKey}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "template.save",
+      "title": {
+        "en": "WebTemplateSave",
+        "zh": "WebTemplateSave"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/baiduwaf__waf-web-template#WebTemplateSave",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "switch": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1
+          },
+          "templateType": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "rulesGroupID": {
+            "type": "string"
+          },
+          "bindInfo": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "instanceID": {
+                  "type": "string"
+                },
+                "subdomains": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "instanceID",
+                "subdomains"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "templateKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "switch",
+          "templateType",
+          "action",
+          "rulesGroupID",
+          "bindInfo"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/waf/webTemplate/save",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "template.switch",
+      "title": {
+        "en": "WebTemplateSwitch",
+        "zh": "WebTemplateSwitch"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/baiduwaf__waf-web-template#WebTemplateSwitch",
+      "input": {
+        "type": "object",
+        "properties": {
+          "templateKey": {
+            "type": "string"
+          },
+          "switch": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1
+          }
+        },
+        "required": [
+          "templateKey",
+          "switch"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/waf/webTemplate/switch",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "template.list",
+      "title": {
+        "en": "WebTemplateList",
+        "zh": "WebTemplateList"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/baiduwaf__waf-web-template#WebTemplateList",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pageNo": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "switch": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1
+          },
+          "action": {
+            "type": "string",
+            "default": ""
+          },
+          "templateName": {
+            "type": "string",
+            "default": ""
+          },
+          "subdomains": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ruleID": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/waf/webTemplate/list",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body",
+        "items": "resp.body.result.result"
+      }
+    },
+    {
+      "id": "template.delete",
+      "title": {
+        "en": "WebTemplateDelete",
+        "zh": "WebTemplateDelete"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/baiduwaf__waf-web-template#WebTemplateDelete",
+      "input": {
+        "type": "object",
+        "properties": {
+          "templateKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateKey"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/v1/waf/webTemplate/delete",
+        "query": {
+          "templateKey": "${input.templateKey}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "white.detail",
+      "title": {
+        "en": "WhiteRulesdetail",
+        "zh": "WhiteRulesdetail"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/baiduwaf__waf-web-template#WhiteRulesdetail",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ruleKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ruleKey"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v1/waf/whiteRules/detail",
+        "query": {
+          "ruleKey": "${input.ruleKey}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "white.delete",
+      "title": {
+        "en": "WhiteRulesdelete",
+        "zh": "WhiteRulesdelete"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/baiduwaf__waf-web-template#WhiteRulesdelete",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ruleKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ruleKey"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/v1/waf/whiteRules/delete",
+        "query": {
+          "ruleKey": "${input.ruleKey}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "white.switch",
+      "title": {
+        "en": "WhiteRulesswitch",
+        "zh": "WhiteRulesswitch"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/baiduwaf__waf-web-template#WhiteRulesswitch",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ruleKey": {
+            "type": "string"
+          },
+          "switch": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1
+          }
+        },
+        "required": [
+          "ruleKey",
+          "switch"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/waf/whiteRules/switch",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "white.list",
+      "title": {
+        "en": "WhiteRuleslist",
+        "zh": "WhiteRuleslist"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/baiduwaf__waf-web-template#WhiteRuleslist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pageNo": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "switch": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1
+          },
+          "subdomain": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ruleID": {
+            "type": "string"
+          },
+          "ruleName": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/waf/whiteRules/list",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body",
+        "items": "resp.body.result.result"
+      }
+    },
+    {
+      "id": "region.list",
+      "title": {
+        "en": "RegionRuleslist",
+        "zh": "RegionRuleslist"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/baiduwaf__waf-web-template#RegionRuleslist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pageNo": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "switch": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1
+          },
+          "subdomain": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ruleID": {
+            "type": "string"
+          },
+          "ruleName": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/waf/regionRules/list",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body",
+        "items": "resp.body.result.result"
+      }
+    }
+  ]
+}

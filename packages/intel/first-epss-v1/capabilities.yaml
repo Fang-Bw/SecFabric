@@ -1,0 +1,59 @@
+{
+  "definitions": [
+    {
+      "id": "x-first.scores.get",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "zh": "scores.get",
+        "en": "scores.get"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "cve_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "cve_ids"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-first.scores.get",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "scores.get",
+          "input": {
+            "cve_ids": "${cap.cve_ids}"
+          }
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    }
+  ]
+}

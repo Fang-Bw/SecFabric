@@ -1,0 +1,43 @@
+{
+  "definitions": [
+    {
+      "id": "x-threatbook.tip_v4.ip.reputation",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "QueryIPReputation",
+        "zh": "查询 IP 信誉"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "output": {}
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-threatbook.tip_v4.ip.reputation",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "ip.reputation",
+          "input": {
+            "$expr": "cap"
+          }
+        }
+      ],
+      "output": "${steps.read.data}"
+    }
+  ]
+}

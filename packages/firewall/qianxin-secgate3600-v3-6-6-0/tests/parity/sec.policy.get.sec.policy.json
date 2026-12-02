@@ -1,0 +1,86 @@
+{
+  "name": "policy.list",
+  "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/qianxin__fw-secgate3600-policy#ListSecPolicy",
+  "note": "Login is a prerequisite RPC on the same reference instance. Full response-envelope siblings remain visible; target firmware only proven for blacklist.",
+  "reference": {
+    "service": "qianxin__fw-secgate3600-policy",
+    "method": "QIANXIN_FW_SecGate3600_Policy.QIANXIN_FW_SecGate3600_Policy/ListSecPolicy",
+    "input": {
+      "names": [],
+      "is_detail": true,
+      "page_index": 1,
+      "page_size": 20
+    },
+    "config": {
+      "host": "$upstream"
+    },
+    "secret": {
+      "user": "demo",
+      "password": "fake-secgate-password"
+    },
+    "setup": [
+      {
+        "method": "QIANXIN_FW_SecGate3600_Policy.QIANXIN_FW_SecGate3600_Policy/Login",
+        "input": {}
+      }
+    ],
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "host": "url"
+    }
+  },
+  "sfp": {
+    "operation": "policy.list",
+    "input": {},
+    "config": {
+      "tls_verify": true
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-secgate-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/v1.0/login",
+      "status": 200,
+      "body": {
+        "success": true,
+        "result": {
+          "error_code": "success",
+          "token": "fake-session"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1.0/rest/",
+      "status": 200,
+      "body": {
+        "head": {
+          "module": "sec_policy",
+          "function": "get_sec_policy",
+          "error_code": 0,
+          "error_string": "ok",
+          "total": 1,
+          "page_index": 1,
+          "page_size": 20
+        },
+        "data": [
+          {
+            "name": "protect-shared-host",
+            "action": "deny",
+            "state": "enable",
+            "src_zone": "external",
+            "dst_zone": "internal"
+          }
+        ]
+      }
+    }
+  ],
+  "masks": []
+}

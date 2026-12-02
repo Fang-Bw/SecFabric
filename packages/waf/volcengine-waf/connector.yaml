@@ -1,0 +1,96 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Device URL",
+        "x-sf-title": {
+          "en": "Device URL",
+          "zh": "设备地址"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS certificate",
+        "x-sf-title": {
+          "en": "Verify TLS certificate",
+          "zh": "验证 TLS 证书"
+        }
+      },
+      "region": {
+        "type": "string",
+        "default": "cn-beijing",
+        "title": "Region",
+        "x-sf-title": {
+          "en": "Region",
+          "zh": "地域"
+        }
+      },
+      "access_key_id": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Access key ID",
+        "x-sf-title": {
+          "en": "Access key ID",
+          "zh": "访问密钥 ID"
+        }
+      },
+      "secret_access_key": {
+        "type": "string",
+        "x-sf-secret": true,
+        "title": "Secret access key",
+        "x-sf-title": {
+          "en": "Secret access key",
+          "zh": "访问密钥"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "access_key_id",
+      "secret_access_key"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "stamp": "utcFormat(now, '%Y%m%dT%H%M%SZ')",
+        "date": "utcFormat(now, '%Y%m%d')",
+        "hash": "sha256Hex(request.bodyText)",
+        "scope": "vars.date + '/' + config.region + '/waf/request'",
+        "canonical": "request.method + '\\n' + request.path + '\\n' + request.query.replace('+','%20') + '\\ncontent-type:application/json\\nhost:' + request.host + '\\nx-content-sha256:' + vars.hash + '\\nx-date:' + vars.stamp + '\\n\\ncontent-type;host;x-content-sha256;x-date\\n' + vars.hash",
+        "key_date": "base64Decode(hmacSHA256Base64(secret.secret_access_key,vars.date))",
+        "key_region": "base64Decode(hmacSHA256Base64(vars.key_date,config.region))",
+        "key_service": "base64Decode(hmacSHA256Base64(vars.key_region,'waf'))",
+        "key_sign": "base64Decode(hmacSHA256Base64(vars.key_service,'request'))",
+        "signature": "hmacSHA256Hex(vars.key_sign,'HMAC-SHA256\\n'+vars.stamp+'\\n'+vars.scope+'\\n'+sha256Hex(vars.canonical))"
+      },
+      "headers": {
+        "X-Date": "${vars.stamp}",
+        "X-Content-Sha256": "${vars.hash}",
+        "Authorization": "${'HMAC-SHA256 Credential=' + config.access_key_id + '/' + vars.scope + ', SignedHeaders=content-type;host;x-content-sha256;x-date, Signature=' + vars.signature}"
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "version.read",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "${has(steps.read.data.serverVersion) ? steps.read.data.serverVersion : ''}",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "network.address_group.read",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "group.read",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${[{'id':config.group_name,'name':config.group_name,'raw':steps.read.data}]}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify,true)}",
+    "timeout": "30s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 5,
+      "burst": 10
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "设备连接地址",
+        "x-sf-title": {
+          "zh": "设备连接地址",
+          "en": "Appliance origin"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "验证设备证书链",
+        "x-sf-title": {
+          "zh": "验证设备证书链",
+          "en": "Validate appliance certificate"
+        }
+      },
+      "api_key": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true,
+        "title": "接口访问凭证",
+        "x-sf-title": {
+          "zh": "接口访问凭证",
+          "en": "API access credential"
+        }
+      },
+      "signing_secret": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true,
+        "title": "请求签名密钥",
+        "x-sf-title": {
+          "zh": "请求签名密钥",
+          "en": "Request signing key"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "api_key",
+      "signing_secret"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": {
+      "in": "query",
+      "name": "api_key",
+      "value": "${secret.api_key}"
+    }
+  },
+  "templates": {
+    "vendor_json": {
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "query": {
+        "auth_timestamp": "${string(unixSeconds(now))}",
+        "sign": "${hmacSHA1Base64(secret.signing_secret, secret.api_key + string(unixSeconds(now))).replace('+','-').replace('/','_').replace('=','')}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (type(resp.body) != map || !has(resp.body.response_code) || resp.body.response_code in [null,0,200])",
+        "data": "type(resp.body) == map && has(resp.body.data) ? resp.body.data : resp.body"
+      }
+    }
+  }
+}

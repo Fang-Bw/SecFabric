@@ -1,0 +1,411 @@
+import type { Capability, JsonObject, JsonSchema } from "../lib/resources";
+import type {
+  Basis,
+  DataField,
+  FilterChip,
+  FilterNode,
+  QueryTab,
+  SearchSpec,
+  SourceCatalog,
+} from "./types";
+
+export function valueMode(op: string) {
+  if (
+    [
+      "exists",
+      "not_exists",
+      "is_empty",
+      "is_not_empty",
+      "is_local",
+      "is_public",
+    ].includes(op)
+  )
+    return "none";
+  if (["between", "not_between", "ip_range"].includes(op)) return "range";
+  if (
+    [
+      "in",
+      "not_in",
+      "contains",
+      "not_contains",
+      "cidr",
+      "array_has_any",
+      "array_has_all",
+    ].includes(op)
+  )
+    return "list";
+  return "single";
+}
+function validIP(value: string) {
+  if (!value.includes(":"))
+    return (
+      /^(\d{1,3}\.){3}\d{1,3}$/.test(value) &&
+      value.split(".").every((n) => Number(n) <= 255)
+    );
+  try {
+    return new URL(`http://[${value}]/`).hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
+export function leafValue(field: DataField, op: string, values: string[]) {
+  const mode = valueMode(op);
+  if (mode === "none") return undefined;
+  const parsed = values.map((v) => {
+    if (field.type === "INT") {
+      if (!/^[+-]?\d+$/.test(v.trim()) || !Number.isSafeInteger(Number(v)))
+        throw new Error("value");
+      return Number(v);
+    }
+    if (field.type === "NUMBER") {
+      if (!v.trim() || !Number.isFinite(Number(v))) throw new Error("value");
+      return Number(v);
+    }
+    if (field.type === "BOOL") {
+      if (!["true", "false"].includes(v)) throw new Error("value");
+      return v === "true";
+    }
+    if (field.type === "IP" && op !== "cidr" && !validIP(v))
+      throw new Error("ip");
+    if (field.type === "TIME") {
+      if (!Number.isFinite(Date.parse(v))) throw new Error("time");
+      return new Date(v).toISOString();
+    }
+    return v;
+  });
+  if (
+    op === "cidr" &&
+    values.some((v) => {
+      const [ip, prefix, ...extra] = v.split("/");
+      return (
+        extra.length > 0 ||
+        !validIP(ip) ||
+        !/^\d+$/.test(prefix ?? "") ||
+        Number(prefix) > (ip.includes(":") ? 128 : 32)
+      );
+    })
+  )
+    throw new Error("cidr");
+  if (
+    (mode === "range" && parsed.length !== 2) ||
+    (mode === "list" && (!parsed.length || values.some((v) => !v.trim())))
+  )
+    throw new Error("value");
+  return mode === "single" ? parsed[0] : parsed;
+}
+export function activeFilter(chips: FilterChip[]): FilterNode {
+  const children = chips.filter((c) => c.enabled).map((c) => c.node);
+  if (!children.length) return {};
+  return children.length === 1 ? children[0] : { logic: "and", children };
+}
+const textOps = [
+  "eq",
+  "ne",
+  "gt",
+  "gte",
+  "lt",
+  "lte",
+  "in",
+  "cidr",
+  "startswith",
+];
+export function splitTextFilters(chips: FilterChip[]) {
+  const canText = (c: FilterChip) => {
+    if (!c.enabled || c.node.logic) return false;
+    if (c.node.op === "cidr")
+      return Array.isArray(c.node.value) && c.node.value.length === 1;
+    if (c.node.op === "startswith")
+      return (
+        typeof c.node.value === "string" &&
+        c.node.value.length > 0 &&
+        !/[ \t\n"|(),=<>!]/.test(c.node.value)
+      );
+    return (
+      textOps.includes(c.node.op ?? "") ||
+      (c.node.field === "*" && c.node.op === "contains")
+    );
+  };
+  return {
+    text: chips.filter(canText).map((c) => c.node),
+    chips: chips.filter((c) => !canText(c)),
+  };
+}
+export function filterChips(
+  node: FilterNode | FilterNode[] | undefined,
+): FilterChip[] {
+  if (!node) return [];
+  if (Array.isArray(node)) return node.map((node) => ({ node, enabled: true }));
+  if (node.logic === "and")
+    return (node.children ?? []).map((node) => ({ node, enabled: true }));
+  return Object.keys(node).length ? [{ node, enabled: true }] : [];
+}
+export function byteOffset(text: string, bytes: number) {
+  let offset = 0,
+    used = 0;
+  for (const character of text) {
+    const size = new TextEncoder().encode(character).length;
+    if (used + size > bytes) break;
+    used += size;
+    offset += character.length;
+  }
+  return offset;
+}
+export function pushdownCoverage(node: FilterNode, sources: SourceCatalog[]) {
+  const datasets = sources.flatMap((source) => source.datasets);
+  return {
+    pushed: datasets.filter(
+      (s) =>
+        !node.logic &&
+        (s.pushdown[node.field ?? ""] ?? []).includes(node.op ?? ""),
+    ).length,
+    total: datasets.length,
+  };
+}
+export const resultCount = (basis: Basis) =>
+  `${basis.matched}${basis.truncated ? "+" : ""}`;
+export function createTab(spec: Partial<SearchSpec> = {}): QueryTab {
+  return {
+    id: crypto.randomUUID(),
+    spec: {
+      mode: "api",
+      kind: "event",
+      dataTypes: ["process_start"],
+      selector: { deviceIds: [] },
+      time: {
+        earliest: "-1h",
+        latest: "now",
+        tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      },
+      sort: [{ field: "event_time", desc: true }],
+      ...spec,
+    },
+    filters: filterChips(spec.filter),
+    columns: [],
+    groups: [],
+  };
+}
+export function tabSpec(tab: QueryTab): SearchSpec {
+  return {
+    ...tab.spec,
+    q: undefined,
+    filter: activeFilter(tab.filters),
+    limit: 50,
+  };
+}
+const storageKey = (id: number) => `secfabric-data-search:${id}`;
+export function saveTabs(
+  storage: Pick<Storage, "setItem">,
+  user: number,
+  tabs: QueryTab[],
+  active: string,
+) {
+  storage.setItem(
+    storageKey(user),
+    JSON.stringify({ version: 1, tabs, active }),
+  );
+}
+function storedNode(node: FilterNode, depth = 0): boolean {
+  if (!node || typeof node !== "object" || depth > 5) return false;
+  if (node.logic)
+    return (
+      ["and", "or"].includes(node.logic) &&
+      Array.isArray(node.children) &&
+      node.children.every((child) => storedNode(child, depth + 1))
+    );
+  return typeof node.field === "string" && typeof node.op === "string";
+}
+function storedTab(tab: QueryTab): boolean {
+  if (!tab || typeof tab.id !== "string" || typeof tab.spec?.kind !== "string")
+    return false;
+  if (
+    !Array.isArray(tab.filters) ||
+    !tab.filters.every(
+      (chip) =>
+        chip && typeof chip.enabled === "boolean" && storedNode(chip.node),
+    )
+  )
+    return false;
+  if (
+    ![tab.columns, tab.groups].every(
+      (values) =>
+        Array.isArray(values) &&
+        values.every((value) => typeof value === "string"),
+    )
+  )
+    return false;
+  const { time, selector, sort, dataTypes } = tab.spec;
+  if (
+    time &&
+    (typeof time.earliest !== "string" || typeof time.latest !== "string")
+  )
+    return false;
+  if (
+    selector?.deviceIds &&
+    (!Array.isArray(selector.deviceIds) ||
+      !selector.deviceIds.every(Number.isInteger))
+  )
+    return false;
+  if (
+    dataTypes &&
+    (!Array.isArray(dataTypes) ||
+      !dataTypes.every((value) => typeof value === "string"))
+  )
+    return false;
+  return (
+    !sort ||
+    (Array.isArray(sort) &&
+      sort.every(
+        (item) =>
+          item &&
+          typeof item.field === "string" &&
+          typeof item.desc === "boolean",
+      ))
+  );
+}
+export function loadTabs(
+  storage: Pick<Storage, "getItem">,
+  user: number,
+): { tabs: QueryTab[]; active: string } {
+  try {
+    const data = JSON.parse(storage.getItem(storageKey(user)) ?? "null");
+    if (
+      data?.version === 1 &&
+      Array.isArray(data.tabs) &&
+      data.tabs.length &&
+      data.tabs.every(storedTab)
+    )
+      return {
+        tabs: data.tabs,
+        active: data.tabs.some((t: QueryTab) => t.id === data.active)
+          ? data.active
+          : data.tabs[0].id,
+      };
+  } catch {
+    /* A corrupt or unavailable store must not prevent searching. */
+  }
+  const tab = createTab();
+  return { tabs: [tab], active: tab.id };
+}
+export function moveColumn(columns: string[], from: string, to: string) {
+  if (from === to || !columns.includes(from) || !columns.includes(to))
+    return columns;
+  const next = columns.filter((c) => c !== from);
+  next.splice(columns.indexOf(to), 0, from);
+  return next;
+}
+export interface Investigation {
+  key: string;
+  field: string;
+  value: string;
+  kind?: string;
+  dataType?: string;
+  filter: FilterNode;
+}
+export function investigate(row: JsonObject): Investigation[] {
+  const actions: Investigation[] = [];
+  for (const field of ["host_ip", "pname", "euser", "login_user"])
+    if (typeof row[field] === "string" && row[field])
+      actions.push({
+        key: "filter",
+        field,
+        value: String(row[field]),
+        filter: { field, op: "eq", value: row[field] },
+      });
+  if (row.host_ip)
+    for (const [kind, dataType] of [
+      ["asset", "host"],
+      ["asset", "software"],
+      ["vulnerability", ""],
+      ["risk", ""],
+      ["baseline", ""],
+      ["alert", ""],
+      ["event", "login"],
+      ["event", "network_connection"],
+    ])
+      actions.push({
+        key: kind + (dataType ? "." + dataType : ""),
+        field: "host_ip",
+        value: String(row.host_ip),
+        kind,
+        dataType,
+        filter: { field: "host_ip", op: "eq", value: row.host_ip },
+      });
+  const iocs: Record<string, string> = {
+    dst_ip: "ip",
+    src_ip: "ip",
+    host_ip: "ip",
+    domain: "domain",
+    file_md5: "hash",
+    file_sha256: "hash",
+  };
+  const iocType = row.ioc_type ?? row.data_type;
+  if (typeof iocType === "string") iocs.ioc_value = iocType;
+  const seen = new Set<string>();
+  for (const [field, type] of Object.entries(iocs)) {
+    const value = row[field];
+    if (typeof value !== "string" || !value || seen.has(type + value)) continue;
+    seen.add(type + value);
+    actions.push({
+      key: "intel",
+      field,
+      value,
+      kind: "intel",
+      dataType: type,
+      filter: { field: "ioc_value", op: "eq", value },
+    });
+  }
+  return actions;
+}
+function targetInput(schema: JsonSchema, type: string, value: string): unknown {
+  const target = schema["x-sf-target"];
+  if (target === type || (type === "ip" && target === "ip-or-cidr"))
+    return schema.type === "array" ? [value] : value;
+  if (schema.type === "array" && schema.items) {
+    const child = targetInput(schema.items, type, value);
+    return child === undefined ? undefined : [child];
+  }
+  const properties: JsonObject = {};
+  for (const [key, child] of Object.entries(schema.properties ?? {})) {
+    if (["__proto__", "constructor", "prototype"].includes(key)) continue;
+    const input = targetInput(child, type, value);
+    if (input !== undefined) properties[key] = input;
+  }
+  return Object.keys(properties).length ? properties : undefined;
+}
+export function responseChoices(
+  capabilities: Capability[],
+  type: string,
+  value: string,
+  allowed: boolean,
+) {
+  if (!allowed) return [];
+  return capabilities
+    .filter((c) => c.kind === "mutation" && c.deviceCount > 0)
+    .flatMap((capability) => {
+      const input = targetInput(capability.input, type, value) as
+        JsonObject | undefined;
+      return input ? [{ capability, input }] : [];
+    });
+}
+export function rowTargets(row: JsonObject, fields: DataField[]) {
+  return fields.flatMap((field) => {
+    const value = row[field.key];
+    if (typeof value !== "string" || !value) return [];
+    let type =
+      field.type === "IP"
+        ? "ip"
+        : field.key === "domain"
+          ? "domain"
+          : field.key === "account_id" && row.data_type === "account"
+            ? "opaque"
+            : field.key === "host_name"
+            ? "host"
+            : "";
+    if (
+      field.key === "ioc_value" &&
+      ["ip", "domain"].includes(String(row.ioc_type ?? row.data_type))
+    )
+      type = String(row.ioc_type ?? row.data_type);
+    return type ? [{ field: field.key, type, value }] : [];
+  });
+}

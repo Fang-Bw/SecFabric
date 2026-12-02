@@ -1,0 +1,112 @@
+{
+  "datasets": [
+    {
+      "data_types": [
+        "host"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "asset-high-risk-host",
+      "kind": "asset",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "data_type": "'host'",
+        "event_time": "now",
+        "host_ip": "r.ip_addr",
+        "host_name": "r.hostname",
+        "online": "r.stat == 2",
+        "os_type": "r.os_type",
+        "os_version": "r.osver",
+        "vendor_type": "'unremediated-high-risk-vulnerability-host'"
+      },
+      "operation": "host.vulnerabilities",
+      "pushdown": {},
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      }
+    },
+    {
+      "data_types": [
+        "host"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "asset-host",
+      "kind": "asset",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "data_type": "'host'",
+        "event_time": "now",
+        "host_ip": "r.local_ip",
+        "host_name": "r.computer_name",
+        "online": "r.is_online",
+        "os_version": "r.os_version"
+      },
+      "operation": "host.list",
+      "pushdown": {},
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      }
+    },
+    {
+      "data_types": [
+        "object"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "config-group",
+      "kind": "config",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "attributes": "r",
+        "config_type": "'object'",
+        "data_type": "'object'",
+        "event_time": "now",
+        "object_id": "string(r.group_id)",
+        "object_name": "r.group_name"
+      },
+      "operation": "group.list",
+      "pushdown": {},
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      }
+    },
+    {
+      "data_types": [
+        "attack"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "metric-virus-events",
+      "kind": "metric",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "data_type": "'attack'",
+        "dimension": "'host_ip'",
+        "dimension_value": "r.local_ip",
+        "event_time": "now",
+        "host_ip": "r.local_ip",
+        "host_name": "r.computer_name",
+        "metric_name": "'attack.count'",
+        "unit": "'events'",
+        "value": "r.count"
+      },
+      "operation": "virus_event.count",
+      "pushdown": {},
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "begin_time": "${unixSeconds(timestamp(q.time.from))}",
+          "end_time": "${unixSeconds(timestamp(q.time.to))}"
+        }
+      }
+    }
+  ]
+}

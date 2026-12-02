@@ -1,0 +1,72 @@
+{
+  "operations": [
+    {
+      "id": "ip.lookup",
+      "title": {
+        "zh": "ip.lookup",
+        "en": "ip.lookup"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/shodan__internetdb#LookupIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "minLength": 1,
+            "anyOf": [
+              {
+                "format": "ipv4"
+              },
+              {
+                "format": "ipv6"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/${input.ip}",
+        "query": {}
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "[resp.body]"
+      }
+    },
+    {
+      "id": "connectivity.probe",
+      "title": {
+        "en": "Probe configured intelligence target",
+        "zh": "查询已配置的情报探针目标"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/shodan__internetdb#LookupIP",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/${config.probe_target}",
+        "query": {}
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "[resp.body]"
+      }
+    }
+  ]
+}

@@ -1,0 +1,334 @@
+syntax = "v1"
+import "data-contract.api"
+import "catalog-contract.api"
+import "dispatch-contract.api"
+
+info (
+ title: "SecFabric OAPI"
+ desc: "Stable Token-only integration API. UTC timestamps; all mutations use shared governance."
+ version: "v1"
+)
+
+type (
+OAPIIDRequest {
+		ID int64 `path:"id"`
+ }
+OAPIListRequest {
+		Page     int    `form:"page,optional"`
+		PageSize int    `form:"pageSize,optional"`
+		Keyword  string `form:"keyword,optional"`
+ }
+OAPIResourceError {
+  Code string `json:"code"`
+  Message string `json:"message"`
+  Details map[string]interface{} `json:"details"`
+ }
+OAPIDeviceFilter {
+  Page int `form:"page,optional"`
+  PageSize int `form:"pageSize,optional"`
+  Keyword string `form:"keyword,optional"`
+  PackageName string `form:"packageName,optional"`
+  HealthStatus string `form:"healthStatus,optional"`
+  Labels string `form:"labels,optional"`
+ }
+OAPIDevice {
+  ID int64 `json:"id"`
+  Name string `json:"name"`
+  PackageName string `json:"packageName"`
+  PackageVersion string `json:"packageVersion"`
+  Labels map[string]string `json:"labels"`
+  Enabled bool `json:"enabled"`
+  HealthStatus string `json:"healthStatus"`
+  HealthMessage string `json:"healthMessage"`
+  ProductVersion string `json:"productVersion"`
+  LastCheckedAt *string `json:"lastCheckedAt"`
+  CreatedAt string `json:"createdAt"`
+  UpdatedAt string `json:"updatedAt"`
+ }
+OAPIInvokeRequest {
+  ID int64 `path:"id"`
+  Operation string `path:"op"`
+  Input map[string]interface{} `json:"input,optional"`
+ }
+OAPIOperationResult {
+  Data interface{} `json:"data"`
+  Items []interface{} `json:"items"`
+  Total int64 `json:"total"`
+  Status int `json:"status"`
+  LatencyMs int64 `json:"latencyMs"`
+  Pages int `json:"pages"`
+  Truncated bool `json:"truncated"`
+  InsecureTLS bool `json:"insecureTLS"`
+  Redacted bool `json:"redacted"`
+ }
+OAPIQuerySelector {
+  Labels map[string]string `json:"labels,optional"`
+  DeviceIds []int64 `json:"deviceIds,optional"`
+  DeviceTypes []string `json:"deviceTypes,optional"`
+ }
+OAPICapabilityQueryRequest {
+  Capability string `json:"capability"`
+  Selector OAPIQuerySelector `json:"selector,optional"`
+  Input map[string]interface{} `json:"input,optional"`
+  Limit int `json:"limit,optional"`
+  Timeout string `json:"timeout,optional"`
+  DeviceTimeout string `json:"deviceTimeout,optional"`
+ }
+OAPIQuerySummary {
+  Matched int `json:"matched"`
+  Ok int `json:"ok"`
+  Failed int `json:"failed"`
+  Timeout int `json:"timeout"`
+  Unsupported int `json:"unsupported"`
+ }
+OAPIDeviceQueryResult {
+  DeviceId int64 `json:"deviceId"`
+  DeviceName string `json:"deviceName"`
+  Status string `json:"status"`
+  LatencyMs int64 `json:"latencyMs"`
+  Data interface{} `json:"data,omitempty"`
+  Error *OAPIResourceError `json:"error,omitempty"`
+  Truncated bool `json:"truncated"`
+  InsecureTLS bool `json:"insecureTLS"`
+  Redacted bool `json:"redacted"`
+ }
+OAPICapabilityQueryResponse {
+  Capability string `json:"capability"`
+  Summary OAPIQuerySummary `json:"summary"`
+  Partial bool `json:"partial"`
+  Truncated bool `json:"truncated"`
+  Results []OAPIDeviceQueryResult `json:"results"`
+  LatencyMs int64 `json:"latencyMs"`
+ }
+OAPICapabilitySourcePackage {
+  ID int64 `json:"id"`
+  Name string `json:"name"`
+  Version string `json:"version"`
+ }
+OAPICapabilityEntry {
+  ID string `json:"id"`
+  Kind string `json:"kind"`
+  Risk string `json:"risk"`
+  Title map[string]string `json:"title"`
+  Input map[string]interface{} `json:"input"`
+  Output map[string]interface{} `json:"output"`
+  SourcePackages []OAPICapabilitySourcePackage `json:"sourcePackages"`
+  PackageCount int `json:"packageCount"`
+  DeviceCount int `json:"deviceCount"`
+  Packages []string `json:"packages"`
+  Devices []string `json:"devices"`
+ }
+OAPIChangeRequest {
+ HeaderIdempotencyKey string `header:"Idempotency-Key,optional"`
+  Capability string `json:"capability"`
+  Selector OAPIQuerySelector `json:"selector"`
+  Input map[string]interface{} `json:"input,optional"`
+  Reason string `json:"reason"`
+  TTL string `json:"ttl,optional"`
+  IdempotencyKey string `json:"idempotencyKey,optional"`
+  AllowInternal bool `json:"allowInternal,optional"`
+  DryRun bool `json:"dryRun,optional"`
+ }
+OAPITargetValue {
+  Kind string `json:"kind"`
+  Value string `json:"value"`
+ }
+OAPIChangeDetail {
+  TTL string `json:"ttl"`
+  TargetValues []OAPITargetValue `json:"targetValues"`
+  ExcludedScope int `json:"excludedScope"`
+  CanApprove bool `json:"canApprove"`
+  ID int64 `json:"id"`
+  Capability string `json:"capability"`
+  Input map[string]interface{} `json:"input"`
+  Reason string `json:"reason"`
+  Risk string `json:"risk"`
+  Status string `json:"status"`
+  RequesterName string `json:"requesterName"`
+  RequesterUserID int64 `json:"requesterUserId"`
+  ApprovalsRequired int64 `json:"approvalsRequired"`
+  ApprovedBy string `json:"approvedBy"`
+  ExpireAt *string `json:"expireAt"`
+  CreatedAt string `json:"createdAt"`
+  UpdatedAt string `json:"updatedAt"`
+  Drift bool `json:"drift"`
+  Error string `json:"error"`
+  Plan []OAPIPlanTarget `json:"plan"`
+  Targets []OAPIChangeTarget `json:"targets"`
+  Timeline []OAPIChangeTimeline `json:"timeline"`
+  Approvals []OAPIApproval `json:"approvals"`
+  Idempotent bool `json:"idempotent"`
+  DryRun bool `json:"dryRun"`
+  Guards []string `json:"guards"`
+ }
+OAPIPlanTarget {
+ Irreversible map[string]string `json:"irreversible,omitempty"`
+ DeviceID int64 `json:"deviceId"`
+ DeviceName string `json:"deviceName"`
+ PackageName string `json:"packageName"`
+ PackageVersion string `json:"packageVersion"`
+ DeviceRevision string `json:"deviceRevision"`
+ Risk string `json:"risk"`
+ Status string `json:"status"`
+ Excluded string `json:"excluded,omitempty"`
+ ErrorCode string `json:"errorCode,omitempty"`
+ Message string `json:"message,omitempty"`
+ Before interface{} `json:"before"`
+ Steps []map[string]interface{} `json:"steps"`
+ RollbackSteps []map[string]interface{} `json:"rollbackSteps"`
+ RiskReasons []string `json:"riskReasons"`
+ }
+ OAPIChangeTimeline {
+ Status string `json:"status"`
+ At string `json:"at"`
+ }
+ OAPIApproval {
+ ApproverID int64 `json:"approverId"`
+ Decision string `json:"decision"`
+ Comment string `json:"comment"`
+ CreatedAt string `json:"createdAt"`
+ }
+ OAPIStepRecord {
+ ID string `json:"id"`
+ Operation string `json:"operation"`
+ Phase string `json:"phase"`
+ StartedAt string `json:"startedAt"`
+ FinishedAt string `json:"finishedAt"`
+ Status string `json:"status"`
+ ErrorCode string `json:"errorCode,omitempty"`
+ Result interface{} `json:"result,omitempty"`
+ }
+ OAPIChangeTarget {
+ ID int64 `json:"id"`
+ DeviceID int64 `json:"deviceId"`
+ DeviceName string `json:"deviceName"`
+ Attempts int64 `json:"attempts"`
+ Cap map[string]interface{} `json:"cap"`
+ ApplySteps map[string]interface{} `json:"applySteps"`
+ RollbackResults map[string]interface{} `json:"rollbackResults"`
+ Steps []OAPIStepRecord `json:"steps"`
+ RollbackSteps []OAPIStepRecord `json:"rollbackSteps"`
+ Before interface{} `json:"before"`
+ After interface{} `json:"after"`
+ Output interface{} `json:"output"`
+ Status string `json:"status"`
+ ErrorCode string `json:"errorCode,omitempty"`
+ Message string `json:"message,omitempty"`
+ Verified bool `json:"verified"`
+ Applied bool `json:"applied"`
+ Drift bool `json:"drift"`
+ }
+ OAPIChangeFilter {
+  Page int `form:"page,optional"`
+  PageSize int `form:"pageSize,optional"`
+  Status string `form:"status,optional"`
+  Risk string `form:"risk,optional"`
+  Capability string `form:"capability,optional"`
+  Requester string `form:"requester,optional"`
+  Drift *bool `form:"drift,optional"`
+ }
+OAPIDecisionRequest {
+  ID int64 `path:"id"`
+  Comment string `json:"comment"`
+ }
+OAPIRollbackRequest {
+  ID int64 `path:"id"`
+  Reason string `json:"reason"`
+ }
+OAPIAuditRequest {
+		Page         int    `form:"page,optional"`
+		PageSize     int    `form:"pageSize,optional"`
+		From         string `form:"from,optional"`
+		To           string `form:"to,optional"`
+		ActorID      string `form:"actorId,optional"`
+		ActorName    string `form:"actorName,optional"`
+		Action       string `form:"action,optional"`
+		ResourceKind string `form:"resourceKind,optional"`
+		ResourceID   string `form:"resourceId,optional"`
+ }
+OAPIAuditEvent {
+		ID           int64                  `json:"id"`
+		TS           string                 `json:"ts"`
+		ActorKind    string                 `json:"actorKind"`
+		ActorID      int64                  `json:"actorId"`
+		ActorName    string                 `json:"actorName"`
+		Action       string                 `json:"action"`
+		ResourceKind string                 `json:"resourceKind"`
+		ResourceID   string                 `json:"resourceId"`
+		Result       string                 `json:"result"`
+		Detail       map[string]interface{} `json:"detail"`
+		IP           string                 `json:"ip"`
+		RequestID    string                 `json:"requestId"`
+		PrevHash     string                 `json:"prevHash"`
+		Hash         string                 `json:"hash"`
+ }
+OAPIErrorResponse {
+		Code      string                 `json:"code"`
+		Message   string                 `json:"message"`
+		Details   map[string]interface{} `json:"details"`
+		RequestID string                 `json:"requestId"`
+ }
+OAPIDevicesResponse {
+ Items []OAPIDevice `json:"items"`
+ Total int64 `json:"total"`
+ }
+OAPICapabilitiesResponse {
+ Items []OAPICapabilityEntry `json:"items"`
+ Total int64 `json:"total"`
+ }
+OAPIChangesResponse {
+ Items []OAPIChangeDetail `json:"items"`
+ Total int64 `json:"total"`
+ }
+OAPIAuditResponse {
+ Items []OAPIAuditEvent `json:"items"`
+ Total int64 `json:"total"`
+ }
+OAPIDocument {
+ Openapi string `json:"openapi"`
+ Info map[string]interface{} `json:"info"`
+ Servers []map[string]interface{} `json:"servers"`
+ Paths map[string]interface{} `json:"paths"`
+ Components map[string]interface{} `json:"components"`
+ Security []map[string]interface{} `json:"security"`
+ JsonSchemaDialect string `json:"jsonSchemaDialect"`
+}
+)
+
+@server(prefix: /oapi/v1)
+service secfabric {
+ @handler OAPIExecuteDispatch
+ post /dispatches (OAPIDispatchRequest) returns (DispatchResponse)
+ @handler OAPICatalogList
+ get /catalog (CatalogFilter) returns (CatalogResponse)
+ @handler OAPICatalogDetail
+ get /catalog/:id (CatalogIDRequest) returns (CatalogEntry)
+ @handler OAPIDataKinds
+ get /data/kinds returns (DataKindsResponse)
+ @handler OAPIDataSearch
+ post /data/search (DataSearchRequest) returns (DataSearchResponse)
+ @handler OAPICapabilities
+ get /capabilities (OAPIListRequest) returns (OAPICapabilitiesResponse)
+ @handler OAPIDevices
+ get /devices (OAPIDeviceFilter) returns (OAPIDevicesResponse)
+ @handler OAPIQueryCapability
+ post /query/capability (OAPICapabilityQueryRequest) returns (OAPICapabilityQueryResponse)
+ @handler OAPIInvokeOperation
+ post /devices/:id/operations/:op/invoke (OAPIInvokeRequest) returns (OAPIOperationResult)
+ @handler OAPICreateChange
+ post /changes (OAPIChangeRequest) returns (OAPIChangeDetail)
+ @handler OAPIChangeDetail
+ get /changes/:id (OAPIIDRequest) returns (OAPIChangeDetail)
+ @handler OAPIChanges
+ get /changes (OAPIChangeFilter) returns (OAPIChangesResponse)
+ @handler OAPIApproveChange
+ post /changes/:id/approve (OAPIDecisionRequest) returns (OAPIChangeDetail)
+ @handler OAPIRejectChange
+ post /changes/:id/reject (OAPIDecisionRequest) returns (OAPIChangeDetail)
+ @handler OAPIRollbackChange
+ post /changes/:id/rollback (OAPIRollbackRequest) returns (OAPIChangeDetail)
+ @handler OAPIAudit
+ get /audit (OAPIAuditRequest) returns (OAPIAuditResponse)
+ @handler OAPIOpenAPI
+ get /openapi.json returns (OAPIDocument)
+}

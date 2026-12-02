@@ -1,0 +1,68 @@
+{
+  "name": "r12c-reference.policy_details",
+  "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#GetSecurityPolicy",
+  "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+  "reference": {
+    "service": "sangfor__fw_v8-0-95",
+    "input": {
+      "name": "fake-object"
+    },
+    "config": {
+      "host": "$upstream"
+    },
+    "secret": {
+      "password": "fake-password",
+      "username": "fake-user"
+    },
+    "method": "Sangfor_FW_V8095.Sangfor_FW_V8095/GetSecurityPolicy",
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "host": "url"
+    }
+  },
+  "sfp": {
+    "operation": "policy.get",
+    "input": {
+      "name": "fake-object"
+    },
+    "config": {
+      "tls_verify": true,
+      "username": "fake-user"
+    },
+    "secret": {
+      "password": "fake-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/v1/namespaces/public/login",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "loginResult": {
+            "token": "fake-session"
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/namespaces/public/securitys/fake-object",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "enable": true,
+          "name": "fake-object"
+        },
+        "message": "ok"
+      }
+    }
+  ],
+  "masks": []
+}

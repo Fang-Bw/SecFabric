@@ -1,0 +1,166 @@
+{
+  "cases": [
+    {
+      "name": "R28b alert-detections missing severity stays unmapped",
+      "input": {
+        "offset": 0,
+        "count": 200
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "api_token": "fake-ndr-token",
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json;charset=UTF-8",
+              "API-Token": "fake-ndr-token"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AlarmService.SearchAlarmList",
+              "params": {
+                "offset": 0,
+                "count": 200
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "data": [
+                  {
+                    "doc_id": "evidence-17",
+                    "timestamp": "2026-10-06T12:00:00Z",
+                    "name": "Fixture detection",
+                    "src_ip": "192.0.2.43",
+                    "dest_ip": "198.51.100.44"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-06T12:00:00Z",
+            "data_type": "other",
+            "raw": {
+              "doc_id": "evidence-17",
+              "timestamp": "2026-10-06T12:00:00Z",
+              "name": "Fixture detection",
+              "src_ip": "192.0.2.43",
+              "dest_ip": "198.51.100.44"
+            },
+            "alert_name": "Fixture detection",
+            "src_ip": "192.0.2.43",
+            "dst_ip": "198.51.100.44"
+          }
+        ]
+      },
+      "dataset": "alert-detections",
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-06T00:00:00Z",
+        "latest": "2026-10-07T00:00:00Z"
+      }
+    },
+    {
+      "name": "R28b alert-detections unproven-extension severity stays unmapped",
+      "input": {
+        "offset": 0,
+        "count": 200
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "api_token": "fake-ndr-token",
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json;charset=UTF-8",
+              "API-Token": "fake-ndr-token"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AlarmService.SearchAlarmList",
+              "params": {
+                "offset": 0,
+                "count": 200
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "data": [
+                  {
+                    "doc_id": "evidence-17",
+                    "timestamp": "2026-10-06T12:00:00Z",
+                    "name": "Fixture detection",
+                    "src_ip": "192.0.2.43",
+                    "dest_ip": "198.51.100.44",
+                    "severity": "unrecognized-test-extension"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-06T12:00:00Z",
+            "data_type": "other",
+            "raw": {
+              "doc_id": "evidence-17",
+              "timestamp": "2026-10-06T12:00:00Z",
+              "name": "Fixture detection",
+              "src_ip": "192.0.2.43",
+              "dest_ip": "198.51.100.44",
+              "severity": "unrecognized-test-extension"
+            },
+            "alert_name": "Fixture detection",
+            "src_ip": "192.0.2.43",
+            "dst_ip": "198.51.100.44"
+          }
+        ]
+      },
+      "dataset": "alert-detections",
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-06T00:00:00Z",
+        "latest": "2026-10-07T00:00:00Z"
+      }
+    }
+  ]
+}

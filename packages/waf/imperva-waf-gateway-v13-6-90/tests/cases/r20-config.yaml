@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "name": "R20 config-ip-group standard configuration fields",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/SecureSphere/api/v1/conf/ipGroups/secfabric-managed",
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "entries": [
+                {
+                  "type": "single",
+                  "ipAddressFrom": "192.0.2.71",
+                  "ipAddressTo": "192.0.2.71",
+                  "networkAddress": null,
+                  "cidrMask": null
+                },
+                {
+                  "type": "single",
+                  "ipAddressFrom": "198.51.100.242",
+                  "ipAddressTo": "198.51.100.242",
+                  "networkAddress": null,
+                  "cidrMask": null
+                },
+                {
+                  "type": "single",
+                  "networkAddress": "2001:db8::1",
+                  "cidrMask": 128
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "address_group",
+            "config_type": "address_group",
+            "attributes": {
+              "entries": [
+                {
+                  "type": "single",
+                  "ipAddressFrom": "192.0.2.71",
+                  "ipAddressTo": "192.0.2.71",
+                  "networkAddress": null,
+                  "cidrMask": null
+                },
+                {
+                  "type": "single",
+                  "ipAddressFrom": "198.51.100.242",
+                  "ipAddressTo": "198.51.100.242",
+                  "networkAddress": null,
+                  "cidrMask": null
+                },
+                {
+                  "type": "single",
+                  "networkAddress": "2001:db8::1",
+                  "cidrMask": 128
+                }
+              ]
+            },
+            "members": [
+              "192.0.2.71",
+              "198.51.100.242",
+              "2001:db8::1/128"
+            ]
+          }
+        ]
+      },
+      "dataset": "config-ip-group",
+      "now": "2026-10-07T00:00:00Z"
+    }
+  ]
+}

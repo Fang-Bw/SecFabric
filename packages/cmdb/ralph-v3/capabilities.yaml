@@ -1,0 +1,60 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "services",
+          "operation": "services.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.services.data}"
+      }
+    },
+    {
+      "capability": "asset.lookup",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "dc",
+          "operation": "dc.list",
+          "input": {
+            "hostname": "${default(cap.hostname, '')}"
+          }
+        },
+        {
+          "id": "vm",
+          "operation": "vm.list",
+          "input": {
+            "hostname": "${default(cap.hostname, '')}"
+          }
+        },
+        {
+          "id": "cloud",
+          "operation": "cloud.list",
+          "input": {
+            "hostname": "${default(cap.hostname, '')}"
+          }
+        },
+        {
+          "id": "envs",
+          "operation": "environments.list",
+          "input": {}
+        },
+        {
+          "id": "services",
+          "operation": "services.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${(steps.dc.items.map(n,{'node':n,'class':'datacenterasset'}) + steps.vm.items.map(n,{'node':n,'class':'virtualserver'}) + steps.cloud.items.map(n,{'node':n,'class':'cloudhost'})).filter(a, (!has(cap.ip) || cap.ip in default(a.node.ipaddresses, [])) && (!has(cap.hostname) || default(a.node.hostname,'') == cap.hostname) && (!has(cap.ci_id) || a.class + ':' + string(a.node.id) == cap.ci_id)).map(a,{'node':a.node,'class':a.class,'envs':steps.envs.items.filter(e,has(a.node.service_env) && a.node.service_env != null && e.id == a.node.service_env.id)}).map(a,{'node':a.node,'class':a.class,'envs':a.envs,'services':steps.services.items.filter(s,a.envs.exists(e,e.service.id == s.id))}).map(a,{'ci_id':a.class + ':' + string(a.node.id),'ci_class':a.class,'name':default(a.node.hostname,''),'ips':default(a.node.ipaddresses,[]).distinct(),'business_id':a.services.map(s,string(s.id)).join(', '),'business_name':(has(a.node.service_env) && a.node.service_env != null ? default(a.node.service_env.service,'') : ''),'environment':(has(a.node.service_env) && a.node.service_env != null ? default(a.node.service_env.environment,'') : ''),'owner':(size(default(a.node.technical_owners, [])) > 0 ? a.node.technical_owners : default(a.node.business_owners, [])).map(u,u.username).distinct().join(', '),'owner_group':a.services.map(s,(has(s.support_team) && s.support_team != null ? default(s.support_team.name,'') : '')).filter(n,n!='').distinct().join(', '),'contacts':default(a.node.technical_owners, []).map(u,{'id':string(u.id),'name':u.username,'role':'technical'}) + default(a.node.business_owners, []).map(u,{'id':string(u.id),'name':u.username,'role':'business'}),'raw':{'asset':a.node,'service_environments':a.envs,'services':a.services}})}"
+      }
+    }
+  ]
+}

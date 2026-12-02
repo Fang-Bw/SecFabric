@@ -1,0 +1,60 @@
+{
+  "name": "webhook.send",
+  "sourceRef": "octobus@fe5f59b:services/hermes__gateway#SendWebhook",
+  "note": "Independently authored wire fixture; output projection differences remain explicit.",
+  "reference": {
+    "service": "hermes__gateway",
+    "method": "hermes.v1.HermesGateway/SendWebhook",
+    "input": {
+      "payloadJson": "{\"event\":\"sample-notification\"}"
+    },
+    "config": {
+      "baseUrl": "$upstream",
+      "healthPath": "/health",
+      "defaultPath": "/webhook",
+      "allowedPaths": [
+        "/health",
+        "/webhook"
+      ]
+    },
+    "secret": {
+      "authHeaderName": "X-API-KEY",
+      "authHeaderValue": "fake-gateway-secret"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.5.0",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "webhook.send",
+    "input": {
+      "body": {
+        "event": "sample-notification"
+      }
+    },
+    "config": {
+      "base_url": "http://mock.invalid",
+      "tls_verify": true,
+      "health_path": "/health",
+      "webhook_path": "/webhook"
+    },
+    "secret": {
+      "api_key": "fake-gateway-secret"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/webhook",
+      "status": 200,
+      "body": {
+        "accepted": true
+      }
+    }
+  ],
+  "masks": []
+}

@@ -1,0 +1,85 @@
+{
+  "name": "address.query",
+  "sourceRef": "octobus@fe5f59b:services/hillstone__fw_v5-5-r10#QueryAddressGroup",
+  "note": "Independently authored local protocol fixture. Complete requests and outputs are compared; no appliance verification is claimed.",
+  "reference": {
+    "service": "hillstone__fw_v5-5-r10",
+    "method": "HILLSTONE_FW_V55R10.HILLSTONE_FW_V55R10/QueryAddressGroup",
+    "input": {
+      "host": "$upstream",
+      "groupName": "secfabric-deny",
+      "start": 0,
+      "limit": 50,
+      "page": 1
+    },
+    "config": {
+      "host": "$upstream"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-r13a-password"
+    },
+    "setup": [
+      {
+        "method": "HILLSTONE_FW_V55R10.HILLSTONE_FW_V55R10/Login",
+        "input": {
+          "host": "$upstream"
+        }
+      }
+    ]
+  },
+  "sfp": {
+    "operation": "address.query",
+    "input": {},
+    "config": {
+      "username": "demo",
+      "tls_verify": true,
+      "interface_verified": true,
+      "block_group_enforced": true,
+      "managed_group": "secfabric-deny",
+      "policy_name": "secfabric-deny"
+    },
+    "secret": {
+      "password": "fake-r13a-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/rest/api/login",
+      "status": 200,
+      "body": {
+        "success": true,
+        "result": [
+          {
+            "token": "fake-r13a-session",
+            "role": "admin",
+            "vsysId": "0",
+            "fromrootvsys": "true"
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/rest/api/addrbook",
+      "status": 200,
+      "body": {
+        "success": true,
+        "result": [
+          {
+            "name": "secfabric-deny",
+            "ip": [
+              {
+                "ip_addr": "192.0.2.123",
+                "netmask": "32",
+                "flag": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "masks": []
+}

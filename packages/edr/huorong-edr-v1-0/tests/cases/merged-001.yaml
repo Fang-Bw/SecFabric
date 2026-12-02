@@ -1,0 +1,1313 @@
+{
+  "cases": [
+    {
+      "config": {
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_ERROR",
+        "success": false
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "limit": 200,
+              "offset": 0
+            },
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "Content-MD5": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_list"
+          },
+          "respond": {
+            "body": {
+              "errmsg": "forbidden",
+              "errno": 4
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-001: host.list",
+      "operation": "host.list",
+      "secret": {
+        "secret_id": "demo",
+        "secret_key": "fake-huorong-key"
+      }
+    },
+    {
+      "config": {
+        "tls_verify": true
+      },
+      "dataset": "asset-high-risk-host",
+      "expect": {
+        "rows": [
+          {
+            "data_type": "host",
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "10.20.0.10",
+            "host_name": "shared-victim",
+            "online": true,
+            "os_type": "linux",
+            "os_version": "linux",
+            "vendor_type": "unremediated-high-risk-vulnerability-host"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "limit": 200,
+              "offset": 0
+            },
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "Content-MD5": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_leak"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "all_client": 60,
+                "list": [
+                  {
+                    "call_ip": "10.20.0.10",
+                    "cid": "endpoint-fixture",
+                    "client_name": "shared-victim",
+                    "group_id": 1,
+                    "group_name": "Shared hosts",
+                    "hostname": "shared-victim",
+                    "ip_addr": "10.20.0.10",
+                    "mac": "02:00:00:20:00:10",
+                    "os_type": "linux",
+                    "osver": "linux",
+                    "prodver": "2.0.19.3",
+                    "stat": 2,
+                    "virdb": 20261007
+                  }
+                ],
+                "risk_client": 1
+              },
+              "errmsg": "",
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-002: asset-high-risk-host",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "secret_id": "demo",
+        "secret_key": "fake-huorong-key"
+      }
+    },
+    {
+      "config": {
+        "tls_verify": true
+      },
+      "dataset": "asset-host",
+      "expect": {
+        "rows": [
+          {
+            "data_type": "host",
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "10.20.0.10",
+            "host_name": "shared-victim",
+            "online": true,
+            "os_version": "linux"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "limit": 200,
+              "offset": 0
+            },
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "Content-MD5": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_list"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "client_id": "endpoint-fixture",
+                    "client_name": "shared-victim",
+                    "computer_name": "shared-victim",
+                    "connect_ip": "10.20.0.10",
+                    "definitions": "2026-10-07",
+                    "first_appear_time": 1791244800,
+                    "group_id": 1,
+                    "id": 17,
+                    "is_online": true,
+                    "last_connect_time": 1791331200,
+                    "last_off_time": 1791244900,
+                    "last_seen_time": 1791331200,
+                    "local_ip": "10.20.0.10",
+                    "mac": "02:00:00:20:00:10",
+                    "os_version": "linux",
+                    "this_on_time": 1791245000,
+                    "version": "2.0.19.3"
+                  }
+                ],
+                "total": 1
+              },
+              "errmsg": "",
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-003: asset-host",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "secret_id": "demo",
+        "secret_key": "fake-huorong-key"
+      }
+    },
+    {
+      "config": {
+        "tls_verify": true
+      },
+      "dataset": "config-group",
+      "expect": {
+        "rows": [
+          {
+            "attributes": {
+              "group_id": 1,
+              "group_name": "Shared hosts",
+              "parent_group": 0
+            },
+            "config_type": "object",
+            "data_type": "object",
+            "event_time": "2026-10-07T00:00:00Z",
+            "object_id": "1",
+            "object_name": "Shared hosts"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "Content-MD5": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/group/_list"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "group_id": 1,
+                    "group_name": "Shared hosts",
+                    "parent_group": 0
+                  }
+                ]
+              },
+              "errmsg": "",
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-004: config-group",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "secret_id": "demo",
+        "secret_key": "fake-huorong-key"
+      }
+    },
+    {
+      "config": {
+        "tls_verify": true
+      },
+      "dataset": "metric-virus-events",
+      "expect": {
+        "input": {
+          "begin_time": 1791327600,
+          "end_time": 1791331200
+        },
+        "rows": [
+          {
+            "data_type": "attack",
+            "dimension": "host_ip",
+            "dimension_value": "10.20.0.10",
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "10.20.0.10",
+            "host_name": "shared-victim",
+            "metric_name": "attack.count",
+            "unit": "events",
+            "value": 4
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "begin_time": 1791327600,
+              "end_time": 1791331200,
+              "limit": 200,
+              "offset": 0,
+              "type": 2
+            },
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "Content-MD5": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_virus_events"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "client_id": "endpoint-fixture",
+                    "client_name": "shared-victim",
+                    "computer_name": "shared-victim",
+                    "connect_ip": "10.20.0.10",
+                    "count": 4,
+                    "group_id": 1,
+                    "local_ip": "10.20.0.10",
+                    "mac": "02:00:00:20:00:10",
+                    "result": {
+                      "fail": 1,
+                      "ignored": 0,
+                      "success": 3,
+                      "trusted": 0
+                    }
+                  }
+                ],
+                "total": 1
+              },
+              "errmsg": "",
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-005: metric-virus-events",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "secret_id": "demo",
+        "secret_key": "fake-huorong-key"
+      },
+      "time": {
+        "earliest": "2026-10-06T23:00:00Z",
+        "latest": "2026-10-07T00:00:00Z"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_group"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-006: host_group.assign",
+      "operation": "host_group.assign",
+      "probe": false,
+      "secret": {
+        "secret_id": "fake-conversion-secret",
+        "secret_key": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_info"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-007: host.details",
+      "operation": "host.details",
+      "probe": false,
+      "secret": {
+        "secret_id": "fake-conversion-secret",
+        "secret_key": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_info2"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-008: host.extended_details",
+      "operation": "host.extended_details",
+      "probe": false,
+      "secret": {
+        "secret_id": "fake-conversion-secret",
+        "secret_key": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.items.size() == 1",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "limit": 200,
+              "offset": 0
+            },
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "Content-MD5": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_leak"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "all_client": 60,
+                "list": [
+                  {
+                    "call_ip": "10.20.0.10",
+                    "cid": "endpoint-fixture",
+                    "client_name": "shared-victim",
+                    "group_id": 1,
+                    "group_name": "Shared hosts",
+                    "hostname": "shared-victim",
+                    "ip_addr": "10.20.0.10",
+                    "mac": "02:00:00:20:00:10",
+                    "os_type": "linux",
+                    "osver": "linux",
+                    "prodver": "2.0.19.3",
+                    "stat": 2,
+                    "virdb": 20261007
+                  }
+                ],
+                "risk_client": 1
+              },
+              "errmsg": "",
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-009: host.vulnerabilities",
+      "operation": "host.vulnerabilities",
+      "secret": {
+        "secret_id": "demo",
+        "secret_key": "fake-huorong-key"
+      }
+    },
+    {
+      "config": {
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.items.size() == 1",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "limit": 200,
+              "offset": 0
+            },
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "Content-MD5": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_list"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "client_id": "endpoint-fixture",
+                    "client_name": "shared-victim",
+                    "computer_name": "shared-victim",
+                    "connect_ip": "10.20.0.10",
+                    "definitions": "2026-10-07",
+                    "first_appear_time": 1791244800,
+                    "group_id": 1,
+                    "id": 17,
+                    "is_online": true,
+                    "last_connect_time": 1791331200,
+                    "last_off_time": 1791244900,
+                    "last_seen_time": 1791331200,
+                    "local_ip": "10.20.0.10",
+                    "mac": "02:00:00:20:00:10",
+                    "os_version": "linux",
+                    "this_on_time": 1791245000,
+                    "version": "2.0.19.3"
+                  }
+                ],
+                "total": 1
+              },
+              "errmsg": "",
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-010: host.list",
+      "operation": "host.list",
+      "secret": {
+        "secret_id": "demo",
+        "secret_key": "fake-huorong-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_online"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-011: host.online",
+      "operation": "host.online",
+      "probe": false,
+      "secret": {
+        "secret_id": "fake-conversion-secret",
+        "secret_key": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_rename"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-012: host.rename",
+      "operation": "host.rename",
+      "probe": false,
+      "secret": {
+        "secret_id": "fake-conversion-secret",
+        "secret_key": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.items.size() == 1",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "begin_time": 0,
+              "end_time": 4102444800,
+              "limit": 200,
+              "offset": 0,
+              "type": 2
+            },
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "Content-MD5": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/clnts/_virus_events"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "client_id": "endpoint-fixture",
+                    "client_name": "shared-victim",
+                    "computer_name": "shared-victim",
+                    "connect_ip": "10.20.0.10",
+                    "count": 4,
+                    "group_id": 1,
+                    "local_ip": "10.20.0.10",
+                    "mac": "02:00:00:20:00:10",
+                    "result": {
+                      "fail": 1,
+                      "ignored": 0,
+                      "success": 3,
+                      "trusted": 0
+                    }
+                  }
+                ],
+                "total": 1
+              },
+              "errmsg": "",
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-013: virus_event.count",
+      "operation": "virus_event.count",
+      "secret": {
+        "secret_id": "demo",
+        "secret_key": "fake-huorong-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/group/_create"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-014: group.create",
+      "operation": "group.create",
+      "probe": false,
+      "secret": {
+        "secret_id": "fake-conversion-secret",
+        "secret_key": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/group/_delete"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-015: group.delete",
+      "operation": "group.delete",
+      "probe": false,
+      "secret": {
+        "secret_id": "fake-conversion-secret",
+        "secret_key": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.items.size() == 1",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "Content-MD5": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/group/_list"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "group_id": 1,
+                    "group_name": "Shared hosts",
+                    "parent_group": 0
+                  }
+                ]
+              },
+              "errmsg": "",
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-016: group.list",
+      "operation": "group.list",
+      "secret": {
+        "secret_id": "demo",
+        "secret_key": "fake-huorong-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/group/_rename"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-017: group.rename",
+      "operation": "group.rename",
+      "probe": false,
+      "secret": {
+        "secret_id": "fake-conversion-secret",
+        "secret_key": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/task/_create"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-018: task.create",
+      "operation": "task.create",
+      "probe": false,
+      "secret": {
+        "secret_id": "fake-conversion-secret",
+        "secret_key": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "success": true
+      },
+      "input": {
+        "clients": [
+          "fake-client"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clients": [
+                "fake-client"
+              ],
+              "param": {
+                "net_isolation": true
+              },
+              "type": "netctrl"
+            },
+            "method": "POST",
+            "path": "/api/task/_create"
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "errmsg": "",
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-019: task.isolate",
+      "operation": "task.isolate",
+      "secret": {
+        "secret_id": "fake-id",
+        "secret_key": "fake-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "success": true
+      },
+      "input": {
+        "clients": [
+          "fake-client"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clients": [
+                "fake-client"
+              ],
+              "param": {
+                "net_isolation": false
+              },
+              "type": "netctrl"
+            },
+            "method": "POST",
+            "path": "/api/task/_create"
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "errmsg": "",
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-020: task.release",
+      "operation": "task.release",
+      "secret": {
+        "secret_id": "fake-id",
+        "secret_key": "fake-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "success": true
+      },
+      "input": {
+        "clients": [
+          "fake-client"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "clients": [
+                "fake-client"
+              ],
+              "param": {
+                "cannot_cancel": false,
+                "clean_automate": false,
+                "clean_quarantine": false,
+                "scan_end_halt": false,
+                "scan_maxspeed": false,
+                "whitelist_ignore": false
+              },
+              "type": "quick_scan"
+            },
+            "method": "POST",
+            "path": "/api/task/_create"
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "errmsg": "",
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-021: task.scan",
+      "operation": "task.scan",
+      "secret": {
+        "secret_id": "fake-id",
+        "secret_key": "fake-key"
+      }
+    },
+    {
+      "capability": "x-huorong.client_details.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {
+        "clients": [
+          "fake-client"
+        ],
+        "options": [
+          "hardware"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/clnts/_info2"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "client_id": "fake-client",
+                    "hardware": {
+                      "board": "synthetic-board"
+                    }
+                  }
+                ]
+              },
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-022: x-huorong.client_details.read",
+      "secret": {
+        "secret_id": "fake-id",
+        "secret_key": "fake-secret"
+      }
+    },
+    {
+      "capability": "x-huorong.client_details.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_UNAVAILABLE",
+        "success": false
+      },
+      "input": {
+        "clients": [
+          "fake-client"
+        ],
+        "options": [
+          "hardware"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/clnts/_info2"
+          },
+          "respond": {
+            "body": {},
+            "status": 503
+          },
+          "times": 3
+        }
+      ],
+      "name": "merged-001-023: x-huorong.client_details.read",
+      "secret": {
+        "secret_id": "fake-id",
+        "secret_key": "fake-secret"
+      }
+    },
+    {
+      "capability": "x-huorong.online_macs.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/clnts/_online"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": [
+                  "02:00:00:20:00:01"
+                ],
+                "total": 1
+              },
+              "errno": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-024: x-huorong.online_macs.read",
+      "secret": {
+        "secret_id": "fake-id",
+        "secret_key": "fake-secret"
+      }
+    },
+    {
+      "capability": "x-huorong.online_macs.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_UNAVAILABLE",
+        "success": false
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/clnts/_online"
+          },
+          "respond": {
+            "body": {},
+            "status": 503
+          },
+          "times": 3
+        }
+      ],
+      "name": "merged-001-025: x-huorong.online_macs.read",
+      "secret": {
+        "secret_id": "fake-id",
+        "secret_key": "fake-secret"
+      }
+    }
+  ]
+}

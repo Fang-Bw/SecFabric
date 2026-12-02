@@ -1,0 +1,301 @@
+{
+  "cases": [
+    {
+      "name": "kev.check preserves native response",
+      "operation": "kev.check",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "vulnerabilities": [
+                {
+                  "cveID": "CVE-2026-47001",
+                  "vendorProject": "Example",
+                  "product": "Gateway",
+                  "vulnerabilityName": "Example parser flaw",
+                  "dateAdded": "2026-04-03",
+                  "shortDescription": "Synthetic affected parser",
+                  "requiredAction": "Apply vendor remediation",
+                  "dueDate": "2026-04-24",
+                  "knownRansomwareCampaignUse": "Unknown",
+                  "notes": ""
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"vulnerabilities\":[{\"cveID\":\"CVE-2026-47001\",\"vendorProject\":\"Example\",\"product\":\"Gateway\",\"vulnerabilityName\":\"Example parser flaw\",\"dateAdded\":\"2026-04-03\",\"shortDescription\":\"Synthetic affected parser\",\"requiredAction\":\"Apply vendor remediation\",\"dueDate\":\"2026-04-24\",\"knownRansomwareCampaignUse\":\"Unknown\",\"notes\":\"\"}]}"
+      }
+    },
+    {
+      "name": "kev.check HTTP 401",
+      "operation": "kev.check",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+            "query": {}
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "kev.check HTTP 404",
+      "operation": "kev.check",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+            "query": {}
+          },
+          "respond": {
+            "status": 404,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_NOT_FOUND"
+      }
+    },
+    {
+      "name": "kev.check HTTP 503",
+      "operation": "kev.check",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+            "query": {}
+          },
+          "respond": {
+            "status": 503,
+            "body": {
+              "message": "synthetic error"
+            }
+          },
+          "times": 3
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_UNAVAILABLE"
+      }
+    },
+    {
+      "name": "vulnerability-kev normalized current state",
+      "dataset": "vulnerability-kev",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "vulnerabilities": [
+                {
+                  "cveID": "CVE-2026-47001",
+                  "vendorProject": "Example",
+                  "product": "Gateway",
+                  "vulnerabilityName": "Example parser flaw",
+                  "dateAdded": "2026-04-03",
+                  "shortDescription": "Synthetic affected parser",
+                  "requiredAction": "Apply vendor remediation",
+                  "dueDate": "2026-04-24",
+                  "knownRansomwareCampaignUse": "Unknown",
+                  "notes": ""
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "",
+            "cve_id": "CVE-2026-47001",
+            "vuln_name": "Example parser flaw",
+            "description": "Synthetic affected parser",
+            "software_name": "Gateway",
+            "exploitable": true,
+            "first_seen": "2026-04-03T00:00:00Z"
+          }
+        ],
+        "input": {
+          "cve_id": "CVE-2026-47001"
+        }
+      }
+    },
+    {
+      "name": "vulnerability-kev exact IOC pushdown",
+      "dataset": "vulnerability-kev",
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "vulnerabilities": [
+                {
+                  "cveID": "CVE-2026-47001",
+                  "vendorProject": "Example",
+                  "product": "Gateway",
+                  "vulnerabilityName": "Example parser flaw",
+                  "dateAdded": "2026-04-03",
+                  "shortDescription": "Synthetic affected parser",
+                  "requiredAction": "Apply vendor remediation",
+                  "dueDate": "2026-04-24",
+                  "knownRansomwareCampaignUse": "Unknown",
+                  "notes": ""
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "",
+            "cve_id": "CVE-2026-47001",
+            "vuln_name": "Example parser flaw",
+            "description": "Synthetic affected parser",
+            "software_name": "Gateway",
+            "exploitable": true,
+            "first_seen": "2026-04-03T00:00:00Z"
+          }
+        ],
+        "input": {
+          "cve_id": "CVE-2026-47001"
+        }
+      },
+      "filter": {
+        "field": "cve_id",
+        "op": "eq",
+        "value": "CVE-2026-47001"
+      }
+    },
+    {
+      "name": "x-cisa.kev.check complete read chain",
+      "capability": "x-cisa.kev.check",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "vulnerabilities": [
+                {
+                  "cveID": "CVE-2026-47001",
+                  "vendorProject": "Example",
+                  "product": "Gateway",
+                  "vulnerabilityName": "Example parser flaw",
+                  "dateAdded": "2026-04-03",
+                  "shortDescription": "Synthetic affected parser",
+                  "requiredAction": "Apply vendor remediation",
+                  "dueDate": "2026-04-24",
+                  "knownRansomwareCampaignUse": "Unknown",
+                  "notes": ""
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"raw\":{\"vulnerabilities\":[{\"cveID\":\"CVE-2026-47001\",\"vendorProject\":\"Example\",\"product\":\"Gateway\",\"vulnerabilityName\":\"Example parser flaw\",\"dateAdded\":\"2026-04-03\",\"shortDescription\":\"Synthetic affected parser\",\"requiredAction\":\"Apply vendor remediation\",\"dueDate\":\"2026-04-24\",\"knownRansomwareCampaignUse\":\"Unknown\",\"notes\":\"\"}]}}"
+      }
+    }
+  ]
+}

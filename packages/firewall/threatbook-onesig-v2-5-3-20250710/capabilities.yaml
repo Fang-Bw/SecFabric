@@ -1,0 +1,430 @@
+{
+  "bindings": [
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "items": "${steps.list.items.filter(r, !has(cap.target) || cap.target == '' || r.object == cap.target).map(r, {'target': r.object, 'kind': r.object.contains('/') ? 'cidr' : 'ip', 'raw': r})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {},
+          "operation": "inbound_blacklist.list"
+        }
+      ]
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "请先确认设备接口 / Confirm device interface compatibility"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "仅支持单 IP / Only individual IP addresses are supported"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "ids": "${steps.change.data.entries.filter(r, r.object == cap.ip && r.comments == 'secfabric').map(r,r.id)}",
+            "safe": "${!steps.rollback_current.truncated && (steps.change.data.entries.filter(r, r.object == cap.ip && r.comments == 'secfabric').map(r,r.id)).size() == 1 && steps.rollback_current.items.filter(r, r.object == cap.ip).size() == 1 && steps.rollback_current.items.filter(r, r.object == cap.ip).all(r, r.id in (steps.change.data.entries.filter(r, r.object == cap.ip && r.comments == 'secfabric').map(r,r.id)) && r.comments == 'secfabric' && r.state == 'enabled')}"
+          },
+          "operation": "inbound_blacklist.remove",
+          "skipIf": "steps.current.items.exists(r, r.object == cap.ip && r.state == 'enabled')"
+        },
+        {
+          "id": "rollback_current",
+          "input": {
+            "search": "${cap.ip}"
+          },
+          "operation": "inbound_blacklist.list"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "search": "${cap.ip}"
+        },
+        "operation": "inbound_blacklist.list"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "search": "${cap.ip}"
+          },
+          "operation": "inbound_blacklist.list"
+        },
+        {
+          "id": "change",
+          "input": {
+            "ip": "${cap.ip}",
+            "safe": "${!steps.current.truncated && !steps.current.items.exists(r, r.object == cap.ip)}"
+          },
+          "operation": "inbound_blacklist.add",
+          "skipIf": "steps.current.items.filter(r, r.object == cap.ip).exists(r, r.state == 'enabled')"
+        }
+      ],
+      "verify": {
+        "assert": "!result.truncated && result.items.exists(r,r.object == cap.ip && r.state == 'enabled') && (steps.current.items.exists(r, r.object == cap.ip && r.state == 'enabled') || (has(steps.change.data.entries) && steps.change.data.entries.filter(r,r.object == cap.ip).size() == 1 && result.items.exists(r,r.object == cap.ip && r.id == steps.change.data.entries.filter(e,e.object == cap.ip)[0].id)))",
+        "input": {
+          "search": "${cap.ip}"
+        },
+        "operation": "inbound_blacklist.list"
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "octobus-impl",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "请先确认设备接口 / Confirm device interface compatibility"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "仅支持单 IP / Only individual IP addresses are supported"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "comments": "${steps.current.items.filter(r, r.object == cap.ip)[0].comments}",
+            "ip": "${cap.ip}",
+            "safe": "${!steps.rollback_current.truncated && !steps.rollback_current.items.exists(r,r.object == cap.ip)}",
+            "seconds": "${steps.current.items.filter(r, r.object == cap.ip)[0].lifeCycle}",
+            "threatName": "${steps.current.items.filter(r, r.object == cap.ip)[0].threatName}"
+          },
+          "operation": "inbound_blacklist.add",
+          "skipIf": "!has(steps.change)"
+        },
+        {
+          "id": "rollback_current",
+          "input": {
+            "search": "${cap.ip}"
+          },
+          "operation": "inbound_blacklist.list"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "search": "${cap.ip}"
+        },
+        "operation": "inbound_blacklist.list"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "search": "${cap.ip}"
+          },
+          "operation": "inbound_blacklist.list"
+        },
+        {
+          "id": "change",
+          "input": {
+            "ids": "${steps.current.items.filter(r, r.object == cap.ip).filter(r, r.comments == 'secfabric').map(r,r.id)}",
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r, r.object == cap.ip).size() == 1 && steps.current.items.filter(r, r.object == cap.ip).filter(r, r.comments == 'secfabric').size() == 1}"
+          },
+          "operation": "inbound_blacklist.remove",
+          "skipIf": "steps.current.items.filter(r, r.object == cap.ip).size() == 0"
+        }
+      ],
+      "verify": {
+        "assert": "!result.truncated && !result.items.exists(r,r.object == cap.ip && r.state == 'enabled')",
+        "input": {
+          "search": "${cap.ip}"
+        },
+        "operation": "inbound_blacklist.list"
+      }
+    },
+    {
+      "capability": "x-threatbook.asset_groups.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {},
+          "operation": "policy_asset_group.list"
+        }
+      ]
+    },
+    {
+      "capability": "x-threatbook.assets.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "parameters": "${cap.parameters}"
+          },
+          "operation": "policy_asset.list"
+        }
+      ]
+    },
+    {
+      "capability": "x-threatbook.global_blacklist.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "parameters": "${cap.parameters}"
+          },
+          "operation": "policy_global_blacklist.list"
+        }
+      ]
+    },
+    {
+      "capability": "x-threatbook.global_whitelist.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "parameters": "${cap.parameters}"
+          },
+          "operation": "policy_global_whitelist.list"
+        }
+      ]
+    },
+    {
+      "capability": "x-threatbook.http_blacklist.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "parameters": "${cap.parameters}"
+          },
+          "operation": "policy_http_blacklist.list"
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {
+      "id": "x-threatbook.asset_groups.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {
+            "title": "RAW",
+            "x-sf-title": {
+              "zh": "RAW",
+              "en": "Raw"
+            }
+          }
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "List policy asset group",
+        "zh": "列出策略资产分组"
+      }
+    },
+    {
+      "id": "x-threatbook.assets.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "parameters": {
+            "default": {},
+            "title": "接口参数",
+            "type": "object",
+            "x-sf-title": {
+              "zh": "接口参数",
+              "en": "Parameters"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {
+            "title": "RAW",
+            "x-sf-title": {
+              "zh": "RAW",
+              "en": "Raw"
+            }
+          }
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "List policy asset",
+        "zh": "列出策略资产"
+      }
+    },
+    {
+      "id": "x-threatbook.global_blacklist.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "parameters": {
+            "default": {},
+            "title": "接口参数",
+            "type": "object",
+            "x-sf-title": {
+              "zh": "接口参数",
+              "en": "Parameters"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {
+            "title": "RAW",
+            "x-sf-title": {
+              "zh": "RAW",
+              "en": "Raw"
+            }
+          }
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "List policy global blacklist",
+        "zh": "列出策略全局黑名单"
+      }
+    },
+    {
+      "id": "x-threatbook.global_whitelist.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "parameters": {
+            "default": {},
+            "title": "接口参数",
+            "type": "object",
+            "x-sf-title": {
+              "zh": "接口参数",
+              "en": "Parameters"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {
+            "title": "RAW",
+            "x-sf-title": {
+              "zh": "RAW",
+              "en": "Raw"
+            }
+          }
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "List policy global whitelist",
+        "zh": "列出策略全局白名单"
+      }
+    },
+    {
+      "id": "x-threatbook.http_blacklist.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "parameters": {
+            "default": {},
+            "title": "接口参数",
+            "type": "object",
+            "x-sf-title": {
+              "zh": "接口参数",
+              "en": "Parameters"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {
+            "title": "RAW",
+            "x-sf-title": {
+              "zh": "RAW",
+              "en": "Raw"
+            }
+          }
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "List policy http blacklist",
+        "zh": "列出策略HTTP黑名单"
+      }
+    }
+  ]
+}

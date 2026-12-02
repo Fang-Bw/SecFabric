@@ -1,0 +1,66 @@
+{
+  "name": "GetCurrentUser",
+  "sourceRef": "octobus@fe5f59b:services/venus__tar#GetCurrentUser",
+  "reference": {
+    "service": "venus__tar",
+    "method": "Venus_TAR.TARService/GetCurrentUser",
+    "config": {
+      "baseUrl": "http://mock",
+      "username": "demo",
+      "checkCode": "fake-code"
+    },
+    "secret": {
+      "password": "fake-venus-password"
+    },
+    "input": {},
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "getcurrentuser",
+    "config": {
+      "base_url": "http://mock",
+      "username": "demo",
+      "check_code": "fake-code"
+    },
+    "secret": {
+      "password": "fake-venus-password"
+    },
+    "input": {}
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/tar/user/checkCode",
+      "status": 200,
+      "body": {
+        "codeKey": "fake-key",
+        "codeValue": "ZmFrZS1jb2Rl"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/tar/user/login",
+      "status": 200,
+      "body": {
+        "tokenValue": "fake-session"
+      },
+      "headers": {
+        "Set-Cookie": "satoken=fake-cookie; Path=/"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/tar/user/info",
+      "status": 200,
+      "body": {
+        "userName": "demo",
+        "role": "admin"
+      }
+    }
+  ],
+  "masks": [],
+  "note": "SFP returns vendor JSON directly; the reference wraps it in a JSON string with request ID."
+}

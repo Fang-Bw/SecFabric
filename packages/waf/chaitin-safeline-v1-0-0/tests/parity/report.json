@@ -1,0 +1,2335 @@
+{
+  "allMappedOperationsEqual": false,
+  "allMappedRequestsEqual": false,
+  "cases": [
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-engine-instance",
+          "id": "global-x-engine-instance",
+          "reason": "Reference gateway instance label is request correlation metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-request-id",
+          "id": "global-x-request-id",
+          "reason": "Per-invocation tracing identifier carries no device operation input.",
+          "type": "ignore-header"
+        },
+        {
+          "from": "/output/records/*/eventId",
+          "id": "aggregate-event-id",
+          "operations": [
+            "attack.aggregate"
+          ],
+          "reason": "AggregateDetectLogBySrcIP defines event_id as a protobuf string field; canonical protobuf JSON renders that field as eventId, while the device response and SFP retain event_id.",
+          "to": "/output/records/*/event_id",
+          "type": "output-map"
+        },
+        {
+          "from": "/output/records/*/srcIp",
+          "id": "aggregate-src-ip",
+          "operations": [
+            "attack.aggregate"
+          ],
+          "reason": "AggregateDetectLogBySrcIP defines src_ip as a protobuf string field; canonical protobuf JSON renders that field as srcIp, while the device response and SFP retain src_ip.",
+          "to": "/output/records/*/src_ip",
+          "type": "output-map"
+        },
+        {
+          "from": "/output/records/*/dstIp",
+          "id": "aggregate-dst-ip",
+          "operations": [
+            "attack.aggregate"
+          ],
+          "reason": "AggregateDetectLogBySrcIP defines dst_ip as a protobuf string field; canonical protobuf JSON renders that field as dstIp, while the device response and SFP retain dst_ip.",
+          "to": "/output/records/*/dst_ip",
+          "type": "output-map"
+        },
+        {
+          "from": "/output/records/*/dstPort",
+          "id": "aggregate-dst-port",
+          "operations": [
+            "attack.aggregate"
+          ],
+          "reason": "AggregateDetectLogBySrcIP defines dst_port as a protobuf string field; canonical protobuf JSON renders that field as dstPort, while the device response and SFP retain dst_port.",
+          "to": "/output/records/*/dst_port",
+          "type": "output-map"
+        },
+        {
+          "from": "/output/records/*/attackType",
+          "id": "aggregate-attack-type",
+          "operations": [
+            "attack.aggregate"
+          ],
+          "reason": "AggregateDetectLogBySrcIP defines attack_type as a protobuf string field; canonical protobuf JSON renders that field as attackType, while the device response and SFP retain attack_type.",
+          "to": "/output/records/*/attack_type",
+          "type": "output-map"
+        },
+        {
+          "from": "/output/records",
+          "id": "aggregate-records-envelope",
+          "operations": [
+            "attack.aggregate"
+          ],
+          "reason": "AggregateDetectLogBySrcIP returns a records list in its protobuf response; the SFP operation returns that ordered native list. The move retains any other response fields for comparison.",
+          "to": "/output",
+          "type": "output-map"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "type",
+          "path": "/output",
+          "reference": {
+            "records": [
+              {
+                "attackType": "sqli",
+                "count": "12",
+                "dstIp": "10.20.0.10",
+                "dstPort": "443",
+                "eventId": "sf-story-1",
+                "reason": "Rejected suspicious query",
+                "srcIp": "203.0.113.66",
+                "timestamp": "2026-10-07T00:00:00Z"
+              }
+            ]
+          },
+          "sfp": [
+            {
+              "attack_type": "sqli",
+              "count": "12",
+              "dst_ip": "10.20.0.10",
+              "dst_port": "443",
+              "event_id": "sf-story-1",
+              "reason": "Rejected suspicious query",
+              "src_ip": "203.0.113.66",
+              "timestamp": "2026-10-07T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept/0",
+          "reference": "*/*",
+          "sfp": "application/json"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-engine-instance",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-request-id",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [],
+      "name": "attack-aggregate",
+      "note": "Independently authored response fixture from reference field facts. Output structures are compared in full; target firmware equivalence is not implied.",
+      "operation": "attack.aggregate",
+      "reference": {
+        "output": {
+          "records": [
+            {
+              "attackType": "sqli",
+              "count": "12",
+              "dstIp": "10.20.0.10",
+              "dstPort": "443",
+              "eventId": "sf-story-1",
+              "reason": "Rejected suspicious query",
+              "srcIp": "203.0.113.66",
+              "timestamp": "2026-10-07T00:00:00Z"
+            }
+          ]
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ],
+              "x-engine-instance": [
+                "unknown"
+              ],
+              "x-request-id": [
+                "unknown"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/DetectLogAggregateView",
+            "query": {
+              "condition": [
+                "src_ip_keyword"
+              ],
+              "log_size": [
+                "1000"
+              ],
+              "time_interval": [
+                "86400"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": [
+          {
+            "attack_type": "sqli",
+            "count": "12",
+            "dst_ip": "10.20.0.10",
+            "dst_port": "443",
+            "event_id": "sf-story-1",
+            "reason": "Rejected suspicious query",
+            "src_ip": "203.0.113.66",
+            "timestamp": "2026-10-07T00:00:00Z"
+          }
+        ],
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/DetectLogAggregateView",
+            "query": {
+              "condition": [
+                "src_ip_keyword"
+              ],
+              "log_size": [
+                "1000"
+              ],
+              "time_interval": [
+                "86400"
+              ]
+            }
+          }
+        ]
+      },
+      "sourceRef": "octobus@fe5f59b:services/chaitin__safeline-waf#AggregateDetectLogBySrcIP",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-engine-instance",
+          "id": "global-x-engine-instance",
+          "reason": "Reference gateway instance label is request correlation metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-request-id",
+          "id": "global-x-request-id",
+          "reason": "Per-invocation tracing identifier carries no device operation input.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "ipgroup-null-err",
+          "operations": [
+            "ip_group_api.get",
+            "detector.state"
+          ],
+          "path": "/output/err",
+          "reason": "The pinned ListIPGroups RPC omits this optional Value when the synthetic upstream returns JSON null; non-null values remain compared.",
+          "type": "absent-null"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "missing",
+          "path": "/output/err",
+          "reference": null,
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept/0",
+          "reference": "*/*",
+          "sfp": "application/json"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-engine-instance",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-request-id",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [],
+      "name": "detector-state",
+      "note": "Independently authored response fixture from reference field facts. Output structures are compared in full; target firmware equivalence is not implied.",
+      "operation": "detector.state",
+      "reference": {
+        "output": {
+          "data": {
+            "isEnabled": true,
+            "raw": {
+              "is_enabled": true
+            }
+          },
+          "err": null,
+          "msg": "ok"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ],
+              "x-engine-instance": [
+                "unknown"
+              ],
+              "x-request-id": [
+                "unknown"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/EnableDisableDetectorAPI",
+            "query": {}
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "data": {
+            "isEnabled": true,
+            "raw": {
+              "is_enabled": true
+            }
+          },
+          "msg": "ok"
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/EnableDisableDetectorAPI",
+            "query": {}
+          }
+        ]
+      },
+      "sourceRef": "octobus@fe5f59b:services/chaitin__safeline-waf#GetDetectorState",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-engine-instance",
+          "id": "global-x-engine-instance",
+          "reason": "Reference gateway instance label is request correlation metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-request-id",
+          "id": "global-x-request-id",
+          "reason": "Per-invocation tracing identifier carries no device operation input.",
+          "type": "ignore-header"
+        },
+        {
+          "id": "list-id-int64",
+          "operations": [
+            "ip_group_api.get"
+          ],
+          "path": "/output/data/items/*/id",
+          "reason": "IPGroupRecord.id is proto int64; canonical protobuf JSON uses a decimal string.",
+          "type": "int64-string"
+        },
+        {
+          "id": "list-total-int64",
+          "operations": [
+            "ip_group_api.get"
+          ],
+          "path": "/output/data/total",
+          "reason": "ListIPGroupsData.total is proto int64; native JSON uses a number.",
+          "type": "int64-string"
+        },
+        {
+          "id": "ipgroup-null-err",
+          "operations": [
+            "ip_group_api.get",
+            "detector.state"
+          ],
+          "path": "/output/err",
+          "reason": "The pinned ListIPGroups RPC omits this optional Value when the synthetic upstream returns JSON null; non-null values remain compared.",
+          "type": "absent-null"
+        },
+        {
+          "id": "ipgroup-null-msg",
+          "operations": [
+            "ip_group_api.get"
+          ],
+          "path": "/output/msg",
+          "reason": "The pinned ListIPGroups RPC omits this optional Value when the synthetic upstream returns JSON null; non-null values remain compared.",
+          "type": "absent-null"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "type",
+          "path": "/output/data/items/0/id",
+          "reference": "17",
+          "sfp": 17
+        },
+        {
+          "kind": "type",
+          "path": "/output/data/total",
+          "reference": "1",
+          "sfp": 1
+        },
+        {
+          "kind": "missing",
+          "path": "/output/err",
+          "reference": null,
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/output/msg",
+          "reference": null,
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept/0",
+          "reference": "*/*",
+          "sfp": "application/json"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-engine-instance",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-request-id",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [],
+      "name": "ipgroup-list",
+      "note": "Full JSON comparison intentionally retains protobuf integer representation and envelope differences.",
+      "operation": "ip_group_api.get",
+      "reference": {
+        "output": {
+          "data": {
+            "items": [
+              {
+                "id": "17",
+                "name": "parity-example-group"
+              }
+            ],
+            "total": "1"
+          }
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ],
+              "x-engine-instance": [
+                "unknown"
+              ],
+              "x-request-id": [
+                "unknown"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "cidr": [
+                ""
+              ],
+              "count": [
+                "2"
+              ],
+              "offset": [
+                "0"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "data": {
+            "items": [
+              {
+                "id": 17,
+                "name": "parity-example-group"
+              }
+            ],
+            "total": 1
+          },
+          "err": null,
+          "msg": null
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "cidr": [
+                ""
+              ],
+              "count": [
+                "2"
+              ],
+              "offset": [
+                "0"
+              ]
+            }
+          }
+        ]
+      },
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/chaitin__safeline-waf#ListIPGroups",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-engine-instance",
+          "id": "global-x-engine-instance",
+          "reason": "Reference gateway instance label is request correlation metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-request-id",
+          "id": "global-x-request-id",
+          "reason": "Per-invocation tracing identifier carries no device operation input.",
+          "type": "ignore-header"
+        },
+        {
+          "from": "/output/data",
+          "id": "member-data-envelope",
+          "operations": [
+            "address_group.add_member"
+          ],
+          "reason": "AddIPGroupItems returns data in a protobuf envelope; the SFP operation returns the data object. Unmapped envelope siblings remain compared.",
+          "to": "/output",
+          "type": "output-map"
+        },
+        {
+          "id": "member-id-int64",
+          "operations": [
+            "address_group.add_member"
+          ],
+          "path": "/output/id",
+          "reason": "AddIPGroupItemsData.id is proto int64.",
+          "type": "int64-string"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "missing",
+          "path": "/output/cidrs",
+          "reference": null,
+          "sfp": [
+            "198.51.100.7/32"
+          ]
+        },
+        {
+          "kind": "missing",
+          "path": "/output/comment",
+          "reference": null,
+          "sfp": "independent synthetic fixture"
+        },
+        {
+          "kind": "missing",
+          "path": "/output/data",
+          "reference": {
+            "cidrs": [
+              "198.51.100.7/32"
+            ],
+            "comment": "independent synthetic fixture",
+            "id": "17",
+            "name": "parity-example-group",
+            "original": [
+              "198.51.100.7"
+            ]
+          },
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/output/id",
+          "reference": null,
+          "sfp": 17
+        },
+        {
+          "kind": "missing",
+          "path": "/output/name",
+          "reference": null,
+          "sfp": "parity-example-group"
+        },
+        {
+          "kind": "missing",
+          "path": "/output/original",
+          "reference": null,
+          "sfp": [
+            "198.51.100.7"
+          ]
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept/0",
+          "reference": "*/*",
+          "sfp": "application/json"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-engine-instance",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-request-id",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [],
+      "name": "ipgroup-member-add",
+      "note": "The SFP single-IP adapter sends numeric id and targets after fixing the observed request-body defect. Full comparison retains headers, protobuf types and response envelope differences.",
+      "operation": "address_group.add_member",
+      "reference": {
+        "output": {
+          "data": {
+            "cidrs": [
+              "198.51.100.7/32"
+            ],
+            "comment": "independent synthetic fixture",
+            "id": "17",
+            "name": "parity-example-group",
+            "original": [
+              "198.51.100.7"
+            ]
+          }
+        },
+        "requests": [
+          {
+            "body": {
+              "id": 17,
+              "targets": [
+                "198.51.100.7"
+              ]
+            },
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "36"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ],
+              "x-engine-instance": [
+                "unknown"
+              ],
+              "x-request-id": [
+                "unknown"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/EditIPGroupItem",
+            "query": {}
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "cidrs": [
+            "198.51.100.7/32"
+          ],
+          "comment": "independent synthetic fixture",
+          "id": 17,
+          "name": "parity-example-group",
+          "original": [
+            "198.51.100.7"
+          ]
+        },
+        "requests": [
+          {
+            "body": {
+              "id": 17,
+              "targets": [
+                "198.51.100.7"
+              ]
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "content-length": [
+                "36"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/EditIPGroupItem",
+            "query": {}
+          }
+        ]
+      },
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/chaitin__safeline-waf#AddIPGroupItems",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-engine-instance",
+          "id": "global-x-engine-instance",
+          "reason": "Reference gateway instance label is request correlation metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-request-id",
+          "id": "global-x-request-id",
+          "reason": "Per-invocation tracing identifier carries no device operation input.",
+          "type": "ignore-header"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept/0",
+          "reference": "*/*",
+          "sfp": "application/json"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-engine-instance",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-request-id",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        }
+      ],
+      "byteEqual": false,
+      "differences": [],
+      "masks": [],
+      "name": "ipgroup-member-remove",
+      "note": "The SFP single-IP adapter sends numeric id and targets after fixing the observed request-body defect. Full comparison retains headers and null-versus-envelope output differences.",
+      "operation": "address_group.remove_member",
+      "reference": {
+        "output": {
+          "data": null,
+          "err": null,
+          "msg": null
+        },
+        "requests": [
+          {
+            "body": {
+              "id": 17,
+              "targets": [
+                "198.51.100.7"
+              ]
+            },
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "36"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ],
+              "x-engine-instance": [
+                "unknown"
+              ],
+              "x-request-id": [
+                "unknown"
+              ]
+            },
+            "method": "DELETE",
+            "path": "/api/EditIPGroupItem",
+            "query": {}
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": true,
+      "sfp": {
+        "output": {
+          "data": null,
+          "err": null,
+          "msg": null
+        },
+        "requests": [
+          {
+            "body": {
+              "id": 17,
+              "targets": [
+                "198.51.100.7"
+              ]
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "content-length": [
+                "36"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "DELETE",
+            "path": "/api/EditIPGroupItem",
+            "query": {}
+          }
+        ]
+      },
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/chaitin__safeline-waf#DeleteIPGroupItems",
+      "status": "passed"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "content-length",
+          "id": "global-content-length",
+          "reason": "Body content is compared independently after JSON decoding.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-engine-instance",
+          "id": "global-x-engine-instance",
+          "reason": "Reference gateway instance label is request correlation metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-request-id",
+          "id": "global-x-request-id",
+          "reason": "Per-invocation tracing identifier carries no device operation input.",
+          "type": "ignore-header"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "missing",
+          "path": "/output/data",
+          "reference": null,
+          "sfp": {
+            "cidrs": [
+              "198.51.100.7/32"
+            ],
+            "comment": "independent synthetic fixture",
+            "id": 17,
+            "name": "parity-renamed",
+            "original": [
+              "198.51.100.7"
+            ]
+          }
+        },
+        {
+          "kind": "missing",
+          "path": "/output/err",
+          "reference": null,
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/output/msg",
+          "reference": null,
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept/0",
+          "reference": "*/*",
+          "sfp": "application/json"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-engine-instance",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-request-id",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        }
+      ],
+      "byteEqual": false,
+      "differences": [
+        {
+          "kind": "missing",
+          "path": "/output/data",
+          "reference": null,
+          "sfp": {
+            "cidrs": [
+              "198.51.100.7/32"
+            ],
+            "comment": "independent synthetic fixture",
+            "id": 17,
+            "name": "parity-renamed",
+            "original": [
+              "198.51.100.7"
+            ]
+          }
+        },
+        {
+          "kind": "missing",
+          "path": "/output/err",
+          "reference": null,
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/output/msg",
+          "reference": null,
+          "sfp": null
+        }
+      ],
+      "masks": [],
+      "name": "ipgroup-update",
+      "operation": "ip_group_api.put",
+      "reference": {
+        "output": {},
+        "requests": [
+          {
+            "body": {
+              "id": 17,
+              "name": "parity-renamed"
+            },
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "content-length": [
+                "33"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ],
+              "x-engine-instance": [
+                "unknown"
+              ],
+              "x-request-id": [
+                "unknown"
+              ]
+            },
+            "method": "PUT",
+            "path": "/api/IPGroupAPI",
+            "query": {}
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": false,
+      "sfp": {
+        "output": {
+          "data": {
+            "cidrs": [
+              "198.51.100.7/32"
+            ],
+            "comment": "independent synthetic fixture",
+            "id": 17,
+            "name": "parity-renamed",
+            "original": [
+              "198.51.100.7"
+            ]
+          },
+          "err": null,
+          "msg": null
+        },
+        "requests": [
+          {
+            "body": {
+              "id": 17,
+              "name": "parity-renamed"
+            },
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "content-length": [
+                "33"
+              ],
+              "content-type": [
+                "application/json"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "PUT",
+            "path": "/api/IPGroupAPI",
+            "query": {}
+          }
+        ]
+      },
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/chaitin__safeline-waf#UpdateIPGroup",
+      "status": "different"
+    },
+    {
+      "appliedRules": [
+        {
+          "header": "accept",
+          "id": "global-accept",
+          "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-encoding",
+          "id": "global-accept-encoding",
+          "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "accept-language",
+          "id": "global-accept-language",
+          "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "connection",
+          "id": "global-connection",
+          "reason": "Connection reuse is transport metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "sec-fetch-mode",
+          "id": "global-sec-fetch-mode",
+          "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "user-agent",
+          "id": "global-user-agent",
+          "reason": "HTTP client identification does not change the modeled device operation.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-engine-instance",
+          "id": "global-x-engine-instance",
+          "reason": "Reference gateway instance label is request correlation metadata.",
+          "type": "ignore-header"
+        },
+        {
+          "header": "x-request-id",
+          "id": "global-x-request-id",
+          "reason": "Per-invocation tracing identifier carries no device operation input.",
+          "type": "ignore-header"
+        }
+      ],
+      "byteDifferences": [
+        {
+          "kind": "missing",
+          "path": "/output/data",
+          "reference": {
+            "items": [
+              {
+                "id": "17",
+                "name": "story-deny"
+              }
+            ],
+            "total": "1"
+          },
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/output/list",
+          "reference": null,
+          "sfp": [
+            {
+              "cidrs": [
+                "203.0.113.66/32"
+              ],
+              "comment": "secfabric story",
+              "id": "17",
+              "name": "story-deny",
+              "original": [
+                "203.0.113.66"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "missing",
+          "path": "/output/total",
+          "reference": null,
+          "sfp": 1
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept/0",
+          "reference": "*/*",
+          "sfp": "application/json"
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/accept-encoding/0",
+          "reference": "gzip, deflate",
+          "sfp": "gzip"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/accept-language",
+          "reference": [
+            "*"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/connection",
+          "reference": [
+            "keep-alive"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/sec-fetch-mode",
+          "reference": [
+            "cors"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "value",
+          "path": "/requests/0/headers/user-agent/0",
+          "reference": "node",
+          "sfp": "Go-http-client/1.1"
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-engine-instance",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/requests/0/headers/x-request-id",
+          "reference": [
+            "unknown"
+          ],
+          "sfp": null
+        }
+      ],
+      "byteEqual": false,
+      "differences": [
+        {
+          "kind": "missing",
+          "path": "/output/data",
+          "reference": {
+            "items": [
+              {
+                "id": "17",
+                "name": "story-deny"
+              }
+            ],
+            "total": "1"
+          },
+          "sfp": null
+        },
+        {
+          "kind": "missing",
+          "path": "/output/list",
+          "reference": null,
+          "sfp": [
+            {
+              "cidrs": [
+                "203.0.113.66/32"
+              ],
+              "comment": "secfabric story",
+              "id": "17",
+              "name": "story-deny",
+              "original": [
+                "203.0.113.66"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "missing",
+          "path": "/output/total",
+          "reference": null,
+          "sfp": 1
+        }
+      ],
+      "masks": [],
+      "name": "reference-ipgroups-null-message",
+      "note": "Diagnostic companion retaining the same rich data.list with msg=null. The msg=ok case is retained separately because its reference Connect path returned500; no failing evidence is replaced.",
+      "operation": "address_group.list",
+      "reference": {
+        "output": {
+          "data": {
+            "items": [
+              {
+                "id": "17",
+                "name": "story-deny"
+              }
+            ],
+            "total": "1"
+          }
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ],
+              "x-engine-instance": [
+                "unknown"
+              ],
+              "x-request-id": [
+                "unknown"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "cidr": [
+                ""
+              ],
+              "count": [
+                "50"
+              ],
+              "offset": [
+                "0"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": true,
+      "semanticEqual": false,
+      "sfp": {
+        "output": {
+          "list": [
+            {
+              "cidrs": [
+                "203.0.113.66/32"
+              ],
+              "comment": "secfabric story",
+              "id": "17",
+              "name": "story-deny",
+              "original": [
+                "203.0.113.66"
+              ]
+            }
+          ],
+          "total": 1
+        },
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "application/json"
+              ],
+              "accept-encoding": [
+                "gzip"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "user-agent": [
+                "Go-http-client/1.1"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "cidr": [
+                ""
+              ],
+              "count": [
+                "50"
+              ],
+              "offset": [
+                "0"
+              ]
+            }
+          }
+        ]
+      },
+      "sourceRef": "octobus@fe5f59b:services/chaitin__safeline-waf#ListIPGroups",
+      "status": "different"
+    },
+    {
+      "appliedRules": null,
+      "byteDifferences": null,
+      "byteEqual": false,
+      "differences": [],
+      "error": "reference: Connect HTTP status 500 (internal): marshal message: proto: google.protobuf.Value: none of the oneof fields is set",
+      "masks": [],
+      "name": "reference-ipgroups",
+      "note": "Independently authored response fixture from reference field facts. Output structures are compared in full; target firmware equivalence is not implied.",
+      "operation": "address_group.list",
+      "reference": {
+        "output": null,
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": [
+                "*/*"
+              ],
+              "accept-encoding": [
+                "gzip, deflate"
+              ],
+              "accept-language": [
+                "*"
+              ],
+              "api-token": [
+                "***"
+              ],
+              "connection": [
+                "keep-alive"
+              ],
+              "sec-fetch-mode": [
+                "cors"
+              ],
+              "user-agent": [
+                "node"
+              ],
+              "x-engine-instance": [
+                "unknown"
+              ],
+              "x-request-id": [
+                "unknown"
+              ]
+            },
+            "method": "GET",
+            "path": "/api/IPGroupAPI",
+            "query": {
+              "cidr": [
+                ""
+              ],
+              "count": [
+                "50"
+              ],
+              "offset": [
+                "0"
+              ]
+            }
+          }
+        ]
+      },
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__safeline-waf#ListIPGroups",
+      "status": "error"
+    },
+    {
+      "appliedRules": null,
+      "byteDifferences": null,
+      "byteEqual": false,
+      "differences": [],
+      "error": "No matching RPC for attack_log.list in inspected pinned SafeLine/AF/FW services. Existing flocks adapter contract is retained; invoking another RPC would not establish equivalence.",
+      "masks": [],
+      "name": "unavailable-attack_log.list",
+      "note": "Existing mapped operation retained without inventing reference coverage.",
+      "operation": "attack_log.list",
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "status": "unavailable"
+    },
+    {
+      "appliedRules": null,
+      "byteDifferences": null,
+      "byteEqual": false,
+      "differences": [],
+      "error": "No matching RPC for ipgroup.get in inspected pinned SafeLine/AF/FW services. Existing flocks adapter contract is retained; invoking another RPC would not establish equivalence.",
+      "masks": [],
+      "name": "unavailable-ipgroup.get",
+      "note": "Existing mapped operation retained without inventing reference coverage.",
+      "operation": "address_group.get",
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "status": "unavailable"
+    },
+    {
+      "appliedRules": null,
+      "byteDifferences": null,
+      "byteEqual": false,
+      "differences": [],
+      "error": "No matching RPC for system.profile in inspected pinned SafeLine/AF/FW services. Existing flocks adapter contract is retained; invoking another RPC would not establish equivalence.",
+      "masks": [],
+      "name": "unavailable-system.profile",
+      "note": "Existing mapped operation retained without inventing reference coverage.",
+      "operation": "system.profile",
+      "requestEqual": false,
+      "semanticEqual": false,
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/chaitin_safeline_waf_v1_0_0/chaitin_safeline_waf_api_readonly.yaml#chaitin_safeline_waf_api_readonly.rest_call_readonly",
+      "status": "unavailable"
+    }
+  ],
+  "coverage": [
+    {
+      "cases": 1,
+      "operation": "address_group.add_member",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "address_group.get",
+      "requestEqual": false,
+      "semanticEqual": false
+    },
+    {
+      "cases": 2,
+      "operation": "address_group.list",
+      "requestEqual": false,
+      "semanticEqual": false
+    },
+    {
+      "cases": 1,
+      "operation": "address_group.remove_member",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "attack.aggregate",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "attack_log.list",
+      "requestEqual": false,
+      "semanticEqual": false
+    },
+    {
+      "cases": 1,
+      "operation": "detector.state",
+      "requestEqual": true,
+      "semanticEqual": true
+    },
+    {
+      "cases": 1,
+      "operation": "system.profile",
+      "requestEqual": false,
+      "semanticEqual": false
+    }
+  ],
+  "createdAt": "2026-10-08T13:44:30Z",
+  "referenceCommit": "fe5f59bf46f12ee24e945864a37cf91c757b4aa6",
+  "referenceDigestAfter": "9c0f3dac726457cc39a262c8922912ef86df628bbf9c344db97b159306bd619e",
+  "referenceDigestBefore": "9c0f3dac726457cc39a262c8922912ef86df628bbf9c344db97b159306bd619e",
+  "referencePreparation": {
+    "chaitin__safeline-waf": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "huawei__waf": {
+      "@chaitin-ai/octobus-sdk": "0.5.0",
+      "undici": "7.16.0"
+    },
+    "huorong__endpoint-security-management-system_v2-0-19-3": {
+      "@chaitin-ai/octobus-sdk": "0.5.0"
+    },
+    "qianxin__fw-secgate3600": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "qianxin__fw-secgate3600-http-x": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "qianxin__fw-secgate3600-policy": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "qianxin__fw-secgate3600_v3-6-6": {
+      "@chaitin-ai/octobus-sdk": "0.6.1"
+    },
+    "qianxin__skyeye_v3.0.14.0": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "referenceToolchain": "go1.26.2",
+  "referenceUnchanged": true,
+  "rules": [
+    {
+      "header": "accept",
+      "id": "global-accept",
+      "reason": "Both sides request the same JSON endpoint; response decoding is compared independently.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "accept-encoding",
+      "id": "global-accept-encoding",
+      "reason": "HTTP content encoding is decoded before the recorded JSON comparison.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "accept-language",
+      "id": "global-accept-language",
+      "reason": "Only the neutral wildcard language header emitted by Node fetch is ignored; concrete language preferences remain compared.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "connection",
+      "id": "global-connection",
+      "reason": "Connection reuse is transport metadata.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "content-length",
+      "id": "global-content-length",
+      "reason": "Body content is compared independently after JSON decoding.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "sec-fetch-mode",
+      "id": "global-sec-fetch-mode",
+      "reason": "Node fetch transport metadata is absent from the Go HTTP client.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "user-agent",
+      "id": "global-user-agent",
+      "reason": "HTTP client identification does not change the modeled device operation.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "x-correlation-id",
+      "id": "global-x-correlation-id",
+      "reason": "Tracing correlation identifier carries no device operation input.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "x-engine-instance",
+      "id": "global-x-engine-instance",
+      "reason": "Reference gateway instance label is request correlation metadata.",
+      "type": "ignore-header"
+    },
+    {
+      "header": "x-request-id",
+      "id": "global-x-request-id",
+      "reason": "Per-invocation tracing identifier carries no device operation input.",
+      "type": "ignore-header"
+    },
+    {
+      "id": "list-id-int64",
+      "operations": [
+        "ip_group_api.get"
+      ],
+      "path": "/output/data/items/*/id",
+      "reason": "IPGroupRecord.id is proto int64; canonical protobuf JSON uses a decimal string.",
+      "type": "int64-string"
+    },
+    {
+      "id": "list-total-int64",
+      "operations": [
+        "ip_group_api.get"
+      ],
+      "path": "/output/data/total",
+      "reason": "ListIPGroupsData.total is proto int64; native JSON uses a number.",
+      "type": "int64-string"
+    },
+    {
+      "from": "/output/data",
+      "id": "member-data-envelope",
+      "operations": [
+        "address_group.add_member"
+      ],
+      "reason": "AddIPGroupItems returns data in a protobuf envelope; the SFP operation returns the data object. Unmapped envelope siblings remain compared.",
+      "to": "/output",
+      "type": "output-map"
+    },
+    {
+      "id": "member-id-int64",
+      "operations": [
+        "address_group.add_member"
+      ],
+      "path": "/output/id",
+      "reason": "AddIPGroupItemsData.id is proto int64.",
+      "type": "int64-string"
+    },
+    {
+      "from": "/output/records/*/eventId",
+      "id": "aggregate-event-id",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "reason": "AggregateDetectLogBySrcIP defines event_id as a protobuf string field; canonical protobuf JSON renders that field as eventId, while the device response and SFP retain event_id.",
+      "to": "/output/records/*/event_id",
+      "type": "output-map"
+    },
+    {
+      "from": "/output/records/*/srcIp",
+      "id": "aggregate-src-ip",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "reason": "AggregateDetectLogBySrcIP defines src_ip as a protobuf string field; canonical protobuf JSON renders that field as srcIp, while the device response and SFP retain src_ip.",
+      "to": "/output/records/*/src_ip",
+      "type": "output-map"
+    },
+    {
+      "from": "/output/records/*/dstIp",
+      "id": "aggregate-dst-ip",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "reason": "AggregateDetectLogBySrcIP defines dst_ip as a protobuf string field; canonical protobuf JSON renders that field as dstIp, while the device response and SFP retain dst_ip.",
+      "to": "/output/records/*/dst_ip",
+      "type": "output-map"
+    },
+    {
+      "from": "/output/records/*/dstPort",
+      "id": "aggregate-dst-port",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "reason": "AggregateDetectLogBySrcIP defines dst_port as a protobuf string field; canonical protobuf JSON renders that field as dstPort, while the device response and SFP retain dst_port.",
+      "to": "/output/records/*/dst_port",
+      "type": "output-map"
+    },
+    {
+      "from": "/output/records/*/attackType",
+      "id": "aggregate-attack-type",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "reason": "AggregateDetectLogBySrcIP defines attack_type as a protobuf string field; canonical protobuf JSON renders that field as attackType, while the device response and SFP retain attack_type.",
+      "to": "/output/records/*/attack_type",
+      "type": "output-map"
+    },
+    {
+      "from": "/output/records",
+      "id": "aggregate-records-envelope",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "reason": "AggregateDetectLogBySrcIP returns a records list in its protobuf response; the SFP operation returns that ordered native list. The move retains any other response fields for comparison.",
+      "to": "/output",
+      "type": "output-map"
+    },
+    {
+      "id": "ipgroup-null-err",
+      "operations": [
+        "ip_group_api.get",
+        "detector.state"
+      ],
+      "path": "/output/err",
+      "reason": "The pinned ListIPGroups RPC omits this optional Value when the synthetic upstream returns JSON null; non-null values remain compared.",
+      "type": "absent-null"
+    },
+    {
+      "id": "ipgroup-null-msg",
+      "operations": [
+        "ip_group_api.get"
+      ],
+      "path": "/output/msg",
+      "reason": "The pinned ListIPGroups RPC omits this optional Value when the synthetic upstream returns JSON null; non-null values remain compared.",
+      "type": "absent-null"
+    }
+  ],
+  "status": "failed",
+  "toolchain": "go1.24.4",
+  "verification": "octobus-impl"
+}

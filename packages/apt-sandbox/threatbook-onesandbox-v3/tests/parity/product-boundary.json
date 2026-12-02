@@ -1,0 +1,75 @@
+{
+  "name": "C1 OneSandbox hash keys versus cloud-sandbox resource key",
+  "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__claudsandbox_v3#GetFileReport",
+  "reference": {
+    "service": "threatbook__claudsandbox_v3",
+    "method": "ThreatBook_ClaudSandbox_V3.ThreatBook_ClaudSandbox_V3/GetFileReport",
+    "config": {
+      "baseUrl": "http://mock"
+    },
+    "secret": {
+      "apiKey": "fake-b1-key"
+    },
+    "input": {
+      "sandbox_type": "linux_fixture",
+      "query_fields": [],
+      "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    }
+  },
+  "sfp": {
+    "operation": "file_report.read",
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true
+    },
+    "secret": {
+      "api_key": "fake-b1-key"
+    },
+    "input": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/v3/file/report",
+      "status": 200,
+      "body": {
+        "response_code": 0,
+        "verbose_msg": "OK",
+        "data": {
+          "summary": {
+            "threat_level": "malicious",
+            "malware_type": "Trojan",
+            "malware_family": "FixtureFamily",
+            "is_whitelist": false,
+            "submit_time": "2026-10-06 12:00:00",
+            "file_name": "fixture.bin",
+            "file_type": "ELF",
+            "sample_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "md5": "11111111111111111111111111111111",
+            "sha1": "2222222222222222222222222222222222222222",
+            "scenes": [
+              "fixture"
+            ],
+            "threat_score": 70,
+            "sandbox_type": "linux_fixture",
+            "sandbox_type_list": [
+              "linux_fixture"
+            ],
+            "multi_engines": "3/10"
+          },
+          "permalink": "https://reports.example.invalid/fixture"
+        }
+      }
+    }
+  ],
+  "note": "Product compatibility is unproven. OneSandbox uses sha256/md5/sha1; cloud sandbox requires resource/sandbox_type. Retain the complete query difference."
+}

@@ -1,0 +1,56 @@
+{
+  "name": "pod.logs",
+  "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#GetPodLogs",
+  "note": "Independent synthetic fixture; native output is retained, while the reference projects it through protobuf.",
+  "reference": {
+    "service": "kubernetes__kubernetes_api",
+    "method": "Kubernetes_API.Kubernetes_API/GetPodLogs",
+    "input": {
+      "namespace": "lab",
+      "name": "sample",
+      "tail_lines": 10,
+      "timestamps": true
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "bearerToken": "fake-observe-token"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "pod.logs",
+    "input": {
+      "namespace": "lab",
+      "name": "sample",
+      "tail_lines": 10,
+      "timestamps": true
+    },
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true
+    },
+    "secret": {
+      "token": "fake-observe-token"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v1/namespaces/lab/pods/sample/log",
+      "status": 200,
+      "body": "fixture job completed\n",
+      "headers": {
+        "Content-Type": "text/plain"
+      }
+    }
+  ],
+  "masks": []
+}

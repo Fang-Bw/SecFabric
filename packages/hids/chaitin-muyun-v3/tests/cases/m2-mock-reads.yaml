@@ -1,0 +1,111 @@
+{
+  "cases": [
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "org_id": "",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data == {'product':'Muyun synthetic','version':'mock-v3'}",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "method": "CloudwalkerSettingService.GetProductInfo",
+              "params": {}
+            },
+            "headers": {
+              "Cookie": "API-Token=fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/rpc"
+          },
+          "respond": {
+            "body": {
+              "jsonrpc": "2.0",
+              "result": {
+                "product": "Muyun synthetic",
+                "version": "mock-v3"
+              }
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "m2-mock cloudwalker_setting.get_product_info",
+      "operation": "cloudwalker_setting.get_product_info",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "org_id": "",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.list == [{'id':'synthetic-one','name':'synthetic-one'},{'id':'synthetic-two','name':'synthetic-two'}]",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "method": "HostAssetService.GetHostAssetList",
+              "params": {}
+            },
+            "headers": {
+              "Cookie": "API-Token=fake-conversion-secret"
+            },
+            "method": "POST",
+            "path": "/rpc"
+          },
+          "respond": {
+            "body": {
+              "jsonrpc": "2.0",
+              "result": {
+                "list": [
+                  {
+                    "id": "synthetic-one",
+                    "name": "synthetic-one"
+                  },
+                  {
+                    "id": "synthetic-two",
+                    "name": "synthetic-two"
+                  }
+                ],
+                "total": 2
+              }
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "m2-mock host_asset.get_host_asset_list",
+      "operation": "host_asset.get_host_asset_list",
+      "probe": false,
+      "secret": {
+        "api_token": "fake-conversion-secret"
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "auth": {
+    "apikey": {
+      "in": "header",
+      "name": "API-TOKEN",
+      "value": "${secret.api_token}"
+    },
+    "type": "apikey"
+  },
+  "credentials": {
+    "additionalProperties": true,
+    "properties": {
+      "base_url": {
+        "format": "uri",
+        "title": "Appliance service URL",
+        "x-sf-title": {
+          "zh": "设备服务入口",
+          "en": "Appliance service URL"
+        },
+        "type": "string",
+        "x-sf-input": "url"
+      },
+      "api_token": {
+        "title": "API access credential",
+        "x-sf-title": {
+          "zh": "接口访问凭据",
+          "en": "API access credential"
+        },
+        "type": "string",
+        "x-sf-input": "password",
+        "x-sf-secret": true
+      },
+      "tls_verify": {
+        "default": true,
+        "title": "Validate server certificate",
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Validate server certificate"
+        },
+        "type": "boolean"
+      },
+      "block_group_id": {
+        "minLength": 1,
+        "title": "Block group id parameter",
+        "x-sf-title": {
+          "zh": "参数 block_group_id",
+          "en": "Block group id parameter"
+        },
+        "type": "string"
+      },
+      "block_group_enforced": {
+        "default": false,
+        "title": "Block group enforced parameter",
+        "x-sf-title": {
+          "zh": "参数 block_group_enforced",
+          "en": "Block group enforced parameter"
+        },
+        "type": "boolean"
+      },
+      "interface_verified": {
+        "default": false,
+        "title": "Target interface reviewed",
+        "x-sf-title": {
+          "zh": "已核实目标设备接口",
+          "en": "Target interface reviewed"
+        },
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "base_url",
+      "api_token"
+    ],
+    "type": "object"
+  },
+  "http": {
+    "baseURL": "${config.base_url}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "maxConcurrency": 4,
+    "maxResponseBytes": "20MiB",
+    "timeout": "30s",
+    "tlsVerify": "${default(config.tls_verify, true)}"
+  },
+  "transport": "http"
+}

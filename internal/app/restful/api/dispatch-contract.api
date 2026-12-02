@@ -1,0 +1,162 @@
+syntax = "v1"
+
+type (
+ DispatchSelector {
+  Labels map[string]string `json:"labels,optional"`
+  DeviceIDs []int64 `json:"deviceIds,optional"`
+  DeviceTypes []string `json:"deviceTypes,optional"`
+ }
+ DispatchTemplate {
+  Title string `json:"title"`
+  Description string `json:"description"`
+  Priority string `json:"priority,optional"`
+  PriorityField string `json:"priorityField,optional"`
+  PriorityMap map[string]string `json:"priorityMap,optional"`
+  AssignmentGroup string `json:"assignmentGroup,optional"`
+  Category string `json:"category,optional"`
+  Assignee string `json:"assignee,optional"`
+ }
+ DispatchRuleInput {
+  Name string `json:"name"`
+  Enabled bool `json:"enabled"`
+  Order *int `json:"order,optional"`
+  Type string `json:"type"`
+  Kind string `json:"kind,optional"`
+  Filter interface{} `json:"filter,optional"`
+  Target DispatchSelector `json:"target"`
+  CMDB DispatchSelector `json:"cmdb,optional"`
+  TicketType string `json:"ticketType"`
+  Template DispatchTemplate `json:"template"`
+  DedupKeyTemplate string `json:"dedupKeyTemplate"`
+  WindowSeconds int `json:"windowSeconds"`
+  WindowLimit int `json:"windowLimit"`
+  SuppressionSeconds int `json:"suppressionSeconds,optional"`
+  ContinueMatching bool `json:"continueMatching,optional"`
+ }
+ DispatchAssignmentSupport {
+  Status string `json:"status"`
+  Requirements []string `json:"requirements"`
+ }
+ DispatchAssignmentWarning {
+  DeviceID int64 `json:"deviceId"`
+  DeviceName string `json:"deviceName"`
+  Fields []string `json:"fields"`
+  Requirements []string `json:"requirements"`
+  Message string `json:"message"`
+ }
+ DispatchTargetDevice {
+  Assignment map[string]map[string]DispatchAssignmentSupport `json:"assignment"`
+  ID int64 `json:"id"`
+  Name string `json:"name"`
+  Vendor string `json:"vendor"`
+  Labels map[string]string `json:"labels"`
+  Capabilities []string `json:"capabilities"`
+  TicketTypes []string `json:"ticketTypes"`
+ }
+ DispatchTargetsResponse {
+  Items []DispatchTargetDevice `json:"items"`
+  Total int `json:"total"`
+  Page int `json:"page"`
+  PageSize int `json:"pageSize"`
+ }
+ DispatchRecordListRequest {
+  RecordID int64 `form:"recordId,optional"`
+  Page int `form:"page,default=1"`
+  PageSize int `form:"pageSize,default=20"`
+  RuleID int64 `form:"ruleId,optional"`
+  SourceChangeID int64 `form:"sourceChangeId,optional"`
+  ChangeID int64 `form:"changeId,optional"`
+  Result string `form:"result,optional"`
+  From string `form:"from,optional"`
+  To string `form:"to,optional"`
+ }
+ DispatchRule {
+  Warnings []DispatchAssignmentWarning `json:"warnings"`
+  TargetDevices []DispatchTargetDevice `json:"targetDevices"`
+  Hits24h int64 `json:"hits24h"`
+  Failures24h int64 `json:"failures24h"`
+  ID int64 `json:"id"`
+  DispatchRuleInput
+  CreatedAt string `json:"createdAt"`
+  UpdatedAt string `json:"updatedAt"`
+ }
+ DispatchRulesResponse {
+  Items []DispatchRule `json:"items"`
+  Total int `json:"total"`
+  Page int `json:"page"`
+  PageSize int `json:"pageSize"`
+ }
+ UpdateDispatchRuleRequest {
+  ID int64 `path:"id"`
+  DispatchRuleInput
+ }
+ DispatchOrderRequest { IDs []int64 `json:"ids"` }
+ DispatchPreviewRequest {
+  Kind string `json:"kind"`
+  Event map[string]interface{} `json:"event"`
+  Reason string `json:"reason,optional"`
+  IdempotencyKey string `json:"idempotencyKey,optional"`
+ }
+ DispatchRequest {
+  Kind string `json:"kind"`
+  Event map[string]interface{} `json:"event"`
+  Reason string `json:"reason"`
+  IdempotencyKey string `json:"idempotencyKey,optional"`
+ }
+ OAPIDispatchRequest {
+  HeaderIdempotencyKey string `header:"Idempotency-Key,optional"`
+  DispatchRequest
+ }
+ DispatchMatch {
+  DeviceName string `json:"deviceName"`
+  DeviceVendor string `json:"deviceVendor"`
+  FailureCode string `json:"failureCode"`
+  FailureMessage string `json:"failureMessage"`
+  EnrichmentMethod string `json:"enrichmentMethod"`
+  RuleID int64 `json:"ruleId"`
+  RuleName string `json:"ruleName"`
+  DeviceID int64 `json:"deviceId"`
+  Ticket map[string]interface{} `json:"ticket"`
+  DedupKey string `json:"dedupKey"`
+  Result string `json:"result"`
+  ChangeID int64 `json:"changeId"`
+  TicketID string `json:"ticketId"`
+  TicketNumber string `json:"ticketNumber"`
+  TicketURL string `json:"ticketUrl"`
+  EnrichmentError string `json:"enrichmentError"`
+  SuppressedCount int64 `json:"suppressedCount"`
+ }
+ DispatchResponse {
+  Warnings []DispatchAssignmentWarning `json:"warnings"`
+  Matches []DispatchMatch `json:"matches"`
+ }
+ DispatchRecord {
+  EventStatus string `json:"eventStatus"`
+  Comment string `json:"comment"`
+  RuleName string `json:"ruleName"`
+  DeviceName string `json:"deviceName"`
+  DeviceVendor string `json:"deviceVendor"`
+  FailureMessage string `json:"failureMessage"`
+  EnrichmentMethod string `json:"enrichmentMethod"`
+  FailureCode string `json:"failureCode"`
+  ID int64 `json:"id"`
+  RuleID int64 `json:"ruleId"`
+  DedupKey string `json:"dedupKey"`
+  DeviceID int64 `json:"deviceId"`
+  TicketID string `json:"ticketId"`
+  TicketNumber string `json:"ticketNumber"`
+  TicketURL string `json:"ticketUrl"`
+  ChangeID int64 `json:"changeId"`
+  SourceChangeID int64 `json:"sourceChangeId"`
+  Result string `json:"result"`
+  EnrichmentError string `json:"enrichmentError"`
+  SuppressedCount int64 `json:"suppressedCount"`
+  CreatedAt string `json:"createdAt"`
+ }
+ DispatchRecordsResponse {
+  Items []DispatchRecord `json:"items"`
+  Total int `json:"total"`
+  Page int `json:"page"`
+  PageSize int `json:"pageSize"`
+ }
+)

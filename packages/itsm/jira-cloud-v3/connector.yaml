@@ -1,0 +1,264 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 100,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "4MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "title": "Jira 服务地址",
+        "x-sf-title": {
+          "en": "Jira origin",
+          "zh": "Jira 服务地址"
+        },
+        "format": "uri"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "校验证书",
+        "x-sf-title": {
+          "en": "Verify TLS",
+          "zh": "校验证书"
+        }
+      },
+      "project_key": {
+        "type": "string",
+        "title": "项目标识",
+        "x-sf-title": {
+          "en": "Project key",
+          "zh": "项目标识"
+        },
+        "pattern": "^[A-Z][A-Z0-9_]*$",
+        "default": "SF"
+      },
+      "api_token": {
+        "type": "string",
+        "title": "API 令牌",
+        "x-sf-title": {
+          "en": "API token",
+          "zh": "API 令牌"
+        },
+        "minLength": 1,
+        "x-sf-secret": true
+      },
+      "email": {
+        "type": "string",
+        "title": "账号邮箱",
+        "x-sf-title": {
+          "en": "Account email",
+          "zh": "账号邮箱"
+        },
+        "format": "email"
+      },
+      "priority_p1": {
+        "type": "string",
+        "title": "P1 优先级名称",
+        "x-sf-title": {
+          "en": "P1 priority name",
+          "zh": "P1 优先级名称"
+        },
+        "default": "Highest"
+      },
+      "priority_p2": {
+        "type": "string",
+        "title": "P2 优先级名称",
+        "x-sf-title": {
+          "en": "P2 priority name",
+          "zh": "P2 优先级名称"
+        },
+        "default": "High"
+      },
+      "priority_p3": {
+        "type": "string",
+        "title": "P3 优先级名称",
+        "x-sf-title": {
+          "en": "P3 priority name",
+          "zh": "P3 优先级名称"
+        },
+        "default": "Medium"
+      },
+      "priority_p4": {
+        "type": "string",
+        "title": "P4 优先级名称",
+        "x-sf-title": {
+          "en": "P4 priority name",
+          "zh": "P4 优先级名称"
+        },
+        "default": "Low"
+      },
+      "resolve_transition": {
+        "type": "string",
+        "title": "解决流转名称",
+        "x-sf-title": {
+          "en": "Resolve transition",
+          "zh": "解决流转名称"
+        },
+        "default": "Resolve Issue"
+      },
+      "close_transition": {
+        "type": "string",
+        "title": "关闭流转名称",
+        "x-sf-title": {
+          "en": "Close transition",
+          "zh": "关闭流转名称"
+        },
+        "default": "Close Issue"
+      },
+      "cancel_transition": {
+        "type": "string",
+        "title": "取消流转名称",
+        "x-sf-title": {
+          "en": "Cancel transition",
+          "zh": "取消流转名称"
+        },
+        "default": "Cancel Issue"
+      },
+      "reopen_transition": {
+        "type": "string",
+        "title": "重开流转名称",
+        "x-sf-title": {
+          "en": "Reopen transition",
+          "zh": "重开流转名称"
+        },
+        "default": "Reopen Issue"
+      },
+      "resolution_name": {
+        "type": "string",
+        "title": "解决分类名称",
+        "x-sf-title": {
+          "en": "Resolution category",
+          "zh": "解决分类名称"
+        },
+        "default": "Done"
+      },
+      "internal_role": {
+        "type": "string",
+        "title": "内部评论项目角色",
+        "x-sf-title": {
+          "en": "Internal comment project role",
+          "zh": "内部评论项目角色"
+        },
+        "default": "Administrators"
+      },
+      "assignment_group_field": {
+        "type": "string",
+        "title": "处理组文本字段 ID",
+        "x-sf-title": {
+          "en": "Assignment group text field ID",
+          "zh": "处理组文本字段 ID"
+        },
+        "default": ""
+      },
+      "category_field": {
+        "type": "string",
+        "title": "分类文本字段 ID",
+        "x-sf-title": {
+          "en": "Category text field ID",
+          "zh": "分类文本字段 ID"
+        },
+        "default": ""
+      },
+      "external_ref_field": {
+        "type": "string",
+        "title": "外部关联文本字段 ID",
+        "x-sf-title": {
+          "en": "External reference text field ID",
+          "zh": "外部关联文本字段 ID"
+        },
+        "default": ""
+      },
+      "issue_type_incident": {
+        "type": "string",
+        "title": "incident 问题类型",
+        "x-sf-title": {
+          "en": "Issue type for incident",
+          "zh": "incident 问题类型"
+        },
+        "default": "Task"
+      },
+      "issue_type_service_request": {
+        "type": "string",
+        "title": "service_request 问题类型",
+        "x-sf-title": {
+          "en": "Issue type for service_request",
+          "zh": "service_request 问题类型"
+        },
+        "default": "Task"
+      },
+      "issue_type_change": {
+        "type": "string",
+        "title": "change 问题类型",
+        "x-sf-title": {
+          "en": "Issue type for change",
+          "zh": "change 问题类型"
+        },
+        "default": "Task"
+      },
+      "issue_type_problem": {
+        "type": "string",
+        "title": "problem 问题类型",
+        "x-sf-title": {
+          "en": "Issue type for problem",
+          "zh": "problem 问题类型"
+        },
+        "default": "Task"
+      },
+      "issue_type_task": {
+        "type": "string",
+        "title": "task 问题类型",
+        "x-sf-title": {
+          "en": "Issue type for task",
+          "zh": "task 问题类型"
+        },
+        "default": "Task"
+      },
+      "canceled_status": {
+        "type": "string",
+        "default": "Canceled",
+        "minLength": 1,
+        "title": "取消后的状态名称",
+        "x-sf-title": {
+          "zh": "取消后的状态名称",
+          "en": "canceled status"
+        }
+      },
+      "reopened_status": {
+        "type": "string",
+        "default": "Open",
+        "minLength": 1,
+        "title": "重新打开后的状态名称",
+        "x-sf-title": {
+          "zh": "重新打开后的状态名称",
+          "en": "reopened status"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "api_token",
+      "email"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "basic",
+    "basic": {
+      "username": "${config.email}",
+      "password": "${secret.api_token}"
+    }
+  }
+}

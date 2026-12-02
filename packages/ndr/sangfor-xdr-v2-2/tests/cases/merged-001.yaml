@@ -1,0 +1,1181 @@
+{
+  "cases": [
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "dataset": "alerts",
+      "expect": {
+        "input": {
+          "end_time": 1791504001,
+          "start_time": 1791331200
+        },
+        "rows": [
+          {
+            "alert_name": "Fixture alert",
+            "data_type": "other",
+            "dst_ip": "192.0.2.43",
+            "event_time": "2026-10-07T23:59:00.123Z",
+            "host_ip": "192.0.2.43",
+            "severity": 3,
+            "src_ip": "198.51.100.10",
+            "tags": [
+              "fixture-threat"
+            ],
+            "x-sangfor.alert_id": "fake-alert-1",
+            "x-sangfor.first_seen": "2026-10-07T23:58:00.456Z"
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "endTimestamp": 1791504001,
+              "pageNum": 1,
+              "pageSize": 20,
+              "startTimestamp": 1791331200
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/alerts/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "list": [
+                  {
+                    "dstIp": "192.0.2.43",
+                    "firstTimestamp": 1791417480456,
+                    "hostIp": "192.0.2.43",
+                    "lastTimestamp": 1791417540123,
+                    "name": "Fixture alert",
+                    "riskLevel": 1,
+                    "riskTag": [
+                      "fixture-threat"
+                    ],
+                    "severity": 87,
+                    "srcIp": "198.51.100.10",
+                    "uuId": "fake-alert-1"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "alerts scenario 001",
+      "now": "2026-10-08T01:00:00Z",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      },
+      "time": {
+        "earliest": "2026-10-07T00:00:00.001Z",
+        "latest": "2026-10-09T00:00:00.123Z"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "dataset": "alerts",
+      "expect": {
+        "input": {
+          "end_time": 1791504001,
+          "start_time": 1791331200
+        },
+        "rows": [
+          {
+            "alert_name": "Fixture alert",
+            "data_type": "other",
+            "dst_ip": "192.0.2.43",
+            "event_time": "2026-10-07T23:59:00Z",
+            "host_ip": "192.0.2.43",
+            "severity": 3,
+            "src_ip": "198.51.100.10",
+            "tags": [
+              "fixture-threat"
+            ],
+            "x-sangfor.alert_id": "fake-alert-1",
+            "x-sangfor.first_seen": "2026-10-07T23:58:00Z"
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "endTimestamp": 1791504001,
+              "pageNum": 1,
+              "pageSize": 20,
+              "startTimestamp": 1791331200
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/alerts/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "list": [
+                  {
+                    "dstIp": "192.0.2.43",
+                    "firstTimestamp": 1791417480,
+                    "hostIp": "192.0.2.43",
+                    "lastTimestamp": 1791417540,
+                    "name": "Fixture alert",
+                    "riskLevel": 1,
+                    "riskTag": [
+                      "fixture-threat"
+                    ],
+                    "severity": 87,
+                    "srcIp": "198.51.100.10",
+                    "uuId": "fake-alert-1"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "alerts scenario 002",
+      "now": "2026-10-08T01:00:00Z",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      },
+      "time": {
+        "earliest": "2026-10-07T00:00:00.001Z",
+        "latest": "2026-10-09T00:00:00.123Z"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.list.size() == 0",
+        "success": true
+      },
+      "input": {
+        "end_time": 200,
+        "start_time": 100
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "endTimestamp": 200,
+              "pageNum": 1,
+              "pageSize": 20,
+              "startTimestamp": 100
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/alerts/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "list": []
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "alert.list scenario 003",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "alert.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "uuid": "fixture-id"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/xdr/v1/alerts/fixture-id/proof"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "alert_proof.get scenario 004",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "alert_proof.get",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "uuids": [
+          "fixture-id"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": [
+              "fixture-id"
+            ],
+            "method": "POST",
+            "path": "/api/xdr/v1/alerts/dealstatus/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "alert_status.list scenario 005",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "alert_status.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "deal_status": 2,
+        "uuids": [
+          "fixture-id"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "dealStatus": 2,
+              "uuIds": [
+                "fixture-id"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/alerts/dealstatus"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "alert_status.update scenario 006",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "alert_status.update",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/xdr/v1/assets/assetadapter",
+            "query": {}
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "asset_source.list scenario 007",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "asset_source.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/xdr/v1/assets/assetclass",
+            "query": {}
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "asset_class.list scenario 008",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "asset_class.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "ids": [
+          "fixture-id"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "ids": [
+                "fixture-id"
+              ]
+            },
+            "method": "DELETE",
+            "path": "/api/xdr/v1/assets/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "asset.delete scenario 009",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "asset.delete",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/xdr/v1/assets/department",
+            "query": {}
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "department.list scenario 010",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "department.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "method": "POST",
+            "path": "/api/xdr/v1/assets/ipsegmenttree"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "ip_segment.list scenario 011",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "ip_segment.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "page": 1,
+              "pageSize": 20
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/assets/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "asset.list scenario 012",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "asset.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "uuid": "fixture-id"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/xdr/v1/incidents/fixture-id/entities/host"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "incident_entity.list scenario 013",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "incident_entity.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "end_time": 200,
+        "start_time": 100
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "endTimestamp": 200,
+              "pageNum": 1,
+              "pageSize": 20,
+              "startTimestamp": 100
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/incidents/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "incident.list scenario 014",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "incident.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "uuid": "fixture-id"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/xdr/v1/incidents/fixture-id/proof"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "incident_proof.get scenario 015",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "incident_proof.get",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "uuids": [
+          "fixture-id"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": [
+              "fixture-id"
+            ],
+            "method": "POST",
+            "path": "/api/xdr/v1/incidents/dealstatus/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "incident_status.list scenario 016",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "incident_status.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "deal_status": 2,
+        "uuids": [
+          "fixture-id"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "dealStatus": 2,
+              "uuIds": [
+                "fixture-id"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/incidents/dealstatus"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "incident_status.update scenario 017",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "incident_status.update",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "method": "POST",
+            "path": "/api/xdr/v1/responses/host/isolate/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "isolated_host.list scenario 043",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "isolated_host.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "host_ips": [
+          "192.0.2.8"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "hostIps": [
+                "192.0.2.8"
+              ]
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/responses/host/unisolate"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "host.unisolate scenario 044",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "host.unisolate",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "page": 1,
+              "pageSize": 20
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/vuls/baseline/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "baseline.list scenario 045",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "baseline.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "dataType": "loophole",
+              "page": 1,
+              "pageSize": 20
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/vuls/risk/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "vulnerability.list scenario 046",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "vulnerability.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/xdr/v1/vuls/sourcedevice"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "vulnerability_source.list scenario 047",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "vulnerability_source.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "ids": [
+          "fixture-id"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "fixStatus": 1,
+              "ids": [
+                "fixture-id"
+              ]
+            },
+            "method": "PATCH",
+            "path": "/api/xdr/v1/vuls/fixstatus"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "vulnerability_status.update scenario 048",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "vulnerability_status.update",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "name": "Fixture 中文",
+        "value": "192.0.2.8"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "name": "Fixture 中文",
+              "value": "192.0.2.8"
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/whitelists"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "allow_list.create scenario 049",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "allow_list.create",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "ids": [
+          "fixture-id"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "ids": [
+                "fixture-id"
+              ]
+            },
+            "method": "DELETE",
+            "path": "/api/xdr/v1/whitelists"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "allow_list.delete scenario 050",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "allow_list.delete",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "page": 1,
+              "pageSize": 20
+            },
+            "method": "POST",
+            "path": "/api/xdr/v1/whitelists/list"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "allow_list.list scenario 051",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "allow_list.list",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "id": "fixture-id"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "status": 0
+            },
+            "method": "PUT",
+            "path": "/api/xdr/v1/whitelists/fixture-id/status"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "allow_list.set_status scenario 052",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "allow_list.set_status",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    },
+    {
+      "config": {
+        "access_key": "fake-access",
+        "base_url": "http://mock"
+      },
+      "expect": {
+        "assert": "result.data.data.fixture == true",
+        "success": true
+      },
+      "input": {
+        "id": "fixture-id",
+        "name": "Fixture 中文",
+        "value": "192.0.2.8"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "name": "Fixture 中文",
+              "value": "192.0.2.8"
+            },
+            "method": "PUT",
+            "path": "/api/xdr/v1/whitelists/fixture-id"
+          },
+          "respond": {
+            "body": {
+              "code": "Success",
+              "data": {
+                "fixture": true
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "allow_list.update scenario 053",
+      "now": "2026-10-08T00:00:00Z",
+      "operation": "allow_list.update",
+      "secret": {
+        "secret_key": "fake-xdr-key"
+      }
+    }
+  ]
+}

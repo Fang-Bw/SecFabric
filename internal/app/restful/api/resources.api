@@ -1,0 +1,212 @@
+syntax = "v1"
+
+type (
+ ResourceError {
+  Code string `json:"code"`
+  Message string `json:"message"`
+  Details map[string]interface{} `json:"details"`
+ }
+ PackageFilter {
+  Page int `form:"page,optional"`
+  PageSize int `form:"pageSize,optional"`
+  Keyword string `form:"keyword,optional"`
+  Vendor string `form:"vendor,optional"`
+  DeviceType string `form:"deviceType,optional"`
+  Status string `form:"status,optional"`
+ }
+ PackageSummary {
+  ID int64 `json:"id"`
+  Name string `json:"name"`
+  Version string `json:"version"`
+  DisplayName map[string]string `json:"displayName"`
+  Vendor string `json:"vendor"`
+  Product string `json:"product"`
+  DeviceTypes []string `json:"deviceTypes"`
+  License string `json:"license"`
+  Redistributable bool `json:"redistributable"`
+  Source map[string]interface{} `json:"source"`
+  Digest string `json:"digest"`
+  Status string `json:"status"`
+  ImportedAt string `json:"importedAt"`
+ }
+ PackageDetail {
+ Support PackageSupport `json:"support"`
+  UnclassifiedCount int `json:"unclassifiedCount"`
+ Datasets []map[string]interface{} `json:"datasets"`
+  PackageSummary
+  Manifest map[string]interface{} `json:"manifest"`
+  Operations []map[string]interface{} `json:"operations"`
+  Bindings []map[string]interface{} `json:"bindings"`
+  Credentials map[string]interface{} `json:"credentials"`
+  AuthType string `json:"authType"`
+  Tests map[string]interface{} `json:"tests"`
+  Readme string `json:"readme"`
+  ConversionReport string `json:"conversionReport"`
+ }
+ PackagesResponse {
+  Items []PackageSummary `json:"items"`
+  Total int `json:"total"`
+  Page int `json:"page"`
+  PageSize int `json:"pageSize"`
+ }
+ PackageStatusRequest {
+  ID int64 `path:"id"`
+  Status string `json:"status"`
+ }
+ DeviceFilter {
+  Page int `form:"page,optional"`
+  PageSize int `form:"pageSize,optional"`
+  Keyword string `form:"keyword,optional"`
+  PackageName string `form:"packageName,optional"`
+  HealthStatus string `form:"healthStatus,optional"`
+  Labels string `form:"labels,optional"`
+ }
+ Device {
+  Support *PackageSupport `json:"support,omitempty"`
+  ID int64 `json:"id"`
+  Name string `json:"name"`
+  PackageName string `json:"packageName"`
+  PackageVersion string `json:"packageVersion"`
+  Labels map[string]string `json:"labels"`
+  Config map[string]interface{} `json:"config"`
+  Secrets map[string]interface{} `json:"secrets"`
+  Enabled bool `json:"enabled"`
+  HealthStatus string `json:"healthStatus"`
+  HealthMessage string `json:"healthMessage"`
+  ProductVersion string `json:"productVersion"`
+  LastCheckedAt *string `json:"lastCheckedAt"`
+  CreatedAt string `json:"createdAt"`
+  UpdatedAt string `json:"updatedAt"`
+ }
+ DevicesResponse {
+  Items []Device `json:"items"`
+  Total int `json:"total"`
+  Page int `json:"page"`
+  PageSize int `json:"pageSize"`
+ }
+ CreateDeviceRequest {
+  Name string `json:"name"`
+  PackageName string `json:"packageName"`
+  PackageVersion string `json:"packageVersion"`
+  Labels map[string]string `json:"labels,optional"`
+  Config map[string]interface{} `json:"config,optional"`
+  Secrets map[string]interface{} `json:"secrets,optional"`
+  Enabled *bool `json:"enabled,optional"`
+ }
+ UpdateDeviceRequest {
+  ID int64 `path:"id"`
+  Name string `json:"name,optional"`
+  Labels map[string]string `json:"labels,optional"`
+  Config map[string]interface{} `json:"config,optional"`
+  Secrets map[string]interface{} `json:"secrets,optional"`
+  Enabled *bool `json:"enabled,optional"`
+ }
+ ProbeRequest {
+  PackageName string `json:"packageName"`
+  PackageVersion string `json:"packageVersion"`
+  Config map[string]interface{} `json:"config,optional"`
+  Secrets map[string]interface{} `json:"secrets,optional"`
+ }
+ ProbeResponse {
+  Success bool `json:"success"`
+  LatencyMs int64 `json:"latencyMs"`
+  ProductVersion string `json:"productVersion"`
+  Error *ResourceError `json:"error,omitempty"`
+  Redacted bool `json:"redacted"`
+  InsecureTLS bool `json:"insecureTLS"`
+ }
+ SwitchPackageRequest {
+  ID int64 `path:"id"`
+  PackageName string `json:"packageName"`
+  PackageVersion string `json:"packageVersion"`
+  DryRun bool `json:"dryRun"`
+ }
+ ResourceDiff {
+  Added []string `json:"added"`
+  Removed []string `json:"removed"`
+  Changed []string `json:"changed"`
+ }
+ SwitchPackageResponse {
+  DryRun bool `json:"dryRun"`
+  Operations ResourceDiff `json:"operations"`
+  Capabilities ResourceDiff `json:"capabilities"`
+  Device *Device `json:"device,omitempty"`
+ }
+ InvokeRequest {
+  ID int64 `path:"id"`
+  Operation string `path:"operation"`
+  Input map[string]interface{} `json:"input,optional"`
+ }
+ OperationResult {
+  Data interface{} `json:"data"`
+  Items []interface{} `json:"items"`
+  Total int64 `json:"total"`
+  Status int `json:"status"`
+  LatencyMs int64 `json:"latencyMs"`
+  Pages int `json:"pages"`
+  Truncated bool `json:"truncated"`
+  InsecureTLS bool `json:"insecureTLS"`
+  Redacted bool `json:"redacted"`
+ }
+ QuerySelector {
+  Labels map[string]string `json:"labels,optional"`
+  DeviceIds []int64 `json:"deviceIds,optional"`
+  DeviceTypes []string `json:"deviceTypes,optional"`
+ }
+ CapabilityQueryRequest {
+  Capability string `json:"capability"`
+  Selector QuerySelector `json:"selector,optional"`
+  Input map[string]interface{} `json:"input,optional"`
+  Limit int `json:"limit,optional"`
+  Timeout string `json:"timeout,optional"`
+  DeviceTimeout string `json:"deviceTimeout,optional"`
+ }
+ QuerySummary {
+  Matched int `json:"matched"`
+  Ok int `json:"ok"`
+  Failed int `json:"failed"`
+  Timeout int `json:"timeout"`
+  Unsupported int `json:"unsupported"`
+ }
+ DeviceQueryResult {
+  DeviceId int64 `json:"deviceId"`
+  DeviceName string `json:"deviceName"`
+  Status string `json:"status"`
+  LatencyMs int64 `json:"latencyMs"`
+  Data interface{} `json:"data,omitempty"`
+  Error *ResourceError `json:"error,omitempty"`
+  Truncated bool `json:"truncated"`
+  InsecureTLS bool `json:"insecureTLS"`
+  Redacted bool `json:"redacted"`
+ }
+ CapabilityQueryResponse {
+  Capability string `json:"capability"`
+  Summary QuerySummary `json:"summary"`
+  Partial bool `json:"partial"`
+  Truncated bool `json:"truncated"`
+  Results []DeviceQueryResult `json:"results"`
+  LatencyMs int64 `json:"latencyMs"`
+ }
+ CapabilitySourcePackage {
+  ID int64 `json:"id"`
+  Name string `json:"name"`
+  Version string `json:"version"`
+ }
+ CapabilityEntry {
+  ID string `json:"id"`
+  Kind string `json:"kind"`
+  Effect string `json:"effect,optional,omitempty"`
+  Risk string `json:"risk"`
+  Title map[string]string `json:"title"`
+  Input map[string]interface{} `json:"input"`
+  Output map[string]interface{} `json:"output"`
+  SourcePackages []CapabilitySourcePackage `json:"sourcePackages"`
+  PackageCount int `json:"packageCount"`
+  DeviceCount int `json:"deviceCount"`
+  Packages []string `json:"packages"`
+  Devices []string `json:"devices"`
+ }
+ CapabilitiesResponse {
+  Items []CapabilityEntry `json:"items"`
+ }
+)

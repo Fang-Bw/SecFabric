@@ -1,0 +1,439 @@
+{
+  "operations": [
+    {
+      "id": "rules.list",
+      "title": {
+        "en": "ListFirewallRules",
+        "zh": "ListFirewallRules"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/tencent__lighthouse-firewall#ListFirewallRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "default": 100,
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "InstanceId": "${config.instance_id}",
+          "Offset": "${input.offset}",
+          "Limit": "${input.limit}"
+        },
+        "headers": {
+          "X-TC-Action": "DescribeFirewallRules"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response",
+        "items": "resp.body.Response.FirewallRuleSet"
+      }
+    },
+    {
+      "id": "rules.create",
+      "title": {
+        "en": "CreateFirewallRules",
+        "zh": "CreateFirewallRules"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__lighthouse-firewall#CreateFirewallRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "Protocol": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "Port": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "CidrBlock": {
+                  "type": "string",
+                  "format": "sf-ip-or-cidr"
+                },
+                "Action": {
+                  "type": "string",
+                  "enum": [
+                    "ACCEPT",
+                    "DROP"
+                  ]
+                },
+                "FirewallRuleDescription": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "Protocol",
+                "Port",
+                "CidrBlock",
+                "Action"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "rules"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "InstanceId": "${config.instance_id}",
+          "FirewallRules": "${input.rules}"
+        },
+        "headers": {
+          "X-TC-Action": "CreateFirewallRules"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response"
+      }
+    },
+    {
+      "id": "rules.delete",
+      "title": {
+        "en": "DeleteFirewallRules",
+        "zh": "DeleteFirewallRules"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__lighthouse-firewall#DeleteFirewallRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "Protocol": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "Port": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "CidrBlock": {
+                  "type": "string",
+                  "format": "sf-ip-or-cidr"
+                },
+                "Action": {
+                  "type": "string",
+                  "enum": [
+                    "ACCEPT",
+                    "DROP"
+                  ]
+                },
+                "FirewallRuleDescription": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "Protocol",
+                "Port",
+                "CidrBlock",
+                "Action"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "rules"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "InstanceId": "${config.instance_id}",
+          "FirewallRules": "${input.rules}"
+        },
+        "headers": {
+          "X-TC-Action": "DeleteFirewallRules"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response"
+      }
+    },
+    {
+      "id": "rules.modify",
+      "title": {
+        "en": "ModifyFirewallRules",
+        "zh": "ModifyFirewallRules"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__lighthouse-firewall#ModifyFirewallRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "FirewallRule": {
+                  "type": "object",
+                  "properties": {
+                    "Protocol": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "Port": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "CidrBlock": {
+                      "type": "string",
+                      "format": "sf-ip-or-cidr"
+                    },
+                    "Action": {
+                      "type": "string",
+                      "enum": [
+                        "ACCEPT",
+                        "DROP"
+                      ]
+                    },
+                    "FirewallRuleDescription": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Protocol",
+                    "Port",
+                    "CidrBlock",
+                    "Action"
+                  ],
+                  "additionalProperties": false
+                },
+                "NewFirewallRule": {
+                  "type": "object",
+                  "properties": {
+                    "Protocol": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "Port": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "CidrBlock": {
+                      "type": "string",
+                      "format": "sf-ip-or-cidr"
+                    },
+                    "Action": {
+                      "type": "string",
+                      "enum": [
+                        "ACCEPT",
+                        "DROP"
+                      ]
+                    },
+                    "FirewallRuleDescription": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "Protocol",
+                    "Port",
+                    "CidrBlock",
+                    "Action"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "FirewallRule",
+                "NewFirewallRule"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "rules"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "InstanceId": "${config.instance_id}",
+          "FirewallRules": "${input.rules}"
+        },
+        "headers": {
+          "X-TC-Action": "ModifyFirewallRules"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response"
+      }
+    },
+    {
+      "id": "template.apply",
+      "title": {
+        "en": "ApplyFirewallTemplate",
+        "zh": "ApplyFirewallTemplate"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__lighthouse-firewall#ApplyFirewallTemplate",
+      "input": {
+        "type": "object",
+        "properties": {
+          "template_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "instance_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "template_id",
+          "instance_ids"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "TemplateId": "${input.template_id}",
+          "InstanceIds": "${input.instance_ids}"
+        },
+        "headers": {
+          "X-TC-Action": "ApplyFirewallTemplate"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response"
+      }
+    },
+    {
+      "id": "tcp.block",
+      "title": {
+        "en": "BlockIP",
+        "zh": "BlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__lighthouse-firewall#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "InstanceId": "${config.instance_id}",
+          "FirewallRules": "${[{'Protocol':'TCP','Port':'ALL','CidrBlock':input.ip+'/32','Action':'DROP','FirewallRuleDescription':'secfabric:managed'}]}"
+        },
+        "headers": {
+          "X-TC-Action": "CreateFirewallRules"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response"
+      }
+    },
+    {
+      "id": "tcp.unblock",
+      "title": {
+        "en": "UnblockIP",
+        "zh": "UnblockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__lighthouse-firewall#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "InstanceId": "${config.instance_id}",
+          "FirewallRules": "${[{'Protocol':'TCP','Port':'ALL','CidrBlock':input.ip+'/32','Action':'DROP','FirewallRuleDescription':'secfabric:managed'}]}"
+        },
+        "headers": {
+          "X-TC-Action": "DeleteFirewallRules"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response"
+      }
+    }
+  ]
+}

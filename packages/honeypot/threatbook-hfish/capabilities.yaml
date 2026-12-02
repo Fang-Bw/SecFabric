@@ -1,0 +1,140 @@
+{
+  "definitions": [
+    {
+      "id": "x-threatbook.hfish.attacks.ips",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "ListAttackIPs",
+        "zh": "查询攻击来源 IP"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "x-threatbook.hfish.attacks.details",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "ListAttackDetails",
+        "zh": "查询蜜罐攻击详情"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          },
+          "ip": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "x-threatbook.hfish.system.info",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "GetSystemInfo",
+        "zh": "读取蜜罐运行状态"
+      },
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {}
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-threatbook.hfish.attacks.ips",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "attacks.ips",
+          "input": {
+            "$expr": "cap"
+          }
+        }
+      ],
+      "output": "${steps.read.data}"
+    },
+    {
+      "capability": "x-threatbook.hfish.attacks.details",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "attacks.details",
+          "input": {
+            "$expr": "cap"
+          }
+        }
+      ],
+      "output": "${steps.read.data}"
+    },
+    {
+      "capability": "x-threatbook.hfish.system.info",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "system.info",
+          "input": {
+            "$expr": "cap"
+          }
+        }
+      ],
+      "output": "${steps.read.data}"
+    },
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "system.info",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "raw": "${steps.read.data}",
+        "version": ""
+      }
+    }
+  ]
+}

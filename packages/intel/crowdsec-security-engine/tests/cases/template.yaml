@@ -1,0 +1,1208 @@
+{
+  "cases": [
+    {
+      "name": "alerts.list protocol",
+      "operation": "alerts.list",
+      "input": {
+        "ip": "192.0.2.91"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/alerts",
+            "query": {
+              "ip": "192.0.2.91"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 71,
+                "uuid": "b1-alert",
+                "created_at": "2026-10-07T12:00:00Z",
+                "start_at": "2026-10-07T12:00:00Z",
+                "stop_at": "2026-10-07T12:00:00Z",
+                "message": "B1 validation",
+                "scenario": "manual",
+                "source": {
+                  "scope": "Ip",
+                  "value": "192.0.2.91",
+                  "ip": "192.0.2.91"
+                },
+                "decisions": [
+                  {
+                    "id": 91,
+                    "origin": "cscli",
+                    "type": "ban",
+                    "scope": "Ip",
+                    "value": "192.0.2.91",
+                    "duration": "1h",
+                    "scenario": "manual"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "alerts.get protocol",
+      "operation": "alerts.get",
+      "input": {
+        "alert_id": "71"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/alerts/71",
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 71,
+              "uuid": "b1-alert",
+              "created_at": "2026-10-07T12:00:00Z",
+              "start_at": "2026-10-07T12:00:00Z",
+              "stop_at": "2026-10-07T12:00:00Z",
+              "message": "B1 validation",
+              "scenario": "manual",
+              "source": {
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "ip": "192.0.2.91"
+              },
+              "decisions": [
+                {
+                  "id": 91,
+                  "origin": "cscli",
+                  "type": "ban",
+                  "scope": "Ip",
+                  "value": "192.0.2.91",
+                  "duration": "1h",
+                  "scenario": "manual"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "decisions.list protocol",
+      "operation": "decisions.list",
+      "input": {
+        "ip": "192.0.2.91"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 91,
+                "origin": "cscli",
+                "type": "ban",
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "duration": "1h",
+                "scenario": "manual"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "decisions.block protocol",
+      "operation": "decisions.block",
+      "input": {
+        "ip": "192.0.2.91",
+        "duration": "1h",
+        "reason": "B1 validation"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              "71"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "decisions.unblock protocol",
+      "operation": "decisions.unblock",
+      "input": {
+        "target_ip": "192.0.2.91"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "nbDeleted": "1"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "decisions.delete protocol",
+      "operation": "decisions.delete",
+      "input": {
+        "decision_id": "91"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/v1/decisions/91",
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "nbDeleted": "1"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "decisions.bouncer protocol",
+      "operation": "decisions.bouncer",
+      "input": {
+        "ip": "192.0.2.91"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91"
+            },
+            "headers": {
+              "X-Api-Key": "fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 91,
+                "origin": "cscli",
+                "type": "ban",
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "duration": "1h",
+                "scenario": "manual"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "alert occurrence normalization",
+      "dataset": "alerts",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "filter": {
+        "field": "src_ip",
+        "op": "eq",
+        "value": "192.0.2.91"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/alerts",
+            "query": {
+              "ip": "192.0.2.91"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 71,
+                "uuid": "b1-alert",
+                "created_at": "2026-10-07T12:00:00Z",
+                "start_at": "2026-10-07T12:00:00Z",
+                "stop_at": "2026-10-07T12:00:00Z",
+                "message": "B1 validation",
+                "scenario": "manual",
+                "source": {
+                  "scope": "Ip",
+                  "value": "192.0.2.91",
+                  "ip": "192.0.2.91"
+                },
+                "decisions": [
+                  {
+                    "id": 91,
+                    "origin": "cscli",
+                    "type": "ban",
+                    "scope": "Ip",
+                    "value": "192.0.2.91",
+                    "duration": "1h",
+                    "scenario": "manual"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "input": {
+          "ip": "192.0.2.91"
+        },
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "manual",
+            "description": "B1 validation",
+            "src_ip": "192.0.2.91",
+            "vendor_type": "manual"
+          }
+        ]
+      }
+    },
+    {
+      "name": "block full snapshot verify rollback",
+      "capability": "network.block_ip",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "input": {
+        "ip": "192.0.2.91",
+        "ttl": "1h",
+        "reason": "B1 validation"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91",
+              "type": "ban"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": []
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91",
+              "type": "ban"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": []
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              "71"
+            ]
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/alerts/71",
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 71,
+              "uuid": "b1-alert",
+              "created_at": "2026-10-07T12:00:00Z",
+              "start_at": "2026-10-07T12:00:00Z",
+              "stop_at": "2026-10-07T12:00:00Z",
+              "message": "B1 validation",
+              "scenario": "manual",
+              "source": {
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "ip": "192.0.2.91"
+              },
+              "decisions": [
+                {
+                  "id": 91,
+                  "origin": "cscli",
+                  "type": "ban",
+                  "scope": "Ip",
+                  "value": "192.0.2.91",
+                  "duration": "1h",
+                  "scenario": "manual"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91",
+              "type": "ban"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 91,
+                "origin": "cscli",
+                "type": "ban",
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "duration": "1h",
+                "scenario": "manual"
+              }
+            ]
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/alerts/71",
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 71,
+              "uuid": "b1-alert",
+              "created_at": "2026-10-07T12:00:00Z",
+              "start_at": "2026-10-07T12:00:00Z",
+              "stop_at": "2026-10-07T12:00:00Z",
+              "message": "B1 validation",
+              "scenario": "manual",
+              "source": {
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "ip": "192.0.2.91"
+              },
+              "decisions": [
+                {
+                  "id": 91,
+                  "origin": "cscli",
+                  "type": "ban",
+                  "scope": "Ip",
+                  "value": "192.0.2.91",
+                  "duration": "1h",
+                  "scenario": "manual"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/v1/decisions/91",
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "nbDeleted": "1"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "preexisting decision is never deleted",
+      "capability": "network.block_ip",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "input": {
+        "ip": "192.0.2.91",
+        "ttl": "1h",
+        "reason": "B1 validation"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91",
+              "type": "ban"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 91,
+                "origin": "cscli",
+                "type": "ban",
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "duration": "1h",
+                "scenario": "manual"
+              }
+            ]
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91",
+              "type": "ban"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 91,
+                "origin": "cscli",
+                "type": "ban",
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "duration": "1h",
+                "scenario": "manual"
+              }
+            ]
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91",
+              "type": "ban"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 91,
+                "origin": "cscli",
+                "type": "ban",
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "duration": "1h",
+                "scenario": "manual"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "CIDR rejected before login",
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "input": {
+        "ip": "192.0.2.0/24",
+        "reason": "B1 validation"
+      },
+      "mock": [],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "expired preexisting ban cannot pass live verification",
+      "capability": "network.block_ip",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "input": {
+        "ip": "192.0.2.91",
+        "ttl": "1h",
+        "reason": "B1 validation"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91",
+              "type": "ban"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 91,
+                "origin": "cscli",
+                "type": "ban",
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "duration": "1h",
+                "scenario": "manual"
+              }
+            ]
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91",
+              "type": "ban"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 91,
+                "origin": "cscli",
+                "type": "ban",
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "duration": "1h",
+                "scenario": "manual"
+              }
+            ]
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91",
+              "type": "ban"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": []
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "recover created alert ID after transient detail failure",
+      "capability": "network.block_ip",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "input": {
+        "ip": "192.0.2.91",
+        "ttl": "1h",
+        "reason": "B1 validation"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91",
+              "type": "ban"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": []
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/decisions",
+            "query": {
+              "ip": "192.0.2.91",
+              "type": "ban"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": []
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              "71"
+            ]
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/alerts/71"
+          },
+          "times": 3,
+          "respond": {
+            "status": 503,
+            "body": {}
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/alerts/71",
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 71,
+              "uuid": "b1-alert",
+              "created_at": "2026-10-07T12:00:00Z",
+              "start_at": "2026-10-07T12:00:00Z",
+              "stop_at": "2026-10-07T12:00:00Z",
+              "message": "B1 validation",
+              "scenario": "manual",
+              "source": {
+                "scope": "Ip",
+                "value": "192.0.2.91",
+                "ip": "192.0.2.91"
+              },
+              "decisions": [
+                {
+                  "id": 91,
+                  "origin": "cscli",
+                  "type": "ban",
+                  "scope": "Ip",
+                  "value": "192.0.2.91",
+                  "duration": "1h",
+                  "scenario": "manual"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/v1/decisions/91",
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "nbDeleted": "1"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "block request uses native lowercase ip scope",
+      "operation": "decisions.block",
+      "input": {
+        "ip": "192.0.2.91",
+        "duration": "1h",
+        "reason": "B1 validation"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            },
+            "bodyJSON": [
+              {
+                "scenario": "manual",
+                "scenario_hash": "",
+                "scenario_version": "",
+                "message": "B1 validation",
+                "events_count": 1,
+                "start_at": "2026-10-07T12:00:00Z",
+                "stop_at": "2026-10-07T12:00:00Z",
+                "capacity": 0,
+                "leakspeed": "0",
+                "simulated": false,
+                "source": {
+                  "scope": "ip",
+                  "value": "192.0.2.91",
+                  "ip": "192.0.2.91"
+                },
+                "events": [
+                  {
+                    "timestamp": "2026-10-07T12:00:00Z",
+                    "meta": [
+                      {
+                        "key": "reason",
+                        "value": "B1 validation"
+                      }
+                    ]
+                  }
+                ],
+                "decisions": [
+                  {
+                    "origin": "cscli",
+                    "type": "ban",
+                    "scope": "ip",
+                    "value": "192.0.2.91",
+                    "duration": "1h",
+                    "scenario": "manual"
+                  }
+                ],
+                "meta": [
+                  {
+                    "key": "reason",
+                    "value": "B1 validation"
+                  }
+                ],
+                "remediation": true,
+                "kind": "manual"
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              "71"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    }
+  ]
+}

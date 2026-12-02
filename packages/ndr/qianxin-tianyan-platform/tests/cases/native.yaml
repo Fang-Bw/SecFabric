@@ -1,0 +1,1637 @@
+{
+  "cases": [
+    {
+      "name": "alarm.list native request",
+      "operation": "alarm.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/skyeye/v1/alarm/alarm/list",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "items": [
+                  {
+                    "id": "alarm-17",
+                    "name": "Synthetic detection"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "alarm.list sanitized HTTP error",
+      "operation": "alarm.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/skyeye/v1/alarm/alarm/list",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": {
+                "code": 1013,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "alarm.list sanitized business error",
+      "operation": "alarm.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/skyeye/v1/alarm/alarm/list",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 1002,
+                "message": "fixture rejected"
+              },
+              "status": 403
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "alarm.update_status native request",
+      "operation": "alarm.update_status",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "ids": [
+          "alarm-17"
+        ],
+        "status": 1
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/alarm/alarm/list",
+            "query": {
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            },
+            "bodyJSON": {
+              "ids": [
+                "alarm-17"
+              ],
+              "status": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "id": "change-17",
+                "status": 1000
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "alarm.update_status sanitized HTTP error",
+      "operation": "alarm.update_status",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "ids": [
+          "alarm-17"
+        ],
+        "status": 1
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/alarm/alarm/list",
+            "query": {
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            },
+            "bodyJSON": {
+              "ids": [
+                "alarm-17"
+              ],
+              "status": 1
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": {
+                "code": 1013,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "alarm.update_status sanitized business error",
+      "operation": "alarm.update_status",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "ids": [
+          "alarm-17"
+        ],
+        "status": 1
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/alarm/alarm/list",
+            "query": {
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            },
+            "bodyJSON": {
+              "ids": [
+                "alarm-17"
+              ],
+              "status": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 1002,
+                "message": "fixture rejected"
+              },
+              "status": 403
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "log.search native request",
+      "operation": "log.search",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "start_time": 1791244800000,
+        "end_time": 1791331200000,
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/log-search/list",
+            "query": {
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "data": {
+                  "search": {
+                    "hits": [
+                      {
+                        "_source": {
+                          "sip": "192.0.2.72",
+                          "proto": "https"
+                        }
+                      }
+                    ],
+                    "total": 1
+                  },
+                  "fields": [
+                    "sip",
+                    "proto"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "log.search sanitized HTTP error",
+      "operation": "log.search",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "start_time": 1791244800000,
+        "end_time": 1791331200000,
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/log-search/list",
+            "query": {
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": {
+                "code": 1013,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "log.search sanitized business error",
+      "operation": "log.search",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "start_time": 1791244800000,
+        "end_time": 1791331200000,
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/log-search/list",
+            "query": {
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 1002,
+                "message": "fixture rejected"
+              },
+              "status": 403
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "log.spl native request",
+      "operation": "log.spl",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "start_time": 1791244800000,
+        "end_time": 1791331200000
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/log-search/spl-search",
+            "query": {
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": {
+                  "fields": [
+                    "sip"
+                  ],
+                  "results": [
+                    [
+                      "192.0.2.72"
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "log.spl sanitized HTTP error",
+      "operation": "log.spl",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "start_time": 1791244800000,
+        "end_time": 1791331200000
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/log-search/spl-search",
+            "query": {
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": {
+                "code": 1013,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "log.spl sanitized business error",
+      "operation": "log.spl",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "start_time": 1791244800000,
+        "end_time": 1791331200000
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/log-search/spl-search",
+            "query": {
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 1002,
+                "message": "fixture rejected"
+              },
+              "status": 403
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "asset.list native request",
+      "operation": "asset.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/asset/asset/manage/info",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "data": [
+                  {
+                    "id": "asset-17",
+                    "asset_sip": "192.0.2.72"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "asset.list sanitized HTTP error",
+      "operation": "asset.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/asset/asset/manage/info",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": {
+                "code": 1013,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "asset.list sanitized business error",
+      "operation": "asset.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/asset/asset/manage/info",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 1002,
+                "message": "fixture rejected"
+              },
+              "status": 403
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "vulnerability.list native request",
+      "operation": "vulnerability.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/asset/vul/leaks/list",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "items": [
+                  {
+                    "id": "finding-17",
+                    "cve": "CVE-2025-12345"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "vulnerability.list sanitized HTTP error",
+      "operation": "vulnerability.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/asset/vul/leaks/list",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": {
+                "code": 1013,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "vulnerability.list sanitized business error",
+      "operation": "vulnerability.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 200
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/asset/vul/leaks/list",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 1002,
+                "message": "fixture rejected"
+              },
+              "status": 403
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "threat.hunt native request",
+      "operation": "threat.hunt",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "kwd": "fixture-kwd",
+        "start_time": 1791244800000,
+        "end_time": 1791331200000
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/hunt/search",
+            "query": {
+              "kwd": "fixture-kwd",
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "nodes": [
+                  {
+                    "id": "node-17"
+                  }
+                ],
+                "links": []
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "threat.hunt sanitized HTTP error",
+      "operation": "threat.hunt",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "kwd": "fixture-kwd",
+        "start_time": 1791244800000,
+        "end_time": 1791331200000
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/hunt/search",
+            "query": {
+              "kwd": "fixture-kwd",
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": {
+                "code": 1013,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "threat.hunt sanitized business error",
+      "operation": "threat.hunt",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "kwd": "fixture-kwd",
+        "start_time": 1791244800000,
+        "end_time": 1791331200000
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/hunt/search",
+            "query": {
+              "kwd": "fixture-kwd",
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 1002,
+                "message": "fixture rejected"
+              },
+              "status": 403
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "allowlist.add native request",
+      "operation": "allowlist.add",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "ioc": "fixture.example"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/system/rule_cfg/white_list_flow",
+            "query": {
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            },
+            "bodyJSON": {
+              "ioc": "fixture.example"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "id": "change-17",
+                "status": 1000
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "allowlist.add sanitized HTTP error",
+      "operation": "allowlist.add",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "ioc": "fixture.example"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/system/rule_cfg/white_list_flow",
+            "query": {
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            },
+            "bodyJSON": {
+              "ioc": "fixture.example"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": {
+                "code": 1013,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "allowlist.add sanitized business error",
+      "operation": "allowlist.add",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "ioc": "fixture.example"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/system/rule_cfg/white_list_flow",
+            "query": {
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            },
+            "bodyJSON": {
+              "ioc": "fixture.example"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 1002,
+                "message": "fixture rejected"
+              },
+              "status": 403
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "host.compromised_status native request",
+      "operation": "host.compromised_status",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "asset_ip": "192.0.2.72",
+        "start_time": 1791244800000,
+        "end_time": 1791331200000
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/hunting/stuck_host/status",
+            "query": {
+              "asset_ip": "192.0.2.72",
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "alarm_count": 2,
+                "risk_value": 31,
+                "ioc_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "host.compromised_status sanitized HTTP error",
+      "operation": "host.compromised_status",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "asset_ip": "192.0.2.72",
+        "start_time": 1791244800000,
+        "end_time": 1791331200000
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/hunting/stuck_host/status",
+            "query": {
+              "asset_ip": "192.0.2.72",
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": {
+                "code": 1013,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "host.compromised_status sanitized business error",
+      "operation": "host.compromised_status",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "asset_ip": "192.0.2.72",
+        "start_time": 1791244800000,
+        "end_time": 1791331200000
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/analysis/hunting/stuck_host/status",
+            "query": {
+              "asset_ip": "192.0.2.72",
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 1002,
+                "message": "fixture rejected"
+              },
+              "status": 403
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "asset-inventory golden rows",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/asset/asset/manage/info",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "data": [
+                  {
+                    "id": "asset-17",
+                    "asset_sip": "192.0.2.72"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "host",
+            "raw": {
+              "id": "asset-17",
+              "asset_sip": "192.0.2.72"
+            },
+            "host_ip": "192.0.2.72"
+          }
+        ]
+      },
+      "dataset": "asset-inventory",
+      "time": {
+        "earliest": "2000-01-01T00:00:00Z",
+        "latest": "2000-01-02T00:00:00Z"
+      }
+    },
+    {
+      "name": "vulnerability-findings golden rows",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/asset/vul/leaks/list",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "items": [
+                  {
+                    "id": "finding-17",
+                    "cve": "CVE-2025-12345"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "",
+            "raw": {
+              "id": "finding-17",
+              "cve": "CVE-2025-12345"
+            },
+            "cve_id": "CVE-2025-12345"
+          }
+        ]
+      },
+      "dataset": "vulnerability-findings",
+      "time": {
+        "earliest": "2000-01-01T00:00:00Z",
+        "latest": "2000-01-02T00:00:00Z"
+      }
+    },
+    {
+      "name": "mark handled irreversible L2 chain",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "alarm_id": "alarm-17"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/alarm/alarm/list",
+            "query": {
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            },
+            "bodyJSON": {
+              "ids": [
+                "alarm-17"
+              ],
+              "status": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "id": "change-17",
+                "status": 1000
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.applied == true"
+      },
+      "capability": "x-qianxin.alarm.mark_handled"
+    },
+    {
+      "name": "alarm IP filter refuses unencoded plaintext",
+      "operation": "alarm.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 200,
+        "attack_sip": "198.51.100.73"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "alarm IP filter preserves gzip base64",
+      "operation": "alarm.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "offset": 0,
+        "limit": 200,
+        "attack_sip": "H4sIAAAAAAAC/zO0tNAzNdQzNDDQMzcGAN9NTa4NAAAA"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/skyeye/v1/alarm/alarm/list",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf",
+              "attack_sip": "H4sIAAAAAAAC/zO0tNAzNdQzNDDQMzcGAN9NTa4NAAAA"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "items": [
+                  {
+                    "id": "alarm-17",
+                    "name": "Synthetic detection"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "health capability schema",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/asset/asset/manage/info",
+            "query": {
+              "offset": "0",
+              "limit": "200",
+              "csrf_token": "fake-qianxin-csrf"
+            },
+            "headers": {
+              "Cookie": "session=fake-qianxin-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "data": [
+                  {
+                    "id": "asset-17",
+                    "asset_sip": "192.0.2.72"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == 'ok' && result.data.version == ''"
+      },
+      "capability": "device.health"
+    },
+    {
+      "name": "mark handled rejects ignore override",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf",
+        "cookie": "session=fake-qianxin-session"
+      },
+      "input": {
+        "alarm_id": "alarm-17",
+        "status": 6
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [],
+      "expect": {
+        "success": false
+      },
+      "capability": "x-qianxin.alarm.mark_handled"
+    }
+  ]
+}

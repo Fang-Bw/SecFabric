@@ -1,0 +1,323 @@
+{
+  "cases": [
+    {
+      "name": "R20 config-site standard configuration fields",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "site-17",
+                  "name": "documentation-site"
+                },
+                {
+                  "id": "site-18",
+                  "name": "inventory-site"
+                }
+              ],
+              "total": 2
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "waf_site",
+            "config_type": "waf_site",
+            "object_name": "documentation-site",
+            "object_id": "site-17",
+            "attributes": {
+              "id": "site-17",
+              "name": "documentation-site"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "waf_site",
+            "config_type": "waf_site",
+            "attributes": {
+              "id": "site-18",
+              "name": "inventory-site"
+            },
+            "object_name": "inventory-site",
+            "object_id": "site-18"
+          }
+        ]
+      },
+      "dataset": "config-site",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "R20 config-policy standard configuration fields",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/wafpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "policy": "standard-policy"
+                },
+                {
+                  "policy": "inventory-policy"
+                }
+              ],
+              "total": 2
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_name": "standard-policy",
+            "object_id": "standard-policy",
+            "attributes": {
+              "policy": "standard-policy"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "attributes": {
+              "policy": "inventory-policy"
+            },
+            "object_name": "inventory-policy",
+            "object_id": "inventory-policy"
+          }
+        ]
+      },
+      "dataset": "config-policy",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "R20 config-access-policy standard configuration fields",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/wafacpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "policy": "standard-access-policy"
+                },
+                {
+                  "policy": "inventory-access-policy"
+                }
+              ],
+              "total": 2
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_name": "standard-access-policy",
+            "object_id": "standard-access-policy",
+            "attributes": {
+              "policy": "standard-access-policy"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "attributes": {
+              "policy": "inventory-access-policy"
+            },
+            "object_name": "inventory-access-policy",
+            "object_id": "inventory-access-policy"
+          }
+        ]
+      },
+      "dataset": "config-access-policy",
+      "now": "2026-10-07T00:00:00Z"
+    }
+  ]
+}

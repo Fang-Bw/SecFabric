@@ -1,0 +1,896 @@
+{
+  "cases": [
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "token": "fake-netbox-token"
+      },
+      "input": {},
+      "name": "normalize devices",
+      "dataset": "devices",
+      "now": "2026-10-18T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/dcim/devices/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id"
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 101,
+                  "name": "edge-alpha",
+                  "tenant": {
+                    "id": 301,
+                    "name": "Example Operations"
+                  },
+                  "site": {
+                    "id": 401,
+                    "name": "Example Site"
+                  },
+                  "platform": {
+                    "id": 501,
+                    "name": "Linux"
+                  },
+                  "primary_ip4": {
+                    "address": "192.0.2.10/24"
+                  },
+                  "primary_ip6": null,
+                  "created": "2025-01-01T00:00:00Z",
+                  "last_updated": "2026-10-01T00:00:00Z",
+                  "custom_fields": {
+                    "unknown": "preserved"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-18T00:00:00Z",
+            "data_type": "host",
+            "ci_id": "dcim.device:101",
+            "ci_class": "dcim.device",
+            "host_name": "edge-alpha",
+            "host_ip": "192.0.2.10",
+            "updated_time": "2026-10-01T00:00:00Z",
+            "first_seen": "2025-01-01T00:00:00Z",
+            "raw": {
+              "id": 101,
+              "name": "edge-alpha",
+              "tenant": {
+                "id": 301,
+                "name": "Example Operations"
+              },
+              "site": {
+                "id": 401,
+                "name": "Example Site"
+              },
+              "platform": {
+                "id": 501,
+                "name": "Linux"
+              },
+              "primary_ip4": {
+                "address": "192.0.2.10/24"
+              },
+              "primary_ip6": null,
+              "created": "2025-01-01T00:00:00Z",
+              "last_updated": "2026-10-01T00:00:00Z",
+              "custom_fields": {
+                "unknown": "preserved"
+              }
+            },
+            "owner_group": "Example Operations",
+            "location": "Example Site",
+            "os_type": "Linux"
+          }
+        ]
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "token": "fake-netbox-token"
+      },
+      "input": {},
+      "name": "normalize vms",
+      "dataset": "vms",
+      "now": "2026-10-18T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/virtualization/virtual-machines/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id"
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 201,
+                  "name": "vm-alpha",
+                  "tenant": null,
+                  "site": null,
+                  "platform": null,
+                  "primary_ip4": null,
+                  "primary_ip6": {
+                    "address": "2001:db8::10/64"
+                  },
+                  "created": "2025-01-01T00:00:00Z",
+                  "last_updated": "2026-10-01T00:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-18T00:00:00Z",
+            "data_type": "host",
+            "ci_id": "virtualization.virtualmachine:201",
+            "ci_class": "virtualization.virtualmachine",
+            "host_name": "vm-alpha",
+            "host_ip": "2001:db8::10",
+            "updated_time": "2026-10-01T00:00:00Z",
+            "first_seen": "2025-01-01T00:00:00Z",
+            "raw": {
+              "id": 201,
+              "name": "vm-alpha",
+              "tenant": null,
+              "site": null,
+              "platform": null,
+              "primary_ip4": null,
+              "primary_ip6": {
+                "address": "2001:db8::10/64"
+              },
+              "created": "2025-01-01T00:00:00Z",
+              "last_updated": "2026-10-01T00:00:00Z"
+            },
+            "owner_group": null,
+            "location": null,
+            "os_type": null
+          }
+        ]
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "token": "fake-netbox-token"
+      },
+      "input": {},
+      "name": "normalize ips",
+      "dataset": "ips",
+      "now": "2026-10-18T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/ipam/ip-addresses/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id"
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 11,
+                  "address": "192.0.2.10/24",
+                  "dns_name": "edge-alpha",
+                  "tenant": {
+                    "id": 301,
+                    "name": "Example Operations"
+                  },
+                  "vrf": {
+                    "id": 401,
+                    "name": "Example VRF"
+                  },
+                  "assigned_object_type": "dcim.interface",
+                  "assigned_object_id": 1,
+                  "assigned_object": {
+                    "id": 1,
+                    "device": {
+                      "id": 101,
+                      "name": "edge-alpha"
+                    }
+                  },
+                  "nat_inside": null,
+                  "nat_outside": [
+                    {
+                      "id": 13,
+                      "address": "198.51.100.10/32"
+                    }
+                  ],
+                  "created": "2025-01-01T00:00:00Z",
+                  "last_updated": "2026-10-01T00:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-18T00:00:00Z",
+            "data_type": "ip_address",
+            "ci_id": "ipam.ipaddress:11",
+            "ci_class": "ipam.ipaddress",
+            "host_name": "edge-alpha",
+            "host_ip": "192.0.2.10",
+            "updated_time": "2026-10-01T00:00:00Z",
+            "first_seen": "2025-01-01T00:00:00Z",
+            "raw": {
+              "id": 11,
+              "address": "192.0.2.10/24",
+              "dns_name": "edge-alpha",
+              "tenant": {
+                "id": 301,
+                "name": "Example Operations"
+              },
+              "vrf": {
+                "id": 401,
+                "name": "Example VRF"
+              },
+              "assigned_object_type": "dcim.interface",
+              "assigned_object_id": 1,
+              "assigned_object": {
+                "id": 1,
+                "device": {
+                  "id": 101,
+                  "name": "edge-alpha"
+                }
+              },
+              "nat_inside": null,
+              "nat_outside": [
+                {
+                  "id": 13,
+                  "address": "198.51.100.10/32"
+                }
+              ],
+              "created": "2025-01-01T00:00:00Z",
+              "last_updated": "2026-10-01T00:00:00Z"
+            },
+            "owner_group": "Example Operations",
+            "nat_ip": "198.51.100.10"
+          }
+        ]
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "token": "fake-netbox-token"
+      },
+      "input": {},
+      "name": "status Token",
+      "operation": "system.status",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/status/",
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "netbox-version": "4.5.0",
+              "plugins": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data['netbox-version'] == '4.5.0'"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "token": "nbt_fake.fake-token"
+      },
+      "input": {},
+      "name": "status Bearer",
+      "operation": "system.status",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/status/",
+            "headers": {
+              "Authorization": "Bearer nbt_fake.fake-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "netbox-version": "4.5.0",
+              "plugins": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data['netbox-version'] == '4.5.0'"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "token": "fake-netbox-token"
+      },
+      "input": {},
+      "name": "read tenants",
+      "operation": "tenants.list",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/tenancy/tenants/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id"
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 301,
+                  "name": "Example Operations",
+                  "group": {
+                    "id": 302,
+                    "name": "Example Organization"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "token": "fake-netbox-token"
+      },
+      "input": {},
+      "name": "read assignments",
+      "operation": "assignments.list",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/tenancy/contact-assignments/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id"
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 901,
+                  "object_type": "dcim.device",
+                  "object_id": 101,
+                  "contact": {
+                    "id": 801,
+                    "name": "Alex Example"
+                  },
+                  "role": {
+                    "id": 803,
+                    "name": "Operations"
+                  },
+                  "priority": {
+                    "value": "primary",
+                    "label": "Primary"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "token": "fake-netbox-token"
+      },
+      "input": {},
+      "name": "read contacts",
+      "operation": "contacts.list",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/tenancy/contacts/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id"
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 801,
+                  "name": "Alex Example",
+                  "email": "alex@example.invalid",
+                  "phone": "+1-555-0100",
+                  "groups": [
+                    {
+                      "id": 802,
+                      "name": "Example Responders"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "token": "fake-netbox-token"
+      },
+      "input": {
+        "ip": "192.0.2.10"
+      },
+      "name": "IP ownership enrichment",
+      "capability": "asset.lookup",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/ipam/ip-addresses/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id",
+              "address": "192.0.2.10"
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 11,
+                  "address": "192.0.2.10/24",
+                  "dns_name": "edge-alpha",
+                  "tenant": {
+                    "id": 301,
+                    "name": "Example Operations"
+                  },
+                  "vrf": {
+                    "id": 401,
+                    "name": "Example VRF"
+                  },
+                  "assigned_object_type": "dcim.interface",
+                  "assigned_object_id": 1,
+                  "assigned_object": {
+                    "id": 1,
+                    "device": {
+                      "id": 101,
+                      "name": "edge-alpha"
+                    }
+                  },
+                  "nat_inside": null,
+                  "nat_outside": [
+                    {
+                      "id": 13,
+                      "address": "198.51.100.10/32"
+                    }
+                  ],
+                  "created": "2025-01-01T00:00:00Z",
+                  "last_updated": "2026-10-01T00:00:00Z"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/dcim/devices/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id",
+              "id": [
+                "101",
+                "0"
+              ],
+              "name": ""
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 101,
+                  "name": "edge-alpha",
+                  "tenant": {
+                    "id": 301,
+                    "name": "Example Operations"
+                  },
+                  "site": {
+                    "id": 401,
+                    "name": "Example Site"
+                  },
+                  "platform": {
+                    "id": 501,
+                    "name": "Linux"
+                  },
+                  "primary_ip4": {
+                    "address": "192.0.2.10/24"
+                  },
+                  "primary_ip6": null,
+                  "created": "2025-01-01T00:00:00Z",
+                  "last_updated": "2026-10-01T00:00:00Z",
+                  "custom_fields": {
+                    "unknown": "preserved"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/virtualization/virtual-machines/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id",
+              "id": [
+                "0"
+              ],
+              "name": ""
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 0,
+              "next": null,
+              "previous": null,
+              "results": []
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/tenancy/tenants/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id",
+              "id": [
+                "301",
+                "0"
+              ]
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 301,
+                  "name": "Example Operations",
+                  "group": {
+                    "id": 302,
+                    "name": "Example Organization"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/tenancy/contact-assignments/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id",
+              "object_type": "dcim.device",
+              "object_id": [
+                "101",
+                "0"
+              ]
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 901,
+                  "object_type": "dcim.device",
+                  "object_id": 101,
+                  "contact": {
+                    "id": 801,
+                    "name": "Alex Example"
+                  },
+                  "role": {
+                    "id": 803,
+                    "name": "Operations"
+                  },
+                  "priority": {
+                    "value": "primary",
+                    "label": "Primary"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/tenancy/contact-assignments/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id",
+              "object_type": "virtualization.virtualmachine",
+              "object_id": [
+                "0"
+              ]
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 0,
+              "next": null,
+              "previous": null,
+              "results": []
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/tenancy/contact-assignments/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id",
+              "object_type": "tenancy.tenant",
+              "object_id": [
+                "301",
+                "0"
+              ]
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 0,
+              "next": null,
+              "previous": null,
+              "results": []
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/tenancy/contacts/",
+            "query": {
+              "limit": "100",
+              "offset": "0",
+              "ordering": "id",
+              "id": [
+                "801",
+                "0"
+              ]
+            },
+            "headers": {
+              "Authorization": "Token fake-netbox-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 801,
+                  "name": "Alex Example",
+                  "email": "alex@example.invalid",
+                  "phone": "+1-555-0100",
+                  "groups": [
+                    {
+                      "id": 802,
+                      "name": "Example Responders"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1 && result.items[0].ci_id == 'dcim.device:101' && result.items[0].owner == 'Alex Example' && result.items[0].owner_group == 'Example Operations' && result.items[0].contacts[0].email == 'alex@example.invalid' && result.items[0].raw.ip_addresses[0].nat_outside[0].address == '198.51.100.10/32'"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "token": "fake-netbox-token"
+      },
+      "input": {},
+      "name": "forbidden credentials",
+      "operation": "system.status",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/status/"
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "detail": "Invalid credentials"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    }
+  ]
+}

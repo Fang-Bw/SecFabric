@@ -1,0 +1,68 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 50
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "credential": {
+        "type": "string",
+        "x-sf-secret": true
+      },
+      "secret_id": {
+        "type": "string",
+        "x-sf-secret": true
+      },
+      "region": {
+        "type": "string",
+        "default": "ap-guangzhou"
+      }
+    },
+    "required": [
+      "base_url",
+      "credential",
+      "secret_id"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "date": "utcFormat(now,'%Y-%m-%d')",
+        "ts": "string(unixSeconds(now))",
+        "scope": "vars.date + '/bh/tc3_request'",
+        "canonical": "'POST\\n/\\n\\ncontent-type:application/json\\nhost:' + request.host + '\\n\\ncontent-type;host\\n' + sha256Hex(request.bodyText)",
+        "text": "'TC3-HMAC-SHA256\\n' + vars.ts + '\\n' + vars.scope + '\\n' + sha256Hex(vars.canonical)",
+        "kDate": "base64Decode(hmacSHA256Base64('TC3' + secret.credential,vars.date))",
+        "kService": "base64Decode(hmacSHA256Base64(vars.kDate,'bh'))",
+        "kSigning": "base64Decode(hmacSHA256Base64(vars.kService,'tc3_request'))",
+        "signature": "hmacSHA256Hex(vars.kSigning,vars.text)"
+      },
+      "headers": {
+        "Authorization": "TC3-HMAC-SHA256 Credential=${secret.secret_id}/${vars.scope}, SignedHeaders=content-type;host, Signature=${vars.signature}",
+        "X-TC-Timestamp": "${vars.ts}",
+        "X-TC-Version": "2023-04-18",
+        "X-TC-Region": "${config.region}"
+      }
+    }
+  }
+}

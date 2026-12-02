@@ -1,0 +1,62 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "ltm.virtual.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "lb.virtual_server.read",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "config.virtual.read",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.map(r,mergeObjects({'id':r.id,'name':r.name,'vs_address':r.vs_address,'vs_port':r.vs_port,'protocol':r.protocol,'pool':r.pool,'members':r.members,'snat':r.snat,'raw':r.raw},r.enabled == null ? {} : {'enabled':r.enabled}))}"
+      }
+    },
+    {
+      "capability": "network.nat.read",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "config.nat.read",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.map(r,mergeObjects({'id':r.id,'name':r.name,'nat_type':r.nat_type,'orig_src':r.orig_src,'zones':r.zones,'raw':r.raw},mergeObjects(has(r.xlate_src) ? {'xlate_src':r.xlate_src} : {},has(r.enabled) && r.enabled != null ? {'enabled':r.enabled} : {})))}"
+      }
+    },
+    {
+      "capability": "lb.gslb.read",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "config.gslb.read",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.map(r,{'domain':r.domain,'record_type':r.record_type,'pools':r.pools.map(p,{'name':p.name,'members':p.members}),'raw':mergeObjects(r.raw,{'resolvedPools':r.pools})})}"
+      }
+    }
+  ]
+}

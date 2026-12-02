@@ -1,0 +1,103 @@
+{
+  "name": "blacklist.delete",
+  "sourceRef": "octobus@fe5f59b:services/qiming-tianqing__waf#UnblockIP",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "qiming-tianqing__waf",
+    "method": "Qiming_Tianqing_WAF.QimingTianqingWafService/UnblockIP",
+    "input": {
+      "blacklist": {
+        "name": "secfabric-fixture",
+        "reason": "fixture"
+      },
+      "logout": false,
+      "ip_list": [
+        "192.0.2.71"
+      ]
+    },
+    "config": {
+      "base_url": "$upstream",
+      "username": "demo"
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "blacklist.delete",
+    "input": {
+      "action": "unblock",
+      "ip": "192.0.2.71",
+      "list": [
+        {
+          "ip": "192.0.2.71"
+        }
+      ],
+      "name": "secfabric-fixture"
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/mgr/login",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "authorization": "fake-b2-session"
+        }
+      },
+      "headers": {
+        "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/addressobject/addAddrObj",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "msg": "ok"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/blacklist/add_submit",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "msg": "ok"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/blacklist/delete",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "msg": "ok"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/login/logout",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "msg": "ok"
+      }
+    }
+  ],
+  "masks": []
+}

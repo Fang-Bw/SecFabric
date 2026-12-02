@@ -1,0 +1,587 @@
+{
+  "operations": [
+    {
+      "id": "query.instant",
+      "title": {
+        "en": "InstantQuery",
+        "zh": "查询即时指标"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#InstantQuery; R18 OS-S25",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "string"
+          },
+          "lookback_delta": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 1000
+          },
+          "stats": {
+            "type": "boolean"
+          },
+          "time": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/query",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, {'query': default(input.query, default(config.promql, 'up'))}), (has(input.timeout) && input.timeout != '' ? {'timeout': input.timeout} : {})), (has(input.lookback_delta) && input.lookback_delta != '' ? {'lookback_delta': input.lookback_delta} : {})), (has(input.limit) && input.limit > 0 ? {'limit': input.limit} : {})), (default(input.stats, false) ? {'stats': 'all'} : {})), (has(input.time) && input.time != '' ? {'time': input.time} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body",
+        "items": "resp.body.data.resultType == 'vector' ? resp.body.data.result.filter(r, has(r.value)) : []"
+      }
+    },
+    {
+      "id": "query.range",
+      "title": {
+        "en": "RangeQuery",
+        "zh": "查询区间指标"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#RangeQuery; R18 OS-S25",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "string"
+          },
+          "lookback_delta": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stats": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": "string",
+            "minLength": 1
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1
+          },
+          "step": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "query",
+          "start",
+          "end",
+          "step"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/query_range",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, {'query': default(input.query, default(config.promql, 'up'))}), (has(input.timeout) && input.timeout != '' ? {'timeout': input.timeout} : {})), (has(input.lookback_delta) && input.lookback_delta != '' ? {'lookback_delta': input.lookback_delta} : {})), (has(input.limit) && input.limit > 0 ? {'limit': input.limit} : {})), (default(input.stats, false) ? {'stats': 'all'} : {})), (has(input.start) && input.start != '' ? {'start': input.start} : {})), (has(input.end) && input.end != '' ? {'end': input.end} : {})), (has(input.step) && input.step != '' ? {'step': input.step} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "targets.list",
+      "title": {
+        "en": "ListTargets",
+        "zh": "查询采集目标"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#ListTargets; R18 OS-S25",
+      "input": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string"
+          },
+          "scrape_pool": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/targets",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects({}, (has(input.state) && input.state != '' ? {'state': input.state} : {})), (has(input.scrape_pool) && input.scrape_pool != '' ? {'scrapePool': input.scrape_pool} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body",
+        "items": "resp.body.data.activeTargets"
+      }
+    },
+    {
+      "id": "rules.list",
+      "title": {
+        "en": "ListRules",
+        "zh": "查询指标规则"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#ListRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "alert",
+              "record"
+            ]
+          },
+          "rule_name": {
+            "type": "string"
+          },
+          "rule_group": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "file": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/rules",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, (has(input.type) && input.type != '' ? {'type': input.type} : {})), (has(input.rule_name) && input.rule_name != '' ? {'rule_name': input.rule_name} : {})), (has(input.rule_group) ? {'rule_group': input.rule_group} : {})), (has(input.file) ? {'file': input.file} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body",
+        "items": "resp.body.data.groups"
+      }
+    },
+    {
+      "id": "alerts.list",
+      "title": {
+        "en": "ListAlerts",
+        "zh": "查询告警"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#ListAlerts",
+      "input": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alerts",
+        "query": {
+          "$expr": "mergeObjects({}, (has(input.state) && input.state != '' ? {'state': input.state} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body",
+        "items": "resp.body.data.alerts"
+      }
+    },
+    {
+      "id": "series.list",
+      "title": {
+        "en": "ListSeries",
+        "zh": "查询时间序列"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#ListSeries",
+      "input": {
+        "type": "object",
+        "properties": {
+          "match": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "match"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/series",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, (has(input.start) && input.start != '' ? {'start': input.start} : {})), (has(input.end) && input.end != '' ? {'end': input.end} : {})), (has(input.match) && size(input.match) > 0 ? {'match[]': input.match} : {})), (has(input.limit) && input.limit > 0 ? {'limit': input.limit} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "config.get",
+      "title": {
+        "en": "GetStatusConfig",
+        "zh": "读取服务配置"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#GetStatusConfig",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/status/config"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "labels.list",
+      "title": {
+        "en": "ListLabels",
+        "zh": "查询标签名称"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#ListLabels",
+      "input": {
+        "type": "object",
+        "properties": {
+          "match": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/labels",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, (has(input.start) && input.start != '' ? {'start': input.start} : {})), (has(input.end) && input.end != '' ? {'end': input.end} : {})), (has(input.match) && size(input.match) > 0 ? {'match[]': input.match} : {})), (has(input.limit) && input.limit > 0 ? {'limit': input.limit} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "label.values",
+      "title": {
+        "en": "GetLabelValues",
+        "zh": "查询标签取值"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#GetLabelValues",
+      "input": {
+        "type": "object",
+        "properties": {
+          "match": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "label"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/label/${input.label}/values",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, (has(input.start) && input.start != '' ? {'start': input.start} : {})), (has(input.end) && input.end != '' ? {'end': input.end} : {})), (has(input.match) && size(input.match) > 0 ? {'match[]': input.match} : {})), (has(input.limit) && input.limit > 0 ? {'limit': input.limit} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "buildinfo.get",
+      "title": {
+        "en": "GetStatusBuildinfo",
+        "zh": "读取构建信息"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#GetStatusBuildinfo",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/status/buildinfo"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "flags.get",
+      "title": {
+        "en": "GetStatusFlags",
+        "zh": "读取运行参数"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#GetStatusFlags",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/status/flags"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "alertmanagers.list",
+      "title": {
+        "en": "ListAlertmanagers",
+        "zh": "查询告警管理器"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#ListAlertmanagers",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/alertmanagers"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "pools.list",
+      "title": {
+        "en": "ListScrapePools",
+        "zh": "查询采集池"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#ListScrapePools",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/scrape_pools"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "targets.metadata",
+      "title": {
+        "en": "ListTargetsMetadata",
+        "zh": "查询目标元数据"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#ListTargetsMetadata",
+      "input": {
+        "type": "object",
+        "properties": {
+          "match_target": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/targets/metadata",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects({}, (has(input.match_target) && input.match_target != '' ? {'match_target': input.match_target} : {})), (has(input.metric) && input.metric != '' ? {'metric': input.metric} : {})), (has(input.limit) && input.limit > 0 ? {'limit': input.limit} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "metadata.list",
+      "title": {
+        "en": "ListMetadata",
+        "zh": "查询指标元数据"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/prometheus__prometheus_3-0-1#ListMetadata",
+      "input": {
+        "type": "object",
+        "properties": {
+          "match_target": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/metadata",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects({}, (has(input.match_target) && input.match_target != '' ? {'match_target': input.match_target} : {})), (has(input.metric) && input.metric != '' ? {'metric': input.metric} : {})), (has(input.limit) && input.limit > 0 ? {'limit_per_metric': input.limit} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.status == 'success'",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "name": "blacklist.add",
+  "sourceRef": "octobus@fe5f59b:services/qianxin__fw-secgate3600-http-x#BlockIP",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "qianxin__fw-secgate3600-http-x",
+    "method": "QIANXIN_FW_SecGate3600_HTTP_X.QIANXIN_FW_SecGate3600_HTTP_X/BlockIP",
+    "input": {
+      "ip": "192.0.2.71",
+      "mask": "255.255.255.255",
+      "description": "secfabric:managed"
+    },
+    "config": {
+      "host": "$upstream",
+      "username": "demo"
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    },
+    "setup": [
+      {
+        "method": "QIANXIN_FW_SecGate3600_HTTP_X.QIANXIN_FW_SecGate3600_HTTP_X/Login",
+        "input": {}
+      }
+    ],
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "blacklist.add",
+    "input": {
+      "ip": "192.0.2.71",
+      "mask": "255.255.255.255",
+      "description": "secfabric:managed"
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/webui/login/auth",
+      "status": 200,
+      "body": {
+        "uuid": "fake-b2-session"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/webui/blacklist/set",
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  ],
+  "masks": []
+}

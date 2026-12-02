@@ -1,0 +1,80 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "base_url",
+        "description": "Native base_url field. / 原生 base_url 字段。",
+        "pattern": "^https?://(\\[[0-9A-Fa-f:]+\\]|[A-Za-z0-9.-]+)(:[0-9]+)?/?$"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "tls_verify",
+        "description": "Native tls_verify field. / 原生 tls_verify 字段。"
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "title": "username",
+        "description": "Native username field. / 原生 username 字段。"
+      },
+      "device_type": {
+        "type": "string",
+        "default": "api",
+        "title": "device_type",
+        "description": "Native device_type field. / 原生 device_type 字段。"
+      },
+      "auth_token": {
+        "type": "string",
+        "default": "CMCC_NFV",
+        "title": "auth_token",
+        "description": "Native auth_token field. / 原生 auth_token 字段。"
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "x-sf-secret": true,
+        "title": "password",
+        "description": "Native password field. / 原生 password 字段。"
+      },
+      "authorization": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "x-sf-secret": true,
+        "title": "authorization",
+        "description": "Native authorization field. / 原生 authorization 字段。"
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password",
+      "authorization"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "none"
+  }
+}

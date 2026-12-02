@@ -1,0 +1,86 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify,true)}",
+    "timeout": "20s",
+    "maxResponseBytes": "2MiB",
+    "rateLimit": {
+      "rps": 2,
+      "burst": 1
+    },
+    "maxConcurrency": 1,
+    "headers": {
+      "Accept": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "required": [
+      "base_url",
+      "api_key",
+      "api_secret"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https?://[^/?#]+/?$",
+        "title": "Origin URL (no /api suffix)",
+        "x-sf-title": {
+          "zh": "实例根地址（不含 /api）",
+          "en": "Instance origin (without /api)"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS",
+        "x-sf-title": {
+          "zh": "校验 TLS",
+          "en": "Verify TLS"
+        }
+      },
+      "api_key": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true,
+        "x-sf-input": "password",
+        "title": "api_key",
+        "x-sf-title": {
+          "zh": "API 密钥",
+          "en": "API key"
+        }
+      },
+      "api_secret": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true,
+        "x-sf-input": "password",
+        "title": "api_secret",
+        "x-sf-title": {
+          "zh": "API 签名密钥",
+          "en": "API secret"
+        }
+      }
+    }
+  },
+  "auth": {
+    "type": "none"
+  },
+  "templates": {
+    "search": {
+      "method": "GET",
+      "path": "/api/v0.1/ci/s",
+      "query": {
+        "q": "${op.params.q}",
+        "count": "${input.count}",
+        "page": "${input.page}",
+        "sort": "_id",
+        "_key": "${secret.api_key}",
+        "_secret": "${sha1Hex('/api/v0.1/ci/s' + secret.api_secret + string(input.count) + string(input.page) + op.params.q + '_id')}"
+      }
+    }
+  }
+}

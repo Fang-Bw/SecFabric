@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "name": "historical alert window is pushed before bounded collection",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/wazuh-alerts-*/_search",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "query": {
+                "bool": {
+                  "must": [
+                    {
+                      "range": {
+                        "timestamp": {
+                          "gte": "2026-10-08T00:00:00.000Z"
+                        }
+                      }
+                    },
+                    {
+                      "range": {
+                        "timestamp": {
+                          "lte": "2026-10-08T01:00:00.000Z"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              "from": 0,
+              "size": 10,
+              "sort": [
+                {
+                  "timestamp": {
+                    "order": "desc"
+                  }
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "hits": {
+                "total": {
+                  "value": 1
+                },
+                "hits": [
+                  {
+                    "_id": "alert-52",
+                    "_source": {
+                      "timestamp": "2026-10-08T00:00:00Z",
+                      "rule": {
+                        "description": "Synthetic alert",
+                        "level": 8
+                      },
+                      "agent": {
+                        "id": "052",
+                        "name": "fixture-agent",
+                        "ip": "192.0.2.52"
+                      },
+                      "full_log": "Synthetic fixture"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "other",
+            "alert_name": "Synthetic alert",
+            "src_ip": "192.0.2.52",
+            "description": "Synthetic fixture",
+            "severity": 2
+          }
+        ],
+        "input": {
+          "start_time": 1791417600,
+          "end_time": 1791421200
+        }
+      },
+      "dataset": "alert-events",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-08T01:00:00Z"
+      }
+    }
+  ]
+}

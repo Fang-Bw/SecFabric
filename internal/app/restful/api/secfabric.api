@@ -1,0 +1,377 @@
+syntax = "v1"
+
+import "resources.api"
+import "catalog.api"
+import "data.api"
+import "governance.api"
+import "dispatch.api"
+import "oapi.api"
+
+info (
+	title:   "SecFabric administration API"
+	desc:    "R1 session, identity, authorization and audit contract. Times are RFC3339 UTC."
+	version: "v1"
+)
+
+type (
+	Empty  {}
+	Success {
+		Ok bool `json:"ok"`
+	}
+	IDRequest {
+		ID int64 `path:"id"`
+	}
+	UserIDRequest {
+		UserID int64 `path:"userId"`
+	}
+	ListRequest {
+		Page     int    `form:"page,optional"`
+		PageSize int    `form:"pageSize,optional"`
+		Keyword  string `form:"keyword,optional"`
+	}
+	LoginRequest {
+		Username string `json:"username"`
+		Password string `json:"password"`
+	}
+	ChangePasswordRequest {
+		CurrentPassword string `json:"currentPassword"`
+		NewPassword     string `json:"newPassword"`
+	}
+	Selector {
+		Labels map[string][]string `json:"labels,optional"`
+	}
+	Scope {
+		All       bool       `json:"all"`
+		Selectors []Selector `json:"selectors"`
+	}
+	User {
+		ID                 int64   `json:"id"`
+		Username           string  `json:"username"`
+		DisplayName        string  `json:"displayName"`
+		Email              string  `json:"email"`
+		Status             string  `json:"status"`
+		MustChangePassword bool    `json:"mustChangePassword"`
+		CreatedAt          string  `json:"createdAt"`
+		UpdatedAt          string  `json:"updatedAt"`
+		LastLoginAt        *string `json:"lastLoginAt"`
+	}
+	LoginResponse {
+		User      User   `json:"user"`
+		SessionID int64  `json:"sessionId"`
+		ExpiresAt string `json:"expiresAt"`
+	}
+	MeResponse {
+		User        User     `json:"user"`
+		Permissions []string `json:"permissions"`
+		Scope       Scope    `json:"scope"`
+	}
+	Session {
+		ID         int64   `json:"id"`
+		IP         string  `json:"ip"`
+		UserAgent  string  `json:"userAgent"`
+		CreatedAt  string  `json:"createdAt"`
+		LastSeenAt string  `json:"lastSeenAt"`
+		ExpiresAt  string  `json:"expiresAt"`
+		RevokedAt  *string `json:"revokedAt"`
+		Current    bool    `json:"current"`
+	}
+	SessionsResponse {
+		Items []Session `json:"items"`
+	}
+	PasswordPolicyResponse {
+		MinLength       int      `json:"minLength"`
+		MaxLength       int      `json:"maxLength"`
+		CommonPasswords []string `json:"commonPasswords"`
+	}
+	BindingUserRequest {
+		Username string `form:"username"`
+	}
+	BindingUser {
+		ID          int64  `json:"id"`
+		Username    string `json:"username"`
+		DisplayName string `json:"displayName"`
+	}
+	UserOverview {
+		Sessions int64 `json:"sessions"`
+		Tokens   int64 `json:"tokens"`
+	}
+	CreateUserRequest {
+		RoleIDs     []int64 `json:"roleIds,optional"`
+		Username    string  `json:"username"`
+		Password    string  `json:"password,optional"`
+		DisplayName string  `json:"displayName,optional"`
+		Email       string  `json:"email,optional"`
+	}
+	UpdateUserRequest {
+		ID          int64   `path:"id"`
+		DisplayName *string `json:"displayName,optional"`
+		Email       *string `json:"email,optional"`
+		Status      *string `json:"status,optional"`
+	}
+	UserCredential {
+		User              User   `json:"user"`
+		TemporaryPassword string `json:"temporaryPassword,omitempty"`
+	}
+	UsersResponse {
+		Items    []User `json:"items"`
+		Total    int64  `json:"total"`
+		Page     int    `json:"page"`
+		PageSize int    `json:"pageSize"`
+	}
+	Role {
+		ID          int64    `json:"id"`
+		Name        string   `json:"name"`
+		DisplayName string   `json:"displayName"`
+		Description string   `json:"description"`
+		Builtin     bool     `json:"builtin"`
+		Permissions []string `json:"permissions"`
+		CreatedAt   string   `json:"createdAt"`
+		UpdatedAt   string   `json:"updatedAt"`
+	}
+	CreateRoleRequest {
+		Name        string   `json:"name"`
+		DisplayName string   `json:"displayName,optional"`
+		Description string   `json:"description,optional"`
+		Permissions []string `json:"permissions"`
+	}
+	UpdateRoleRequest {
+		ID          int64     `path:"id"`
+		DisplayName *string   `json:"displayName,optional"`
+		Description *string   `json:"description,optional"`
+		Permissions *[]string `json:"permissions,optional"`
+	}
+	RolesResponse {
+		Items []Role `json:"items"`
+	}
+	PermissionsResponse {
+		Items []string `json:"items"`
+	}
+	Binding {
+		ID        int64     `json:"id"`
+		UserID    int64     `json:"userId"`
+		RoleID    int64     `json:"roleId"`
+		Scope     *Selector `json:"scope"`
+		CreatedAt string    `json:"createdAt"`
+	}
+	CreateBindingRequest {
+		UserID int64     `path:"userId"`
+		RoleID int64     `json:"roleId"`
+		Scope  *Selector `json:"scope,optional"`
+	}
+	BindingsResponse {
+		Items []Binding `json:"items"`
+	}
+	Token {
+		ID         int64     `json:"id"`
+		UserID     int64     `json:"userId"`
+		Name       string    `json:"name"`
+		Prefix     string    `json:"prefix"`
+		Scopes     []string  `json:"scopes"`
+		Selector   *Selector `json:"selector"`
+		ExpiresAt  *string   `json:"expiresAt"`
+		LastUsedAt *string   `json:"lastUsedAt"`
+		RevokedAt  *string   `json:"revokedAt"`
+		CreatedAt  string    `json:"createdAt"`
+	}
+	CreateTokenRequest {
+		Name      string    `json:"name"`
+		Scopes    []string  `json:"scopes"`
+		Selector  *Selector `json:"selector,optional"`
+		ExpiresAt *string   `json:"expiresAt,optional"`
+	}
+	CreatedToken {
+		Token  Token  `json:"token"`
+		Secret string `json:"secret"`
+	}
+	TokensResponse {
+		Items []Token `json:"items"`
+	}
+	AuditRequest {
+		Page         int    `form:"page,optional"`
+		PageSize     int    `form:"pageSize,optional"`
+		From         string `form:"from,optional"`
+		To           string `form:"to,optional"`
+		ActorID      string `form:"actorId,optional"`
+		ActorName    string `form:"actorName,optional"`
+		Action       string `form:"action,optional"`
+		ResourceKind string `form:"resourceKind,optional"`
+		ResourceID   string `form:"resourceId,optional"`
+	}
+	AuditEvent {
+		ID           int64                  `json:"id"`
+		TS           string                 `json:"ts"`
+		ActorKind    string                 `json:"actorKind"`
+		ActorID      int64                  `json:"actorId"`
+		ActorName    string                 `json:"actorName"`
+		Action       string                 `json:"action"`
+		ResourceKind string                 `json:"resourceKind"`
+		ResourceID   string                 `json:"resourceId"`
+		Result       string                 `json:"result"`
+		Detail       map[string]interface{} `json:"detail"`
+		IP           string                 `json:"ip"`
+		RequestID    string                 `json:"requestId"`
+		PrevHash     string                 `json:"prevHash"`
+		Hash         string                 `json:"hash"`
+	}
+	AuditResponse {
+		Items    []AuditEvent `json:"items"`
+		Total    int64        `json:"total"`
+		Page     int          `json:"page"`
+		PageSize int          `json:"pageSize"`
+	}
+	VerifyResponse {
+		Ok       bool  `json:"ok"`
+		Checked  int64 `json:"checked"`
+		BrokenAt int64 `json:"brokenAt"`
+	}
+	ErrorResponse {
+		Code      string                 `json:"code"`
+		Message   string                 `json:"message"`
+		Details   map[string]interface{} `json:"details"`
+		RequestID string                 `json:"requestId"`
+	}
+)
+
+service secfabric {
+	@handler PasswordPolicy
+	get /api/v1/auth/password-policy returns (PasswordPolicyResponse)
+
+	@handler BindingUser
+	get /api/v1/role-binding-user (BindingUserRequest) returns (BindingUser)
+
+	@handler UserOverview
+	get /api/v1/users/:id/overview (IDRequest) returns (UserOverview)
+
+	@handler Login
+	post /api/v1/auth/login (LoginRequest) returns (LoginResponse)
+
+	@handler Logout
+	post /api/v1/auth/logout (Empty) returns (Success)
+
+	@handler Me
+	get /api/v1/auth/me returns (MeResponse)
+
+	@handler ChangePassword
+	post /api/v1/auth/change-password (ChangePasswordRequest) returns (Success)
+
+	@handler Sessions
+	get /api/v1/auth/sessions returns (SessionsResponse)
+
+	@handler RevokeSession
+	delete /api/v1/auth/sessions/:id (IDRequest) returns (Success)
+
+	@handler Users
+	get /api/v1/users (ListRequest) returns (UsersResponse)
+
+	@handler CreateUser
+	post /api/v1/users (CreateUserRequest) returns (UserCredential)
+
+	@handler User
+	get /api/v1/users/:id (IDRequest) returns (User)
+
+	@handler UpdateUser
+	patch /api/v1/users/:id (UpdateUserRequest) returns (User)
+
+	@handler DeleteUser
+	delete /api/v1/users/:id (IDRequest) returns (Success)
+
+	@handler ResetPassword
+	post /api/v1/users/:id/reset-password (IDRequest) returns (UserCredential)
+
+	@handler Roles
+	get /api/v1/roles returns (RolesResponse)
+
+	@handler CreateRole
+	post /api/v1/roles (CreateRoleRequest) returns (Role)
+
+	@handler UpdateRole
+	patch /api/v1/roles/:id (UpdateRoleRequest) returns (Role)
+
+	@handler DeleteRole
+	delete /api/v1/roles/:id (IDRequest) returns (Success)
+
+	@handler Permissions
+	get /api/v1/permissions returns (PermissionsResponse)
+
+	@handler Bindings
+	get /api/v1/users/:userId/bindings (UserIDRequest) returns (BindingsResponse)
+
+	@handler CreateBinding
+	post /api/v1/users/:userId/bindings (CreateBindingRequest) returns (Binding)
+
+	@handler DeleteBinding
+	delete /api/v1/bindings/:id (IDRequest) returns (Success)
+
+	@handler Tokens
+	get /api/v1/auth/tokens returns (TokensResponse)
+
+	@handler CreateToken
+	post /api/v1/auth/tokens (CreateTokenRequest) returns (CreatedToken)
+
+	@handler RevokeToken
+	delete /api/v1/auth/tokens/:id (IDRequest) returns (Success)
+
+	@handler AllTokens
+	get /api/v1/tokens returns (TokensResponse)
+
+	@handler RevokeAnyToken
+	delete /api/v1/tokens/:id (IDRequest) returns (Success)
+
+	@handler Audit
+	get /api/v1/audit (AuditRequest) returns (AuditResponse)
+
+	@handler VerifyAudit
+	get /api/v1/audit/verify returns (VerifyResponse)
+
+	@handler Health
+	get /healthz returns (Success)
+
+	@handler Ready
+	get /readyz returns (Success)
+
+	@handler Packages
+	get /api/v1/packages (PackageFilter) returns (PackagesResponse)
+
+	@handler PackageDetail
+	get /api/v1/packages/:id (IDRequest) returns (PackageDetail)
+
+	@handler PackageStatus
+	patch /api/v1/packages/:id (PackageStatusRequest) returns (PackageSummary)
+
+	@handler DeletePackage
+	delete /api/v1/packages/:id (IDRequest) returns (Success)
+
+	@handler Devices
+	get /api/v1/devices (DeviceFilter) returns (DevicesResponse)
+
+	@handler CreateDevice
+	post /api/v1/devices (CreateDeviceRequest) returns (Device)
+
+	@handler DeviceDetail
+	get /api/v1/devices/:id (IDRequest) returns (Device)
+
+	@handler UpdateDevice
+	patch /api/v1/devices/:id (UpdateDeviceRequest) returns (Device)
+
+	@handler DeleteDevice
+	delete /api/v1/devices/:id (IDRequest) returns (Success)
+
+	@handler ProbeDevice
+	post /api/v1/devices/:id/probe (IDRequest) returns (ProbeResponse)
+
+	@handler ProbeCredentials
+	post /api/v1/devices/probe (ProbeRequest) returns (ProbeResponse)
+
+	@handler SwitchPackage
+	post /api/v1/devices/:id/package (SwitchPackageRequest) returns (SwitchPackageResponse)
+
+	@handler InvokeOperation
+	post /api/v1/devices/:id/operations/:operation/invoke (InvokeRequest) returns (OperationResult)
+
+	@handler QueryCapability
+	post /api/v1/query/capability (CapabilityQueryRequest) returns (CapabilityQueryResponse)
+
+	@handler Capabilities
+	get /api/v1/capabilities returns (CapabilitiesResponse)
+}
+

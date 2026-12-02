@@ -1,0 +1,206 @@
+{
+  "cases": [
+    {
+      "name": "QueryIPReputation request contract",
+      "operation": "ip.reputation",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v4/ip",
+            "query": {
+              "resource": "192.0.2.47",
+              "lang": "zh",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": [
+                {
+                  "resource": "192.0.2.47",
+                  "intelligence": [
+                    {
+                      "severity": "malicious",
+                      "judgments": [
+                        "fixture-indicator"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "QueryIPReputation upstream failure",
+      "operation": "ip.reputation",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v4/ip",
+            "query": {
+              "resource": "192.0.2.47",
+              "lang": "zh",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "intel-ip normalized rows and pushdown",
+      "dataset": "intel-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v4/ip",
+            "query": {
+              "resource": "192.0.2.47",
+              "lang": "zh",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": [
+                {
+                  "resource": "192.0.2.47",
+                  "intelligence": [
+                    {
+                      "severity": "malicious",
+                      "judgments": [
+                        "fixture-indicator"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47",
+            "reputation": "malicious"
+          }
+        ],
+        "input": {
+          "resource": "192.0.2.47"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.47"
+      }
+    },
+    {
+      "name": "QueryIPReputation request contract rejected business status",
+      "operation": "ip.reputation",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "192.0.2.47"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v4/ip",
+            "query": {
+              "resource": "192.0.2.47",
+              "lang": "zh",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    }
+  ]
+}

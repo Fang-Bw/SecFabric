@@ -1,0 +1,208 @@
+{
+  "operations": [
+    {
+      "id": "hosts.list",
+      "title": {
+        "zh": "查询业务主机",
+        "en": "List business hosts"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/TencentBlueKing/bk-cmdb/blob/master/docs/apidoc/apigw/open/en/list_biz_hosts.md",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 500
+          },
+          "ip": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hostname": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ci_id": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v3/hosts/app/${config.bk_biz_id}/list_hosts",
+        "body": "${mergeObjects({\"bk_biz_id\":config.bk_biz_id,\"fields\":[\"bk_host_id\",\"bk_host_name\",\"bk_host_innerip\",\"bk_host_outerip\",\"bk_cloud_id\",\"bk_os_name\",\"bk_os_type\",\"operator\",\"bk_bak_operator\"],\"page\":{\"start\":input.start,\"limit\":input.limit,\"sort\":\"bk_host_id\"}}, (has(input.ip) || has(input.hostname) || has(input.ci_id) || has(config.bk_cloud_id)) ? {\"host_property_filter\":{\"condition\":\"AND\",\"rules\":(has(input.ip) ? [{'field':'bk_host_innerip','operator':'equal','value':input.ip}] : []) + (has(input.hostname) ? [{'field':'bk_host_name','operator':'equal','value':input.hostname}] : []) + (has(input.ci_id) ? [{'field':'bk_host_id','operator':'equal','value':int(input.ci_id)}] : []) + (has(config.bk_cloud_id) ? [{'field':'bk_cloud_id','operator':'equal','value':config.bk_cloud_id}] : [])}} : {})}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.result == true && (has(resp.body.code) ? resp.body.code == 0 : (has(resp.body.bk_error_code) && resp.body.bk_error_code == 0))",
+        "error": {
+          "code": "has(resp.body.code) ? string(resp.body.code) : (has(resp.body.bk_error_code) ? string(resp.body.bk_error_code) : string(resp.status))",
+          "message": "has(resp.body.message) ? resp.body.message : (has(resp.body.bk_error_msg) ? resp.body.bk_error_msg : 'CMDB request failed')"
+        },
+        "data": "resp.body.data",
+        "items": "resp.body.data.info",
+        "total": "resp.body.data.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "start",
+        "limitParam": "limit",
+        "pageSize": 500,
+        "maxPages": 25
+      }
+    },
+    {
+      "id": "businesses.list",
+      "title": {
+        "zh": "查询业务归属",
+        "en": "List business ownership"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/TencentBlueKing/bk-cmdb/blob/master/docs/apidoc/apigw/open/en/search_business.md",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v3/biz/search/${default(config.bk_supplier_account, '0')}",
+        "body": {
+          "fields": [
+            "bk_biz_id",
+            "bk_biz_name",
+            "bk_biz_maintainer",
+            "bk_biz_developer",
+            "bk_biz_productor",
+            "bk_biz_tester"
+          ],
+          "page": {
+            "start": "${input.start}",
+            "limit": "${input.limit}",
+            "sort": "bk_biz_id"
+          },
+          "biz_property_filter": {
+            "condition": "AND",
+            "rules": [
+              {
+                "field": "bk_biz_id",
+                "operator": "equal",
+                "value": "${config.bk_biz_id}"
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.result == true && (has(resp.body.code) ? resp.body.code == 0 : (has(resp.body.bk_error_code) && resp.body.bk_error_code == 0))",
+        "error": {
+          "code": "has(resp.body.code) ? string(resp.body.code) : (has(resp.body.bk_error_code) ? string(resp.body.bk_error_code) : string(resp.status))",
+          "message": "has(resp.body.message) ? resp.body.message : (has(resp.body.bk_error_msg) ? resp.body.bk_error_msg : 'CMDB request failed')"
+        },
+        "data": "resp.body.data",
+        "items": "resp.body.data.info",
+        "total": "resp.body.data.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "start",
+        "limitParam": "limit",
+        "pageSize": 200,
+        "maxPages": 25
+      }
+    },
+    {
+      "id": "hosts.topology",
+      "title": {
+        "zh": "查询主机拓扑关系",
+        "en": "List host topology relations"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/TencentBlueKing/bk-cmdb/blob/master/docs/apidoc/apigw/open/en/find_host_topo_relation.md",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v3/host/topo/relation/read",
+        "body": {
+          "bk_biz_id": "${config.bk_biz_id}",
+          "page": {
+            "start": "${input.start}",
+            "limit": "${input.limit}"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.result == true && (has(resp.body.code) ? resp.body.code == 0 : (has(resp.body.bk_error_code) && resp.body.bk_error_code == 0))",
+        "error": {
+          "code": "has(resp.body.code) ? string(resp.body.code) : (has(resp.body.bk_error_code) ? string(resp.body.bk_error_code) : string(resp.status))",
+          "message": "has(resp.body.message) ? resp.body.message : (has(resp.body.bk_error_msg) ? resp.body.bk_error_msg : 'CMDB request failed')"
+        },
+        "data": "resp.body.data",
+        "items": "resp.body.data.data",
+        "total": "resp.body.data.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "start",
+        "limitParam": "limit",
+        "pageSize": 200,
+        "maxPages": 25
+      }
+    }
+  ]
+}

@@ -1,0 +1,485 @@
+{
+  "cases": [
+    {
+      "name": "namespaces normalized factual rows",
+      "dataset": "namespaces",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "apiVersion": "v1",
+              "metadata": {
+                "resourceVersion": "71",
+                "continue": ""
+              },
+              "items": [
+                {
+                  "metadata": {
+                    "name": "lab",
+                    "namespace": "lab",
+                    "uid": "uid-71",
+                    "creationTimestamp": "2026-10-07T12:00:00Z",
+                    "labels": {
+                      "app": "sample"
+                    },
+                    "resourceVersion": "71"
+                  },
+                  "status": {
+                    "phase": "Active"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "uid-71",
+            "object_name": "lab",
+            "first_seen": "2026-10-07T12:00:00Z",
+            "attributes": {
+              "metadata": {
+                "name": "lab",
+                "namespace": "lab",
+                "uid": "uid-71",
+                "creationTimestamp": "2026-10-07T12:00:00Z",
+                "labels": {
+                  "app": "sample"
+                },
+                "resourceVersion": "71"
+              },
+              "status": {
+                "phase": "Active"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "pods normalized factual rows",
+      "dataset": "pods",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/pods",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "apiVersion": "v1",
+              "metadata": {
+                "resourceVersion": "71",
+                "continue": ""
+              },
+              "items": [
+                {
+                  "metadata": {
+                    "name": "sample",
+                    "namespace": "lab",
+                    "uid": "uid-71",
+                    "creationTimestamp": "2026-10-07T12:00:00Z",
+                    "labels": {
+                      "app": "sample"
+                    },
+                    "resourceVersion": "71"
+                  },
+                  "spec": {
+                    "nodeName": "node-a",
+                    "containers": [
+                      {
+                        "name": "worker",
+                        "image": "sample:v1"
+                      }
+                    ]
+                  },
+                  "status": {
+                    "phase": "Running",
+                    "startTime": "2026-10-07T12:00:00Z",
+                    "podIP": "192.0.2.71"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "uid-71",
+            "object_name": "sample",
+            "first_seen": "2026-10-07T12:00:00Z",
+            "attributes": {
+              "metadata": {
+                "name": "sample",
+                "namespace": "lab",
+                "uid": "uid-71",
+                "creationTimestamp": "2026-10-07T12:00:00Z",
+                "labels": {
+                  "app": "sample"
+                },
+                "resourceVersion": "71"
+              },
+              "spec": {
+                "nodeName": "node-a",
+                "containers": [
+                  {
+                    "name": "worker",
+                    "image": "sample:v1"
+                  }
+                ]
+              },
+              "status": {
+                "phase": "Running",
+                "startTime": "2026-10-07T12:00:00Z",
+                "podIP": "192.0.2.71"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "services normalized factual rows",
+      "dataset": "services",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/services",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "apiVersion": "v1",
+              "metadata": {
+                "resourceVersion": "71",
+                "continue": ""
+              },
+              "items": [
+                {
+                  "metadata": {
+                    "name": "sample",
+                    "namespace": "lab",
+                    "uid": "uid-71",
+                    "creationTimestamp": "2026-10-07T12:00:00Z",
+                    "labels": {
+                      "app": "sample"
+                    },
+                    "resourceVersion": "71"
+                  },
+                  "spec": {
+                    "type": "ClusterIP",
+                    "clusterIP": "192.0.2.72",
+                    "ports": [
+                      {
+                        "port": 80,
+                        "targetPort": 8000
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "uid-71",
+            "object_name": "sample",
+            "first_seen": "2026-10-07T12:00:00Z",
+            "attributes": {
+              "metadata": {
+                "name": "sample",
+                "namespace": "lab",
+                "uid": "uid-71",
+                "creationTimestamp": "2026-10-07T12:00:00Z",
+                "labels": {
+                  "app": "sample"
+                },
+                "resourceVersion": "71"
+              },
+              "spec": {
+                "type": "ClusterIP",
+                "clusterIP": "192.0.2.72",
+                "ports": [
+                  {
+                    "port": 80,
+                    "targetPort": 8000
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "deployments normalized factual rows",
+      "dataset": "deployments",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/apis/apps/v1/deployments",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "apiVersion": "v1",
+              "metadata": {
+                "resourceVersion": "71",
+                "continue": ""
+              },
+              "items": [
+                {
+                  "metadata": {
+                    "name": "sample",
+                    "namespace": "lab",
+                    "uid": "uid-71",
+                    "creationTimestamp": "2026-10-07T12:00:00Z",
+                    "labels": {
+                      "app": "sample"
+                    },
+                    "resourceVersion": "71"
+                  },
+                  "spec": {
+                    "replicas": 1
+                  },
+                  "status": {
+                    "replicas": 1,
+                    "readyReplicas": 1
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "uid-71",
+            "object_name": "sample",
+            "first_seen": "2026-10-07T12:00:00Z",
+            "attributes": {
+              "metadata": {
+                "name": "sample",
+                "namespace": "lab",
+                "uid": "uid-71",
+                "creationTimestamp": "2026-10-07T12:00:00Z",
+                "labels": {
+                  "app": "sample"
+                },
+                "resourceVersion": "71"
+              },
+              "spec": {
+                "replicas": 1
+              },
+              "status": {
+                "replicas": 1,
+                "readyReplicas": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "nodes normalized factual rows",
+      "dataset": "nodes",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/nodes",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "apiVersion": "v1",
+              "metadata": {
+                "resourceVersion": "71",
+                "continue": ""
+              },
+              "items": [
+                {
+                  "metadata": {
+                    "name": "node-a",
+                    "namespace": "lab",
+                    "uid": "uid-71",
+                    "creationTimestamp": "2026-10-07T12:00:00Z",
+                    "labels": {
+                      "app": "sample"
+                    },
+                    "resourceVersion": "71"
+                  },
+                  "status": {
+                    "nodeInfo": {
+                      "kubeletVersion": "v1.31.0"
+                    },
+                    "capacity": {
+                      "cpu": "2",
+                      "memory": "4Gi"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "uid-71",
+            "object_name": "node-a",
+            "first_seen": "2026-10-07T12:00:00Z",
+            "attributes": {
+              "metadata": {
+                "name": "node-a",
+                "namespace": "lab",
+                "uid": "uid-71",
+                "creationTimestamp": "2026-10-07T12:00:00Z",
+                "labels": {
+                  "app": "sample"
+                },
+                "resourceVersion": "71"
+              },
+              "status": {
+                "nodeInfo": {
+                  "kubeletVersion": "v1.31.0"
+                },
+                "capacity": {
+                  "cpu": "2",
+                  "memory": "4Gi"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

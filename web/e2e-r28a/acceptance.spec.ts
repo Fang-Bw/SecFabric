@@ -1,0 +1,35 @@
+import { expect, test } from '@playwright/test';
+import { captureFullPage } from '../e2e-support/capture.mjs';
+
+test('R28a saves and reloads separate dispatch quotas in both languages', async ({ page }, info) => {
+  const origin = `http://127.0.0.1:${process.env.SF_E2E_PORT}`;
+  await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  await page.addInitScript(() => { localStorage.setItem('secfabric-language', 'en'); localStorage.setItem('secfabric-theme', 'light'); });
+  const login = await page.request.post('/api/v1/auth/login', { data: { username: 'admin', password: 'fake-e2e-bootstrap-password' } });
+  expect(login.ok()).toBe(true);
+  const password = await page.request.post('/api/v1/auth/change-password', { data: { currentPassword: 'fake-e2e-bootstrap-password', newPassword: 'fake-r28a-changed-password' } });
+  expect(password.ok()).toBe(true);
+  await page.goto('/guardrails');
+  await expect(page.getByLabel('Dispatch changes per window', { exact: true })).toHaveValue('300');
+  await expect(page.getByLabel('Dispatch window (seconds)', { exact: true })).toHaveValue('3600');
+  await page.getByLabel('Dispatch changes per window', { exact: true }).fill('450');
+  await page.getByLabel('Dispatch window (seconds)', { exact: true }).fill('120');
+  const save = page.waitForResponse(response => response.url().endsWith('/settings/guardrails') && response.request().method() === 'PUT');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  expect((await save).status()).toBe(200);
+  await expect(page.getByText('Changes saved.', { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Dispatch changes per window', { exact: true })).toHaveValue('450');
+  await expect(page.getByLabel('Dispatch window (seconds)', { exact: true })).toHaveValue('120');
+  await expect(page.getByLabel('Changes per window', { exact: true })).toHaveValue('30');
+  await captureFullPage(page, info.outputPath('guardrails-en.png'));
+  await page.getByRole('button', { name: 'Switch language', exact: true }).click();
+  await expect(page.getByLabel('派单额度', { exact: true })).toHaveValue('450');
+  await expect(page.getByText('数据检索派单、开放接口派单与 L2 联动产生的工单变更单独计数，不占用手工变更额度。')).toBeVisible();
+  await page.getByLabel('派单额度', { exact: true }).fill('600');
+  await page.getByRole('button', { name: '保存', exact: true }).click();
+  await expect(page.getByText('更改已保存。', { exact: true })).toBeVisible();
+  const settings = await page.request.get('/api/v1/settings/guardrails');
+  expect(await settings.json()).toMatchObject({ dispatchRateLimit: 600, dispatchRateWindowSeconds: 120, rateLimit: 30, rateWindowSeconds: 3600 });
+  await captureFullPage(page, info.outputPath('guardrails-zh.png'));
+});

@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://secfabric.io/spec/capabilities.schema.json",
+  "type": "object",
+  "properties": {
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "capability": {
+            "type": "string",
+            "minLength": 1
+          },
+          "precheck": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "expr": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "expr",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "snapshot": {
+            "$ref": "#/$defs/step"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/step"
+            },
+            "minItems": 1
+          },
+          "output": {},
+          "verify": {
+            "$ref": "#/$defs/verify"
+          },
+          "rollback": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/step"
+            }
+          },
+          "onVerifyFail": {
+            "enum": [
+              "rollback",
+              "alert"
+            ]
+          },
+          "fieldSource": {
+            "enum": [
+              "device",
+              "vendor-docs",
+              "octobus-parity",
+              "octobus-request",
+              "octobus-impl",
+              "flocks",
+              "first-party"
+            ]
+          },
+          "irreversible": {
+            "type": "object",
+            "properties": {
+              "zh": {
+                "type": "string",
+                "minLength": 1
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "zh",
+              "en"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "capability",
+          "steps"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "definitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "readonly",
+              "mutation"
+            ]
+          },
+          "risk": {
+            "enum": [
+              "L0",
+              "L1",
+              "L2"
+            ]
+          },
+          "title": {
+            "type": "object",
+            "properties": {
+              "zh": {
+                "type": "string",
+                "minLength": 1
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "zh",
+              "en"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "input": {
+            "$ref": "#/$defs/inputSchema"
+          },
+          "output": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "risk",
+          "title",
+          "input",
+          "output"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "bindings"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        },
+        "method": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "query": {
+          "type": "object"
+        },
+        "headers": {
+          "type": "object"
+        },
+        "body": {}
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "string",
+          "minLength": 1
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1
+        },
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "total": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "object"
+        },
+        "skipIf": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    "verify": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "object"
+        },
+        "assert": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "operation",
+        "assert"
+      ],
+      "additionalProperties": false
+    },
+    "inputSchema": {
+      "$comment": "Mutation inputs must contain at least one explicit x-sf-target property (semantic validation: SF_CAPABILITY_TARGET_REQUIRED). Annotations under references or composition are not supported in v1.",
+      "type": "object",
+      "properties": {
+        "x-sf-target": {
+          "enum": [
+            "ip",
+            "cidr",
+            "ip-or-cidr",
+            "domain",
+            "host",
+            "opaque"
+          ]
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "$ref": "#/$defs/inputSchema"
+              }
+            ]
+          }
+        },
+        "items": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/inputSchema"
+            }
+          ]
+        }
+      },
+      "if": {
+        "required": [
+          "x-sf-target"
+        ]
+      },
+      "then": {
+        "anyOf": [
+          {
+            "properties": {
+              "type": {
+                "const": "string"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          {
+            "properties": {
+              "type": {
+                "const": "array"
+              },
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "string"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "items"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

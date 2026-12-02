@@ -1,0 +1,100 @@
+{
+  "cases": [
+    {
+      "name": "R20 config-site standard configuration fields",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/system/auth/public_key/"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw19o5xAsbGpN8onfkomF\n9yEGvpLGHDkUEINfJQYPVy9ls0sv15Qy835Ijj6C+6477sm3ZfZtkSQiUNsnr3la\n0c8Qk8f1ul+QG8/LF+q2zdbnfMKMOC3RqsHQnBL3JIi05ZPWtuLW28AZBZR+JwbJ\nPA88zluS+EdLsP9XJY/41kbFNsGZngXcP0SSa7Co4h5IhFEVLuMyQJCDTAk4B7S5\nc/KtLIUhCiSUKHvV6KauMhS5k3rgNKWAt5xxdsGiFBe8JIEt1Cn2c07RgaPEw045\nCUUA/cuMXYuz7jUQdwPESRlEcNLRkju+nrzIDgqbOpj4zsmvyBPH/Wo75zcaOYC8\npQIDAQAB\n-----END PUBLIC KEY-----\n"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v2/system/user/login/",
+            "bodyJSON": {
+              "username": "demo"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "token": "fake-r13b-token"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/website/site/",
+            "query": {
+              "page": "1",
+              "per_page": "50"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": "SUCCESS",
+              "data": {
+                "count": 1,
+                "page": 1,
+                "per_page": 50,
+                "result": [
+                  {
+                    "_pk": "site-17",
+                    "name": "sample-site",
+                    "type": "reverse",
+                    "enable": true
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "waf_site",
+            "config_type": "waf_site",
+            "object_id": "site-17",
+            "object_name": "sample-site",
+            "attributes": {
+              "_pk": "site-17",
+              "name": "sample-site",
+              "type": "reverse",
+              "enable": true
+            },
+            "enabled": true
+          }
+        ]
+      },
+      "dataset": "config-site",
+      "now": "2026-10-07T00:00:00Z"
+    }
+  ]
+}

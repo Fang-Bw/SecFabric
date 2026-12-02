@@ -1,0 +1,84 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify,true)}",
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "rateLimit": {
+      "rps": 50,
+      "burst": 50
+    },
+    "maxConcurrency": 4,
+    "headers": {
+      "Accept": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Endpoint URL"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS"
+      },
+      "domain": {
+        "type": "string",
+        "title": "domain"
+      },
+      "product_code": {
+        "type": "string",
+        "title": "product_code"
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false,
+        "title": "interface_verified"
+      },
+      "ak": {
+        "type": "string",
+        "minLength": 1,
+        "title": "ak",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "sk": {
+        "type": "string",
+        "minLength": 1,
+        "title": "sk",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      }
+    },
+    "required": [
+      "base_url",
+      "ak",
+      "sk"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "date": "utcFormat(now,'%Y%m%dT%H%M%SZ')",
+        "nonce": "uuid()",
+        "day": "utcFormat(now,'%Y%m%d')",
+        "dateKey": "base64Decode(hmacSHA256Base64(secret.sk,vars.date))",
+        "accessKey": "base64Decode(hmacSHA256Base64(vars.dateKey,secret.ak))",
+        "signingKey": "base64Decode(hmacSHA256Base64(vars.accessKey,vars.day))",
+        "toSign": "'ctyun-eop-request-id:'+vars.nonce+'\\neop-date:'+vars.date+'\\n\\n'+request.query.replace('+','%20')+'\\n'+sha256Hex(request.bodyText)"
+      },
+      "headers": {
+        "ctyun-eop-request-id": "${vars.nonce}",
+        "Eop-date": "${vars.date}",
+        "Eop-Authorization": "${secret.ak+' Headers=ctyun-eop-request-id;eop-date Signature='+hmacSHA256Base64(vars.signingKey,vars.toSign)}"
+      }
+    }
+  }
+}

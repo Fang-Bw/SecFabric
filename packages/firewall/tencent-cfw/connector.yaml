@@ -1,0 +1,104 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Device URL",
+        "x-sf-title": {
+          "en": "Device URL",
+          "zh": "设备地址"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS certificate",
+        "x-sf-title": {
+          "en": "Verify TLS certificate",
+          "zh": "验证 TLS 证书"
+        }
+      },
+      "region": {
+        "type": "string",
+        "default": "ap-guangzhou",
+        "title": "Region",
+        "x-sf-title": {
+          "en": "Region",
+          "zh": "地域"
+        }
+      },
+      "secret_id": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Secret ID",
+        "x-sf-title": {
+          "en": "Secret ID",
+          "zh": "密钥 ID"
+        }
+      },
+      "secret_key": {
+        "type": "string",
+        "x-sf-secret": true,
+        "title": "Secret key",
+        "x-sf-title": {
+          "en": "Secret key",
+          "zh": "密钥"
+        }
+      },
+      "instance_id": {
+        "type": "string",
+        "default": "",
+        "title": "Instance ID",
+        "x-sf-title": {
+          "en": "Instance ID",
+          "zh": "实例 ID"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "secret_id",
+      "secret_key"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "ts": "string(unixSeconds(now))",
+        "date": "utcFormat(now,'%Y-%m-%d')",
+        "scope": "vars.date+'/cfw/tc3_request'",
+        "canonical": "request.method+'\\n'+request.path+'\\n\\ncontent-type:application/json; charset=utf-8\\nhost:'+request.host+'\\n'+'\\ncontent-type;host\\n'+sha256Hex(request.bodyText)",
+        "kd": "base64Decode(hmacSHA256Base64('TC3'+secret.secret_key,vars.date))",
+        "ks": "base64Decode(hmacSHA256Base64(vars.kd,'cfw'))",
+        "key": "base64Decode(hmacSHA256Base64(vars.ks,'tc3_request'))",
+        "sig": "hmacSHA256Hex(vars.key,'TC3-HMAC-SHA256\\n'+vars.ts+'\\n'+vars.scope+'\\n'+sha256Hex(vars.canonical))"
+      },
+      "headers": {
+        "X-TC-Timestamp": "${vars.ts}",
+        "X-TC-Region": "${config.region}",
+        "X-TC-Version": "2019-09-04",
+        "Authorization": "${'TC3-HMAC-SHA256 Credential='+config.secret_id+'/'+vars.scope+', SignedHeaders=content-type;host, Signature='+vars.sig}"
+      }
+    }
+  }
+}

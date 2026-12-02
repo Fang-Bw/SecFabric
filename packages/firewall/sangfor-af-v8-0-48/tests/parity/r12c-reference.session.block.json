@@ -1,0 +1,73 @@
+{
+  "name": "r12c-reference.session.block",
+  "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#BlockSession",
+  "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+  "reference": {
+    "service": "sangfor__fw_v8-0-95",
+    "input": {
+      "srcIp": "203.0.113.66",
+      "dstIp": "192.0.2.10",
+      "proto": 6,
+      "srcPort": 45100,
+      "dstPort": 443
+    },
+    "config": {
+      "host": "$upstream"
+    },
+    "secret": {
+      "password": "fake-pass",
+      "username": "fake-user"
+    },
+    "method": "Sangfor_FW_V8095.Sangfor_FW_V8095/BlockSession",
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "host": "url"
+    }
+  },
+  "sfp": {
+    "operation": "session.block",
+    "input": {
+      "destination": "192.0.2.10",
+      "destinationPort": 443,
+      "ip": "203.0.113.66",
+      "protocol": 6,
+      "sourcePort": 45100
+    },
+    "config": {
+      "tls_verify": true,
+      "username": "fake-user"
+    },
+    "secret": {
+      "password": "fake-pass"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/v1/namespaces/public/login",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "loginResult": {
+            "token": "fake-session"
+          }
+        }
+      }
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/namespaces/public/sessions/status",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {},
+        "message": "ok"
+      }
+    }
+  ],
+  "masks": []
+}

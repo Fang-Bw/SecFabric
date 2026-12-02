@@ -1,0 +1,495 @@
+{
+  "cases": [
+    {
+      "name": "policy.list request contract",
+      "operation": "policy.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/v3/token",
+            "bodyJSON": {
+              "accountId": "demo",
+              "pwd": "fake-r13b-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-r13b-token",
+              "seceret_key": "fake-r13b-signing-key"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/v3/l4acl"
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "name": "secfabric-192.0.2.17",
+                "index": "1",
+                "protocol": "0",
+                "alarm": "1",
+                "action": "2",
+                "enabled": "true",
+                "iptables": [
+                  {
+                    "src": {
+                      "iplist": [
+                        {
+                          "ip": "192.0.2.17",
+                          "mask": "255.255.255.255"
+                        }
+                      ],
+                      "port1": "0",
+                      "port2": "0",
+                      "typeid": "0"
+                    },
+                    "mulsrc": "false",
+                    "id": "0",
+                    "dst": {
+                      "iplist": [
+                        {
+                          "ip": "0.0.0.0",
+                          "mask": "0.0.0.0"
+                        }
+                      ],
+                      "port1": "0",
+                      "port2": "0",
+                      "typeid": "0"
+                    }
+                  }
+                ],
+                "id": "policy-17"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.create request contract",
+      "operation": "policy.create",
+      "input": {
+        "policy": {
+          "name": "secfabric-192.0.2.17",
+          "index": "1",
+          "protocol": "0",
+          "alarm": "1",
+          "action": "2",
+          "enabled": "true",
+          "iptables": [
+            {
+              "src": {
+                "iplist": [
+                  {
+                    "ip": "192.0.2.17",
+                    "mask": "255.255.255.255"
+                  }
+                ],
+                "port1": "0",
+                "port2": "0",
+                "typeid": "0"
+              },
+              "mulsrc": "false",
+              "id": "0",
+              "dst": {
+                "iplist": [
+                  {
+                    "ip": "0.0.0.0",
+                    "mask": "0.0.0.0"
+                  }
+                ],
+                "port1": "0",
+                "port2": "0",
+                "typeid": "0"
+              }
+            }
+          ]
+        }
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/v3/token",
+            "bodyJSON": {
+              "accountId": "demo",
+              "pwd": "fake-r13b-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-r13b-token",
+              "seceret_key": "fake-r13b-signing-key"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/v3/l4acl",
+            "bodyJSON": [
+              {
+                "name": "secfabric-192.0.2.17",
+                "index": "1",
+                "protocol": "0",
+                "alarm": "1",
+                "action": "2",
+                "enabled": "true",
+                "iptables": [
+                  {
+                    "src": {
+                      "iplist": [
+                        {
+                          "ip": "192.0.2.17",
+                          "mask": "255.255.255.255"
+                        }
+                      ],
+                      "port1": "0",
+                      "port2": "0",
+                      "typeid": "0"
+                    },
+                    "mulsrc": "false",
+                    "id": "0",
+                    "dst": {
+                      "iplist": [
+                        {
+                          "ip": "0.0.0.0",
+                          "mask": "0.0.0.0"
+                        }
+                      ],
+                      "port1": "0",
+                      "port2": "0",
+                      "typeid": "0"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": [
+                {
+                  "id": "policy-17",
+                  "name": "secfabric-192.0.2.17",
+                  "multi_result": "created successfully"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data.result[0].id == 'policy-17'"
+      }
+    },
+    {
+      "name": "policy.delete request contract",
+      "operation": "policy.delete",
+      "input": {
+        "id": "policy-17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/v3/token",
+            "bodyJSON": {
+              "accountId": "demo",
+              "pwd": "fake-r13b-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-r13b-token",
+              "seceret_key": "fake-r13b-signing-key"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/rest/v3/l4acl/policy-17"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "deleted successfully"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "config-policy normalized row",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/v3/token",
+            "bodyJSON": {
+              "accountId": "demo",
+              "pwd": "fake-r13b-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-r13b-token",
+              "seceret_key": "fake-r13b-signing-key"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/v3/l4acl"
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "name": "secfabric-192.0.2.17",
+                "index": "1",
+                "protocol": "0",
+                "alarm": "1",
+                "action": "2",
+                "enabled": "true",
+                "iptables": [
+                  {
+                    "src": {
+                      "iplist": [
+                        {
+                          "ip": "192.0.2.17",
+                          "mask": "255.255.255.255"
+                        }
+                      ],
+                      "port1": "0",
+                      "port2": "0",
+                      "typeid": "0"
+                    },
+                    "mulsrc": "false",
+                    "id": "0",
+                    "dst": {
+                      "iplist": [
+                        {
+                          "ip": "0.0.0.0",
+                          "mask": "0.0.0.0"
+                        }
+                      ],
+                      "port1": "0",
+                      "port2": "0",
+                      "typeid": "0"
+                    }
+                  }
+                ],
+                "id": "policy-17"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_id": "policy-17",
+            "object_name": "secfabric-192.0.2.17",
+            "attributes": {
+              "name": "secfabric-192.0.2.17",
+              "index": "1",
+              "protocol": "0",
+              "alarm": "1",
+              "action": "2",
+              "enabled": "true",
+              "iptables": [
+                {
+                  "src": {
+                    "iplist": [
+                      {
+                        "ip": "192.0.2.17",
+                        "mask": "255.255.255.255"
+                      }
+                    ],
+                    "port1": "0",
+                    "port2": "0",
+                    "typeid": "0"
+                  },
+                  "mulsrc": "false",
+                  "id": "0",
+                  "dst": {
+                    "iplist": [
+                      {
+                        "ip": "0.0.0.0",
+                        "mask": "0.0.0.0"
+                      }
+                    ],
+                    "port1": "0",
+                    "port2": "0",
+                    "typeid": "0"
+                  }
+                }
+              ],
+              "id": "policy-17"
+            },
+            "rule_seq": 1,
+            "rule_action": "deny",
+            "enabled": true,
+            "src_addrs": [
+              "192.0.2.17/255.255.255.255"
+            ],
+            "dst_addrs": [
+              "0.0.0.0/0.0.0.0"
+            ]
+          }
+        ]
+      },
+      "dataset": "config-policy",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "policy.get request contract",
+      "operation": "policy.get",
+      "input": {
+        "id": "policy-17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/v3/token",
+            "bodyJSON": {
+              "accountId": "demo",
+              "pwd": "fake-r13b-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-r13b-token",
+              "seceret_key": "fake-r13b-signing-key"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/v3/l4acl/policy-17"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "name": "secfabric-192.0.2.17",
+              "index": "1",
+              "protocol": "0",
+              "alarm": "1",
+              "action": "2",
+              "enabled": "true",
+              "iptables": [
+                {
+                  "src": {
+                    "iplist": [
+                      {
+                        "ip": "192.0.2.17",
+                        "mask": "255.255.255.255"
+                      }
+                    ],
+                    "port1": "0",
+                    "port2": "0",
+                    "typeid": "0"
+                  },
+                  "mulsrc": "false",
+                  "id": "0",
+                  "dst": {
+                    "iplist": [
+                      {
+                        "ip": "0.0.0.0",
+                        "mask": "0.0.0.0"
+                      }
+                    ],
+                    "port1": "0",
+                    "port2": "0",
+                    "typeid": "0"
+                  }
+                }
+              ],
+              "id": "policy-17"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "operations": [
+    {
+      "id": "servers.list",
+      "title": {
+        "en": "List servers",
+        "zh": "查询服务器"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.itophub.io/wiki/page?id=3_1_0:advancedtopics:rest_json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[0-9A-Fa-f:.]*$"
+          },
+          "hostname": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[A-Za-z0-9_.:-]*$"
+          },
+          "ci_id": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[0-9]*$"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webservices/rest.php",
+        "query": {
+          "version": "1.3"
+        },
+        "encoding": "form",
+        "optionalHeaders": [
+          "Auth-Token"
+        ],
+        "headers": {
+          "Auth-Token": "${default(config.auth_mode, 'password') == 'token' ? secret.token : ''}"
+        },
+        "body": {
+          "auth_user": "${default(config.auth_mode, 'password') == 'password' ? config.username : null}",
+          "auth_pwd": "${default(config.auth_mode, 'password') == 'password' ? secret.password : null}",
+          "json_data": "${jsonCompact({'operation':'core/get','class':'Server','key':'SELECT Server' + ([input.ip != '' ? 'managementip = ' + jsonCompact(input.ip) : '', input.hostname != '' ? 'name = ' + jsonCompact(input.hostname) : '', input.ci_id != '' ? 'id = ' + input.ci_id : '', default(config.organization_id, '') != '' ? 'org_id = ' + config.organization_id : ''].filter(v, v != '').size() > 0 ? ' WHERE ' + [input.ip != '' ? 'managementip = ' + jsonCompact(input.ip) : '', input.hostname != '' ? 'name = ' + jsonCompact(input.hostname) : '', input.ci_id != '' ? 'id = ' + input.ci_id : '', default(config.organization_id, '') != '' ? 'org_id = ' + config.organization_id : ''].filter(v, v != '').join(' AND ') : ''),'output_fields':'id,name,finalclass,org_id,organization_name,business_criticity,managementip,osfamily_name'})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body",
+        "items": "default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key), 'finalclass':o.class}))"
+      }
+    },
+    {
+      "id": "virtual_machines.list",
+      "title": {
+        "en": "List virtual machines",
+        "zh": "查询虚拟机"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.itophub.io/wiki/page?id=3_1_0:advancedtopics:rest_json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[0-9A-Fa-f:.]*$"
+          },
+          "hostname": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[A-Za-z0-9_.:-]*$"
+          },
+          "ci_id": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[0-9]*$"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webservices/rest.php",
+        "query": {
+          "version": "1.3"
+        },
+        "encoding": "form",
+        "optionalHeaders": [
+          "Auth-Token"
+        ],
+        "headers": {
+          "Auth-Token": "${default(config.auth_mode, 'password') == 'token' ? secret.token : ''}"
+        },
+        "body": {
+          "auth_user": "${default(config.auth_mode, 'password') == 'password' ? config.username : null}",
+          "auth_pwd": "${default(config.auth_mode, 'password') == 'password' ? secret.password : null}",
+          "json_data": "${jsonCompact({'operation':'core/get','class':'VirtualMachine','key':'SELECT VirtualMachine' + ([input.ip != '' ? 'managementip = ' + jsonCompact(input.ip) : '', input.hostname != '' ? 'name = ' + jsonCompact(input.hostname) : '', input.ci_id != '' ? 'id = ' + input.ci_id : '', default(config.organization_id, '') != '' ? 'org_id = ' + config.organization_id : ''].filter(v, v != '').size() > 0 ? ' WHERE ' + [input.ip != '' ? 'managementip = ' + jsonCompact(input.ip) : '', input.hostname != '' ? 'name = ' + jsonCompact(input.hostname) : '', input.ci_id != '' ? 'id = ' + input.ci_id : '', default(config.organization_id, '') != '' ? 'org_id = ' + config.organization_id : ''].filter(v, v != '').join(' AND ') : ''),'output_fields':'id,name,finalclass,org_id,organization_name,business_criticity,managementip,osfamily_name'})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body",
+        "items": "default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key), 'finalclass':o.class}))"
+      }
+    },
+    {
+      "id": "applications.list",
+      "title": {
+        "en": "List applications",
+        "zh": "查询应用"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.itophub.io/wiki/page?id=3_1_0:advancedtopics:rest_json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webservices/rest.php",
+        "query": {
+          "version": "1.3"
+        },
+        "encoding": "form",
+        "optionalHeaders": [
+          "Auth-Token"
+        ],
+        "headers": {
+          "Auth-Token": "${default(config.auth_mode, 'password') == 'token' ? secret.token : ''}"
+        },
+        "body": {
+          "auth_user": "${default(config.auth_mode, 'password') == 'password' ? config.username : null}",
+          "auth_pwd": "${default(config.auth_mode, 'password') == 'password' ? secret.password : null}",
+          "json_data": "${jsonCompact({'operation':'core/get','class':'ApplicationSolution','key':'SELECT ApplicationSolution' + (default(config.organization_id, '') != '' ? ' WHERE org_id = ' + config.organization_id : ''),'output_fields':'id,name,finalclass,org_id,organization_name,business_criticity'})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body",
+        "items": "default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key), 'finalclass':o.class}))"
+      }
+    },
+    {
+      "id": "contact_links.list",
+      "title": {
+        "en": "Read CI contact links",
+        "zh": "查询 CI 联系人关联"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.itophub.io/wiki/page?id=3_1_0:advancedtopics:rest_json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9,]+$"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webservices/rest.php",
+        "query": {
+          "version": "1.3"
+        },
+        "encoding": "form",
+        "optionalHeaders": [
+          "Auth-Token"
+        ],
+        "headers": {
+          "Auth-Token": "${default(config.auth_mode, 'password') == 'token' ? secret.token : ''}"
+        },
+        "body": {
+          "auth_user": "${default(config.auth_mode, 'password') == 'password' ? config.username : null}",
+          "auth_pwd": "${default(config.auth_mode, 'password') == 'password' ? secret.password : null}",
+          "json_data": "${jsonCompact({'operation':'core/get','class':'lnkContactToFunctionalCI','key':'SELECT lnkContactToFunctionalCI WHERE functionalci_id IN (' + input.ids + ')','output_fields':'id,functionalci_id,contact_id'})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body",
+        "items": "default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key), 'finalclass':o.class}))"
+      }
+    },
+    {
+      "id": "contacts.list",
+      "title": {
+        "en": "Read contacts",
+        "zh": "查询联系人"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.itophub.io/wiki/page?id=3_1_0:advancedtopics:rest_json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[0-9,]+$"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webservices/rest.php",
+        "query": {
+          "version": "1.3"
+        },
+        "encoding": "form",
+        "optionalHeaders": [
+          "Auth-Token"
+        ],
+        "headers": {
+          "Auth-Token": "${default(config.auth_mode, 'password') == 'token' ? secret.token : ''}"
+        },
+        "body": {
+          "auth_user": "${default(config.auth_mode, 'password') == 'password' ? config.username : null}",
+          "auth_pwd": "${default(config.auth_mode, 'password') == 'password' ? secret.password : null}",
+          "json_data": "${jsonCompact({'operation':'core/get','class':'Contact','key':'SELECT Contact WHERE id IN (' + input.ids + ')','output_fields':'id,name,friendlyname,finalclass,email'})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body",
+        "items": "default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key), 'finalclass':o.class}))"
+      }
+    }
+  ]
+}

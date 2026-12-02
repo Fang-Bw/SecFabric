@@ -1,0 +1,79 @@
+{
+  "name": "client.get",
+  "sourceRef": "octobus@fe5f59b:services/topsec__edr#GetClient",
+  "sfp": {
+    "operation": "client.get",
+    "input": {
+      "client_id": "client-71"
+    },
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": false,
+      "username": "demo"
+    },
+    "secret": {
+      "password": "fake-topsec-password",
+      "aes_key": "fake0123456789012345678901234567",
+      "aes_iv": "fake012345678901",
+      "sign_salt": "fake-b3-protocol-salt"
+    }
+  },
+  "masks": [],
+  "reference": {
+    "service": "topsec__edr",
+    "method": "TopSec_EDR.TopSec_EDR/GetClient",
+    "setup": [
+      {
+        "method": "TopSec_EDR.TopSec_EDR/Login",
+        "input": {
+          "username": "demo",
+          "password": "fake-topsec-password"
+        }
+      }
+    ],
+    "input": {
+      "client_id": "client-71"
+    },
+    "config": {
+      "host": "http://mock"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-topsec-password",
+      "apiToken": "fake-topsec-session"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "note": "Reference protocol AES material is fixed in the pinned implementation; the batch parity runner injects those facts only into a disposable SFP copy. Committed fixtures use synthetic material. No secret-source, ciphertext, nonce or signature masks are applied; JSON serialization/ciphertext, query-signature and output projection differences remain visible.",
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/auth/token",
+      "status": 200,
+      "body": {
+        "token": "fake-topsec-session"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/getCustomList",
+      "status": 200,
+      "body": {
+        "data": {
+          "list": [
+            {
+              "client_id": "client-71",
+              "client_ip": "192.0.2.71",
+              "hostname": "fake-topsec-host",
+              "os_version": "fake-1"
+            }
+          ],
+          "total": 1
+        }
+      }
+    }
+  ]
+}

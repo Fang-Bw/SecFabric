@@ -1,0 +1,26 @@
+export const statusEn = {
+  "status.title": "Operational status",
+  "status.help": "Device resource usage and system state, separate from connection health.",
+  "status.refresh": "Refresh status",
+  "status.unsupported": "This package does not provide device.status.read.",
+  "status.permission": "Reading operational status requires package read and query permissions.",
+  "status.disabled": "Enable this device to query its operational status.",
+  "status.cpu": "CPU", "status.memory": "Memory", "status.disk": "Disk", "status.sessions": "Sessions",
+  "status.version": "Version", "status.uptime": "Uptime", "status.seconds": "{{count}} seconds",
+  "status.haMode": "HA mode", "status.haStatus": "HA status", "status.license": "License", "status.expiresAt": "License expiry",
+  "status.interfaces": "Network interfaces", "status.interface": "Interface", "status.state": "State", "status.ip": "IP address",
+  "status.rxBytes": "Received bytes", "status.txBytes": "Sent bytes",
+};
+export const statusZh = {
+  "status.title": "运行状态",
+  "status.help": "设备资源用量与系统状态；连通性请查看概览中的健康状态。",
+  "status.refresh": "刷新状态",
+  "status.unsupported": "此能力包未提供 device.status.read 运行状态能力。",
+  "status.permission": "查看运行状态需要能力包读取与查询权限。",
+  "status.disabled": "启用设备后可查询运行状态。",
+  "status.cpu": "CPU", "status.memory": "内存", "status.disk": "磁盘", "status.sessions": "会话数",
+  "status.version": "版本", "status.uptime": "运行时长", "status.seconds": "{{count}} 秒",
+  "status.haMode": "HA 模式", "status.haStatus": "HA 状态", "status.license": "许可状态", "status.expiresAt": "许可到期时间",
+  "status.interfaces": "网络接口", "status.interface": "接口", "status.state": "状态", "status.ip": "IP 地址",
+  "status.rxBytes": "接收字节", "status.txBytes": "发送字节",
+};

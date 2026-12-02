@@ -1,0 +1,104 @@
+syntax = "v1"
+import "data-contract.api"
+type (
+ DataSessionRequest {
+  ID string `path:"id"`
+  Page int `form:"page,optional"`
+  PageSize int `form:"pageSize,optional"`
+  Sort string `form:"sort,optional"`
+ }
+ DataTimelineRequest {
+  ID string `path:"id"`
+  Span string `form:"span,optional"`
+ }
+ DataTopRequest {
+  ID string `path:"id"`
+  Field string `path:"field"`
+  Limit int `form:"limit,optional"`
+ }
+ DataGroupsRequest {
+  ID string `path:"id"`
+  By string `form:"by"`
+  Limit int `form:"limit,optional"`
+ }
+ DataParseRequest {
+  Kind string `json:"kind"`
+  Q *string `json:"q,optional"`
+  Filter interface{} `json:"filter,optional"`
+ }
+ DataParseResponse {
+  Filter interface{} `json:"filter"`
+  Q string `json:"q"`
+  Representable bool `json:"representable"`
+  Diagnostics []map[string]interface{} `json:"diagnostics"`
+ }
+ DataEventsResponse {
+  Rows []map[string]interface{} `json:"rows"`
+  Page int `json:"page"`
+  PageSize int `json:"pageSize"`
+  Total int `json:"total"`
+  Basis DataBasis `json:"basis"`
+ }
+ DataTimelineResponse {
+  Span string `json:"span"`
+  Buckets []map[string]interface{} `json:"buckets"`
+  Basis DataBasis `json:"basis"`
+ }
+ DataDistributionResponse {
+  Items []map[string]interface{} `json:"items"`
+  Basis DataBasis `json:"basis"`
+ }
+ SaveDataQueryRequest {
+  Name string `json:"name"`
+  Shared bool `json:"shared,optional"`
+  Spec DataSearchRequest `json:"spec"`
+ }
+ UpdateDataQueryRequest {
+  ID int64 `path:"id"`
+  Name string `json:"name"`
+  Shared bool `json:"shared,optional"`
+  Spec DataSearchRequest `json:"spec"`
+ }
+ DataSavedQuery {
+  ID int64 `json:"id"`
+  OwnerID int64 `json:"ownerId"`
+  Name string `json:"name"`
+  Shared bool `json:"shared"`
+  Spec DataSearchRequest `json:"spec"`
+  CreatedAt string `json:"createdAt"`
+  UpdatedAt string `json:"updatedAt"`
+ }
+ DataSavedQueriesResponse {
+ Items []DataSavedQuery `json:"items"`
+ }
+ DataHistoryResponse {
+ Items []map[string]interface{} `json:"items"`
+ }
+)
+@server(prefix: /api/v1/data)
+service secfabric {
+ @handler DataKinds
+ get /kinds returns (DataKindsResponse)
+ @handler DataSearch
+ post /searches (DataSearchRequest) returns (DataSearchResponse)
+ @handler DataEvents
+ get /searches/:id/events (DataSessionRequest) returns (DataEventsResponse)
+ @handler DataTimeline
+ get /searches/:id/timeline (DataTimelineRequest) returns (DataTimelineResponse)
+ @handler DataTop
+ get /searches/:id/fields/:field/top (DataTopRequest) returns (DataDistributionResponse)
+ @handler DataGroups
+ get /searches/:id/groups (DataGroupsRequest) returns (DataDistributionResponse)
+ @handler DataParse
+ post /parse (DataParseRequest) returns (DataParseResponse)
+ @handler DataSavedQueries
+ get /queries returns (DataSavedQueriesResponse)
+ @handler SaveDataQuery
+ post /queries (SaveDataQueryRequest) returns (DataSavedQuery)
+ @handler UpdateDataQuery
+ patch /queries/:id (UpdateDataQueryRequest) returns (DataSavedQuery)
+ @handler DeleteDataQuery
+ delete /queries/:id (IDRequest) returns (Success)
+ @handler DataHistory
+ get /history returns (DataHistoryResponse)
+}

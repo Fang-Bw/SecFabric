@@ -1,0 +1,405 @@
+{
+  "cases": [
+    {
+      "name": "M1 managed unblock and restore",
+      "capability": "network.unblock_ip",
+      "input": {
+        "ip": "198.51.100.201",
+        "reason": "fake M1 removal"
+      },
+      "config": {
+        "tls_verify": true,
+        "username": "demo",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-secgate-password",
+        "username": "demo"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "password": "fake-secgate-password",
+              "username": "demo"
+            },
+            "method": "POST",
+            "path": "/v1.0/login"
+          },
+          "respond": {
+            "body": {
+              "result": {
+                "error_code": "success",
+                "token": "fake-session"
+              },
+              "success": true
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": [
+              {
+                "body": {
+                  "addr_blacklist_cp": {
+                    "search_key": "198.51.100.201"
+                  }
+                },
+                "head": {
+                  "function": "get_blacklist_config",
+                  "module": "addr_blacklist"
+                }
+              }
+            ],
+            "cookies": {
+              "token": "fake-session"
+            },
+            "method": "POST",
+            "path": "/v1.0/rest/"
+          },
+          "respond": {
+            "body": {
+              "data": [
+                {
+                  "ip_start": "198.51.100.201",
+                  "ip_end": "198.51.100.201",
+                  "enable": "enable",
+                  "desc": "secfabric",
+                  "schedule": "always"
+                }
+              ],
+              "head": {
+                "error_code": 0,
+                "error_string": "ok",
+                "function": "get_blacklist_config",
+                "module": "addr_blacklist",
+                "page_index": -1,
+                "page_size": -1,
+                "total": 1
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": [
+              {
+                "body": {
+                  "addr_blacklist_cp": {
+                    "search_key": "198.51.100.201"
+                  }
+                },
+                "head": {
+                  "function": "get_blacklist_config",
+                  "module": "addr_blacklist"
+                }
+              }
+            ],
+            "cookies": {
+              "token": "fake-session"
+            },
+            "method": "POST",
+            "path": "/v1.0/rest/"
+          },
+          "respond": {
+            "body": {
+              "data": [
+                {
+                  "ip_start": "198.51.100.201",
+                  "ip_end": "198.51.100.201",
+                  "enable": "enable",
+                  "desc": "secfabric",
+                  "schedule": "always"
+                }
+              ],
+              "head": {
+                "error_code": 0,
+                "error_string": "ok",
+                "function": "get_blacklist_config",
+                "module": "addr_blacklist",
+                "page_index": -1,
+                "page_size": -1,
+                "total": 1
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": [
+              {
+                "body": {
+                  "addr_blacklist_cp": {
+                    "blacklist_cp": [
+                      {
+                        "ip_end": "198.51.100.201",
+                        "ip_start": "198.51.100.201"
+                      }
+                    ]
+                  }
+                },
+                "head": {
+                  "function": "del_blacklist_by_id",
+                  "module": "addr_blacklist"
+                }
+              }
+            ],
+            "method": "POST",
+            "path": "/v1.0/rest/"
+          },
+          "respond": {
+            "body": {
+              "head": {
+                "error_code": 0,
+                "error_string": "ok"
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": [
+              {
+                "body": {
+                  "addr_blacklist_cp": {
+                    "search_key": "198.51.100.201"
+                  }
+                },
+                "head": {
+                  "function": "get_blacklist_config",
+                  "module": "addr_blacklist"
+                }
+              }
+            ],
+            "cookies": {
+              "token": "fake-session"
+            },
+            "method": "POST",
+            "path": "/v1.0/rest/"
+          },
+          "respond": {
+            "body": {
+              "data": [],
+              "head": {
+                "error_code": 0,
+                "error_string": "ok",
+                "function": "get_blacklist_config",
+                "module": "addr_blacklist",
+                "page_index": -1,
+                "page_size": -1,
+                "total": 0
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": [
+              {
+                "body": {
+                  "addr_blacklist_cp": {
+                    "search_key": "198.51.100.201"
+                  }
+                },
+                "head": {
+                  "function": "get_blacklist_config",
+                  "module": "addr_blacklist"
+                }
+              }
+            ],
+            "cookies": {
+              "token": "fake-session"
+            },
+            "method": "POST",
+            "path": "/v1.0/rest/"
+          },
+          "respond": {
+            "body": {
+              "data": [],
+              "head": {
+                "error_code": 0,
+                "error_string": "ok",
+                "function": "get_blacklist_config",
+                "module": "addr_blacklist",
+                "page_index": -1,
+                "page_size": -1,
+                "total": 0
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": [
+              {
+                "body": {
+                  "addr_blacklist_cp": {
+                    "blacklist_cp": [
+                      {
+                        "desc": "secfabric",
+                        "enable": "enable",
+                        "ip_end": "198.51.100.201",
+                        "ip_start": "198.51.100.201",
+                        "schedule": "always"
+                      }
+                    ]
+                  }
+                },
+                "head": {
+                  "function": "add_blacklist_ip",
+                  "module": "addr_blacklist"
+                }
+              }
+            ],
+            "method": "POST",
+            "path": "/v1.0/rest/"
+          },
+          "respond": {
+            "body": {
+              "head": {
+                "error_code": 0,
+                "error_string": "ok"
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "output.applied"
+      }
+    },
+    {
+      "config": {
+        "tls_verify": true,
+        "username": "demo"
+      },
+      "dataset": "config-blacklist",
+      "expect": {
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "198.51.100.201-198.51.100.201",
+            "object_name": "198.51.100.201",
+            "enabled": true,
+            "summary": "secfabric",
+            "attributes": {
+              "ip_start": "198.51.100.201",
+              "ip_end": "198.51.100.201",
+              "enable": "enable",
+              "desc": "secfabric",
+              "schedule": "always"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "198.51.100.202-198.51.100.202",
+            "object_name": "198.51.100.202",
+            "enabled": true,
+            "summary": "secfabric",
+            "attributes": {
+              "ip_start": "198.51.100.202",
+              "ip_end": "198.51.100.202",
+              "enable": "enable",
+              "desc": "secfabric",
+              "schedule": "always"
+            }
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "password": "fake-secgate-password",
+              "username": "demo"
+            },
+            "method": "POST",
+            "path": "/v1.0/login"
+          },
+          "respond": {
+            "body": {
+              "result": {
+                "error_code": "success",
+                "token": "fake-session"
+              },
+              "success": true
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": [
+              {
+                "body": {
+                  "addr_blacklist_cp": {}
+                },
+                "head": {
+                  "function": "get_blacklist_config",
+                  "module": "addr_blacklist"
+                }
+              }
+            ],
+            "cookies": {
+              "token": "fake-session"
+            },
+            "method": "POST",
+            "path": "/v1.0/rest/"
+          },
+          "respond": {
+            "body": {
+              "data": [
+                {
+                  "ip_start": "198.51.100.201",
+                  "ip_end": "198.51.100.201",
+                  "enable": "enable",
+                  "desc": "secfabric",
+                  "schedule": "always"
+                },
+                {
+                  "ip_start": "198.51.100.202",
+                  "ip_end": "198.51.100.202",
+                  "enable": "enable",
+                  "desc": "secfabric",
+                  "schedule": "always"
+                }
+              ],
+              "head": {
+                "error_code": 0,
+                "error_string": "ok",
+                "function": "get_blacklist_config",
+                "module": "addr_blacklist",
+                "page_index": -1,
+                "page_size": -1,
+                "total": 2
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "M1 two neutral blacklist rows",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-secgate-password",
+        "username": "demo"
+      }
+    }
+  ]
+}

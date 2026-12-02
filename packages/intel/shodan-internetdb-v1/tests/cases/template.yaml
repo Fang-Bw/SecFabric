@@ -1,0 +1,358 @@
+{
+  "cases": [
+    {
+      "name": "ip.lookup preserves native response",
+      "operation": "ip.lookup",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/192.0.2.47",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ip": "192.0.2.47",
+              "hostnames": [
+                "edge.observed.example"
+              ],
+              "ports": [
+                443,
+                8443
+              ],
+              "cpes": [
+                "cpe:/a:example:gateway:1"
+              ],
+              "tags": [
+                "https"
+              ],
+              "vulns": [
+                "CVE-2026-47001"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"ip\":\"192.0.2.47\",\"hostnames\":[\"edge.observed.example\"],\"ports\":[443,8443],\"cpes\":[\"cpe:/a:example:gateway:1\"],\"tags\":[\"https\"],\"vulns\":[\"CVE-2026-47001\"]}"
+      }
+    },
+    {
+      "name": "ip.lookup HTTP 401",
+      "operation": "ip.lookup",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/192.0.2.47",
+            "query": {}
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "ip.lookup HTTP 404",
+      "operation": "ip.lookup",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/192.0.2.47",
+            "query": {}
+          },
+          "respond": {
+            "status": 404,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_NOT_FOUND"
+      }
+    },
+    {
+      "name": "ip.lookup HTTP 503",
+      "operation": "ip.lookup",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/192.0.2.47",
+            "query": {}
+          },
+          "respond": {
+            "status": 503,
+            "body": {
+              "message": "synthetic error"
+            }
+          },
+          "times": 3
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_UNAVAILABLE"
+      }
+    },
+    {
+      "name": "intel-ip normalized current state",
+      "dataset": "intel-ip",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/192.0.2.47",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ip": "192.0.2.47",
+              "hostnames": [
+                "edge.observed.example"
+              ],
+              "ports": [
+                443,
+                8443
+              ],
+              "cpes": [
+                "cpe:/a:example:gateway:1"
+              ],
+              "tags": [
+                "https"
+              ],
+              "vulns": [
+                "CVE-2026-47001"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47",
+            "tags": [
+              "https"
+            ],
+            "intel_source": "Shodan InternetDB",
+            "host_ip": "192.0.2.47"
+          }
+        ],
+        "input": {
+          "ip": "192.0.2.47"
+        }
+      }
+    },
+    {
+      "name": "intel-ip exact IOC pushdown",
+      "dataset": "intel-ip",
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/192.0.2.47",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ip": "192.0.2.47",
+              "hostnames": [
+                "edge.observed.example"
+              ],
+              "ports": [
+                443,
+                8443
+              ],
+              "cpes": [
+                "cpe:/a:example:gateway:1"
+              ],
+              "tags": [
+                "https"
+              ],
+              "vulns": [
+                "CVE-2026-47001"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47",
+            "tags": [
+              "https"
+            ],
+            "intel_source": "Shodan InternetDB",
+            "host_ip": "192.0.2.47"
+          }
+        ],
+        "input": {
+          "ip": "192.0.2.47"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.47"
+      }
+    },
+    {
+      "name": "x-shodan.ip.lookup complete read chain",
+      "capability": "x-shodan.ip.lookup",
+      "input": {
+        "ip": "192.0.2.47"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/192.0.2.47",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ip": "192.0.2.47",
+              "hostnames": [
+                "edge.observed.example"
+              ],
+              "ports": [
+                443,
+                8443
+              ],
+              "cpes": [
+                "cpe:/a:example:gateway:1"
+              ],
+              "tags": [
+                "https"
+              ],
+              "vulns": [
+                "CVE-2026-47001"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"raw\":{\"ip\":\"192.0.2.47\",\"hostnames\":[\"edge.observed.example\"],\"ports\":[443,8443],\"cpes\":[\"cpe:/a:example:gateway:1\"],\"tags\":[\"https\"],\"vulns\":[\"CVE-2026-47001\"]}}"
+      }
+    },
+    {
+      "name": "configured readonly connectivity probe",
+      "operation": "connectivity.probe",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "probe_target": "192.0.2.47"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/192.0.2.47",
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ip": "192.0.2.47",
+              "hostnames": [
+                "edge.observed.example"
+              ],
+              "ports": [
+                443,
+                8443
+              ],
+              "cpes": [
+                "cpe:/a:example:gateway:1"
+              ],
+              "tags": [
+                "https"
+              ],
+              "vulns": [
+                "CVE-2026-47001"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"ip\":\"192.0.2.47\",\"hostnames\":[\"edge.observed.example\"],\"ports\":[443,8443],\"cpes\":[\"cpe:/a:example:gateway:1\"],\"tags\":[\"https\"],\"vulns\":[\"CVE-2026-47001\"]}"
+      },
+      "probe": true
+    }
+  ]
+}

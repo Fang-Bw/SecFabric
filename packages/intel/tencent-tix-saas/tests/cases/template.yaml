@@ -1,0 +1,191 @@
+{
+  "cases": [
+    {
+      "name": "QueryIOC protocol",
+      "operation": "query.ioc",
+      "input": {
+        "key": "192.0.2.71",
+        "type": "ip",
+        "option": 0,
+        "lang": "zh"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "endpoint_path": "/api/v3/ti"
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/ti"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "return_code": 0,
+              "return_msg": "ok",
+              "result": "black"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetIPIngressInfo protocol",
+      "operation": "get.ipingress.info",
+      "input": {
+        "key": "192.0.2.71",
+        "type": "ip",
+        "option": 0,
+        "lang": "zh"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "endpoint_path": "/api/v3/ti"
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/ti"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "return_code": 0,
+              "return_msg": "ok",
+              "result": "black"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetFileInfo protocol",
+      "operation": "get.file.info",
+      "input": {
+        "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "md5",
+        "option": 0,
+        "lang": "zh"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "endpoint_path": "/api/v3/ti"
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/ti"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "return_code": 0,
+              "return_msg": "ok",
+              "result": "black"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "device.health binding",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "endpoint_path": "/api/v3/ti"
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/ti"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "return_code": 0,
+              "return_msg": "ok",
+              "result": "black"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok'"
+      },
+      "capability": "device.health"
+    },
+    {
+      "name": "get.ipingress.info rejects incompatible IOC type",
+      "operation": "get.ipingress.info",
+      "input": {
+        "key": "192.0.2.71",
+        "type": "domain",
+        "option": 0,
+        "lang": "zh"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "endpoint_path": "/api/v3/ti"
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_INPUT_INVALID"
+      }
+    },
+    {
+      "name": "get.file.info rejects incompatible IOC type",
+      "operation": "get.file.info",
+      "input": {
+        "key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "type": "unsupported-hash",
+        "option": 0,
+        "lang": "zh"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "endpoint_path": "/api/v3/ti"
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_INPUT_INVALID"
+      }
+    }
+  ]
+}

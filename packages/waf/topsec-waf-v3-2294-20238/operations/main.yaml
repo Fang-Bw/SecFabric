@@ -1,0 +1,422 @@
+{
+  "operations": [
+    {
+      "id": "blacklist.add",
+      "title": {
+        "en": "AddBlacklistIP",
+        "zh": "AddBlacklistIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-2294-20238#AddBlacklistIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ip_addresses": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "format": "ipv4"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "ip_addresses"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/ip_group_add",
+        "body": {
+          "token": "${auth.token}",
+          "commands": [
+            {
+              "waf_ip_group_add": {
+                "name": "${input.name}",
+                "address": "${input.ip_addresses.join('|')}"
+              }
+            }
+          ]
+        },
+        "encoding": "json",
+        "headers": {
+          "Content-Type": "text/plain;charset=UTF-8"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result != 'failed'",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "en": "DeleteBlacklistIP",
+        "zh": "DeleteBlacklistIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-2294-20238#DeleteBlacklistIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/ip_group_delete",
+        "body": {
+          "token": "${auth.token}",
+          "commands": [
+            {
+              "waf_ip_group_delete": {
+                "name": "${input.name}"
+              }
+            }
+          ]
+        },
+        "encoding": "json",
+        "headers": {
+          "Content-Type": "text/plain;charset=UTF-8"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result != 'failed'",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.list",
+      "title": {
+        "en": "ListBlacklistIPs",
+        "zh": "ListBlacklistIPs"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-2294-20238#ListBlacklistIPs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "default": ""
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          "rows": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/ip_group_show",
+        "body": {
+          "token": "${auth.token}",
+          "commands": [
+            {
+              "waf_ip_group_show": {
+                "$expr": "input.name == '' ? {} : {'name':input.name}"
+              }
+            }
+          ],
+          "page": "${input.page}",
+          "rows": "${input.rows}"
+        },
+        "encoding": "json",
+        "headers": {
+          "Content-Type": "text/plain;charset=UTF-8"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result != 'failed'",
+        "data": "{'rows':resp.body.rows,'total':resp.body.total}"
+      }
+    },
+    {
+      "id": "url.delete",
+      "title": {
+        "en": "DeleteUrlBlock",
+        "zh": "DeleteUrlBlock"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-2294-20238#DeleteUrlBlock",
+      "input": {
+        "type": "object",
+        "properties": {
+          "security_policy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "security_policy",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/user_policy_delete",
+        "body": {
+          "token": "${auth.token}",
+          "commands": [
+            {
+              "waf_user_policy_delete": {
+                "security-policy": "${input.security_policy}",
+                "name": "${input.name}"
+              }
+            }
+          ]
+        },
+        "encoding": "json",
+        "headers": {
+          "Content-Type": "text/plain;charset=UTF-8"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result != 'failed'",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "url.status",
+      "title": {
+        "en": "SetUrlBlockStatus",
+        "zh": "SetUrlBlockStatus"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-2294-20238#SetUrlBlockStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "security_policy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enable": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ],
+            "default": "on"
+          }
+        },
+        "required": [
+          "security_policy",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/user_policy_modify",
+        "body": {
+          "token": "${auth.token}",
+          "commands": [
+            {
+              "waf_user_policy_modify_ui": {
+                "security-policy": "${input.security_policy}",
+                "name": "${input.name}",
+                "enable": "${input.enable}"
+              }
+            }
+          ]
+        },
+        "encoding": "json",
+        "headers": {
+          "Content-Type": "text/plain;charset=UTF-8"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result != 'failed'",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "url.list",
+      "title": {
+        "en": "ListUrlBlocks",
+        "zh": "ListUrlBlocks"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-2294-20238#ListUrlBlocks",
+      "input": {
+        "type": "object",
+        "properties": {
+          "security_policy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "default": ""
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          "rows": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "security_policy"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/user_policy_show",
+        "body": {
+          "token": "${auth.token}",
+          "commands": [
+            {
+              "waf_url_rewrite_show_name": {
+                "$expr": "input.name == '' ? {'security-policy':input.security_policy} : {'security-policy':input.security_policy,'name':input.name}"
+              }
+            }
+          ],
+          "page": "${input.page}",
+          "rows": "${input.rows}"
+        },
+        "encoding": "json",
+        "headers": {
+          "Content-Type": "text/plain;charset=UTF-8"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result != 'failed'",
+        "data": "{'rows':resp.body.rows,'total':resp.body.total}"
+      }
+    },
+    {
+      "id": "url.add",
+      "title": {
+        "en": "AddUrlBlock",
+        "zh": "AddUrlBlock"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-2294-20238#AddUrlBlock",
+      "input": {
+        "type": "object",
+        "properties": {
+          "security_policy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operator": {
+            "type": "string",
+            "default": "contains"
+          },
+          "phase": {
+            "type": "string",
+            "default": "request_header"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "deny",
+              "allow",
+              "alert",
+              "continue",
+              "deny-nlog"
+            ],
+            "default": "deny"
+          },
+          "log_message": {
+            "type": "string",
+            "default": "secfabric"
+          }
+        },
+        "required": [
+          "security_policy",
+          "name",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/user_policy_add",
+        "body": {
+          "token": "${auth.token}",
+          "commands": [
+            {
+              "waf_user_policy_ui_add": {
+                "security-policy": "${input.security_policy}",
+                "name": "${input.name}",
+                "enable": "on",
+                "phase": "${input.phase}",
+                "action": "${input.action}",
+                "log-message": "${input.log_message}",
+                "condition": "${base64Encode('(variables: \"REQUEST_URL\" expression: \"' + input.url + '\" operator: \"' + input.operator + '\" trfns: \"none\")')}"
+              }
+            }
+          ]
+        },
+        "encoding": "json",
+        "headers": {
+          "Content-Type": "text/plain;charset=UTF-8"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result != 'failed'",
+        "data": "{'success':true}"
+      }
+    }
+  ]
+}

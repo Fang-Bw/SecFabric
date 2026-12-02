@@ -1,0 +1,42 @@
+{
+  "cases": [
+    {
+      "name": "health-standard-output",
+      "capability": "device.health",
+      "config": {
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-health-password",
+        "username": "demo"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1.0/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-health-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": {
+                "error_code": "success",
+                "token": "fake-health-session"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {'status':'ok','version':'','raw':{'authenticated':true}}"
+      }
+    }
+  ]
+}

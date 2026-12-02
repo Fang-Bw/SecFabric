@@ -1,0 +1,135 @@
+{
+  "operations": [
+    {
+      "id": "device.online",
+      "title": {
+        "en": "CheckOnline",
+        "zh": "CheckOnline"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__waf#CheckOnline",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1.0/System/Status/Online"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 1",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "members.list",
+      "title": {
+        "en": "ListIPListMembers",
+        "zh": "ListIPListMembers"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__waf#ListIPListMembers",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1.0/WebProtection/Access/IPList/${config.book_name}/IPListCreateIPListPolicyMember"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == list",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    },
+    {
+      "id": "members.create",
+      "title": {
+        "en": "BlockIP",
+        "zh": "BlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__waf#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ip",
+          "safe"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1.0/WebProtection/Access/IPList/${config.book_name}/IPListCreateIPListPolicyMember",
+        "body": {
+          "type": 2,
+          "iPv4IPv6": "${input.ip}",
+          "severity": 2,
+          "triggerPolicy": ""
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 1",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "members.delete",
+      "title": {
+        "en": "UnblockIP",
+        "zh": "UnblockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__waf#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "member_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "member_id",
+          "safe"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1.0/WebProtection/Access/IPList/${config.book_name}/IPListCreateIPListPolicyMember/${input.member_id}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.affected == 1",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

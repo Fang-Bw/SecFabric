@@ -1,0 +1,74 @@
+package mockvendor
+
+import (
+	"github.com/JimWen/secfabric/internal/mock/vendors/intel/domesticmock"
+	"net/http"
+)
+
+var routes = map[string]domesticmock.Route{
+	"GET /openapi/v1/seed/enterprise":                 {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "enable", "confidence", "status", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/seed/keyword":                    {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "enable", "confidence", "type", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/seed/domain":                     {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "enable", "confidence", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/seed/cert":                       {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/seed/icon":                       {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/seed/web-title":                  {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/asset/root-domain":               {Response: "{\"items\":[{\"id\":17,\"name\":\"evidence.example\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/asset/subdomain":                 {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"hostname", "enable", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/asset/dns":                       {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"hostname", "view_mode", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/asset/ip":                        {Response: "{\"items\":[{\"id\":17,\"ip\":\"192.0.2.71\"}],\"total\":1}", Query: []string{"ip", "hostname", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/asset/cert":                      {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/attack/port":                     {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"ip", "port", "hostname", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/attack/openport":                 {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"ip", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/attack/web":                      {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"hostname", "url", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/attack/dir":                      {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"url", "view_mode", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/attack/appfinger":                {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/attack/crawler":                  {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"url", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/risk/high-risk":                  {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"hostname", "status", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/risk/product":                    {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/risk/product/17/finger":          {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"space"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/risk/service":                    {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/kb/vendor":                       {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/kb/product":                      {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/kb/subject":                      {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/kb/vuln":                         {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/drps/rule":                       {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/drps/github":                     {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/drps/disk":                       {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/drps/doc":                        {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/drps/darknet":                    {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/drps/stealer-log":                {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/drps/email":                      {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/drps/app":                        {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/drps/media":                      {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/task/schedule":                   {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "task_type", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/task/session":                    {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "task_type", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/space/space":                     {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/space/tag":                       {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"GET /openapi/v1/space/bu":                        {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"name", "space", "sort", "page", "size"}, RequiredQuery: []string{}, Body: []string{}, RequiredBody: []string{}},
+	"POST /openapi/v1/seed/enterprise/batch-create":   {Response: "{\"affected_count\":1,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"entries", "space"}, RequiredBody: []string{"entries"}},
+	"DELETE /openapi/v1/seed/enterprise/batch-delete": {Response: "{\"affected_count\":1,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"ids", "space"}, RequiredBody: []string{"ids"}},
+	"POST /openapi/v1/seed/keyword/batch-create":      {Response: "{\"affected_count\":1,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"entries", "space"}, RequiredBody: []string{"entries"}},
+	"POST /openapi/v1/seed/domain/batch-create":       {Response: "{\"affected_count\":1,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"entries", "space"}, RequiredBody: []string{"entries"}},
+	"POST /openapi/v1/asset/root-domain/batch-create": {Response: "{\"affected_count\":1,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"entries", "space"}, RequiredBody: []string{"entries"}},
+	"POST /openapi/v1/asset/ip/batch-create":          {Response: "{\"affected_count\":1,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"entries", "space"}, RequiredBody: []string{"entries"}},
+	"POST /openapi/v1/drps/rule/batch-create":         {Response: "{\"affected_count\":1,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"entries", "space"}, RequiredBody: []string{"entries"}},
+	"POST /openapi/v1/seed/domain/switch":             {Response: "{\"affected_count\":1,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"ids", "enable", "space", "confidence"}, RequiredBody: []string{"ids"}},
+	"POST /openapi/v1/asset/ip/status":                {Response: "{\"affected_count\":1,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"ids", "status", "space", "confidence"}, RequiredBody: []string{"ids"}},
+	"DELETE /openapi/v1/asset/ip/batch-delete":        {Response: "{\"affected_count\":1,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"ids", "space", "confidence"}, RequiredBody: []string{"ids"}},
+	"POST /openapi/v1/risk/high-risk/status":          {Response: "{\"affected_count\":1,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"ids", "status", "space", "confidence"}, RequiredBody: []string{"ids"}},
+	"POST /openapi/v1/task/schedule":                  {Response: "{\"id\":17,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"name", "task_type", "space"}, RequiredBody: []string{}},
+	"POST /openapi/v1/task/session":                   {Response: "{\"id\":17,\"message\":\"ok\"}", Query: []string{}, RequiredQuery: []string{}, Body: []string{"name", "task_type", "space"}, RequiredBody: []string{}},
+	"GET /openapi/v1/kb/product/17":                   {Response: "{\"id\":17,\"name\":\"fixture-record\"}", Query: []string{}},
+	"GET /openapi/v1/kb/vuln/17/product":              {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"space"}},
+	"GET /openapi/v1/drps/rule/17":                    {Response: "{\"id\":17,\"name\":\"fixture-record\"}", Query: []string{}},
+	"GET /openapi/v1/task/schedule/17":                {Response: "{\"id\":17,\"name\":\"fixture-record\"}", Query: []string{}},
+	"GET /openapi/v1/task/session/17":                 {Response: "{\"id\":17,\"name\":\"fixture-record\"}", Query: []string{}},
+	"GET /openapi/v1/space/space/17":                  {Response: "{\"id\":17,\"name\":\"fixture-record\"}", Query: []string{}},
+	"GET /openapi/v1/space/tag/options":               {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"space"}},
+	"GET /openapi/v1/space/bu/options":                {Response: "{\"items\":[{\"id\":17,\"name\":\"fixture-record\"}],\"total\":1}", Query: []string{"space"}},
+}
+
+// New exposes only independently verified native routes. No incident-story data are preloaded.
+func New(seed int64, credential string) http.Handler {
+	return domesticmock.New(routes, credential, "TOKEN")
+}

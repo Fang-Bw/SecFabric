@@ -1,0 +1,615 @@
+{
+  "cases": [
+    {
+      "name": "GetFileReport request contract",
+      "operation": "file.report",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "sandbox_type": "linux_fixture"
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "sandbox_type": "linux_fixture",
+        "query_fields": [],
+        "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/file/report",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "sandbox_type": "linux_fixture",
+              "query_fields": [],
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "summary": {
+                  "threat_level": "malicious",
+                  "malware_type": "Trojan",
+                  "malware_family": "FixtureFamily",
+                  "is_whitelist": false,
+                  "submit_time": "2026-10-06 12:00:00",
+                  "file_name": "fixture.bin",
+                  "file_type": "ELF",
+                  "sample_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "md5": "11111111111111111111111111111111",
+                  "sha1": "2222222222222222222222222222222222222222",
+                  "scenes": [
+                    "fixture"
+                  ],
+                  "threat_score": 70,
+                  "sandbox_type": "linux_fixture",
+                  "sandbox_type_list": [
+                    "linux_fixture"
+                  ],
+                  "multi_engines": "3/10"
+                },
+                "permalink": "https://reports.example.invalid/fixture"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "GetFileReport upstream failure",
+      "operation": "file.report",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "sandbox_type": "linux_fixture"
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "sandbox_type": "linux_fixture",
+        "query_fields": [],
+        "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/file/report",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "sandbox_type": "linux_fixture",
+              "query_fields": [],
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "intel-file-report normalized rows and pushdown",
+      "dataset": "intel-file-report",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "sandbox_type": "linux_fixture"
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/file/report",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "sandbox_type": "linux_fixture",
+              "query_fields": [],
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "summary": {
+                  "threat_level": "malicious",
+                  "malware_type": "Trojan",
+                  "malware_family": "FixtureFamily",
+                  "is_whitelist": false,
+                  "submit_time": "2026-10-06 12:00:00",
+                  "file_name": "fixture.bin",
+                  "file_type": "ELF",
+                  "sample_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "md5": "11111111111111111111111111111111",
+                  "sha1": "2222222222222222222222222222222222222222",
+                  "scenes": [
+                    "fixture"
+                  ],
+                  "threat_score": 70,
+                  "sandbox_type": "linux_fixture",
+                  "sandbox_type_list": [
+                    "linux_fixture"
+                  ],
+                  "multi_engines": "3/10"
+                },
+                "permalink": "https://reports.example.invalid/fixture"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "hash",
+            "ioc_value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "reputation": "malicious",
+            "vendor_type": "Trojan",
+            "description": "FixtureFamily"
+          }
+        ],
+        "input": {
+          "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      }
+    },
+    {
+      "name": "GetMultiEnginesReport request contract",
+      "operation": "file.engines",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "sandbox_type": "linux_fixture"
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/file/report/multiengines",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "multiengines": {
+                  "threat_level": "malicious",
+                  "total": 10,
+                  "scans": {
+                    "FixtureEngine": "Trojan"
+                  },
+                  "is_white": false,
+                  "total2": 10,
+                  "positives": 3,
+                  "scan_date": "2026-10-06 12:00:00",
+                  "malware_type": "Trojan",
+                  "malware_family": "FixtureFamily"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "GetMultiEnginesReport upstream failure",
+      "operation": "file.engines",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "sandbox_type": "linux_fixture"
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/file/report/multiengines",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "UploadFile request contract",
+      "operation": "file.upload",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "sandbox_type": "linux_fixture"
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "run_time": 60
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "GetFileReport request contract rejected business status",
+      "operation": "file.report",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "sandbox_type": "linux_fixture"
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "sandbox_type": "linux_fixture",
+        "query_fields": [],
+        "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/file/report",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "sandbox_type": "linux_fixture",
+              "query_fields": [],
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "GetMultiEnginesReport request contract rejected business status",
+      "operation": "file.engines",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "sandbox_type": "linux_fixture"
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/file/report/multiengines",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "R19 file report without sandbox environment",
+      "operation": "file.report",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "query_fields": [],
+        "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/file/report",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "query_fields": [],
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "summary": {
+                  "threat_level": "malicious",
+                  "malware_type": "Trojan",
+                  "malware_family": "FixtureFamily",
+                  "is_whitelist": false,
+                  "submit_time": "2026-10-06 12:00:00",
+                  "file_name": "fixture.bin",
+                  "file_type": "ELF",
+                  "sample_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "md5": "11111111111111111111111111111111",
+                  "sha1": "2222222222222222222222222222222222222222",
+                  "scenes": [
+                    "fixture"
+                  ],
+                  "threat_score": 70,
+                  "sandbox_type": "linux_fixture",
+                  "sandbox_type_list": [
+                    "linux_fixture"
+                  ],
+                  "multi_engines": "3/10"
+                },
+                "permalink": "https://reports.example.invalid/fixture"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "R19 file report dataset without sandbox environment",
+      "dataset": "intel-file-report",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/file/report",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "query_fields": [],
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "summary": {
+                  "threat_level": "malicious",
+                  "malware_type": "Trojan",
+                  "malware_family": "FixtureFamily",
+                  "is_whitelist": false,
+                  "submit_time": "2026-10-06 12:00:00",
+                  "file_name": "fixture.bin",
+                  "file_type": "ELF",
+                  "sample_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "md5": "11111111111111111111111111111111",
+                  "sha1": "2222222222222222222222222222222222222222",
+                  "scenes": [
+                    "fixture"
+                  ],
+                  "threat_score": 70,
+                  "sandbox_type": "linux_fixture",
+                  "sandbox_type_list": [
+                    "linux_fixture"
+                  ],
+                  "multi_engines": "3/10"
+                },
+                "permalink": "https://reports.example.invalid/fixture"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "hash",
+            "ioc_value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "reputation": "malicious",
+            "vendor_type": "Trojan",
+            "description": "FixtureFamily"
+          }
+        ],
+        "input": {
+          "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      }
+    },
+    {
+      "name": "R19 file report input overrides configured environment",
+      "operation": "file.report",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "sandbox_type": "linux_fixture"
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "sandbox_type": "centos_7_x64",
+        "query_fields": [],
+        "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/file/report",
+            "query": {
+              "resource": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "sandbox_type": "centos_7_x64",
+              "query_fields": [],
+              "apikey": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "summary": {
+                  "threat_level": "malicious",
+                  "malware_type": "Trojan",
+                  "malware_family": "FixtureFamily",
+                  "is_whitelist": false,
+                  "submit_time": "2026-10-06 12:00:00",
+                  "file_name": "fixture.bin",
+                  "file_type": "ELF",
+                  "sample_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                  "md5": "11111111111111111111111111111111",
+                  "sha1": "2222222222222222222222222222222222222222",
+                  "scenes": [
+                    "fixture"
+                  ],
+                  "threat_score": 70,
+                  "sandbox_type": "linux_fixture",
+                  "sandbox_type_list": [
+                    "linux_fixture"
+                  ],
+                  "multi_engines": "3/10"
+                },
+                "permalink": "https://reports.example.invalid/fixture"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    }
+  ]
+}

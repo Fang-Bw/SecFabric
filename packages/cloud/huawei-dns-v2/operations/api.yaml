@@ -1,0 +1,212 @@
+{
+  "operations": [
+    {
+      "id": "zone.list",
+      "title": {
+        "en": "ListZones",
+        "zh": "ListZones"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huawei__dns#ListZones; R18 SC-S19 https://support.huaweicloud.com/devg-apisign/api-sign-algorithm-001.html (gateway signing); R18 SC-S21 https://support.huaweicloud.com/api-dns/dns_api_62003.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "enum": [
+              20
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "enum": [
+              0
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v2/zones",
+        "query": {
+          "limit": "${has(input.limit) ? input.limit : 20}",
+          "offset": "${has(input.offset) ? input.offset : 0}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.zones",
+        "total": "int(resp.body.metadata.total_count)"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "recordset.list",
+      "title": {
+        "en": "ListRecordSets",
+        "zh": "ListRecordSets"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huawei__dns#ListRecordSets; R18 SC-S19 https://support.huaweicloud.com/devg-apisign/api-sign-algorithm-001.html (gateway signing); R18 SC-S22 https://support.huaweicloud.com/intl/zh-cn/ally-visitor-1-api-dns/dns_api_64003.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "enum": [
+              20
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "enum": [
+              0
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "zone_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v2/recordsets",
+        "query": {
+          "limit": "${has(input.limit) ? input.limit : 20}",
+          "offset": "${has(input.offset) ? input.offset : 0}",
+          "zone_id": "${has(input.zone_id) ? input.zone_id : config.zone_id}",
+          "name": "${has(input.name) ? input.name : null}",
+          "type": "${has(input.type) ? input.type : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.recordsets",
+        "total": "int(resp.body.metadata.total_count)"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "recordset.create",
+      "title": {
+        "en": "CreateRecordSet",
+        "zh": "CreateRecordSet"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/huawei__dns#CreateRecordSet; R18 SC-S19 https://support.huaweicloud.com/devg-apisign/api-sign-algorithm-001.html (gateway signing)",
+      "input": {
+        "type": "object",
+        "properties": {
+          "zone_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "body": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "zone_id",
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v2/zones/${input.zone_id}/recordsets",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "recordset.delete",
+      "title": {
+        "en": "DeleteRecordSet",
+        "zh": "DeleteRecordSet"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huawei__dns#DeleteRecordSet; R18 SC-S19 https://support.huaweicloud.com/devg-apisign/api-sign-algorithm-001.html (gateway signing)",
+      "input": {
+        "type": "object",
+        "properties": {
+          "zone_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recordset_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "zone_id",
+          "recordset_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/v2/zones/${input.zone_id}/recordsets/${input.recordset_id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "datasets": [
+    {
+      "id": "vulnerability-kev",
+      "kind": "vulnerability",
+      "operation": "kev.check",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "cve_id": "r.cveID",
+        "vuln_name": "default(r.vulnerabilityName, null)",
+        "description": "default(r.shortDescription, null)",
+        "software_name": "default(r.product, null)",
+        "exploitable": "true",
+        "first_seen": "has(r.dateAdded) && r.dateAdded != '' ? timestamp(r.dateAdded + 'T00:00:00Z') : null"
+      },
+      "fieldSource": "octobus-impl",
+      "pushdown": {
+        "cve_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "cve_id": "${q.value}"
+          }
+        }
+      }
+    }
+  ]
+}

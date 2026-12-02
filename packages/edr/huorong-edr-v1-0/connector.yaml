@@ -1,0 +1,89 @@
+{
+  "auth": {
+    "sign": {
+      "headers": {
+        "Authorization": "${'HRESS' + secret.secret_id + ':' + vars.expires + ':' + urlQueryEscape(hmacSHA1Base64(secret.secret_key,vars.preimage))}",
+        "Content-MD5": "${md5Base64(request.bodyText)}"
+      },
+      "vars": {
+        "expires": "string(unixSeconds(now) + 300)",
+        "resource": "request.path.startsWith('/') ? request.path.substring(1) : request.path",
+        "preimage": "[secret.secret_id,vars.expires,request.method,md5Base64(request.bodyText),vars.resource].join('\\n')"
+      }
+    },
+    "type": "sign"
+  },
+  "credentials": {
+    "properties": {
+      "base_url": {
+        "title": "Appliance service URL",
+        "type": "string",
+        "x-sf-input": "url",
+        "x-sf-title": {
+          "zh": "设备服务入口",
+          "en": "Appliance service URL"
+        }
+      },
+      "secret_id": {
+        "title": "Signing identity",
+        "type": "string",
+        "x-sf-input": "password",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "签名身份标识",
+          "en": "Signing identity"
+        }
+      },
+      "secret_key": {
+        "title": "Request signing key",
+        "type": "string",
+        "x-sf-input": "password",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "请求签名密钥",
+          "en": "Request signing key"
+        }
+      },
+      "tls_verify": {
+        "default": true,
+        "title": "Validate server certificate",
+        "type": "boolean",
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Validate server certificate"
+        }
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false,
+        "title": "Target interface reviewed",
+        "x-sf-title": {
+          "zh": "已核实目标设备接口",
+          "en": "Target interface reviewed"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "secret_id",
+      "secret_key"
+    ],
+    "type": "object"
+  },
+  "http": {
+    "baseURL": "${config.base_url}",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "maxConcurrency": 4,
+    "maxResponseBytes": "20MiB",
+    "rateLimit": {
+      "burst": 10,
+      "rps": 5
+    },
+    "timeout": "30s",
+    "tlsVerify": "${config.tls_verify}"
+  },
+  "transport": "http"
+}

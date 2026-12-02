@@ -1,0 +1,147 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 10,
+      "burst": 10
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "4MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "x-sf-title": {
+          "en": "Instance URL",
+          "zh": "实例地址"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "x-sf-title": {
+          "en": "Verify TLS certificates",
+          "zh": "验证 TLS 证书"
+        }
+      },
+      "auth_mode": {
+        "type": "string",
+        "enum": [
+          "password",
+          "token"
+        ],
+        "default": "password",
+        "x-sf-title": {
+          "en": "Authentication mode",
+          "zh": "认证方式"
+        }
+      },
+      "username": {
+        "type": "string",
+        "x-sf-title": {
+          "en": "Username",
+          "zh": "用户名"
+        },
+        "minLength": 1
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "en": "Password",
+          "zh": "密码"
+        },
+        "minLength": 1
+      },
+      "token": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "en": "API token",
+          "zh": "API 令牌"
+        },
+        "minLength": 1
+      },
+      "organization_id": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*$",
+        "x-sf-title": {
+          "en": "Organization ID",
+          "zh": "组织 ID"
+        }
+      },
+      "caller_id": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*$",
+        "x-sf-title": {
+          "en": "Default caller ID",
+          "zh": "默认报告人 ID"
+        }
+      },
+      "service_id": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]*$",
+        "x-sf-title": {
+          "en": "Default service ID",
+          "zh": "默认服务 ID"
+        }
+      },
+      "ticket_class": {
+        "type": "string",
+        "enum": [
+          "UserRequest",
+          "Incident"
+        ],
+        "default": "UserRequest",
+        "x-sf-title": {
+          "en": "Ticket class",
+          "zh": "工单类别"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "organization_id",
+      "caller_id",
+      "service_id"
+    ],
+    "additionalProperties": false,
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "auth_mode": {
+              "const": "token"
+            }
+          },
+          "required": [
+            "auth_mode"
+          ]
+        },
+        "then": {
+          "required": [
+            "token"
+          ]
+        },
+        "else": {
+          "required": [
+            "username",
+            "password"
+          ]
+        }
+      }
+    ]
+  },
+  "auth": {
+    "type": "none"
+  }
+}

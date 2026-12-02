@@ -1,0 +1,2785 @@
+{
+  "operations": [
+    {
+      "id": "access_list.create",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "obj": "${input.body}"
+        },
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/whiteblacklist"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_ops.add_blackwhitelist",
+      "title": {
+        "zh": "创建访问控制名单",
+        "en": "Create access list"
+      }
+    },
+    {
+      "id": "access_list.batch_create",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": [],
+            "type": "array",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/whiteblacklist"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_ops.batch_add_blackwhitelist",
+      "title": {
+        "zh": "批量创建访问控制名单",
+        "en": "Batch create access list"
+      }
+    },
+    {
+      "id": "blocked_ip.batch_create",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": [],
+            "type": "array",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/blockip",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_ops.batch_add_blockip",
+      "title": {
+        "zh": "批量创建临时阻断地址",
+        "en": "Batch create blocked ip"
+      }
+    },
+    {
+      "id": "session.batch_clear",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": [],
+            "type": "array",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/sessions",
+        "query": {
+          "_method": "DELETE"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.batch_clear_sessions",
+      "title": {
+        "zh": "批量清空会话",
+        "en": "Batch clear session"
+      }
+    },
+    {
+      "id": "access_list.batch_delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": [],
+            "type": "array",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/whiteblacklist",
+        "query": {
+          "_method": "DELETE"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_ops.batch_delete_blackwhitelist",
+      "title": {
+        "zh": "批量删除访问控制名单",
+        "en": "Batch delete access list"
+      }
+    },
+    {
+      "id": "blocked_ip.batch_delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": [],
+            "type": "array",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/batch/v1/namespaces/public/blockip",
+        "query": {
+          "_method": "DELETE"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_ops.batch_delete_blockip",
+      "title": {
+        "zh": "批量删除临时阻断地址",
+        "en": "Batch delete blocked ip"
+      }
+    },
+    {
+      "id": "session.block",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "obj": "${input.body}"
+        },
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/sessions/block"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.block_session",
+      "title": {
+        "zh": "阻断会话",
+        "en": "Block session"
+      }
+    },
+    {
+      "id": "blocked_ip.clear",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/namespaces/public/blockip",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_ops.clear_blockip",
+      "title": {
+        "zh": "清空临时阻断地址",
+        "en": "Clear blocked ip"
+      }
+    },
+    {
+      "id": "packet_drop_stats.clear",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/namespaces/public/mbufdroppointstatistics"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.clear_packet_drop_stats",
+      "title": {
+        "zh": "清空报文丢弃统计",
+        "en": "Clear packet drop stats"
+      }
+    },
+    {
+      "id": "session.clear",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "obj": "${input.body}"
+        },
+        "method": "DELETE",
+        "path": "/api/v1/namespaces/public/sessions"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.clear_session",
+      "title": {
+        "zh": "清空会话",
+        "en": "Clear session"
+      }
+    },
+    {
+      "id": "ipgroup.create",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "obj": "${input.body}"
+        },
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/ipgroups"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_objects.create_ipgroup",
+      "title": {
+        "zh": "创建IP 地址组",
+        "en": "Create ipgroup"
+      }
+    },
+    {
+      "id": "access_list.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          },
+          "url": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 url",
+              "en": "Url"
+            }
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/namespaces/public/whiteblacklist/${input.url}",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_ops.delete_blackwhitelist",
+      "title": {
+        "zh": "删除访问控制名单",
+        "en": "Delete access list"
+      }
+    },
+    {
+      "id": "ipgroup.delete",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          },
+          "uuid": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/namespaces/public/ipgroups/${input.uuid}"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_objects.delete_ipgroup",
+      "title": {
+        "zh": "删除IP 地址组",
+        "en": "Delete ipgroup"
+      }
+    },
+    {
+      "id": "account.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "name": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象名称",
+              "en": "Name"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/account/${input.name}"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_system.get_account",
+      "title": {
+        "zh": "读取账户",
+        "en": "Read account"
+      }
+    },
+    {
+      "id": "account.list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/account",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_system.get_accounts",
+      "title": {
+        "zh": "列出账户",
+        "en": "List account"
+      }
+    },
+    {
+      "id": "alarm_events_config.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/alarm/events"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_alarm.get_alarm_events_config",
+      "title": {
+        "zh": "读取告警事件配置",
+        "en": "Read alarm events config"
+      }
+    },
+    {
+      "id": "alarm_messages.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/alarm/messages",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_alarm.get_alarm_messages",
+      "title": {
+        "zh": "读取告警消息",
+        "en": "Read alarm messages"
+      }
+    },
+    {
+      "id": "alarm_notifications.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/alarm/notifications"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_alarm.get_alarm_notifications",
+      "title": {
+        "zh": "读取告警通知",
+        "en": "Read alarm notifications"
+      }
+    },
+    {
+      "id": "app_traffic_rank.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/apptrafficrank",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_app_traffic_rank",
+      "title": {
+        "zh": "读取应用流量排行",
+        "en": "Read app traffic rank"
+      }
+    },
+    {
+      "id": "access_list.raw_list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/whiteblacklist",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_ops.get_blackwhitelist",
+      "title": {
+        "zh": "原生列出访问控制名单",
+        "en": "Raw list access list"
+      }
+    },
+    {
+      "id": "block_auto_config.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/blockip/autoconfig"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_ops.get_blockip_auto_config",
+      "title": {
+        "zh": "读取自动阻断配置",
+        "en": "Read block auto config"
+      }
+    },
+    {
+      "id": "blocked_ip.list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/blockip",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_ops.get_blockip_list",
+      "title": {
+        "zh": "列出临时阻断地址",
+        "en": "List blocked ip"
+      }
+    },
+    {
+      "id": "cpu_trend.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/cpuusagetrend",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_status.get_cpu_trend",
+      "title": {
+        "zh": "读取CPU趋势",
+        "en": "Read cpu trend"
+      }
+    },
+    {
+      "id": "cpu_usage.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/cpuusage"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_status.get_cpu_usage",
+      "title": {
+        "zh": "读取CPU用量",
+        "en": "Read cpu usage"
+      }
+    },
+    {
+      "id": "current_time.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/currenttime"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_status.get_current_time",
+      "title": {
+        "zh": "读取当前时间",
+        "en": "Read current time"
+      }
+    },
+    {
+      "id": "disk_usage.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/diskusage"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_status.get_disk_usage",
+      "title": {
+        "zh": "读取磁盘用量",
+        "en": "Read disk usage"
+      }
+    },
+    {
+      "id": "hash_table_stats.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/hashtablestatistics",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_hash_table_stats",
+      "title": {
+        "zh": "读取哈希表统计",
+        "en": "Read hash table stats"
+      }
+    },
+    {
+      "id": "interface_status.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "interface_name": {
+            "minLength": 1,
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 interface_name",
+              "en": "Interface name"
+            }
+          }
+        },
+        "required": [
+          "interface_name"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/interfaces/status",
+        "query": {
+          "interfaceName": "${input.interface_name}"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_status.get_interface_status",
+      "title": {
+        "zh": "读取接口状态",
+        "en": "Read interface status"
+      }
+    },
+    {
+      "id": "interface_throughput.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/interfacethroughput",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_status.get_interface_throughput",
+      "title": {
+        "zh": "读取接口吞吐",
+        "en": "Read interface throughput"
+      }
+    },
+    {
+      "id": "interface.list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/interfaces"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_status.get_interface_status",
+      "title": {
+        "zh": "列出接口",
+        "en": "List interface"
+      }
+    },
+    {
+      "id": "ip_traffic_trend.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/iptraffics",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_ip_traffic_trend",
+      "title": {
+        "zh": "读取IP 地址流量趋势",
+        "en": "Read ip traffic trend"
+      }
+    },
+    {
+      "id": "ipgroup.raw_get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          },
+          "uuid": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/ipgroups/${input.uuid}"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_objects.get_ipgroup",
+      "title": {
+        "zh": "原生读取IP 地址组",
+        "en": "Raw get ipgroup"
+      }
+    },
+    {
+      "id": "ipgroup.raw_list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/ipgroups",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_objects.get_ipgroups",
+      "title": {
+        "zh": "原生列出IP 地址组",
+        "en": "Raw list ipgroup"
+      }
+    },
+    {
+      "id": "mbuf_stats.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/mbufstatistics"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_mbuf_stats",
+      "title": {
+        "zh": "读取缓冲区统计",
+        "en": "Read mbuf stats"
+      }
+    },
+    {
+      "id": "memory_trend.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/memoryusagetrend",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_status.get_memory_trend",
+      "title": {
+        "zh": "读取内存趋势",
+        "en": "Read memory trend"
+      }
+    },
+    {
+      "id": "memory_usage.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/memoryusage"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_status.get_memory_usage",
+      "title": {
+        "zh": "读取内存用量",
+        "en": "Read memory usage"
+      }
+    },
+    {
+      "id": "monitored_ip.list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/monitorips",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_monitor_ips",
+      "title": {
+        "zh": "列出监测IP 地址",
+        "en": "List monitored ip"
+      }
+    },
+    {
+      "id": "packet_drop_stats.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/mbufdroppointstatistics",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_packet_drop_stats",
+      "title": {
+        "zh": "读取报文丢弃统计",
+        "en": "Read packet drop stats"
+      }
+    },
+    {
+      "id": "route.list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/routes",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_network.get_routes",
+      "title": {
+        "zh": "列出路由",
+        "en": "List route"
+      }
+    },
+    {
+      "id": "ipv6_route.list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/routes/ipv6",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_network.get_routes_ipv6",
+      "title": {
+        "zh": "列出IPv6 路由",
+        "en": "List ipv6 route"
+      }
+    },
+    {
+      "id": "runtime_status.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/runtimestatus"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_status.get_runtime_status",
+      "title": {
+        "zh": "读取运行状态",
+        "en": "Read runtime status"
+      }
+    },
+    {
+      "id": "service.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          },
+          "uuid": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/services/${input.uuid}"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_objects.get_service",
+      "title": {
+        "zh": "读取服务对象",
+        "en": "Read service"
+      }
+    },
+    {
+      "id": "service.list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/services",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_objects.get_services",
+      "title": {
+        "zh": "列出服务对象",
+        "en": "List service"
+      }
+    },
+    {
+      "id": "session_count_rank.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/sessioncountrank",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_session_count_rank",
+      "title": {
+        "zh": "读取会话数量排行",
+        "en": "Read session count rank"
+      }
+    },
+    {
+      "id": "session_count_trend.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/sessioncounttrend",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_session_count_trend",
+      "title": {
+        "zh": "读取会话数量趋势",
+        "en": "Read session count trend"
+      }
+    },
+    {
+      "id": "daily_session.list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/sessiondailys",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_session_dailys",
+      "title": {
+        "zh": "列出每日会话",
+        "en": "List daily session"
+      }
+    },
+    {
+      "id": "session_details.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/sessiondetails",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_session_details",
+      "title": {
+        "zh": "读取会话详情",
+        "en": "Read session details"
+      }
+    },
+    {
+      "id": "session_recheck.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/sessionrecheck"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_session_recheck",
+      "title": {
+        "zh": "读取会话复查",
+        "en": "Read session recheck"
+      }
+    },
+    {
+      "id": "session_source.list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/sessionsrcip",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_session_src_ip",
+      "title": {
+        "zh": "列出会话来源",
+        "en": "List session source"
+      }
+    },
+    {
+      "id": "session_summary.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/sessionsummary",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_session_summary",
+      "title": {
+        "zh": "读取会话汇总",
+        "en": "Read session summary"
+      }
+    },
+    {
+      "id": "session.raw_list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/sessions",
+        "query": {
+          "_method": "GET"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_sessions",
+      "title": {
+        "zh": "原生列出会话",
+        "en": "Raw list session"
+      }
+    },
+    {
+      "id": "firmware.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/systemversion",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_status.get_system_version",
+      "title": {
+        "zh": "读取固件信息",
+        "en": "Read firmware"
+      }
+    },
+    {
+      "id": "topn_config.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/topnconfig"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_alarm.get_topn_config",
+      "title": {
+        "zh": "读取排行配置",
+        "en": "Read topn config"
+      }
+    },
+    {
+      "id": "user_traffic_rank.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/topusertraffics",
+        "query": {
+          "_method": "GET"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_user_traffic_rank",
+      "title": {
+        "zh": "读取用户流量排行",
+        "en": "Read user traffic rank"
+      }
+    },
+    {
+      "id": "vsys_session_summary.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/vsyssessionsummary",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.get_vsys_session_summary",
+      "title": {
+        "zh": "读取虚拟系统会话汇总",
+        "en": "Read vsys session summary"
+      }
+    },
+    {
+      "id": "session.keepalive",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/public/keepalive"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_auth.keepalive",
+      "title": {
+        "zh": "续期会话",
+        "en": "Keepalive session"
+      }
+    },
+    {
+      "id": "session.logout",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/logout"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_auth.logout",
+      "title": {
+        "zh": "退出会话",
+        "en": "Logout session"
+      }
+    },
+    {
+      "id": "block_auto_config.set",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "obj": "${input.body}"
+        },
+        "method": "PUT",
+        "path": "/api/v1/namespaces/public/blockip/autoconfig"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_ops.set_blockip_auto_config",
+      "title": {
+        "zh": "设置自动阻断配置",
+        "en": "Set block auto config"
+      }
+    },
+    {
+      "id": "session_recheck.set",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "obj": "${input.body}"
+        },
+        "method": "PUT",
+        "path": "/api/v1/namespaces/public/sessionrecheck"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_monitor.set_session_recheck",
+      "title": {
+        "zh": "设置会话复查",
+        "en": "Set session recheck"
+      }
+    },
+    {
+      "id": "ipgroup.raw_update",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          },
+          "uuid": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "obj": "${input.body}"
+        },
+        "method": "PATCH",
+        "path": "/api/v1/namespaces/public/ipgroups/${input.uuid}"
+      },
+      "response": {
+        "data": "has(resp.body.data) ? resp.body.data : resp.body",
+        "error": {
+          "code": "'AF_REQUEST_FAILED'",
+          "message": "'AF rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code == 0)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_af_v8_0_106#sangfor_af_v106_objects.update_ipgroup",
+      "title": {
+        "zh": "原生更新IP 地址组",
+        "en": "Raw update ipgroup"
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "device.online",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "${steps.read.data.version}",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "members.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,r.type == 2 && (!has(cap.target) || cap.target == '' || r.iPv4IPv6 == cap.target)).map(r,{'target':r.iPv4IPv6,'kind':'ip','raw':r})}"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-request",
+      "precheck": [
+        {
+          "expr": "config.interface_verified && config.managed_book && config.book_name.startsWith('secfabric-') && config.book_enforced",
+          "message": "Confirm dedicated managed deny list / 确认专用托管封禁列表"
+        }
+      ],
+      "snapshot": {
+        "operation": "members.list",
+        "input": {}
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "members.list",
+          "input": {}
+        },
+        {
+          "id": "patch",
+          "operation": "members.create",
+          "skipIf": "steps.current.items.filter(r,r.iPv4IPv6 == cap.ip).size() == 1",
+          "input": {
+            "ip": "${cap.ip}",
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.iPv4IPv6 == cap.ip).size() <= 1 && steps.current.items.filter(r,r.iPv4IPv6 == cap.ip).all(r,r.type == 2 && r.severity == 2 && r.triggerPolicy == '' && r.status == 1)}"
+          }
+        }
+      ],
+      "verify": {
+        "operation": "members.list",
+        "input": {},
+        "assert": "!result.truncated && result.items.filter(r,r.iPv4IPv6 == cap.ip && r.type == 2 && r.severity == 2 && r.triggerPolicy == '' && r.status == 1).size() == 1"
+      },
+      "onVerifyFail": "alert",
+      "output": {
+        "applied": true
+      },
+      "irreversible": {
+        "en": "Create returns no stable ID. A later same-IP entry cannot be proven to be this change; automatic rollback and TTL are unavailable.",
+        "zh": "创建不返回稳定 ID，后续同 IP 条目无法证明属于本次变更；仅 L2，无自动回滚或 TTL。"
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "octobus-request",
+      "precheck": [
+        {
+          "expr": "config.interface_verified && config.managed_book && config.book_name.startsWith('secfabric-') && config.book_enforced",
+          "message": "Confirm dedicated managed deny list / 确认专用托管封禁列表"
+        }
+      ],
+      "snapshot": {
+        "operation": "members.list",
+        "input": {}
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "members.list",
+          "input": {}
+        },
+        {
+          "id": "patch",
+          "operation": "members.delete",
+          "skipIf": "steps.current.items.filter(r,r.iPv4IPv6 == cap.ip).size() == 0",
+          "input": {
+            "member_id": "${steps.current.items.filter(r,r.iPv4IPv6 == cap.ip)[0].id}",
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.iPv4IPv6 == cap.ip).size() <= 1 && steps.current.items.filter(r,r.iPv4IPv6 == cap.ip).all(r,r.type == 2 && r.severity == 2 && r.triggerPolicy == '' && r.status == 1)}"
+          }
+        }
+      ],
+      "verify": {
+        "operation": "members.list",
+        "input": {},
+        "assert": "!result.truncated && !result.items.exists(r,r.iPv4IPv6 == cap.ip)"
+      },
+      "onVerifyFail": "alert",
+      "irreversible": {
+        "en": "Restoring an entry would allocate a new member ID. Only explicit L2 approval; no TTL or automatic rollback.",
+        "zh": "恢复条目会生成新的成员 ID；需 L2 审批，不支持 TTL 或自动回滚。"
+      },
+      "output": {
+        "applied": true
+      }
+    }
+  ]
+}

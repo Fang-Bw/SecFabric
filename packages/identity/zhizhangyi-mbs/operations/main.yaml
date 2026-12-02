@@ -1,0 +1,431 @@
+{
+  "operations": [
+    {
+      "id": "getusers",
+      "title": {
+        "zh": "GetUsers",
+        "en": "GetUsers"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/zhizhangyi__mbs#GetUsers",
+      "input": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "department_id": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/uusafe/mos/thirdaccess/rest/opt/v1/getUsers",
+        "body": {
+          "index": "${input.page - 1}",
+          "size": "${input.size}",
+          "orderCode": 0,
+          "orderType": 1,
+          "condition": {
+            "deptId": "${default(input.department_id,config.department_id)}",
+            "keyWord": ""
+          },
+          "orgCode": "${config.org_code}",
+          "appkey": "${secret.appkey}",
+          "sign": "${md5Hex(secret.appkey + config.org_code + string(input.page - 1) + string(input.size) + '01' + default(input.department_id,config.department_id) + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "resp.body",
+        "items": "resp.body.data.userInfos"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 20,
+        "maxPages": 100,
+        "in": "body"
+      }
+    },
+    {
+      "id": "detailuser",
+      "title": {
+        "zh": "DetailUser",
+        "en": "DetailUser"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/zhizhangyi__mbs#DetailUser",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/uusafe/mos/thirdaccess/rest/opt/v1/detailUser",
+        "body": {
+          "userId": "${input.userId}",
+          "orgCode": "${config.org_code}",
+          "appkey": "${secret.appkey}",
+          "sign": "${md5Hex(secret.appkey + config.org_code + input.userId + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "checkloginname",
+      "title": {
+        "zh": "CheckLoginName",
+        "en": "CheckLoginName"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/zhizhangyi__mbs#CheckLoginName",
+      "input": {
+        "type": "object",
+        "properties": {
+          "loginName": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/uusafe/mos/thirdaccess/rest/opt/v1/checkLoginName",
+        "body": {
+          "loginName": "${input.loginName}",
+          "orgCode": "${config.org_code}",
+          "appkey": "${secret.appkey}",
+          "sign": "${md5Hex(secret.appkey + config.org_code + input.loginName + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "getuserbyphone",
+      "title": {
+        "zh": "GetUserByPhone",
+        "en": "GetUserByPhone"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/zhizhangyi__mbs#GetUserByPhone",
+      "input": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/uusafe/mos/thirdaccess/rest/opt/v1/getUserByPhone",
+        "body": {
+          "phone": "${input.phone}",
+          "orgCode": "${config.org_code}",
+          "appkey": "${secret.appkey}",
+          "sign": "${md5Hex(secret.appkey + config.org_code + input.phone + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "forceoffline",
+      "title": {
+        "zh": "ForceOffline",
+        "en": "ForceOffline"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/zhizhangyi__mbs#ForceOffline",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/uusafe/mos/thirdaccess/rest/opt/v1/forceOffline",
+        "body": {
+          "userId": "${input.userId}",
+          "orgCode": "${config.org_code}",
+          "appkey": "${secret.appkey}",
+          "sign": "${md5Hex(secret.appkey + config.org_code + input.userId + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "upduser",
+      "title": {
+        "zh": "UpdUser",
+        "en": "UpdUser"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/zhizhangyi__mbs#UpdUser",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "loginName": {
+            "type": "string"
+          },
+          "deptId": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/uusafe/mos/thirdaccess/rest/opt/v1/updUser",
+        "body": {
+          "userId": "${input.userId}",
+          "userName": "${input.userName}",
+          "loginName": "${input.loginName}",
+          "deptId": "${input.deptId}",
+          "orgCode": "${config.org_code}",
+          "appkey": "${secret.appkey}",
+          "sign": "${md5Hex(secret.appkey + config.org_code + input.userId + input.userName + input.loginName + input.deptId + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "delusers",
+      "title": {
+        "zh": "DelUsers",
+        "en": "DelUsers"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/zhizhangyi__mbs#DelUsers",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/uusafe/mos/thirdaccess/rest/opt/v1/delUsers",
+        "body": {
+          "userIds": "${input.userIds}",
+          "type": 0,
+          "orgCode": "${config.org_code}",
+          "appkey": "${secret.appkey}",
+          "sign": "${md5Hex(secret.appkey + config.org_code + input.userIds.join(',') + '0' + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "stateusers",
+      "title": {
+        "zh": "StateUsers",
+        "en": "StateUsers"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/zhizhangyi__mbs#StateUsers",
+      "input": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "state": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/uusafe/mos/thirdaccess/rest/opt/v1/stateUsers",
+        "body": {
+          "userIds": "${input.userIds}",
+          "type": 0,
+          "state": "${input.state}",
+          "orgCode": "${config.org_code}",
+          "appkey": "${secret.appkey}",
+          "sign": "${md5Hex(secret.appkey + config.org_code + input.userIds.join(',') + '0' + string(input.state) + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "importuser",
+      "title": {
+        "zh": "ImportUser",
+        "en": "ImportUser"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/zhizhangyi__mbs#ImportUser",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "integer",
+            "default": 0
+          },
+          "fileId": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/uusafe/mos/thirdaccess/rest/opt/v1/importUser",
+        "body": {
+          "lang": "${input.lang}",
+          "fileId": "${input.fileId}",
+          "orgCode": "${config.org_code}",
+          "appkey": "${secret.appkey}",
+          "sign": "${md5Hex(secret.appkey + config.org_code + string(input.lang) + input.fileId + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "adduser",
+      "title": {
+        "zh": "AddUser",
+        "en": "AddUser"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/zhizhangyi__mbs#AddUser",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/uusafe/mos/thirdaccess/rest/opt/v1/addUser"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "upduserpwd",
+      "title": {
+        "zh": "UpdUserPwd",
+        "en": "UpdUserPwd"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/zhizhangyi__mbs#UpdUserPwd",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/uusafe/mos/thirdaccess/rest/opt/v1/updUserPwd"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

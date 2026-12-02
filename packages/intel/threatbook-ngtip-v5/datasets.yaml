@@ -1,0 +1,161 @@
+{
+  "datasets": [
+    {
+      "id": "intel-ip",
+      "kind": "intel",
+      "data_types": [
+        "ip"
+      ],
+      "operation": "ip_reputation.read",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "resource": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'ip'",
+        "ioc_value": "r.ioc",
+        "reputation": "has(r.intelligence) && size(r.intelligence) > 0 ? r.intelligence[0].severity : null"
+      },
+      "fieldSource": "octobus-request"
+    },
+    {
+      "id": "intel-domain",
+      "kind": "intel",
+      "data_types": [
+        "domain"
+      ],
+      "operation": "domain_compromise.read",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "resource": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'domain'",
+        "ioc_value": "r.ioc",
+        "reputation": "has(r.intelligence) && size(r.intelligence) > 0 ? r.intelligence[0].severity : null"
+      },
+      "fieldSource": "octobus-request"
+    },
+    {
+      "id": "intel-hash",
+      "kind": "intel",
+      "data_types": [
+        "hash"
+      ],
+      "operation": "file_reputation.read",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "resource": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'hash'",
+        "ioc_value": "r.ioc",
+        "reputation": "has(r.intelligence) && size(r.intelligence) > 0 ? r.intelligence[0].threat_level : null"
+      },
+      "fieldSource": "octobus-request"
+    },
+    {
+      "id": "intel-ip-location",
+      "kind": "intel",
+      "data_types": [
+        "ip"
+      ],
+      "operation": "ip_location.read",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "resource": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'ip'",
+        "ioc_value": "r.ip"
+      },
+      "fieldSource": "octobus-request"
+    },
+    {
+      "id": "vulnerability-catalog",
+      "kind": "vulnerability",
+      "data_types": [],
+      "operation": "vulnerability.search",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "cve_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "vuln_id": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "cve_id": "has(r.basic_info) && has(r.basic_info.vuln_id) && r.basic_info.vuln_id.matches('^CVE-[0-9]{4}-[0-9]{4,}$') ? r.basic_info.vuln_id : null",
+        "raw": "r"
+      }
+    }
+  ]
+}

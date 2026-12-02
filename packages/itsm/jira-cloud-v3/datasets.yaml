@@ -1,0 +1,52 @@
+{
+  "datasets": [
+    {
+      "id": "incident-task",
+      "kind": "incident",
+      "data_types": [
+        "task"
+      ],
+      "operation": "issues.search",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "map": {
+        "ticket_id": "r.ticket_id",
+        "ticket_number": "r.ticket_number",
+        "title": "r.title",
+        "status": "r.status",
+        "status_raw": "r.status_raw",
+        "priority": "r.priority",
+        "priority_raw": "r.priority_raw",
+        "assignee": "r.assignee",
+        "requester": "r.requester",
+        "assignment_group": "r.assignment_group",
+        "category": "r.category",
+        "external_ref": "r.external_ref",
+        "created_time": "r.created_time",
+        "updated_time": "r.updated_time",
+        "resolved_time": "r.resolved_time",
+        "url": "r.url",
+        "raw": "r.raw",
+        "event_time": "now",
+        "data_type": "'task'"
+      },
+      "pushdown": {
+        "updated_time": {
+          "ops": [
+            "gte",
+            "lte"
+          ],
+          "input": {
+            "$expr": "q.op == 'gte' ? {'updated_from':q.value} : {'updated_to':q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      }
+    }
+  ]
+}

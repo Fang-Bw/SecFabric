@@ -1,0 +1,144 @@
+{
+  "cases": [
+    {
+      "name": "R20 config-address-group standard configuration fields",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.0/24,198.51.100.7/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "address_group",
+            "config_type": "address_group",
+            "object_name": "secfabric-deny",
+            "attributes": {
+              "name": "secfabric-deny",
+              "ip": "192.0.2.0/24,198.51.100.7/32",
+              "desc": "secfabric managed"
+            },
+            "object_id": "secfabric-deny",
+            "members": [
+              "192.0.2.0/24",
+              "198.51.100.7/32"
+            ]
+          }
+        ]
+      },
+      "dataset": "config-address-group",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "R20 config-policy standard configuration fields",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "name": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "securitypolicylist": [
+                {
+                  "name": "secfabric-deny",
+                  "enabled": "1",
+                  "action": "0",
+                  "sourceIpObjects": "clients,partners"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_name": "secfabric-deny",
+            "attributes": {
+              "name": "secfabric-deny",
+              "enabled": "1",
+              "action": "0",
+              "sourceIpObjects": "clients,partners"
+            },
+            "object_id": "secfabric-deny",
+            "enabled": true,
+            "rule_action": "other",
+            "src_addrs": [
+              "clients",
+              "partners"
+            ]
+          }
+        ]
+      },
+      "dataset": "config-policy",
+      "now": "2026-10-07T00:00:00Z"
+    }
+  ]
+}

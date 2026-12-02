@@ -1,0 +1,649 @@
+{
+  "operations": [
+    {
+      "id": "alarm.list",
+      "title": {
+        "en": "ListAlarms",
+        "zh": "ListAlarms"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__tianyan-platform#ListAlarms",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 200
+          },
+          "hazard_level": {
+            "type": "integer"
+          },
+          "start_time": {
+            "type": "integer"
+          },
+          "end_time": {
+            "type": "integer"
+          },
+          "threat_name": {
+            "type": "string"
+          },
+          "attack_sip": {
+            "type": "string",
+            "pattern": "^H4sI[A-Za-z0-9+/]*={0,2}$",
+            "description": "Native gzip-compressed then base64-encoded IP filter. Plain IP text is rejected; compression is performed outside SFP v1."
+          },
+          "alarm_sip": {
+            "type": "string",
+            "pattern": "^H4sI[A-Za-z0-9+/]*={0,2}$",
+            "description": "Native gzip-compressed then base64-encoded IP filter. Plain IP text is rejected; compression is performed outside SFP v1."
+          },
+          "status": {
+            "type": "string"
+          },
+          "threat_type": {
+            "type": "string"
+          },
+          "host_state": {
+            "type": "string"
+          },
+          "data_source": {
+            "type": "string"
+          },
+          "serial_num": {
+            "type": "string"
+          },
+          "ioc": {
+            "type": "string"
+          },
+          "order_by": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/skyeye/v1/alarm/alarm/list",
+        "query": {
+          "offset": "${default(input.offset, null)}",
+          "limit": "${default(input.limit, null)}",
+          "hazard_level": "${default(input.hazard_level, null)}",
+          "start_time": "${has(input.start_time) ? dyn(string(int(input.start_time))) : null}",
+          "end_time": "${has(input.end_time) ? dyn(string(int(input.end_time))) : null}",
+          "threat_name": "${default(input.threat_name, null)}",
+          "attack_sip": "${default(input.attack_sip, null)}",
+          "alarm_sip": "${default(input.alarm_sip, null)}",
+          "status": "${default(input.status, null)}",
+          "threat_type": "${default(input.threat_type, null)}",
+          "host_state": "${default(input.host_state, null)}",
+          "data_source": "${default(input.data_source, null)}",
+          "serial_num": "${default(input.serial_num, null)}",
+          "ioc": "${default(input.ioc, null)}",
+          "order_by": "${default(input.order_by, null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data",
+        "items": "resp.body.data.items",
+        "total": "has(resp.body.data.total) ? int(resp.body.data.total) : size(resp.body.data.items)"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "query",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 200,
+        "maxPages": 25
+      }
+    },
+    {
+      "id": "alarm.update_status",
+      "title": {
+        "en": "UpdateAlarmStatus",
+        "zh": "UpdateAlarmStatus"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__tianyan-platform#UpdateAlarmStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "status": {
+            "type": "integer",
+            "enum": [
+              0,
+              1,
+              6,
+              7
+            ]
+          }
+        },
+        "required": [
+          "ids",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/alarm/alarm/list",
+        "query": {},
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "log.search",
+      "title": {
+        "en": "SearchLogs",
+        "zh": "SearchLogs"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__tianyan-platform#SearchLogs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_time": {
+            "type": "integer"
+          },
+          "end_time": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 200
+          },
+          "branch_id": {
+            "type": "string"
+          },
+          "index": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "keyword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_time",
+          "end_time",
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/analysis/log-search/list",
+        "query": {
+          "start_time": "${has(input.start_time) ? dyn(string(int(input.start_time))) : null}",
+          "end_time": "${has(input.end_time) ? dyn(string(int(input.end_time))) : null}",
+          "offset": "${default(input.offset, null)}",
+          "limit": "${default(input.limit, null)}",
+          "branch_id": "${default(input.branch_id, null)}",
+          "index": "${default(input.index, null)}",
+          "category": "${default(input.category, null)}",
+          "mode": "${default(input.mode, null)}",
+          "keyword": "${default(input.keyword, null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data.data",
+        "items": "resp.body.data.data.search.hits.map(h,has(h._source) ? h._source : h)",
+        "total": "int(resp.body.data.data.search.total)"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "query",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 200,
+        "maxPages": 25
+      }
+    },
+    {
+      "id": "log.spl",
+      "title": {
+        "en": "SPLSearch",
+        "zh": "SPLSearch"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__tianyan-platform#SPLSearch",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start_time": {
+            "type": "integer"
+          },
+          "end_time": {
+            "type": "integer"
+          },
+          "category": {
+            "type": "string"
+          },
+          "index": {
+            "type": "string"
+          },
+          "branch_id": {
+            "type": "string"
+          },
+          "keyword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_time",
+          "end_time"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/analysis/log-search/spl-search",
+        "query": {
+          "start_time": "${has(input.start_time) ? dyn(string(int(input.start_time))) : null}",
+          "end_time": "${has(input.end_time) ? dyn(string(int(input.end_time))) : null}",
+          "category": "${default(input.category, null)}",
+          "index": "${default(input.index, null)}",
+          "branch_id": "${default(input.branch_id, null)}",
+          "keyword": "${default(input.keyword, null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "asset.list",
+      "title": {
+        "en": "ListAssets",
+        "zh": "ListAssets"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__tianyan-platform#ListAssets",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 200
+          },
+          "ipaddrs": {
+            "type": "string"
+          },
+          "sname": {
+            "type": "string"
+          },
+          "group_ids": {
+            "type": "string"
+          },
+          "port": {
+            "type": "string"
+          },
+          "stype_ids": {
+            "type": "string"
+          },
+          "branch_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/asset/asset/manage/info",
+        "query": {
+          "offset": "${default(input.offset, null)}",
+          "limit": "${default(input.limit, null)}",
+          "ipaddrs": "${default(input.ipaddrs, null)}",
+          "sname": "${default(input.sname, null)}",
+          "group_ids": "${default(input.group_ids, null)}",
+          "port": "${default(input.port, null)}",
+          "stype_ids": "${default(input.stype_ids, null)}",
+          "branch_id": "${default(input.branch_id, null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data",
+        "items": "resp.body.data.data",
+        "total": "int(resp.body.data.total)"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "query",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 200,
+        "maxPages": 25
+      }
+    },
+    {
+      "id": "vulnerability.list",
+      "title": {
+        "en": "ListVulnerabilities",
+        "zh": "ListVulnerabilities"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__tianyan-platform#ListVulnerabilities",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 200
+          },
+          "ip": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "integer"
+          },
+          "branch_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "offset",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/asset/vul/leaks/list",
+        "query": {
+          "offset": "${default(input.offset, null)}",
+          "limit": "${default(input.limit, null)}",
+          "ip": "${default(input.ip, null)}",
+          "name": "${default(input.name, null)}",
+          "level": "${default(input.level, null)}",
+          "branch_id": "${default(input.branch_id, null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data",
+        "items": "resp.body.data.items",
+        "total": "int(resp.body.data.total)"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "query",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 200,
+        "maxPages": 25
+      }
+    },
+    {
+      "id": "threat.hunt",
+      "title": {
+        "en": "ThreatHuntSearch",
+        "zh": "ThreatHuntSearch"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__tianyan-platform#ThreatHuntSearch",
+      "input": {
+        "type": "object",
+        "properties": {
+          "kwd": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "integer"
+          },
+          "end_time": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kwd",
+          "start_time",
+          "end_time"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/analysis/hunt/search",
+        "query": {
+          "kwd": "${default(input.kwd, null)}",
+          "start_time": "${has(input.start_time) ? dyn(string(int(input.start_time))) : null}",
+          "end_time": "${has(input.end_time) ? dyn(string(int(input.end_time))) : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "allowlist.add",
+      "title": {
+        "en": "AddFlowWhitelist",
+        "zh": "AddFlowWhitelist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__tianyan-platform#AddFlowWhitelist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "alarm_sips": {
+            "type": "string"
+          },
+          "attack_sips": {
+            "type": "string"
+          },
+          "ioc": {
+            "type": "string"
+          },
+          "threat_name": {
+            "type": "string"
+          },
+          "type_chain": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "alarm_sips"
+            ]
+          },
+          {
+            "required": [
+              "attack_sips"
+            ]
+          },
+          {
+            "required": [
+              "ioc"
+            ]
+          },
+          {
+            "required": [
+              "threat_name"
+            ]
+          },
+          {
+            "required": [
+              "type_chain"
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/system/rule_cfg/white_list_flow",
+        "query": {},
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data"
+      }
+    },
+    {
+      "id": "host.compromised_status",
+      "title": {
+        "en": "GetCompromisedHostStatus",
+        "zh": "GetCompromisedHostStatus"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__tianyan-platform#GetCompromisedHostStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "asset_ip": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "integer"
+          },
+          "end_time": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "asset_ip",
+          "start_time",
+          "end_time"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/analysis/hunting/stuck_host/status",
+        "query": {
+          "asset_ip": "${default(input.asset_ip, null)}",
+          "start_time": "${has(input.start_time) ? dyn(string(int(input.start_time))) : null}",
+          "end_time": "${has(input.end_time) ? dyn(string(int(input.end_time))) : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && (!has(resp.body.status) || int(resp.body.status) in [0,200,1000]) && (!has(resp.body.data.status) || int(resp.body.data.status) in [0,200,1000])",
+        "error": {
+          "code": "'device_error'",
+          "message": "'Device rejected the request'"
+        },
+        "data": "resp.body.data"
+      }
+    }
+  ]
+}

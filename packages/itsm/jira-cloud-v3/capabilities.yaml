@@ -1,0 +1,296 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "info",
+          "operation": "system.info",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "${steps.info.data.version}",
+        "raw": "${steps.info.data}"
+      }
+    },
+    {
+      "capability": "ticket.create",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "create",
+          "operation": "issue.create",
+          "input": {
+            "fields": "${mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects({'project':{'key':config.project_key},'summary':cap.title,'description':{'type':'doc','version':1,'content':cap.description.split('\\n').map(line, {'type':'paragraph','content':line == '' ? [] : [{'type':'text','text':line}]})},'issuetype':{'name':config['issue_type_' + cap.type]},'priority':{'name':config['priority_' + cap.priority]}}, has(cap.assignee) && cap.assignee != '' ? {'assignee':{'accountId':cap.assignee}} : {}), has(cap.requester) && cap.requester != '' ? {'reporter':{'accountId':cap.requester}} : {}), has(cap.assignment_group) && cap.assignment_group != '' ? {config.assignment_group_field:cap.assignment_group} : {}), has(cap.category) && cap.category != '' ? {config.category_field:cap.category} : {}), has(cap.external_ref) && cap.external_ref != '' ? {config.external_ref_field:cap.external_ref} : {})}"
+          }
+        }
+      ],
+      "output": {
+        "ticket_id": "${steps.create.data.key}",
+        "number": "${steps.create.data.key}",
+        "url": "${config.base_url + '/browse/' + steps.create.data.key}"
+      },
+      "precheck": [
+        {
+          "expr": "!has(cap.assets) || cap.assets.size() == 0",
+          "message": "Jira Assets associations are not supported by this core issue package"
+        },
+        {
+          "expr": "!has(cap.assignment_group) || cap.assignment_group == '' || config.assignment_group_field.matches('^customfield_[0-9]+$')",
+          "message": "assignment_group requires a configured Jira text custom field"
+        },
+        {
+          "expr": "!has(cap.category) || cap.category == '' || config.category_field.matches('^customfield_[0-9]+$')",
+          "message": "category requires a configured Jira text custom field"
+        },
+        {
+          "expr": "!has(cap.external_ref) || cap.external_ref == '' || config.external_ref_field.matches('^customfield_[0-9]+$')",
+          "message": "external_ref requires a configured Jira text custom field"
+        }
+      ],
+      "verify": {
+        "operation": "issue.get",
+        "input": {
+          "ticket_id": "${steps.create.data.key}"
+        },
+        "assert": "result.data.key == steps.create.data.key && result.data.fields.summary == cap.title"
+      },
+      "rollback": [
+        {
+          "id": "cancel",
+          "operation": "transition.apply",
+          "input": {
+            "ticket_id": "${steps.create.data.key}",
+            "transition_id": "${steps.cancel_name.data.id}"
+          },
+          "skipIf": "steps.rollback_state.data.fields.status.name == config.canceled_status"
+        },
+        {
+          "id": "cancel_name",
+          "operation": "transition.find",
+          "input": {
+            "ticket_id": "${steps.create.data.key}",
+            "name": "${config.cancel_transition}"
+          },
+          "skipIf": "steps.rollback_state.data.fields.status.name == config.canceled_status"
+        },
+        {
+          "id": "rollback_state",
+          "operation": "issue.get",
+          "input": {
+            "ticket_id": "${steps.create.data.key}"
+          }
+        }
+      ],
+      "onVerifyFail": "rollback"
+    },
+    {
+      "capability": "ticket.comment",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "comment",
+          "operation": "comment.add",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "comment": "${mergeObjects({'body':{'type':'doc','version':1,'content':cap.body.split('\\n').map(line, {'type':'paragraph','content':line == '' ? [] : [{'type':'text','text':line}]})}}, cap.visibility == 'internal' ? {'visibility':{'type':'role','value':config.internal_role}} : {})}"
+          }
+        }
+      ],
+      "output": {
+        "comment_id": "${steps.comment.data.id}"
+      },
+      "irreversible": {
+        "en": "Comments are retained as collaborative history; automatic removal is unavailable.",
+        "zh": "评论保留为协作历史，不提供自动删除。"
+      },
+      "verify": {
+        "operation": "comment.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}",
+          "comment_id": "${steps.comment.data.id}"
+        },
+        "assert": "result.data.id == steps.comment.data.id"
+      }
+    },
+    {
+      "capability": "ticket.update",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "before",
+          "operation": "issue.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        },
+        {
+          "id": "update",
+          "operation": "issue.update",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${mergeObjects(mergeObjects(has(cap.priority) ? {'priority':{'name':config['priority_' + cap.priority]}} : {}, has(cap.assignee) ? {'assignee':cap.assignee == '' ? dyn(null) : {'accountId':cap.assignee}} : {}), has(cap.assignment_group) ? {config.assignment_group_field:cap.assignment_group} : {})}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "has(cap.priority) || has(cap.assignee) || has(cap.assignment_group)",
+          "message": "At least one changed field is required"
+        },
+        {
+          "expr": "!has(cap.assignment_group) || config.assignment_group_field.matches('^customfield_[0-9]+$')",
+          "message": "assignment_group requires a configured Jira text custom field"
+        }
+      ],
+      "snapshot": {
+        "operation": "issue.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        }
+      },
+      "verify": {
+        "operation": "issue.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        },
+        "assert": "(!has(cap.priority) || result.data.fields.priority.name == config['priority_' + cap.priority]) && (!has(cap.assignee) || default(result.data.fields.assignee.accountId, '') == cap.assignee) && (!has(cap.assignment_group) || default(result.data.fields[config.assignment_group_field], '') == cap.assignment_group)"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "issue.update",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${mergeObjects(mergeObjects(has(cap.priority) ? {'priority':steps.before.data.fields.priority} : {}, has(cap.assignee) ? {'assignee':steps.before.data.fields.assignee == null ? dyn(null) : {'accountId':steps.before.data.fields.assignee.accountId}} : {}), has(cap.assignment_group) ? {config.assignment_group_field:(config.assignment_group_field in steps.before.data.fields ? steps.before.data.fields[config.assignment_group_field] : dyn(null))} : {})}"
+          }
+        }
+      ]
+    },
+    {
+      "capability": "ticket.close",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "before",
+          "operation": "issue.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        },
+        {
+          "id": "resolve_name",
+          "operation": "transition.find",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "name": "${config.resolve_transition}"
+          },
+          "skipIf": "steps.before.data.fields.resolution != null"
+        },
+        {
+          "id": "resolve",
+          "operation": "transition.apply",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "transition_id": "${steps.resolve_name.data.id}",
+            "fields": {
+              "resolution": {
+                "name": "${config.resolution_name}"
+              }
+            },
+            "update": {
+              "comment": [
+                {
+                  "add": {
+                    "body": "${{'type':'doc','version':1,'content':cap.resolution.split('\\n').map(line, {'type':'paragraph','content':line == '' ? [] : [{'type':'text','text':line}]})}}"
+                  }
+                }
+              ]
+            }
+          },
+          "skipIf": "steps.before.data.fields.resolution != null"
+        },
+        {
+          "id": "close_name",
+          "operation": "transition.find",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "name": "${config.close_transition}"
+          }
+        },
+        {
+          "id": "close",
+          "operation": "transition.apply",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "transition_id": "${steps.close_name.data.id}",
+            "update": "${steps.before.data.fields.resolution != null ? {'comment':[{'add':{'body':{'type':'doc','version':1,'content':cap.resolution.split('\\n').map(line, {'type':'paragraph','content':line == '' ? [] : [{'type':'text','text':line}]})}}}]} : {}}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "snapshot": {
+        "operation": "issue.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        }
+      },
+      "verify": {
+        "operation": "issue.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        },
+        "assert": "result.data.fields.status.name == steps.close_name.data.to.name && result.data.fields.resolution != null"
+      },
+      "rollback": [
+        {
+          "id": "reopen",
+          "operation": "transition.apply",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "transition_id": "${steps.reopen_name.data.id}"
+          },
+          "skipIf": "steps.rollback_state.data.fields.status.name == config.reopened_status"
+        },
+        {
+          "id": "reopen_name",
+          "operation": "transition.find",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "name": "${config.reopen_transition}"
+          },
+          "skipIf": "steps.rollback_state.data.fields.status.name == config.reopened_status"
+        },
+        {
+          "id": "rollback_state",
+          "operation": "issue.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        }
+      ]
+    },
+    {
+      "capability": "ticket.read",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "issue.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        }
+      ],
+      "output": "${mergeObjects(mergeObjects(mergeObjects({'ticket_id': steps.read.data.key, 'ticket_number': steps.read.data.key, 'title': steps.read.data.fields.summary, 'status_raw': steps.read.data.fields.status.name, 'priority_raw': (steps.read.data.fields.priority == null ? \"\" : default(steps.read.data.fields.priority.name, \"\")), 'assignee': (steps.read.data.fields.assignee == null ? \"\" : default(steps.read.data.fields.assignee.accountId, \"\")), 'requester': (steps.read.data.fields.reporter == null ? \"\" : default(steps.read.data.fields.reporter.accountId, \"\")), 'assignment_group': (config.assignment_group_field in steps.read.data.fields ? default(steps.read.data.fields[config.assignment_group_field], \"\") : \"\"), 'category': (config.category_field in steps.read.data.fields ? default(steps.read.data.fields[config.category_field], \"\") : \"\"), 'external_ref': (config.external_ref_field in steps.read.data.fields ? default(steps.read.data.fields[config.external_ref_field], \"\") : \"\"), 'created_time': steps.read.data.fields.created == null ? dyn(null) : (steps.read.data.fields.created.matches('.*[+-][0-9]{4}$') ? steps.read.data.fields.created.substring(0, steps.read.data.fields.created.size()-2) + ':' + steps.read.data.fields.created.substring(steps.read.data.fields.created.size()-2) : steps.read.data.fields.created), 'updated_time': steps.read.data.fields.updated == null ? dyn(null) : (steps.read.data.fields.updated.matches('.*[+-][0-9]{4}$') ? steps.read.data.fields.updated.substring(0, steps.read.data.fields.updated.size()-2) + ':' + steps.read.data.fields.updated.substring(steps.read.data.fields.updated.size()-2) : steps.read.data.fields.updated), 'url': config.base_url + '/browse/' + steps.read.data.key, 'raw': steps.read.data}, ((steps.read.data.fields.status.name in {'Open':'new','To Do':'new','Assigned':'assigned','In Progress':'in_progress','Pending':'pending','Resolved':'resolved','Done':'closed','Closed':'closed','Canceled':'canceled','Cancelled':'canceled'} ? {'Open':'new','To Do':'new','Assigned':'assigned','In Progress':'in_progress','Pending':'pending','Resolved':'resolved','Done':'closed','Closed':'closed','Canceled':'canceled','Cancelled':'canceled'}[steps.read.data.fields.status.name] : dyn(null))) == null ? {} : {'status': (steps.read.data.fields.status.name in {'Open':'new','To Do':'new','Assigned':'assigned','In Progress':'in_progress','Pending':'pending','Resolved':'resolved','Done':'closed','Closed':'closed','Canceled':'canceled','Cancelled':'canceled'} ? {'Open':'new','To Do':'new','Assigned':'assigned','In Progress':'in_progress','Pending':'pending','Resolved':'resolved','Done':'closed','Closed':'closed','Canceled':'canceled','Cancelled':'canceled'}[steps.read.data.fields.status.name] : dyn(null))}), (steps.read.data.fields.priority != null && steps.read.data.fields.priority.name == config.priority_p1 ? 'p1' : steps.read.data.fields.priority != null && steps.read.data.fields.priority.name == config.priority_p2 ? 'p2' : steps.read.data.fields.priority != null && steps.read.data.fields.priority.name == config.priority_p3 ? 'p3' : steps.read.data.fields.priority != null && steps.read.data.fields.priority.name == config.priority_p4 ? 'p4' : dyn(null)) == null ? {} : {'priority': steps.read.data.fields.priority != null && steps.read.data.fields.priority.name == config.priority_p1 ? 'p1' : steps.read.data.fields.priority != null && steps.read.data.fields.priority.name == config.priority_p2 ? 'p2' : steps.read.data.fields.priority != null && steps.read.data.fields.priority.name == config.priority_p3 ? 'p3' : steps.read.data.fields.priority != null && steps.read.data.fields.priority.name == config.priority_p4 ? 'p4' : dyn(null)}), (default(steps.read.data.fields.resolutiondate, null) == null ? dyn(null) : (default(steps.read.data.fields.resolutiondate, null).matches('.*[+-][0-9]{4}$') ? default(steps.read.data.fields.resolutiondate, null).substring(0, default(steps.read.data.fields.resolutiondate, null).size()-2) + ':' + default(steps.read.data.fields.resolutiondate, null).substring(default(steps.read.data.fields.resolutiondate, null).size()-2) : default(steps.read.data.fields.resolutiondate, null))) == null ? {} : {'resolved_time': default(steps.read.data.fields.resolutiondate, null) == null ? dyn(null) : (default(steps.read.data.fields.resolutiondate, null).matches('.*[+-][0-9]{4}$') ? default(steps.read.data.fields.resolutiondate, null).substring(0, default(steps.read.data.fields.resolutiondate, null).size()-2) + ':' + default(steps.read.data.fields.resolutiondate, null).substring(default(steps.read.data.fields.resolutiondate, null).size()-2) : default(steps.read.data.fields.resolutiondate, null))})}"
+    }
+  ]
+}

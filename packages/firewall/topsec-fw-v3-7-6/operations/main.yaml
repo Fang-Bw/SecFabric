@@ -1,0 +1,166 @@
+{
+  "operations": [
+    {
+      "id": "login",
+      "title": {
+        "en": "Login",
+        "zh": "Login"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__fw_v3-7-6#Login",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/restLogin/",
+        "body": {
+          "name": "${config.username}",
+          "password": "${aesCBCEncryptHex(secret.aes_key, secret.aes_iv, secret.password, 'zero')}",
+          "ngtosAuth": "${aesCBCEncryptHex(secret.aes_key, secret.aes_iv, string(size(secret.password) + size(secret.password.split('').filter(c, size(bytes(c)) == 4))), 'zero')}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true && has(resp.body.data.authid) && has(resp.body.tokens) && size(resp.body.tokens) > 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.add",
+      "title": {
+        "en": "AddBlacklistIP",
+        "zh": "AddBlacklistIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__fw_v3-7-6#AddBlacklistIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          },
+          "memo": {
+            "type": "string",
+            "default": "secfabric"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/default/blackWhite/whiteIpAdd/",
+        "body": {
+          "commands[0][blacklist_cfg_add_ip][ipaddr]": "${input.ip}",
+          "commands[0][blacklist_cfg_add_ip][enable]": "yes",
+          "commands[0][blacklist_cfg_add_ip][direction]": "src",
+          "commands[0][blacklist_cfg_add_ip][memo]": "${input.memo}",
+          "commands": "${'[{\"blacklist_cfg_add_ip\":{\"ipaddr\":' + jsonCompact(input.ip) + ',\"enable\":\"yes\",\"direction\":\"src\",\"memo\":' + jsonCompact(input.memo) + '}}]'}"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/blackWhite/whiteIpAdd/' + ('[{\"blacklist_cfg_add_ip\":{\"ipaddr\":' + jsonCompact(input.ip) + ',\"enable\":\"yes\",\"direction\":\"src\",\"memo\":' + jsonCompact(input.memo) + '}}]'))}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true && (!has(resp.body.data) || type(resp.body.data) != map || ((!has(resp.body.data.fail) || size(resp.body.data.fail) == 0) && (!has(resp.body.data.failList) || size(resp.body.data.failList) == 0) && (!has(resp.body.data.failed) || size(resp.body.data.failed) == 0) && (!has(resp.body.data.failedList) || size(resp.body.data.failedList) == 0) && (!has(resp.body.data.fail_ips) || size(resp.body.data.fail_ips) == 0) && (!has(resp.body.data.failIPs) || size(resp.body.data.failIPs) == 0) && (!has(resp.body.data.error) || size(resp.body.data.error) == 0) && (!has(resp.body.data.errorList) || size(resp.body.data.errorList) == 0))) && (!has(resp.body.data) || type(resp.body.data) != map || ((!has(resp.body.data.success) || (type(resp.body.data.success) == list && resp.body.data.success.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.successList) || (type(resp.body.data.successList) == list && resp.body.data.successList.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.success_ip) || (type(resp.body.data.success_ip) == list && resp.body.data.success_ip.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.success_ips) || (type(resp.body.data.success_ips) == list && resp.body.data.success_ips.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.successIPs) || (type(resp.body.data.successIPs) == list && resp.body.data.successIPs.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.successIpList) || (type(resp.body.data.successIpList) == list && resp.body.data.successIpList.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.succeed) || (type(resp.body.data.succeed) == list && resp.body.data.succeed.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.succeeded) || (type(resp.body.data.succeeded) == list && resp.body.data.succeeded.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip)))))))))",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "en": "DeleteBlacklistIP",
+        "zh": "DeleteBlacklistIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__fw_v3-7-6#DeleteBlacklistIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/default/blackListSpread/deleteLots/",
+        "body": {
+          "commands[0][if]": "false",
+          "commands[1][blacklist_cfg_delete_ip][ipaddr]": "${input.ip}",
+          "commands": "${'[{' + '\"if\":false},{\"blacklist_cfg_delete_ip\":{\"ipaddr\":' + jsonCompact(input.ip) + '}}]'}"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/blackListSpread/deleteLots/' + ('[{' + '\"if\":false},{\"blacklist_cfg_delete_ip\":{\"ipaddr\":' + jsonCompact(input.ip) + '}}]'))}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true && (!has(resp.body.data) || type(resp.body.data) != map || ((!has(resp.body.data.fail) || size(resp.body.data.fail) == 0) && (!has(resp.body.data.failList) || size(resp.body.data.failList) == 0) && (!has(resp.body.data.failed) || size(resp.body.data.failed) == 0) && (!has(resp.body.data.failedList) || size(resp.body.data.failedList) == 0) && (!has(resp.body.data.fail_ips) || size(resp.body.data.fail_ips) == 0) && (!has(resp.body.data.failIPs) || size(resp.body.data.failIPs) == 0) && (!has(resp.body.data.error) || size(resp.body.data.error) == 0) && (!has(resp.body.data.errorList) || size(resp.body.data.errorList) == 0))) && (!has(resp.body.data) || type(resp.body.data) != map || ((!has(resp.body.data.success) || (type(resp.body.data.success) == list && resp.body.data.success.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.successList) || (type(resp.body.data.successList) == list && resp.body.data.successList.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.success_ip) || (type(resp.body.data.success_ip) == list && resp.body.data.success_ip.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.success_ips) || (type(resp.body.data.success_ips) == list && resp.body.data.success_ips.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.successIPs) || (type(resp.body.data.successIPs) == list && resp.body.data.successIPs.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.successIpList) || (type(resp.body.data.successIpList) == list && resp.body.data.successIpList.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.succeed) || (type(resp.body.data.succeed) == list && resp.body.data.succeed.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip))))))) && (!has(resp.body.data.succeeded) || (type(resp.body.data.succeeded) == list && resp.body.data.succeeded.exists(v, ((type(v) == string && v == input.ip) || (type(v) == map && (has(v.ip) && v.ip != '' ? type(v.ip) == string && v.ip == input.ip : (has(v.ipaddr) && v.ipaddr != '' ? type(v.ipaddr) == string && v.ipaddr == input.ip : has(v.address) && type(v.address) == string && v.address == input.ip)))))))))",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "logout",
+      "title": {
+        "en": "Logout",
+        "zh": "Logout"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__fw_v3-7-6#Logout",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/home/restLogout/",
+        "query": {
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/restLogout/{}')}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    }
+  ]
+}

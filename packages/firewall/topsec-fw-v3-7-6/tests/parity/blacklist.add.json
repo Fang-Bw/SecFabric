@@ -1,0 +1,81 @@
+{
+  "name": "blacklist.add",
+  "sourceRef": "octobus@fe5f59b:services/topsec__fw_v3-7-6#AddBlacklistIP",
+  "note": "Bounded native HTTP primitive. Reference wrapper owns login/session rotation; this package requires manually provisioned session credentials. Full output and request differences are retained.",
+  "reference": {
+    "service": "topsec__fw_v3-7-6",
+    "method": "TopSec_FW_V376.TopSec_FW_V376/AddBlacklistIP",
+    "input": {
+      "ip_addresses": [
+        "192.0.2.51"
+      ],
+      "memo": "secfabric"
+    },
+    "config": {
+      "host": "$upstream",
+      "username": "demo",
+      "skipTlsVerify": true,
+      "allow_http": true
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-topsec-pass",
+      "aesKey": "fake-key-16bytes",
+      "aesIv": "fake-iv--16bytes"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "blacklist.add",
+    "input": {
+      "ip": "192.0.2.51"
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-topsec-pass",
+      "aes_key": "fake-key-16bytes",
+      "aes_iv": "fake-iv--16bytes",
+      "session_token": "fake-token",
+      "session_secret": "fake-session-secret",
+      "cookie": "SESSID=fake-sid",
+      "user_mark": "fake-mark"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/home/restLogin/",
+      "status": 200,
+      "body": {
+        "result": true,
+        "data": {
+          "authid": "fake-mark"
+        },
+        "tokens": [
+          "fake-token"
+        ],
+        "secret": "fake-session-secret"
+      },
+      "headers": {
+        "Set-Cookie": "SESSID=fake-sid; Path=/"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/home/default/blackWhite/whiteIpAdd/",
+      "status": 200,
+      "body": {
+        "result": true,
+        "rows": [],
+        "total": 0
+      }
+    }
+  ],
+  "masks": []
+}

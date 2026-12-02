@@ -1,0 +1,73 @@
+{
+  "name": "blacklist.add",
+  "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-2294-20238#AddBlacklistIP",
+  "note": "Native preflight, encrypted login and JSON business request. SFP exposes sanitized success or rows/total; full RPC projection differences are retained.",
+  "reference": {
+    "service": "topsec__waf_v3-2294-20238",
+    "method": "TopSec_WAF.TopSec_WAF/AddBlacklistIP",
+    "input": {
+      "name": "test-group",
+      "ip_addresses": [
+        "192.0.2.51"
+      ]
+    },
+    "config": {
+      "host": "$upstream",
+      "username": "demo",
+      "skipTlsVerify": true,
+      "allow_http": true
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-topsec-pass"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "blacklist.add",
+    "input": {
+      "name": "test-group",
+      "ip_addresses": [
+        "192.0.2.51"
+      ]
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-topsec-pass"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/v1/get_miks",
+      "status": 200,
+      "body": "ZmFrZS1rZXktMTZieXRlcw==",
+      "headers": {
+        "Set-Cookie": "PHPSESSID=fake-waf-sid; Path=/"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/login",
+      "status": 200,
+      "body": "ok?fake-reusable-token"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ip_group_add",
+      "status": 200,
+      "body": {
+        "result": "success",
+        "rows": [],
+        "total": 0
+      }
+    }
+  ],
+  "masks": []
+}

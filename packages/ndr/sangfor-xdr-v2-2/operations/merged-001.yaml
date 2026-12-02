@@ -1,0 +1,1301 @@
+{
+  "operations": [
+    {
+      "id": "alert.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "end_time": {
+            "default": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "End time"
+            }
+          },
+          "page_num": {
+            "default": 1,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page num"
+            }
+          },
+          "page_size": {
+            "default": 20,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Records per page"
+            }
+          },
+          "start_time": {
+            "default": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "Start time"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "pagination": {
+        "in": "body",
+        "limitParam": "page_size",
+        "maxPages": 250,
+        "pageParam": "page_num",
+        "pageSize": 20,
+        "type": "page"
+      },
+      "request": {
+        "body": {
+          "endTimestamp": "${input.end_time == 0 ? unixSeconds(now) : input.end_time}",
+          "pageNum": "${input.page_num}",
+          "pageSize": "${input.page_size}",
+          "startTimestamp": "${input.start_time == 0 ? unixSeconds(now) - 86400 : input.start_time}"
+        },
+        "method": "POST",
+        "path": "/api/xdr/v1/alerts/list"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "items": "resp.body.data.list",
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_alerts.list",
+      "title": {
+        "zh": "列出告警",
+        "en": "List alert"
+      }
+    },
+    {
+      "id": "alert_proof.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "uuid": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/alerts/${input.uuid}/proof"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_alerts.get_proof",
+      "title": {
+        "zh": "读取告警证据",
+        "en": "Read alert proof"
+      }
+    },
+    {
+      "id": "alert_status.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "uuids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "对象标识列表",
+              "en": "Uuids"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${input.uuids}",
+        "method": "POST",
+        "path": "/api/xdr/v1/alerts/dealstatus/list"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_alerts.status_list",
+      "title": {
+        "zh": "列出告警处置状态",
+        "en": "List alert status"
+      }
+    },
+    {
+      "id": "alert_status.update",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "deal_comment": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "处置备注",
+              "en": "Deal comment"
+            }
+          },
+          "deal_status": {
+            "default": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "处置状态",
+              "en": "Deal status"
+            }
+          },
+          "uuids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "对象标识列表",
+              "en": "Uuids"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "dealComment": "${default(input.deal_comment,null)}",
+          "dealStatus": "${input.deal_status}",
+          "uuIds": "${input.uuids}"
+        },
+        "method": "POST",
+        "path": "/api/xdr/v1/alerts/dealstatus"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_alerts.update_status",
+      "title": {
+        "zh": "更新告警处置状态",
+        "en": "Update alert status"
+      }
+    },
+    {
+      "id": "asset_source.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象名称",
+              "en": "Name"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/assets/assetadapter",
+        "query": {
+          "name": "${default(input.name,null)}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_assets.device_list",
+      "title": {
+        "zh": "列出资产来源",
+        "en": "List asset source"
+      }
+    },
+    {
+      "id": "asset_class.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "is_filter": {
+            "type": "boolean",
+            "x-sf-title": {
+              "zh": "参数 is_filter",
+              "en": "Is filter"
+            }
+          },
+          "need_auto": {
+            "type": "boolean",
+            "x-sf-title": {
+              "zh": "参数 need_auto",
+              "en": "Need auto"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/assets/assetclass",
+        "query": {
+          "isFilter": "${default(input.is_filter,null)}",
+          "needAuto": "${default(input.need_auto,null)}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_assets.asset_class",
+      "title": {
+        "zh": "列出资产类别",
+        "en": "List asset class"
+      }
+    },
+    {
+      "id": "asset.delete",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "记录标识列表",
+              "en": "Ids"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "ids": "${input.ids}"
+        },
+        "method": "DELETE",
+        "path": "/api/xdr/v1/assets/list"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_assets.delete",
+      "title": {
+        "zh": "删除资产",
+        "en": "Delete asset"
+      }
+    },
+    {
+      "id": "department.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "get_undistributed": {
+            "type": "boolean",
+            "x-sf-title": {
+              "zh": "参数 get_undistributed",
+              "en": "Get undistributed"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/assets/department",
+        "query": {
+          "getUndistributed": "${default(input.get_undistributed,null)}"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_assets.department_tree",
+      "title": {
+        "zh": "列出部门",
+        "en": "List department"
+      }
+    },
+    {
+      "id": "ip_segment.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {},
+        "method": "POST",
+        "path": "/api/xdr/v1/assets/ipsegmenttree"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_assets.ip_segment_tree",
+      "title": {
+        "zh": "列出IP 网段",
+        "en": "List ip segment"
+      }
+    },
+    {
+      "id": "asset.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "page_size": {
+            "default": 20,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Records per page"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "page": "${input.page}",
+          "pageSize": "${input.page_size}"
+        },
+        "method": "POST",
+        "path": "/api/xdr/v1/assets/list"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_assets.list",
+      "title": {
+        "zh": "列出资产",
+        "en": "List asset"
+      }
+    },
+    {
+      "id": "incident_entity.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "entity_type": {
+            "default": "host",
+            "enum": [
+              "host",
+              "dns",
+              "innerip",
+              "ip",
+              "file",
+              "process"
+            ],
+            "type": "string",
+            "x-sf-title": {
+              "zh": "实体类别",
+              "en": "Entity type"
+            }
+          },
+          "uuid": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incidents/${input.uuid}/entities/${input.entity_type}"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_incidents.get_entities",
+      "title": {
+        "zh": "列出事件实体",
+        "en": "List incident entity"
+      }
+    },
+    {
+      "id": "incident.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "end_time": {
+            "default": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "End time"
+            }
+          },
+          "page_num": {
+            "default": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page num"
+            }
+          },
+          "page_size": {
+            "default": 20,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Records per page"
+            }
+          },
+          "start_time": {
+            "default": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "Start time"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "endTimestamp": "${input.end_time == 0 ? unixSeconds(now) : input.end_time}",
+          "pageNum": "${input.page_num}",
+          "pageSize": "${input.page_size}",
+          "startTimestamp": "${input.start_time == 0 ? unixSeconds(now) - 86400 : input.start_time}"
+        },
+        "method": "POST",
+        "path": "/api/xdr/v1/incidents/list"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_incidents.list",
+      "title": {
+        "zh": "列出事件",
+        "en": "List incident"
+      }
+    },
+    {
+      "id": "incident_proof.get",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "uuid": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incidents/${input.uuid}/proof"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_incidents.get_proof",
+      "title": {
+        "zh": "读取事件证据",
+        "en": "Read incident proof"
+      }
+    },
+    {
+      "id": "incident_status.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "uuids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "对象标识列表",
+              "en": "Uuids"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${input.uuids}",
+        "method": "POST",
+        "path": "/api/xdr/v1/incidents/dealstatus/list"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_incidents.status_list",
+      "title": {
+        "zh": "列出事件处置状态",
+        "en": "List incident status"
+      }
+    },
+    {
+      "id": "incident_status.update",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "deal_comment": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "处置备注",
+              "en": "Deal comment"
+            }
+          },
+          "deal_status": {
+            "default": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "处置状态",
+              "en": "Deal status"
+            }
+          },
+          "uuids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "对象标识列表",
+              "en": "Uuids"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "dealComment": "${default(input.deal_comment,null)}",
+          "dealStatus": "${input.deal_status}",
+          "uuIds": "${input.uuids}"
+        },
+        "method": "POST",
+        "path": "/api/xdr/v1/incidents/dealstatus"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_incidents.update_status",
+      "title": {
+        "zh": "更新事件处置状态",
+        "en": "Update incident status"
+      }
+    },
+    {
+      "id": "isolated_host.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {},
+        "method": "POST",
+        "path": "/api/xdr/v1/responses/host/isolate/list"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_responses.isolate_list",
+      "title": {
+        "zh": "列出隔离主机",
+        "en": "List isolated host"
+      }
+    },
+    {
+      "id": "host.unisolate",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "host_ips": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "主机地址列表",
+              "en": "Host ips"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "hostIps": "${input.host_ips}"
+        },
+        "method": "POST",
+        "path": "/api/xdr/v1/responses/host/unisolate"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_responses.unisolate",
+      "title": {
+        "zh": "解除隔离主机",
+        "en": "Unisolate host"
+      }
+    },
+    {
+      "id": "baseline.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "page_size": {
+            "default": 20,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Records per page"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "page": "${input.page}",
+          "pageSize": "${input.page_size}"
+        },
+        "method": "POST",
+        "path": "/api/xdr/v1/vuls/baseline/list"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_vulns.baseline",
+      "title": {
+        "zh": "列出基线检查",
+        "en": "List baseline"
+      }
+    },
+    {
+      "id": "vulnerability.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "data_type": {
+            "default": "loophole",
+            "enum": [
+              "loophole",
+              "weakpwd"
+            ],
+            "type": "string",
+            "x-sf-title": {
+              "zh": "数据类别",
+              "en": "Data type"
+            }
+          },
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "page_size": {
+            "default": 20,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Records per page"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "dataType": "${input.data_type}",
+          "page": "${input.page}",
+          "pageSize": "${input.page_size}"
+        },
+        "method": "POST",
+        "path": "/api/xdr/v1/vuls/risk/list"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_vulns.vuln_list",
+      "title": {
+        "zh": "列出漏洞记录",
+        "en": "List vulnerability"
+      }
+    },
+    {
+      "id": "vulnerability_source.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/vuls/sourcedevice"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_vulns.source_device",
+      "title": {
+        "zh": "列出漏洞来源",
+        "en": "List vulnerability source"
+      }
+    },
+    {
+      "id": "vulnerability_status.update",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "fix_status": {
+            "default": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "修复状态",
+              "en": "Fix status"
+            }
+          },
+          "ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "记录标识列表",
+              "en": "Ids"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "fixStatus": "${input.fix_status}",
+          "ids": "${input.ids}"
+        },
+        "method": "PATCH",
+        "path": "/api/xdr/v1/vuls/fixstatus"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_vulns.update_status",
+      "title": {
+        "zh": "更新漏洞修复状态",
+        "en": "Update vulnerability status"
+      }
+    },
+    {
+      "id": "allow_list.create",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "说明",
+              "en": "Description"
+            }
+          },
+          "name": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象名称",
+              "en": "Name"
+            }
+          },
+          "type": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象类型",
+              "en": "Type"
+            }
+          },
+          "value": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象值",
+              "en": "Value"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "description": "${default(input.description,null)}",
+          "name": "${default(input.name,null)}",
+          "type": "${default(input.type,null)}",
+          "value": "${default(input.value,null)}"
+        },
+        "method": "POST",
+        "path": "/api/xdr/v1/whitelists"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_whitelists.create",
+      "title": {
+        "zh": "创建允许名单",
+        "en": "Create allow list"
+      }
+    },
+    {
+      "id": "allow_list.delete",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-sf-title": {
+              "zh": "记录标识列表",
+              "en": "Ids"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "ids": "${input.ids}"
+        },
+        "method": "DELETE",
+        "path": "/api/xdr/v1/whitelists"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_whitelists.delete",
+      "title": {
+        "zh": "删除允许名单",
+        "en": "Delete allow list"
+      }
+    },
+    {
+      "id": "allow_list.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "default": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "page_size": {
+            "default": 20,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Records per page"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": {
+          "page": "${input.page}",
+          "pageSize": "${input.page_size}"
+        },
+        "method": "POST",
+        "path": "/api/xdr/v1/whitelists/list"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L0",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_whitelists.list",
+      "title": {
+        "zh": "列出允许名单",
+        "en": "List allow list"
+      }
+    },
+    {
+      "id": "allow_list.set_status",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "x-sf-title": {
+              "zh": "记录标识",
+              "en": "Record identifier"
+            }
+          },
+          "status": {
+            "default": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "对象状态",
+              "en": "Status"
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "status": "${input.status}"
+        },
+        "method": "PUT",
+        "path": "/api/xdr/v1/whitelists/${input.id}/status"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_whitelists.toggle_status",
+      "title": {
+        "zh": "设置允许名单（状态）",
+        "en": "Set allow list (status)"
+      }
+    },
+    {
+      "id": "allow_list.update",
+      "idempotent": false,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "说明",
+              "en": "Description"
+            }
+          },
+          "id": {
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string",
+            "x-sf-title": {
+              "zh": "记录标识",
+              "en": "Record identifier"
+            }
+          },
+          "name": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象名称",
+              "en": "Name"
+            }
+          },
+          "type": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象类型",
+              "en": "Type"
+            }
+          },
+          "value": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象值",
+              "en": "Value"
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": {
+          "description": "${default(input.description,null)}",
+          "name": "${default(input.name,null)}",
+          "type": "${default(input.type,null)}",
+          "value": "${default(input.value,null)}"
+        },
+        "method": "PUT",
+        "path": "/api/xdr/v1/whitelists/${input.id}"
+      },
+      "response": {
+        "data": "resp.body",
+        "error": {
+          "code": "'UPSTREAM_REJECTED'",
+          "message": "'Device rejected the request'"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.code) || resp.body.code in [0, '0', 'Success']) && (!has(resp.body.success) || resp.body.success != false)"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/plugins/tools/device/sangfor_xdr_v2_2#sangfor_xdr_whitelists.update",
+      "title": {
+        "zh": "更新允许名单",
+        "en": "Update allow list"
+      }
+    }
+  ]
+}

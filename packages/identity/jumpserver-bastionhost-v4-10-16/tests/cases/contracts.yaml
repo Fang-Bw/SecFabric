@@ -1,0 +1,1025 @@
+{
+  "cases": [
+    {
+      "name": "ListAssets request contract",
+      "operation": "listassets",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/assets/assets",
+            "query": {
+              "limit": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "results": [
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetAsset request contract",
+      "operation": "getasset",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "id": "asset-41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/assets/assets/asset-41/",
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "asset-41",
+              "name": "fixture-host",
+              "address": "192.0.2.41",
+              "platform": {
+                "name": "Linux"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ListUsers request contract",
+      "operation": "listusers",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/users/users",
+            "query": {
+              "limit": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "results": [
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ListOnlineSessions request contract",
+      "operation": "listonlinesessions",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/terminal/sessions/",
+            "query": {
+              "limit": "20",
+              "is_finished": "false"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "results": [
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "asset-host normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/assets/assets",
+            "query": {
+              "limit": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "results": [
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "host",
+            "host_name": "fixture-host",
+            "host_ip": "192.0.2.41"
+          }
+        ]
+      },
+      "dataset": "asset-host",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "asset-account normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/users/users",
+            "query": {
+              "limit": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "results": [
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "account",
+            "account_id": "user-41",
+            "account_name": "fixture-user"
+          }
+        ]
+      },
+      "dataset": "asset-account",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "event-login normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/terminal/sessions/",
+            "query": {
+              "limit": "20",
+              "is_finished": "false"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "results": [
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T03:00:00Z",
+            "data_type": "login",
+            "login_user": "fixture-user",
+            "host_name": "fixture-host",
+            "src_ip": "192.0.2.42"
+          }
+        ]
+      },
+      "dataset": "event-login",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "listassets traverses two pages",
+      "operation": "listassets",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/assets/assets",
+            "query": {
+              "limit": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "results": [
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                },
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/assets/assets",
+            "query": {
+              "limit": "20",
+              "offset": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "results": [
+                {
+                  "id": "asset-41",
+                  "name": "fixture-host",
+                  "address": "192.0.2.41",
+                  "platform": {
+                    "name": "Linux"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    },
+    {
+      "name": "listusers traverses two pages",
+      "operation": "listusers",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/users/users",
+            "query": {
+              "limit": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "results": [
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                },
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/users/users",
+            "query": {
+              "limit": "20",
+              "offset": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "results": [
+                {
+                  "id": "user-41",
+                  "username": "fixture-user",
+                  "name": "Synthetic user",
+                  "is_active": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    },
+    {
+      "name": "listonlinesessions traverses two pages",
+      "operation": "listonlinesessions",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/terminal/sessions/",
+            "query": {
+              "limit": "20",
+              "is_finished": "false"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "results": [
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                },
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/terminal/sessions/",
+            "query": {
+              "limit": "20",
+              "is_finished": "false",
+              "offset": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "results": [
+                {
+                  "id": "session-41",
+                  "user": "fixture-user",
+                  "asset": "fixture-host",
+                  "account": "fixture-account",
+                  "remote_addr": "192.0.2.42",
+                  "protocol": "ssh",
+                  "date_start": "2026-10-08T03:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    }
+  ]
+}

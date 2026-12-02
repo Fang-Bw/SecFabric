@@ -1,0 +1,194 @@
+{
+  "cases": [
+    {
+      "config": {
+        "username": "demo"
+      },
+      "dataset": "config-address-group",
+      "expect": {
+        "rows": [
+          {
+            "attributes": {
+              "addressType": "IPV4",
+              "businessType": "IP",
+              "ipRanges": [
+                {
+                  "end": "203.0.113.66",
+                  "start": "203.0.113.66"
+                }
+              ],
+              "name": "story-deny"
+            },
+            "config_type": "address_group",
+            "data_type": "address_group",
+            "event_time": "2026-10-07T00:00:00Z",
+            "object_id": "story-deny",
+            "object_name": "story-deny",
+            "members": [
+              "203.0.113.66"
+            ]
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-test-password"
+            },
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "loginResult": {
+                  "token": "fake-test-session"
+                }
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-test-session"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/ipgroups"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "itemLength": 1,
+                "items": [
+                  {
+                    "addressType": "IPV4",
+                    "businessType": "IP",
+                    "ipRanges": [
+                      {
+                        "end": "203.0.113.66",
+                        "start": "203.0.113.66"
+                      }
+                    ],
+                    "name": "story-deny"
+                  }
+                ],
+                "totalItems": 1
+              },
+              "message": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R20 config-address-group standard configuration fields",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-test-password"
+      }
+    },
+    {
+      "config": {
+        "username": "demo"
+      },
+      "dataset": "config-policy",
+      "expect": {
+        "rows": [
+          {
+            "attributes": {
+              "dstZones": [
+                "trust"
+              ],
+              "enable": true,
+              "name": "story-protection",
+              "policyType": "INTERNET_ACCESS",
+              "srcZones": [
+                "untrust"
+              ]
+            },
+            "config_type": "policy",
+            "data_type": "policy",
+            "enabled": true,
+            "event_time": "2026-10-07T00:00:00Z",
+            "object_id": "story-protection",
+            "object_name": "story-protection",
+            "src_zones": [
+              "untrust"
+            ],
+            "dst_zones": [
+              "trust"
+            ]
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-test-password"
+            },
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "loginResult": {
+                  "token": "fake-test-session"
+                }
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "token": "fake-test-session"
+            },
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/securitys"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "itemLength": 1,
+                "items": [
+                  {
+                    "dstZones": [
+                      "trust"
+                    ],
+                    "enable": true,
+                    "name": "story-protection",
+                    "policyType": "INTERNET_ACCESS",
+                    "srcZones": [
+                      "untrust"
+                    ]
+                  }
+                ],
+                "totalItems": 1
+              },
+              "message": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R20 config-policy standard configuration fields",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-test-password"
+      }
+    }
+  ]
+}

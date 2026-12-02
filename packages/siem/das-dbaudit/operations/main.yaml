@@ -1,0 +1,195 @@
+{
+  "operations": [
+    {
+      "id": "listipfilters",
+      "title": {
+        "zh": "ListIPFilters",
+        "en": "ListIPFilters"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/das__dbaudit#ListIPFilters",
+      "input": {
+        "type": "object",
+        "properties": {
+          "CurrentPage": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "PageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20
+          },
+          "Name": {
+            "type": "string",
+            "default": ""
+          },
+          "IpFilterList": {
+            "type": "string",
+            "default": ""
+          },
+          "InstanceId": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/openapi/dbaudit/2.0/DescribeSipFilter.json",
+        "query": {
+          "data": "${jsonCompact(input)}",
+          "accessKeyId": "${secret.access_key}",
+          "accessTime": "${string(unixMillis(now))}",
+          "accessSign": "${md5Hex(string(unixMillis(now)) + '_' + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success && string(resp.body.code) == '200'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "getsystemresource",
+      "title": {
+        "zh": "GetSystemResource",
+        "en": "GetSystemResource"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/das__dbaudit#GetSystemResource",
+      "input": {
+        "type": "object",
+        "properties": {
+          "InstanceId": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/openapi/dbaudit/2.0/getSystemResource.json",
+        "query": {
+          "data": "${jsonCompact(input)}",
+          "accessKeyId": "${secret.access_key}",
+          "accessTime": "${string(unixMillis(now))}",
+          "accessSign": "${md5Hex(string(unixMillis(now)) + '_' + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success && string(resp.body.code) == '200'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "querysystemresourcehistory",
+      "title": {
+        "zh": "QuerySystemResourceHistory",
+        "en": "QuerySystemResourceHistory"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/das__dbaudit#QuerySystemResourceHistory",
+      "input": {
+        "type": "object",
+        "properties": {
+          "StartTime": {
+            "type": "integer"
+          },
+          "EndTime": {
+            "type": "integer"
+          },
+          "Interval": {
+            "type": "string",
+            "default": "1m"
+          },
+          "ResourceType": {
+            "type": "string",
+            "default": "cpu"
+          },
+          "InstanceId": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/openapi/dbaudit/2.0/GetAllSystemResourceByTimeRange.json",
+        "query": {
+          "data": "${jsonCompact(input)}",
+          "accessKeyId": "${secret.access_key}",
+          "accessTime": "${string(unixMillis(now))}",
+          "accessSign": "${md5Hex(string(unixMillis(now)) + '_' + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success && string(resp.body.code) == '200'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "createipfilter",
+      "title": {
+        "zh": "CreateIPFilter",
+        "en": "CreateIPFilter"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/das__dbaudit#CreateIPFilter",
+      "input": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "IpFilterList": {
+            "type": "string",
+            "minLength": 1
+          },
+          "InstanceId": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "Name",
+          "IpFilterList"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/openapi/dbaudit/2.0/CreateSipFilter.json",
+        "encoding": "form",
+        "headers": {
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        "body": {
+          "data": "${jsonCompact(input)}",
+          "accessKeyId": "${secret.access_key}",
+          "accessTime": "${string(unixMillis(now))}",
+          "accessSign": "${md5Hex(string(unixMillis(now)) + '_' + secret.credential)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success && string(resp.body.code) == '200'",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

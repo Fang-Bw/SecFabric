@@ -1,0 +1,1826 @@
+{
+  "cases": [
+    {
+      "name": "business query health",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "capability": "device.health",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/biz/search/0",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "fields": [
+                "bk_biz_id",
+                "bk_biz_name",
+                "bk_biz_maintainer",
+                "bk_biz_developer",
+                "bk_biz_productor",
+                "bk_biz_tester"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 200,
+                "sort": "bk_biz_id"
+              },
+              "biz_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_biz_id",
+                    "operator": "equal",
+                    "value": 2
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_biz_id": 2,
+                    "bk_biz_name": "Commerce",
+                    "bk_biz_maintainer": "biz-maintainer",
+                    "bk_biz_developer": "biz-developer",
+                    "bk_biz_productor": "biz-product",
+                    "bk_biz_tester": "biz-tester"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == 'ok' && result.data.version == ''"
+      }
+    },
+    {
+      "name": "business query probe",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "operation": "businesses.list",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/biz/search/0",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "fields": [
+                "bk_biz_id",
+                "bk_biz_name",
+                "bk_biz_maintainer",
+                "bk_biz_developer",
+                "bk_biz_productor",
+                "bk_biz_tester"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 200,
+                "sort": "bk_biz_id"
+              },
+              "biz_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_biz_id",
+                    "operator": "equal",
+                    "value": 2
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_biz_id": 2,
+                    "bk_biz_name": "Commerce",
+                    "bk_biz_maintainer": "biz-maintainer",
+                    "bk_biz_developer": "biz-developer",
+                    "bk_biz_productor": "biz-product",
+                    "bk_biz_tester": "biz-tester"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.info[0].bk_biz_id == 2"
+      }
+    },
+    {
+      "name": "topology records",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "operation": "hosts.topology",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/host/topo/relation/read",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "page": {
+                "start": 0,
+                "limit": 200
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 2,
+                "data": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 21,
+                    "bk_module_id": 31,
+                    "bk_supplier_account": "0"
+                  },
+                  {
+                    "bk_host_id": 102,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 22,
+                    "bk_module_id": 32,
+                    "bk_supplier_account": "0"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 2 && result.items[0].bk_module_id == 31"
+      }
+    },
+    {
+      "name": "IP lookup preserves ambiguous control areas",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "capability": "asset.lookup",
+      "input": {
+        "ip": "192.0.2.10"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/hosts/app/2/list_hosts",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "fields": [
+                "bk_host_id",
+                "bk_host_name",
+                "bk_host_innerip",
+                "bk_host_outerip",
+                "bk_cloud_id",
+                "bk_os_name",
+                "bk_os_type",
+                "operator",
+                "bk_bak_operator"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 500,
+                "sort": "bk_host_id"
+              },
+              "host_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_host_innerip",
+                    "operator": "equal",
+                    "value": "192.0.2.10"
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 2,
+                "info": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_host_name": "commerce-01",
+                    "bk_host_innerip": "192.0.2.10",
+                    "bk_host_outerip": "",
+                    "bk_cloud_id": 0,
+                    "bk_os_name": "Linux",
+                    "bk_os_type": "1",
+                    "operator": "host-owner",
+                    "bk_bak_operator": "backup-owner",
+                    "custom_cost_center": "unmapped"
+                  },
+                  {
+                    "bk_host_id": 102,
+                    "bk_host_name": "commerce-isolated",
+                    "bk_host_innerip": "192.0.2.10",
+                    "bk_host_outerip": "",
+                    "bk_cloud_id": 1,
+                    "bk_os_name": "Linux",
+                    "bk_os_type": "1",
+                    "operator": "isolated-owner",
+                    "bk_bak_operator": "backup-owner",
+                    "custom_cost_center": "unmapped"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/biz/search/0",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "fields": [
+                "bk_biz_id",
+                "bk_biz_name",
+                "bk_biz_maintainer",
+                "bk_biz_developer",
+                "bk_biz_productor",
+                "bk_biz_tester"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 200,
+                "sort": "bk_biz_id"
+              },
+              "biz_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_biz_id",
+                    "operator": "equal",
+                    "value": 2
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_biz_id": 2,
+                    "bk_biz_name": "Commerce",
+                    "bk_biz_maintainer": "biz-maintainer",
+                    "bk_biz_developer": "biz-developer",
+                    "bk_biz_productor": "biz-product",
+                    "bk_biz_tester": "biz-tester"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/host/topo/relation/read",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "page": {
+                "start": 0,
+                "limit": 200
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 2,
+                "data": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 21,
+                    "bk_module_id": 31,
+                    "bk_supplier_account": "0"
+                  },
+                  {
+                    "bk_host_id": 102,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 22,
+                    "bk_module_id": 32,
+                    "bk_supplier_account": "0"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 2 && result.items[0].ci_id == '101' && result.items[1].ci_id == '102' && result.items[0].owner == 'host-owner' && result.items[0].business_name == 'Commerce' && 'biz-maintainer' in result.items[0].contacts && result.items[1].raw.host.bk_cloud_id == 1 && result.items[0].raw.host.custom_cost_center == 'unmapped' && result.items[0].raw.topology[0].bk_module_id == 31 && !has(result.items[0].criticality)"
+      }
+    },
+    {
+      "name": "hostname lookup",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "capability": "asset.lookup",
+      "input": {
+        "hostname": "commerce-01"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/hosts/app/2/list_hosts",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "fields": [
+                "bk_host_id",
+                "bk_host_name",
+                "bk_host_innerip",
+                "bk_host_outerip",
+                "bk_cloud_id",
+                "bk_os_name",
+                "bk_os_type",
+                "operator",
+                "bk_bak_operator"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 500,
+                "sort": "bk_host_id"
+              },
+              "host_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_host_name",
+                    "operator": "equal",
+                    "value": "commerce-01"
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_host_name": "commerce-01",
+                    "bk_host_innerip": "192.0.2.10",
+                    "bk_host_outerip": "",
+                    "bk_cloud_id": 0,
+                    "bk_os_name": "Linux",
+                    "bk_os_type": "1",
+                    "operator": "host-owner",
+                    "bk_bak_operator": "backup-owner",
+                    "custom_cost_center": "unmapped"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/biz/search/0",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "fields": [
+                "bk_biz_id",
+                "bk_biz_name",
+                "bk_biz_maintainer",
+                "bk_biz_developer",
+                "bk_biz_productor",
+                "bk_biz_tester"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 200,
+                "sort": "bk_biz_id"
+              },
+              "biz_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_biz_id",
+                    "operator": "equal",
+                    "value": 2
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_biz_id": 2,
+                    "bk_biz_name": "Commerce",
+                    "bk_biz_maintainer": "biz-maintainer",
+                    "bk_biz_developer": "biz-developer",
+                    "bk_biz_productor": "biz-product",
+                    "bk_biz_tester": "biz-tester"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/host/topo/relation/read",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "page": {
+                "start": 0,
+                "limit": 200
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 2,
+                "data": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 21,
+                    "bk_module_id": 31,
+                    "bk_supplier_account": "0"
+                  },
+                  {
+                    "bk_host_id": 102,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 22,
+                    "bk_module_id": 32,
+                    "bk_supplier_account": "0"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1 && result.items[0].ci_id == '101'"
+      }
+    },
+    {
+      "name": "ci_id lookup",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "capability": "asset.lookup",
+      "input": {
+        "ci_id": "101"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/hosts/app/2/list_hosts",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "fields": [
+                "bk_host_id",
+                "bk_host_name",
+                "bk_host_innerip",
+                "bk_host_outerip",
+                "bk_cloud_id",
+                "bk_os_name",
+                "bk_os_type",
+                "operator",
+                "bk_bak_operator"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 500,
+                "sort": "bk_host_id"
+              },
+              "host_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_host_id",
+                    "operator": "equal",
+                    "value": 101
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_host_name": "commerce-01",
+                    "bk_host_innerip": "192.0.2.10",
+                    "bk_host_outerip": "",
+                    "bk_cloud_id": 0,
+                    "bk_os_name": "Linux",
+                    "bk_os_type": "1",
+                    "operator": "host-owner",
+                    "bk_bak_operator": "backup-owner",
+                    "custom_cost_center": "unmapped"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/biz/search/0",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "fields": [
+                "bk_biz_id",
+                "bk_biz_name",
+                "bk_biz_maintainer",
+                "bk_biz_developer",
+                "bk_biz_productor",
+                "bk_biz_tester"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 200,
+                "sort": "bk_biz_id"
+              },
+              "biz_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_biz_id",
+                    "operator": "equal",
+                    "value": 2
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_biz_id": 2,
+                    "bk_biz_name": "Commerce",
+                    "bk_biz_maintainer": "biz-maintainer",
+                    "bk_biz_developer": "biz-developer",
+                    "bk_biz_productor": "biz-product",
+                    "bk_biz_tester": "biz-tester"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/host/topo/relation/read",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "page": {
+                "start": 0,
+                "limit": 200
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 2,
+                "data": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 21,
+                    "bk_module_id": 31,
+                    "bk_supplier_account": "0"
+                  },
+                  {
+                    "bk_host_id": 102,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 22,
+                    "bk_module_id": 32,
+                    "bk_supplier_account": "0"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1 && result.items[0].ci_id == '101'"
+      }
+    },
+    {
+      "name": "lookup misses and skips enrichment",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "capability": "asset.lookup",
+      "input": {
+        "ip": "198.51.100.250"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/hosts/app/2/list_hosts",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "fields": [
+                "bk_host_id",
+                "bk_host_name",
+                "bk_host_innerip",
+                "bk_host_outerip",
+                "bk_cloud_id",
+                "bk_os_name",
+                "bk_os_type",
+                "operator",
+                "bk_bak_operator"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 500,
+                "sort": "bk_host_id"
+              },
+              "host_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_host_innerip",
+                    "operator": "equal",
+                    "value": "198.51.100.250"
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 0,
+                "info": []
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 0"
+      }
+    },
+    {
+      "name": "cloud and IP select exact candidate",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0",
+        "bk_cloud_id": 1
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "capability": "asset.lookup",
+      "input": {
+        "ip": "192.0.2.10"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/hosts/app/2/list_hosts",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "fields": [
+                "bk_host_id",
+                "bk_host_name",
+                "bk_host_innerip",
+                "bk_host_outerip",
+                "bk_cloud_id",
+                "bk_os_name",
+                "bk_os_type",
+                "operator",
+                "bk_bak_operator"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 500,
+                "sort": "bk_host_id"
+              },
+              "host_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_host_innerip",
+                    "operator": "equal",
+                    "value": "192.0.2.10"
+                  },
+                  {
+                    "field": "bk_cloud_id",
+                    "operator": "equal",
+                    "value": 1
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_host_id": 102,
+                    "bk_host_name": "commerce-isolated",
+                    "bk_host_innerip": "192.0.2.10",
+                    "bk_host_outerip": "",
+                    "bk_cloud_id": 1,
+                    "bk_os_name": "Linux",
+                    "bk_os_type": "1",
+                    "operator": "isolated-owner",
+                    "bk_bak_operator": "backup-owner",
+                    "custom_cost_center": "unmapped"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/biz/search/0",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "fields": [
+                "bk_biz_id",
+                "bk_biz_name",
+                "bk_biz_maintainer",
+                "bk_biz_developer",
+                "bk_biz_productor",
+                "bk_biz_tester"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 200,
+                "sort": "bk_biz_id"
+              },
+              "biz_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_biz_id",
+                    "operator": "equal",
+                    "value": 2
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_biz_id": 2,
+                    "bk_biz_name": "Commerce",
+                    "bk_biz_maintainer": "biz-maintainer",
+                    "bk_biz_developer": "biz-developer",
+                    "bk_biz_productor": "biz-product",
+                    "bk_biz_tester": "biz-tester"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/host/topo/relation/read",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "page": {
+                "start": 0,
+                "limit": 200
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 2,
+                "data": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 21,
+                    "bk_module_id": 31,
+                    "bk_supplier_account": "0"
+                  },
+                  {
+                    "bk_host_id": 102,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 22,
+                    "bk_module_id": 32,
+                    "bk_supplier_account": "0"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1 && result.items[0].ci_id == '102'"
+      }
+    },
+    {
+      "name": "empty host owner falls back to business maintainer",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "capability": "asset.lookup",
+      "input": {
+        "ip": "192.0.2.10"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/hosts/app/2/list_hosts",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "fields": [
+                "bk_host_id",
+                "bk_host_name",
+                "bk_host_innerip",
+                "bk_host_outerip",
+                "bk_cloud_id",
+                "bk_os_name",
+                "bk_os_type",
+                "operator",
+                "bk_bak_operator"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 500,
+                "sort": "bk_host_id"
+              },
+              "host_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_host_innerip",
+                    "operator": "equal",
+                    "value": "192.0.2.10"
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_host_name": "commerce-01",
+                    "bk_host_innerip": "192.0.2.10",
+                    "bk_host_outerip": "",
+                    "bk_cloud_id": 0,
+                    "bk_os_name": "Linux",
+                    "bk_os_type": "1",
+                    "operator": "",
+                    "bk_bak_operator": "backup-owner",
+                    "custom_cost_center": "unmapped"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/biz/search/0",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "fields": [
+                "bk_biz_id",
+                "bk_biz_name",
+                "bk_biz_maintainer",
+                "bk_biz_developer",
+                "bk_biz_productor",
+                "bk_biz_tester"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 200,
+                "sort": "bk_biz_id"
+              },
+              "biz_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_biz_id",
+                    "operator": "equal",
+                    "value": 2
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_biz_id": 2,
+                    "bk_biz_name": "Commerce",
+                    "bk_biz_maintainer": "biz-maintainer",
+                    "bk_biz_developer": "biz-developer",
+                    "bk_biz_productor": "biz-product",
+                    "bk_biz_tester": "biz-tester"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/host/topo/relation/read",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "page": {
+                "start": 0,
+                "limit": 200
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 2,
+                "data": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 21,
+                    "bk_module_id": 31,
+                    "bk_supplier_account": "0"
+                  },
+                  {
+                    "bk_host_id": 102,
+                    "bk_biz_id": 2,
+                    "bk_set_id": 22,
+                    "bk_module_id": 32,
+                    "bk_supplier_account": "0"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[0].owner == 'biz-maintainer'"
+      }
+    },
+    {
+      "name": "host normalization preserves current-state time and custom raw",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "dataset": "hosts",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/hosts/app/2/list_hosts",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "fields": [
+                "bk_host_id",
+                "bk_host_name",
+                "bk_host_innerip",
+                "bk_host_outerip",
+                "bk_cloud_id",
+                "bk_os_name",
+                "bk_os_type",
+                "operator",
+                "bk_bak_operator"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 500,
+                "sort": "bk_host_id"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_host_name": "commerce-01",
+                    "bk_host_innerip": "192.0.2.10",
+                    "bk_host_outerip": "",
+                    "bk_cloud_id": 0,
+                    "bk_os_name": "Linux",
+                    "bk_os_type": "1",
+                    "operator": "host-owner",
+                    "bk_bak_operator": "backup-owner",
+                    "custom_cost_center": "unmapped"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-19T00:00:00Z",
+            "data_type": "host",
+            "ci_id": "101",
+            "ci_class": "host",
+            "host_name": "commerce-01",
+            "host_ip": "192.0.2.10",
+            "os_type": "Linux",
+            "owner": "host-owner",
+            "contacts": [
+              "host-owner",
+              "backup-owner"
+            ],
+            "raw": {
+              "bk_host_id": 101,
+              "bk_host_name": "commerce-01",
+              "bk_host_innerip": "192.0.2.10",
+              "bk_host_outerip": "",
+              "bk_cloud_id": 0,
+              "bk_os_name": "Linux",
+              "bk_os_type": "1",
+              "operator": "host-owner",
+              "bk_bak_operator": "backup-owner",
+              "custom_cost_center": "unmapped"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "business normalization maps owner and business",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "dataset": "businesses",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/biz/search/0",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "fields": [
+                "bk_biz_id",
+                "bk_biz_name",
+                "bk_biz_maintainer",
+                "bk_biz_developer",
+                "bk_biz_productor",
+                "bk_biz_tester"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 200,
+                "sort": "bk_biz_id"
+              },
+              "biz_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_biz_id",
+                    "operator": "equal",
+                    "value": 2
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_biz_id": 2,
+                    "bk_biz_name": "Commerce",
+                    "bk_biz_maintainer": "biz-maintainer",
+                    "bk_biz_developer": "biz-developer",
+                    "bk_biz_productor": "biz-product",
+                    "bk_biz_tester": "biz-tester"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-19T00:00:00Z",
+            "data_type": "business",
+            "ci_id": "2",
+            "ci_class": "business",
+            "business_id": "2",
+            "business_name": "Commerce",
+            "owner": "biz-maintainer",
+            "contacts": [
+              "biz-maintainer",
+              "biz-developer",
+              "biz-product",
+              "biz-tester"
+            ],
+            "raw": {
+              "bk_biz_id": 2,
+              "bk_biz_name": "Commerce",
+              "bk_biz_maintainer": "biz-maintainer",
+              "bk_biz_developer": "biz-developer",
+              "bk_biz_productor": "biz-product",
+              "bk_biz_tester": "biz-tester"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "lookup requires a selector",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "capability": "asset.lookup",
+      "input": {},
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_INPUT_INVALID"
+      }
+    },
+    {
+      "name": "authentication rejected",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "operation": "hosts.list",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/hosts/app/2/list_hosts",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "fields": [
+                "bk_host_id",
+                "bk_host_name",
+                "bk_host_innerip",
+                "bk_host_outerip",
+                "bk_cloud_id",
+                "bk_os_name",
+                "bk_os_type",
+                "operator",
+                "bk_bak_operator"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 500,
+                "sort": "bk_host_id"
+              }
+            }
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "result": false,
+              "code": 401,
+              "message": "Access denied",
+              "data": null
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "business permission rejected",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "operation": "hosts.list",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/hosts/app/2/list_hosts",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "fields": [
+                "bk_host_id",
+                "bk_host_name",
+                "bk_host_innerip",
+                "bk_host_outerip",
+                "bk_cloud_id",
+                "bk_os_name",
+                "bk_os_type",
+                "operator",
+                "bk_bak_operator"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 500,
+                "sort": "bk_host_id"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": false,
+              "code": 1199006,
+              "message": "Access denied",
+              "data": null
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "configured APIGW probe succeeds",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/biz/search/0",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "fields": [
+                "bk_biz_id",
+                "bk_biz_name",
+                "bk_biz_maintainer",
+                "bk_biz_developer",
+                "bk_biz_productor",
+                "bk_biz_tester"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 200,
+                "sort": "bk_biz_id"
+              },
+              "biz_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_biz_id",
+                    "operator": "equal",
+                    "value": 2
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_biz_id": 2,
+                    "bk_biz_name": "Commerce",
+                    "bk_biz_maintainer": "biz-maintainer",
+                    "bk_biz_developer": "biz-developer",
+                    "bk_biz_productor": "biz-product",
+                    "bk_biz_tester": "biz-tester"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      },
+      "probe": true,
+      "operation": "businesses.list"
+    },
+    {
+      "name": "host without inner IP remains a valid current asset",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "dataset": "hosts",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/hosts/app/2/list_hosts",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "bk_biz_id": 2,
+              "fields": [
+                "bk_host_id",
+                "bk_host_name",
+                "bk_host_innerip",
+                "bk_host_outerip",
+                "bk_cloud_id",
+                "bk_os_name",
+                "bk_os_type",
+                "operator",
+                "bk_bak_operator"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 500,
+                "sort": "bk_host_id"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "code": 0,
+              "message": "success",
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_host_id": 101,
+                    "bk_host_name": "commerce-01",
+                    "bk_host_innerip": "",
+                    "bk_host_outerip": "",
+                    "bk_cloud_id": 0,
+                    "bk_os_name": "Linux",
+                    "bk_os_type": "1",
+                    "operator": "host-owner",
+                    "bk_bak_operator": "backup-owner",
+                    "custom_cost_center": "unmapped"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-19T00:00:00Z",
+            "data_type": "host",
+            "ci_id": "101",
+            "ci_class": "host",
+            "host_name": "commerce-01",
+            "host_ip": null,
+            "os_type": "Linux",
+            "owner": "host-owner",
+            "contacts": [
+              "host-owner",
+              "backup-owner"
+            ],
+            "raw": {
+              "bk_host_id": 101,
+              "bk_host_name": "commerce-01",
+              "bk_host_innerip": "",
+              "bk_host_outerip": "",
+              "bk_cloud_id": 0,
+              "bk_os_name": "Linux",
+              "bk_os_type": "1",
+              "operator": "host-owner",
+              "bk_bak_operator": "backup-owner",
+              "custom_cost_center": "unmapped"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CMDB API-layer bk_error envelope",
+      "config": {
+        "base_url": "http://mock",
+        "bk_app_code": "fake-blueking-app",
+        "bk_username": "demo-reader",
+        "bk_biz_id": 2,
+        "bk_supplier_account": "0"
+      },
+      "secret": {
+        "bk_app_secret": "fake-blueking-secret"
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "capability": "device.health",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/biz/search/0",
+            "headers": {
+              "X-Bkapi-Authorization": "{\"bk_app_code\":\"fake-blueking-app\",\"bk_app_secret\":\"fake-blueking-secret\",\"bk_username\":\"demo-reader\"}"
+            },
+            "bodyJSON": {
+              "fields": [
+                "bk_biz_id",
+                "bk_biz_name",
+                "bk_biz_maintainer",
+                "bk_biz_developer",
+                "bk_biz_productor",
+                "bk_biz_tester"
+              ],
+              "page": {
+                "start": 0,
+                "limit": 200,
+                "sort": "bk_biz_id"
+              },
+              "biz_property_filter": {
+                "condition": "AND",
+                "rules": [
+                  {
+                    "field": "bk_biz_id",
+                    "operator": "equal",
+                    "value": 2
+                  }
+                ]
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "data": {
+                "count": 1,
+                "info": [
+                  {
+                    "bk_biz_id": 2,
+                    "bk_biz_name": "Commerce",
+                    "bk_biz_maintainer": "biz-maintainer",
+                    "bk_biz_developer": "biz-developer",
+                    "bk_biz_productor": "biz-product",
+                    "bk_biz_tester": "biz-tester"
+                  }
+                ]
+              },
+              "bk_error_code": 0,
+              "bk_error_msg": "success"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == 'ok' && result.data.version == ''"
+      }
+    }
+  ]
+}

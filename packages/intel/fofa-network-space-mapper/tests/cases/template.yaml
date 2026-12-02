@@ -1,0 +1,1523 @@
+{
+  "cases": [
+    {
+      "name": "Search protocol",
+      "operation": "search",
+      "input": {
+        "query": "ip=\"192.0.2.71\"",
+        "page": 1,
+        "size": 100,
+        "fields": "host,ip,port,protocol"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key",
+        "email": "fake@example.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/search/all",
+            "headers": {
+              "Cache-Control": "no-cache",
+              "Pragma": "no-cache"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": false,
+              "size": 1,
+              "page": 1,
+              "results": [
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetAccountInfo protocol",
+      "operation": "get.account.info",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key",
+        "email": "fake@example.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/info/my",
+            "headers": {
+              "Cache-Control": "no-cache",
+              "Pragma": "no-cache"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": false,
+              "username": "synthetic-user"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetStats protocol",
+      "operation": "get.stats",
+      "input": {
+        "query": "ip=\"192.0.2.71\"",
+        "fields": "protocol,port,country"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key",
+        "email": "fake@example.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/search/stats",
+            "headers": {
+              "Cache-Control": "no-cache",
+              "Pragma": "no-cache"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": false,
+              "distinct": {
+                "port": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "intel-ip current-state IOC translation",
+      "dataset": "intel-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "time": {
+        "earliest": "2000-01-01T00:00:00Z",
+        "latest": "2000-01-02T00:00:00Z"
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.71"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key",
+        "email": "fake@example.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/search/all",
+            "headers": {
+              "Cache-Control": "no-cache",
+              "Pragma": "no-cache"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": false,
+              "size": 1,
+              "page": 1,
+              "results": [
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          }
+        ],
+        "input": {
+          "query": "ip=\"192.0.2.71\""
+        }
+      }
+    },
+    {
+      "name": "intel-ip retrieves the second page",
+      "dataset": "intel-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "time": {
+        "earliest": "2000-01-01T00:00:00Z",
+        "latest": "2000-01-02T00:00:00Z"
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.71"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key",
+        "email": "fake@example.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/search/all",
+            "query": {
+              "page": "1",
+              "size": "100"
+            },
+            "headers": {
+              "Cache-Control": "no-cache",
+              "Pragma": "no-cache"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": false,
+              "size": 101,
+              "page": 1,
+              "results": [
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ],
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/search/all",
+            "query": {
+              "page": "2",
+              "size": "100"
+            },
+            "headers": {
+              "Cache-Control": "no-cache",
+              "Pragma": "no-cache"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": false,
+              "size": 101,
+              "page": 1,
+              "results": [
+                [
+                  "https://evidence.example",
+                  "192.0.2.71",
+                  "443",
+                  "https"
+                ]
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "fofa-network-space-mapper"
+          }
+        ],
+        "input": {
+          "query": "ip=\"192.0.2.71\""
+        }
+      }
+    },
+    {
+      "name": "device.health binding",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key",
+        "email": "fake@example.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/info/my",
+            "headers": {
+              "Cache-Control": "no-cache",
+              "Pragma": "no-cache"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": false,
+              "username": "synthetic-user"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok'"
+      },
+      "capability": "device.health"
+    }
+  ]
+}

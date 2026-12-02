@@ -1,0 +1,743 @@
+{
+  "cases": [
+    {
+      "name": "cve.lookup preserves native response",
+      "operation": "cve.lookup",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "cveId": "CVE-2026-47001"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 1,
+              "vulnerabilities": [
+                {
+                  "cve": {
+                    "id": "CVE-2026-47001",
+                    "published": "2026-03-01T10:00:00.000",
+                    "lastModified": "2026-04-01T10:00:00.000",
+                    "descriptions": [
+                      {
+                        "lang": "en",
+                        "value": "Synthetic parser issue"
+                      }
+                    ],
+                    "metrics": {
+                      "cvssMetricV31": [
+                        {
+                          "cvssData": {
+                            "baseScore": 8.1,
+                            "baseSeverity": "HIGH",
+                            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+                          }
+                        }
+                      ]
+                    },
+                    "weaknesses": [],
+                    "references": [],
+                    "configurations": []
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"totalResults\":1,\"vulnerabilities\":[{\"cve\":{\"id\":\"CVE-2026-47001\",\"published\":\"2026-03-01T10:00:00.000\",\"lastModified\":\"2026-04-01T10:00:00.000\",\"descriptions\":[{\"lang\":\"en\",\"value\":\"Synthetic parser issue\"}],\"metrics\":{\"cvssMetricV31\":[{\"cvssData\":{\"baseScore\":8.1,\"baseSeverity\":\"HIGH\",\"vectorString\":\"CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H\"}}]},\"weaknesses\":[],\"references\":[],\"configurations\":[]}}]}"
+      }
+    },
+    {
+      "name": "cve.lookup HTTP 401",
+      "operation": "cve.lookup",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "cveId": "CVE-2026-47001"
+            }
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "cve.lookup HTTP 404",
+      "operation": "cve.lookup",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "cveId": "CVE-2026-47001"
+            }
+          },
+          "respond": {
+            "status": 404,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_NOT_FOUND"
+      }
+    },
+    {
+      "name": "cve.lookup HTTP 503",
+      "operation": "cve.lookup",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "cveId": "CVE-2026-47001"
+            }
+          },
+          "respond": {
+            "status": 503,
+            "body": {
+              "message": "synthetic error"
+            }
+          },
+          "times": 3
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_UNAVAILABLE"
+      }
+    },
+    {
+      "name": "cve.search preserves native response",
+      "operation": "cve.search",
+      "input": {
+        "keyword": "parser",
+        "severity": "HIGH",
+        "skip": 2,
+        "limit": 2
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "keywordSearch": "parser",
+              "cvssV3Severity": "HIGH",
+              "startIndex": "2",
+              "resultsPerPage": "2"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 3,
+              "vulnerabilities": [
+                {
+                  "cve": {
+                    "id": "CVE-2026-47001",
+                    "published": "2026-03-01T10:00:00.000",
+                    "lastModified": "2026-04-01T10:00:00.000",
+                    "descriptions": [
+                      {
+                        "lang": "en",
+                        "value": "Synthetic parser issue"
+                      }
+                    ],
+                    "metrics": {
+                      "cvssMetricV31": [
+                        {
+                          "cvssData": {
+                            "baseScore": 8.1,
+                            "baseSeverity": "HIGH",
+                            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+                          }
+                        }
+                      ]
+                    },
+                    "weaknesses": [],
+                    "references": [],
+                    "configurations": []
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"totalResults\":3,\"vulnerabilities\":[{\"cve\":{\"id\":\"CVE-2026-47001\",\"published\":\"2026-03-01T10:00:00.000\",\"lastModified\":\"2026-04-01T10:00:00.000\",\"descriptions\":[{\"lang\":\"en\",\"value\":\"Synthetic parser issue\"}],\"metrics\":{\"cvssMetricV31\":[{\"cvssData\":{\"baseScore\":8.1,\"baseSeverity\":\"HIGH\",\"vectorString\":\"CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H\"}}]},\"weaknesses\":[],\"references\":[],\"configurations\":[]}}]}"
+      }
+    },
+    {
+      "name": "cve.search HTTP 401",
+      "operation": "cve.search",
+      "input": {
+        "keyword": "parser",
+        "severity": "HIGH",
+        "skip": 2,
+        "limit": 2
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "keywordSearch": "parser",
+              "cvssV3Severity": "HIGH",
+              "startIndex": "2",
+              "resultsPerPage": "2"
+            }
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "cve.search HTTP 404",
+      "operation": "cve.search",
+      "input": {
+        "keyword": "parser",
+        "severity": "HIGH",
+        "skip": 2,
+        "limit": 2
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "keywordSearch": "parser",
+              "cvssV3Severity": "HIGH",
+              "startIndex": "2",
+              "resultsPerPage": "2"
+            }
+          },
+          "respond": {
+            "status": 404,
+            "body": {
+              "message": "synthetic error"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_NOT_FOUND"
+      }
+    },
+    {
+      "name": "cve.search HTTP 503",
+      "operation": "cve.search",
+      "input": {
+        "keyword": "parser",
+        "severity": "HIGH",
+        "skip": 2,
+        "limit": 2
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "keywordSearch": "parser",
+              "cvssV3Severity": "HIGH",
+              "startIndex": "2",
+              "resultsPerPage": "2"
+            }
+          },
+          "respond": {
+            "status": 503,
+            "body": {
+              "message": "synthetic error"
+            }
+          },
+          "times": 3
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_UNAVAILABLE"
+      }
+    },
+    {
+      "name": "vulnerability-cve normalized current state",
+      "dataset": "vulnerability-cve",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "cveId": "CVE-2026-47001"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 1,
+              "vulnerabilities": [
+                {
+                  "cve": {
+                    "id": "CVE-2026-47001",
+                    "published": "2026-03-01T10:00:00.000",
+                    "lastModified": "2026-04-01T10:00:00.000",
+                    "descriptions": [
+                      {
+                        "lang": "en",
+                        "value": "Synthetic parser issue"
+                      }
+                    ],
+                    "metrics": {
+                      "cvssMetricV31": [
+                        {
+                          "cvssData": {
+                            "baseScore": 8.1,
+                            "baseSeverity": "HIGH",
+                            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+                          }
+                        }
+                      ]
+                    },
+                    "weaknesses": [],
+                    "references": [],
+                    "configurations": []
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "",
+            "cve_id": "CVE-2026-47001",
+            "description": "Synthetic parser issue",
+            "cvss": 8.1,
+            "first_seen": "2026-03-01T10:00:00Z",
+            "last_seen": "2026-04-01T10:00:00Z"
+          }
+        ],
+        "input": {
+          "cve_id": "CVE-2026-47001"
+        }
+      }
+    },
+    {
+      "name": "vulnerability-cve exact IOC pushdown",
+      "dataset": "vulnerability-cve",
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "cveId": "CVE-2026-47001"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 1,
+              "vulnerabilities": [
+                {
+                  "cve": {
+                    "id": "CVE-2026-47001",
+                    "published": "2026-03-01T10:00:00.000",
+                    "lastModified": "2026-04-01T10:00:00.000",
+                    "descriptions": [
+                      {
+                        "lang": "en",
+                        "value": "Synthetic parser issue"
+                      }
+                    ],
+                    "metrics": {
+                      "cvssMetricV31": [
+                        {
+                          "cvssData": {
+                            "baseScore": 8.1,
+                            "baseSeverity": "HIGH",
+                            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+                          }
+                        }
+                      ]
+                    },
+                    "weaknesses": [],
+                    "references": [],
+                    "configurations": []
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "",
+            "cve_id": "CVE-2026-47001",
+            "description": "Synthetic parser issue",
+            "cvss": 8.1,
+            "first_seen": "2026-03-01T10:00:00Z",
+            "last_seen": "2026-04-01T10:00:00Z"
+          }
+        ],
+        "input": {
+          "cve_id": "CVE-2026-47001"
+        }
+      },
+      "filter": {
+        "field": "cve_id",
+        "op": "eq",
+        "value": "CVE-2026-47001"
+      }
+    },
+    {
+      "name": "x-nist.cve.lookup complete read chain",
+      "capability": "x-nist.cve.lookup",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "cveId": "CVE-2026-47001"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 1,
+              "vulnerabilities": [
+                {
+                  "cve": {
+                    "id": "CVE-2026-47001",
+                    "published": "2026-03-01T10:00:00.000",
+                    "lastModified": "2026-04-01T10:00:00.000",
+                    "descriptions": [
+                      {
+                        "lang": "en",
+                        "value": "Synthetic parser issue"
+                      }
+                    ],
+                    "metrics": {
+                      "cvssMetricV31": [
+                        {
+                          "cvssData": {
+                            "baseScore": 8.1,
+                            "baseSeverity": "HIGH",
+                            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+                          }
+                        }
+                      ]
+                    },
+                    "weaknesses": [],
+                    "references": [],
+                    "configurations": []
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"raw\":{\"totalResults\":1,\"vulnerabilities\":[{\"cve\":{\"id\":\"CVE-2026-47001\",\"published\":\"2026-03-01T10:00:00.000\",\"lastModified\":\"2026-04-01T10:00:00.000\",\"descriptions\":[{\"lang\":\"en\",\"value\":\"Synthetic parser issue\"}],\"metrics\":{\"cvssMetricV31\":[{\"cvssData\":{\"baseScore\":8.1,\"baseSeverity\":\"HIGH\",\"vectorString\":\"CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H\"}}]},\"weaknesses\":[],\"references\":[],\"configurations\":[]}}]}}"
+      }
+    },
+    {
+      "name": "x-nist.cve.search complete read chain",
+      "capability": "x-nist.cve.search",
+      "input": {
+        "keyword": "parser",
+        "severity": "HIGH",
+        "skip": 2,
+        "limit": 2
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "keywordSearch": "parser",
+              "cvssV3Severity": "HIGH",
+              "startIndex": "2",
+              "resultsPerPage": "2"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 3,
+              "vulnerabilities": [
+                {
+                  "cve": {
+                    "id": "CVE-2026-47001",
+                    "published": "2026-03-01T10:00:00.000",
+                    "lastModified": "2026-04-01T10:00:00.000",
+                    "descriptions": [
+                      {
+                        "lang": "en",
+                        "value": "Synthetic parser issue"
+                      }
+                    ],
+                    "metrics": {
+                      "cvssMetricV31": [
+                        {
+                          "cvssData": {
+                            "baseScore": 8.1,
+                            "baseSeverity": "HIGH",
+                            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+                          }
+                        }
+                      ]
+                    },
+                    "weaknesses": [],
+                    "references": [],
+                    "configurations": []
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"raw\":{\"totalResults\":3,\"vulnerabilities\":[{\"cve\":{\"id\":\"CVE-2026-47001\",\"published\":\"2026-03-01T10:00:00.000\",\"lastModified\":\"2026-04-01T10:00:00.000\",\"descriptions\":[{\"lang\":\"en\",\"value\":\"Synthetic parser issue\"}],\"metrics\":{\"cvssMetricV31\":[{\"cvssData\":{\"baseScore\":8.1,\"baseSeverity\":\"HIGH\",\"vectorString\":\"CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H\"}}]},\"weaknesses\":[],\"references\":[],\"configurations\":[]}}]}}"
+      }
+    },
+    {
+      "name": "NVD configured API key header",
+      "operation": "cve.lookup",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "cveId": "CVE-2026-47001"
+            },
+            "headers": {
+              "apiKey": "fake-public-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 1,
+              "vulnerabilities": [
+                {
+                  "cve": {
+                    "id": "CVE-2026-47001",
+                    "published": "2026-03-01T10:00:00.000",
+                    "lastModified": "2026-04-01T10:00:00.000",
+                    "descriptions": [
+                      {
+                        "lang": "en",
+                        "value": "Synthetic parser issue"
+                      }
+                    ],
+                    "metrics": {
+                      "cvssMetricV31": [
+                        {
+                          "cvssData": {
+                            "baseScore": 8.1,
+                            "baseSeverity": "HIGH",
+                            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+                          }
+                        }
+                      ]
+                    },
+                    "weaknesses": [],
+                    "references": [],
+                    "configurations": []
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data == {\"totalResults\":1,\"vulnerabilities\":[{\"cve\":{\"id\":\"CVE-2026-47001\",\"published\":\"2026-03-01T10:00:00.000\",\"lastModified\":\"2026-04-01T10:00:00.000\",\"descriptions\":[{\"lang\":\"en\",\"value\":\"Synthetic parser issue\"}],\"metrics\":{\"cvssMetricV31\":[{\"cvssData\":{\"baseScore\":8.1,\"baseSeverity\":\"HIGH\",\"vectorString\":\"CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H\"}}]},\"weaknesses\":[],\"references\":[],\"configurations\":[]}}]}"
+      },
+      "secret": {
+        "api_key": "fake-public-key"
+      }
+    },
+    {
+      "name": "NVD unscored CVE retains unknown fields as null",
+      "dataset": "vulnerability-cve",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2020-01-01T00:00:00Z",
+        "latest": "2020-01-02T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "query": {
+              "cveId": "CVE-2026-47001"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 1,
+              "vulnerabilities": [
+                {
+                  "cve": {
+                    "id": "CVE-2026-47001"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "",
+            "cve_id": "CVE-2026-47001",
+            "description": null,
+            "cvss": null,
+            "first_seen": null,
+            "last_seen": null
+          }
+        ],
+        "input": {
+          "cve_id": "CVE-2026-47001"
+        }
+      }
+    }
+  ]
+}

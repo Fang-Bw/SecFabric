@@ -1,0 +1,71 @@
+{
+  "name": "alerts.list",
+  "sourceRef": "octobus@fe5f59b:services/wazuh__siem#ListAlerts",
+  "sfp": {
+    "operation": "alerts.list",
+    "input": {},
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-siem-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/wazuh-alerts-*/_search",
+      "status": 200,
+      "body": {
+        "hits": {
+          "total": {
+            "value": 1
+          },
+          "hits": [
+            {
+              "_id": "alert-52",
+              "_source": {
+                "timestamp": "2026-10-08T00:00:00Z",
+                "rule": {
+                  "description": "Synthetic alert",
+                  "level": 8
+                },
+                "agent": {
+                  "id": "052",
+                  "name": "fixture-agent",
+                  "ip": "192.0.2.52"
+                },
+                "full_log": "Synthetic fixture"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "note": "Native result preserves full upstream JSON; reference protobuf output wrappers may differ.",
+  "reference": {
+    "service": "wazuh__siem",
+    "method": "Wazuh_SIEM.Wazuh_SIEM/ListAlerts",
+    "input": {},
+    "config": {
+      "endpoint": "$upstream",
+      "indexerEndpoint": "$upstream"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-siem-password",
+      "indexerUsername": "demo",
+      "indexerPassword": "fake-siem-password"
+    },
+    "endpointBindings": {
+      "endpoint": "url",
+      "indexerEndpoint": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  }
+}

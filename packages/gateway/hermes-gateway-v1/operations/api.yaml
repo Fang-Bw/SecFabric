@@ -1,0 +1,67 @@
+{
+  "operations": [
+    {
+      "id": "health.check",
+      "title": {
+        "en": "HealthCheck",
+        "zh": "HealthCheck"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/hermes__gateway#HealthCheck",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/health"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "webhook.send",
+      "title": {
+        "en": "SendWebhook",
+        "zh": "SendWebhook"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/hermes__gateway#SendWebhook",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webhook",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

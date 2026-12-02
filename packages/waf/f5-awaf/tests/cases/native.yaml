@@ -1,0 +1,709 @@
+{
+  "cases": [
+    {
+      "name": "policy.list request contract",
+      "operation": "policy.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token",
+                "name": "fake-token-id"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/asm/policies",
+            "query": {
+              "$select": "id,name,enforcementMode,active"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "id": "secfabric-policy",
+                  "name": "secfabric-deny",
+                  "enforcementMode": "blocking",
+                  "active": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "exception.list request contract",
+      "operation": "exception.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token",
+                "name": "fake-token-id"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/asm/policies/secfabric-policy/whitelist-ips",
+            "query": {
+              "$select": "id,ipAddress,blockRequests"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "id": "entry-17",
+                  "ipAddress": "192.0.2.17",
+                  "blockRequests": "always"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "exception.block request contract",
+      "operation": "exception.block",
+      "input": {
+        "ip": "192.0.2.17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token",
+                "name": "fake-token-id"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/tm/asm/policies/secfabric-policy/whitelist-ips",
+            "bodyJSON": {
+              "ipAddress": "192.0.2.17",
+              "blockRequests": "always",
+              "description": "secfabric:managed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "entry-17",
+              "ipAddress": "192.0.2.17",
+              "blockRequests": "always"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data.ipAddress == '192.0.2.17'"
+      }
+    },
+    {
+      "name": "exception.allow request contract",
+      "operation": "exception.allow",
+      "input": {
+        "ip": "192.0.2.17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token",
+                "name": "fake-token-id"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/tm/asm/policies/secfabric-policy/whitelist-ips",
+            "bodyJSON": {
+              "ipAddress": "192.0.2.17",
+              "blockRequests": "never",
+              "description": "secfabric:managed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "entry-17",
+              "ipAddress": "192.0.2.17",
+              "blockRequests": "never"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data.ipAddress == '192.0.2.17'"
+      }
+    },
+    {
+      "name": "exception.update request contract",
+      "operation": "exception.update",
+      "input": {
+        "id": "entry-17",
+        "mode": "always"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token",
+                "name": "fake-token-id"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PATCH",
+            "path": "/mgmt/tm/asm/policies/secfabric-policy/whitelist-ips/entry-17",
+            "bodyJSON": {
+              "blockRequests": "always"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "entry-17",
+              "ipAddress": "192.0.2.17",
+              "blockRequests": "always"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data.ipAddress == '192.0.2.17'"
+      }
+    },
+    {
+      "name": "exception.delete request contract",
+      "operation": "exception.delete",
+      "input": {
+        "id": "entry-17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token",
+                "name": "fake-token-id"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/mgmt/tm/asm/policies/secfabric-policy/whitelist-ips/entry-17"
+          },
+          "respond": {
+            "status": 200,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.apply request contract",
+      "operation": "policy.apply",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token",
+                "name": "fake-token-id"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/tm/asm/tasks/apply-policy",
+            "bodyJSON": {
+              "policyReference": {
+                "link": "https://localhost/mgmt/tm/asm/policies/secfabric-policy"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": "COMPLETED"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.mode request contract",
+      "operation": "policy.mode",
+      "input": {
+        "mode": "blocking"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token",
+                "name": "fake-token-id"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PATCH",
+            "path": "/mgmt/tm/asm/policies/secfabric-policy",
+            "bodyJSON": {
+              "enforcementMode": "blocking"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "secfabric-policy",
+              "name": "secfabric-deny",
+              "enforcementMode": "blocking",
+              "active": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "session.login request contract",
+      "operation": "session.login",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "session.logout request contract",
+      "operation": "session.logout",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token",
+                "name": "fake-token-id"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/mgmt/shared/authz/tokens/fake-r13b-token"
+          },
+          "respond": {
+            "status": 200,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "config-policy normalized row",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token",
+                "name": "fake-token-id"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/asm/policies",
+            "query": {
+              "$select": "id,name,enforcementMode,active"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "id": "secfabric-policy",
+                  "name": "secfabric-deny",
+                  "enforcementMode": "blocking",
+                  "active": true
+                },
+                {
+                  "id": "synthetic-monitor-policy",
+                  "name": "synthetic-monitor",
+                  "enforcementMode": "transparent",
+                  "active": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_id": "secfabric-policy",
+            "object_name": "secfabric-deny",
+            "attributes": {
+              "id": "secfabric-policy",
+              "name": "secfabric-deny",
+              "enforcementMode": "blocking",
+              "active": true
+            },
+            "enabled": true
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_id": "synthetic-monitor-policy",
+            "object_name": "synthetic-monitor",
+            "attributes": {
+              "id": "synthetic-monitor-policy",
+              "name": "synthetic-monitor",
+              "enforcementMode": "transparent",
+              "active": true
+            },
+            "enabled": true
+          }
+        ]
+      },
+      "dataset": "config-policy",
+      "now": "2026-10-07T00:00:00Z"
+    }
+  ]
+}

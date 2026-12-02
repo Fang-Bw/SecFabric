@@ -1,0 +1,204 @@
+{
+  "cases": [
+    {
+      "name": "hidden session is inaccessible",
+      "operation": "session.login",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false,
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-b3-password"
+      },
+      "input": {},
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "blacklist.list protocol",
+      "operation": "blacklist.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false,
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-b3-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/UMC/restful/token/getRestfulInterfaceToken",
+            "bodyJSON": {
+              "userName": "fixture-user",
+              "secretKey": "fake-b3-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "token": "fake-b3-token",
+              "expireTime": "2026-10-08T00:00:00Z"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/UMC/restful/api/getBlackAndWhiteListStrategy",
+            "headers": {
+              "token": "fake-b3-token"
+            },
+            "bodyJSON": {
+              "page": 1,
+              "size": 50
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "details": [
+                {
+                  "strategyName": "fixture-deny",
+                  "ipSegments": [
+                    "192.0.2.91"
+                  ],
+                  "action": 2,
+                  "survivalTime": "permanent"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1"
+      }
+    },
+    {
+      "name": "blacklist.add protocol",
+      "operation": "blacklist.add",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false,
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-b3-password"
+      },
+      "input": {
+        "ips": [
+          "192.0.2.92"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/UMC/restful/token/getRestfulInterfaceToken",
+            "bodyJSON": {
+              "userName": "fixture-user",
+              "secretKey": "fake-b3-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "token": "fake-b3-token",
+              "expireTime": "2026-10-08T00:00:00Z"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/UMC/restful/api/blackAndWhiteListStrategyConfig",
+            "headers": {
+              "token": "fake-b3-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "blacklist.delete protocol",
+      "operation": "blacklist.delete",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false,
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-b3-password"
+      },
+      "input": {
+        "ips": [
+          "192.0.2.92"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/UMC/restful/token/getRestfulInterfaceToken",
+            "bodyJSON": {
+              "userName": "fixture-user",
+              "secretKey": "fake-b3-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "token": "fake-b3-token",
+              "expireTime": "2026-10-08T00:00:00Z"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/UMC/restful/api/blackAndWhiteListStrategyConfig",
+            "headers": {
+              "token": "fake-b3-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    }
+  ]
+}

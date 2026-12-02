@@ -1,0 +1,328 @@
+{
+  "bindings": [
+    {
+      "capability": "network.address_group.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "address.query",
+          "input": {
+            "name": "${has(cap.name) && cap.name != '' ? cap.name : config.managed_group}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.map(r, {'id':r.name, 'name':r.name, 'raw':r})}"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "address.query",
+          "input": {
+            "name": "${config.managed_group}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items[0].ip.filter(m, !has(cap.target) || cap.target == '' || m.ip_addr == cap.target).map(m, {'target':m.ip_addr, 'kind':'ip', 'source':'managed-address-group', 'raw':m})}"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "先确认接口兼容 / Confirm interface compatibility"
+        },
+        {
+          "expr": "config.managed_group == config.managed_group && config.managed_group.startsWith(\"secfabric-\")",
+          "message": "仅允许指定托管组 / Only the configured managed group is allowed"
+        },
+        {
+          "expr": "!cap.ip.contains(\"/\") && !cap.ip.contains(\":\")",
+          "message": "当前绑定仅支持单个 IPv4 / This binding supports a single IPv4 address"
+        },
+        {
+          "expr": "config.block_group_enforced",
+          "message": "托管组必须被拒绝策略引用 / Confirm the managed group is enforced by a deny policy"
+        }
+      ],
+      "snapshot": {
+        "operation": "address.query",
+        "input": {
+          "name": "${config.managed_group}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "address.query",
+          "input": {
+            "name": "${config.managed_group}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "address.update",
+          "input": {
+            "groups": "${[{'name':config.managed_group,'ip':steps.current.items[0].ip + [{'ip_addr':cap.ip,'netmask':'32','flag':0}]}]}",
+            "safe": "${steps.current.items.size() == 1 && steps.current.items[0].name == config.managed_group && steps.current.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && steps.current.items[0].all(k, k in ['name','ip']) && (!has(steps.current.data.total) || steps.current.data.total == 1)}"
+          },
+          "skipIf": "steps.current.items[0].ip.exists(m, m.ip_addr == cap.ip)"
+        }
+      ],
+      "verify": {
+        "operation": "address.query",
+        "input": {
+          "name": "${config.managed_group}"
+        },
+        "assert": "result.items.size() == 1 && result.items[0].name == config.managed_group && result.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && result.items[0].all(k, k in ['name','ip']) && (!has(result.data.total) || result.data.total == 1) && result.items[0].ip.exists(m, m.ip_addr == cap.ip)"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "address.update",
+          "input": {
+            "groups": "${[{'name':config.managed_group,'ip':steps.rollback_current.items[0].ip.filter(m, m.ip_addr != cap.ip)}]}",
+            "safe": "${steps.rollback_current.items.size() == 1 && steps.rollback_current.items[0].name == config.managed_group && steps.rollback_current.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && steps.rollback_current.items[0].all(k, k in ['name','ip']) && (!has(steps.rollback_current.data.total) || steps.rollback_current.data.total == 1)}"
+          },
+          "skipIf": "steps.current.items[0].ip.exists(m, m.ip_addr == cap.ip)"
+        },
+        {
+          "id": "rollback_current",
+          "operation": "address.query",
+          "input": {
+            "name": "${config.managed_group}"
+          }
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "先确认接口兼容 / Confirm interface compatibility"
+        },
+        {
+          "expr": "config.managed_group == config.managed_group && config.managed_group.startsWith(\"secfabric-\")",
+          "message": "仅允许指定托管组 / Only the configured managed group is allowed"
+        },
+        {
+          "expr": "!cap.ip.contains(\"/\") && !cap.ip.contains(\":\")",
+          "message": "当前绑定仅支持单个 IPv4 / This binding supports a single IPv4 address"
+        },
+        {
+          "expr": "config.block_group_enforced",
+          "message": "托管组必须被拒绝策略引用 / Confirm the managed group is enforced by a deny policy"
+        }
+      ],
+      "snapshot": {
+        "operation": "address.query",
+        "input": {
+          "name": "${config.managed_group}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "address.query",
+          "input": {
+            "name": "${config.managed_group}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "address.update",
+          "input": {
+            "groups": "${[{'name':config.managed_group,'ip':steps.current.items[0].ip.filter(m, m.ip_addr != cap.ip)}]}",
+            "safe": "${steps.current.items.size() == 1 && steps.current.items[0].name == config.managed_group && steps.current.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && steps.current.items[0].all(k, k in ['name','ip']) && (!has(steps.current.data.total) || steps.current.data.total == 1)}"
+          },
+          "skipIf": "!steps.current.items[0].ip.exists(m, m.ip_addr == cap.ip)"
+        }
+      ],
+      "verify": {
+        "operation": "address.query",
+        "input": {
+          "name": "${config.managed_group}"
+        },
+        "assert": "result.items.size() == 1 && result.items[0].name == config.managed_group && result.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && result.items[0].all(k, k in ['name','ip']) && (!has(result.data.total) || result.data.total == 1) && !result.items[0].ip.exists(m, m.ip_addr == cap.ip)"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "address.update",
+          "input": {
+            "groups": "${[{'name':config.managed_group,'ip':steps.rollback_current.items[0].ip + steps.current.items[0].ip.filter(m, m.ip_addr == cap.ip)}]}",
+            "safe": "${steps.rollback_current.items.size() == 1 && steps.rollback_current.items[0].name == config.managed_group && steps.rollback_current.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && steps.rollback_current.items[0].all(k, k in ['name','ip']) && (!has(steps.rollback_current.data.total) || steps.rollback_current.data.total == 1)}"
+          },
+          "skipIf": "!steps.current.items[0].ip.exists(m, m.ip_addr == cap.ip) || steps.rollback_current.items[0].ip.exists(m, m.ip_addr == cap.ip)"
+        },
+        {
+          "id": "rollback_current",
+          "operation": "address.query",
+          "input": {
+            "name": "${config.managed_group}"
+          }
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    },
+    {
+      "capability": "network.address_group.add_member",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "先确认接口兼容 / Confirm interface compatibility"
+        },
+        {
+          "expr": "cap.group == config.managed_group && config.managed_group.startsWith(\"secfabric-\")",
+          "message": "仅允许指定托管组 / Only the configured managed group is allowed"
+        },
+        {
+          "expr": "!cap.member.contains(\"/\") && !cap.member.contains(\":\")",
+          "message": "当前绑定仅支持单个 IPv4 / This binding supports a single IPv4 address"
+        }
+      ],
+      "snapshot": {
+        "operation": "address.query",
+        "input": {
+          "name": "${cap.group}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "address.query",
+          "input": {
+            "name": "${cap.group}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "address.update",
+          "input": {
+            "groups": "${[{'name':cap.group,'ip':steps.current.items[0].ip + [{'ip_addr':cap.member,'netmask':'32','flag':0}]}]}",
+            "safe": "${steps.current.items.size() == 1 && steps.current.items[0].name == config.managed_group && steps.current.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && steps.current.items[0].all(k, k in ['name','ip']) && (!has(steps.current.data.total) || steps.current.data.total == 1)}"
+          },
+          "skipIf": "steps.current.items[0].ip.exists(m, m.ip_addr == cap.member)"
+        }
+      ],
+      "verify": {
+        "operation": "address.query",
+        "input": {
+          "name": "${cap.group}"
+        },
+        "assert": "result.items.size() == 1 && result.items[0].name == config.managed_group && result.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && result.items[0].all(k, k in ['name','ip']) && (!has(result.data.total) || result.data.total == 1) && result.items[0].ip.exists(m, m.ip_addr == cap.member)"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "address.update",
+          "input": {
+            "groups": "${[{'name':cap.group,'ip':steps.rollback_current.items[0].ip.filter(m, m.ip_addr != cap.member)}]}",
+            "safe": "${steps.rollback_current.items.size() == 1 && steps.rollback_current.items[0].name == config.managed_group && steps.rollback_current.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && steps.rollback_current.items[0].all(k, k in ['name','ip']) && (!has(steps.rollback_current.data.total) || steps.rollback_current.data.total == 1)}"
+          },
+          "skipIf": "steps.current.items[0].ip.exists(m, m.ip_addr == cap.member)"
+        },
+        {
+          "id": "rollback_current",
+          "operation": "address.query",
+          "input": {
+            "name": "${cap.group}"
+          }
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    },
+    {
+      "capability": "network.address_group.remove_member",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "先确认接口兼容 / Confirm interface compatibility"
+        },
+        {
+          "expr": "cap.group == config.managed_group && config.managed_group.startsWith(\"secfabric-\")",
+          "message": "仅允许指定托管组 / Only the configured managed group is allowed"
+        },
+        {
+          "expr": "!cap.member.contains(\"/\") && !cap.member.contains(\":\")",
+          "message": "当前绑定仅支持单个 IPv4 / This binding supports a single IPv4 address"
+        }
+      ],
+      "snapshot": {
+        "operation": "address.query",
+        "input": {
+          "name": "${cap.group}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "address.query",
+          "input": {
+            "name": "${cap.group}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "address.update",
+          "input": {
+            "groups": "${[{'name':cap.group,'ip':steps.current.items[0].ip.filter(m, m.ip_addr != cap.member)}]}",
+            "safe": "${steps.current.items.size() == 1 && steps.current.items[0].name == config.managed_group && steps.current.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && steps.current.items[0].all(k, k in ['name','ip']) && (!has(steps.current.data.total) || steps.current.data.total == 1)}"
+          },
+          "skipIf": "!steps.current.items[0].ip.exists(m, m.ip_addr == cap.member)"
+        }
+      ],
+      "verify": {
+        "operation": "address.query",
+        "input": {
+          "name": "${cap.group}"
+        },
+        "assert": "result.items.size() == 1 && result.items[0].name == config.managed_group && result.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && result.items[0].all(k, k in ['name','ip']) && (!has(result.data.total) || result.data.total == 1) && !result.items[0].ip.exists(m, m.ip_addr == cap.member)"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "address.update",
+          "input": {
+            "groups": "${[{'name':cap.group,'ip':steps.rollback_current.items[0].ip + steps.current.items[0].ip.filter(m, m.ip_addr == cap.member)}]}",
+            "safe": "${steps.rollback_current.items.size() == 1 && steps.rollback_current.items[0].name == config.managed_group && steps.rollback_current.items[0].ip.all(m, m.netmask == '32' && m.flag == 0) && steps.rollback_current.items[0].all(k, k in ['name','ip']) && (!has(steps.rollback_current.data.total) || steps.rollback_current.data.total == 1)}"
+          },
+          "skipIf": "!steps.current.items[0].ip.exists(m, m.ip_addr == cap.member) || steps.rollback_current.items[0].ip.exists(m, m.ip_addr == cap.member)"
+        },
+        {
+          "id": "rollback_current",
+          "operation": "address.query",
+          "input": {
+            "name": "${cap.group}"
+          }
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,496 @@
+{
+  "cases": [
+    {
+      "name": "GetDeviceStatus request contract",
+      "operation": "getdevicestatus",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/async/device/status/",
+            "bodyJSON": {},
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "CPU Load": "17%",
+              "Disk Usage": "4G/20G (20%)",
+              "Memory Usage": "2G/4G, 50%",
+              "System": "fixture-3.5",
+              "engine": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ListTasks request contract",
+      "operation": "listtasks",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "page": 1,
+        "page_size": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/async/tasklist/query/",
+            "bodyJSON": {
+              "page": 1,
+              "iDisplayLength": 20
+            },
+            "headers": {
+              "token": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "iTotalRecords": 1,
+              "aaData": [
+                {
+                  "id": 41
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetTaskStatus request contract",
+      "operation": "gettaskstatus",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "task_id": 41
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/async/status/",
+            "bodyJSON": {
+              "taskallid": 41
+            },
+            "headers": {
+              "token": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "status": 2,
+              "progress": 100
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "SubmitScanTask request contract",
+      "operation": "submitscantask",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "target": "192.0.2.41",
+        "name": "fixture scan"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/async/newtask/add/",
+            "bodyJSON": {
+              "target": "192.0.2.41",
+              "name": "fixture scan"
+            },
+            "headers": {
+              "token": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "taskall_id": 41
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ControlTask request contract",
+      "operation": "controltask",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "task_id": 41,
+        "action": "pause"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/async/control/",
+            "bodyJSON": {
+              "taskallid": 41,
+              "controltype": "pause"
+            },
+            "headers": {
+              "token": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "QuerySysScanResult request contract",
+      "operation": "querysysscanresult",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "task_id": 41
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/async/sysscan/query/",
+            "bodyJSON": {
+              "taskid": 41
+            },
+            "headers": {
+              "token": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "status": "completed",
+              "hostscount": 0,
+              "hosts": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "QueryWebScanResult request contract",
+      "operation": "querywebscanresult",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "task_id": 41
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/async/webscan/query/",
+            "bodyJSON": {
+              "taskid": 41
+            },
+            "headers": {
+              "token": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "status": "completed",
+              "hostscount": 0,
+              "hosts": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "QueryWeakPassResult request contract",
+      "operation": "queryweakpassresult",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "task_id": 41
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/async/crack/query/",
+            "bodyJSON": {
+              "taskid": 41
+            },
+            "headers": {
+              "token": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "status": "completed",
+              "hostscount": 0,
+              "hosts": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "listtasks traverses two pages",
+      "operation": "listtasks",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "page": 1,
+        "page_size": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/async/tasklist/query/",
+            "bodyJSON": {
+              "page": 1,
+              "iDisplayLength": 20
+            },
+            "headers": {
+              "token": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "iTotalRecords": 21,
+              "aaData": [
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                },
+                {
+                  "id": 41
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/async/tasklist/query/",
+            "bodyJSON": {
+              "page": 2,
+              "iDisplayLength": 20
+            },
+            "headers": {
+              "token": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "iTotalRecords": 21,
+              "aaData": [
+                {
+                  "id": 41
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    },
+    {
+      "name": "device status capability maps version",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/async/device/status/",
+            "bodyJSON": {},
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "CPU Load": "17%",
+              "Disk Usage": "4G/20G (20%)",
+              "Memory Usage": "2G/4G, 50%",
+              "System": "fixture-3.5",
+              "engine": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.version == 'fixture-3.5'"
+      },
+      "capability": "device.status.read"
+    }
+  ]
+}

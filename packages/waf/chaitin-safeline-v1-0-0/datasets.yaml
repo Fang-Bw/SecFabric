@@ -1,0 +1,103 @@
+{
+  "datasets": [
+    {
+      "data_types": [
+        "other"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "alert-attack-aggregate",
+      "kind": "alert",
+      "limits": {
+        "maxRows": 1000
+      },
+      "map": {
+        "alert_name": "r.attack_type",
+        "data_type": "'other'",
+        "description": "r.reason",
+        "dst_ip": "r.dst_ip",
+        "dst_port": "int(r.dst_port)",
+        "event_time": "timestamp(r.timestamp)",
+        "host_ip": "r.dst_ip",
+        "src_ip": "r.src_ip",
+        "vendor_type": "r.attack_type"
+      },
+      "operation": "attack.aggregate",
+      "time": {
+        "field": "event_time"
+      }
+    },
+    {
+      "data_types": [
+        "address_group"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "config-address-group",
+      "kind": "config",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "attributes": "r",
+        "config_type": "'address_group'",
+        "data_type": "'address_group'",
+        "event_time": "now",
+        "object_id": "string(r.id)",
+        "object_name": "r.name",
+        "members": "has(r.original) ? r.original : dyn(null)"
+      },
+      "operation": "address_group.list",
+      "time": {
+        "field": "event_time"
+      }
+    },
+    {
+      "data_types": [
+        "object"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "config-detector",
+      "kind": "config",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "attributes": "r",
+        "config_type": "'object'",
+        "data_type": "'object'",
+        "enabled": "r.is_enabled",
+        "event_time": "now",
+        "object_id": "'detector'",
+        "object_name": "'detector'"
+      },
+      "operation": "detector.state",
+      "time": {
+        "field": "event_time"
+      }
+    },
+    {
+      "data_types": [
+        "attack"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "metric-attack",
+      "kind": "metric",
+      "limits": {
+        "maxRows": 1000
+      },
+      "map": {
+        "data_type": "'attack'",
+        "dimension": "'src_ip'",
+        "dimension_value": "r.src_ip",
+        "event_time": "now",
+        "metric_name": "'attack.count'",
+        "unit": "'count'",
+        "value": "int(r.count)",
+        "window_end": "now"
+      },
+      "operation": "attack.aggregate",
+      "time": {
+        "field": "event_time"
+      }
+    }
+  ]
+}

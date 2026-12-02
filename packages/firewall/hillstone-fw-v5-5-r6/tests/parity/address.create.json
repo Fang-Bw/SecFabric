@@ -1,0 +1,92 @@
+{
+  "name": "address.create",
+  "sourceRef": "octobus@fe5f59b:services/hillstone__fw_v5-5-r6#CreateAddrGroup",
+  "note": "Independently authored local protocol fixture. Complete requests and outputs are compared; no appliance verification is claimed.",
+  "reference": {
+    "service": "hillstone__fw_v5-5-r6",
+    "method": "HILLSTONE_FW_V55R6.HILLSTONE_FW_V55R6/CreateAddrGroup",
+    "input": {
+      "addrGroups": [
+        {
+          "name": "secfabric-deny",
+          "ip": [
+            {
+              "netmask": "32",
+              "flag": 0,
+              "ipAddr": "192.0.2.123"
+            }
+          ]
+        }
+      ]
+    },
+    "config": {
+      "host": "$upstream"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-r13a-password"
+    },
+    "setup": [
+      {
+        "method": "HILLSTONE_FW_V55R6.HILLSTONE_FW_V55R6/Login",
+        "input": {}
+      }
+    ]
+  },
+  "sfp": {
+    "operation": "address.create",
+    "input": {
+      "groups": [
+        {
+          "name": "secfabric-deny",
+          "ip": [
+            {
+              "ip_addr": "192.0.2.123",
+              "netmask": "32",
+              "flag": 0
+            }
+          ]
+        }
+      ]
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true,
+      "interface_verified": true,
+      "block_group_enforced": true,
+      "managed_group": "secfabric-deny",
+      "policy_name": "secfabric-deny"
+    },
+    "secret": {
+      "password": "fake-r13a-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/rest/doc/login",
+      "status": 200,
+      "body": {
+        "success": true,
+        "result": [
+          {
+            "token": "fake-r13a-session",
+            "role": "admin",
+            "vsysId": "0",
+            "fromrootvsys": "true"
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/rest/doc/addrbook",
+      "status": 200,
+      "body": {
+        "success": true,
+        "result": []
+      }
+    }
+  ],
+  "masks": []
+}

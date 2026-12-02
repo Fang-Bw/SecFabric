@@ -1,0 +1,918 @@
+{
+  "cases": [
+    {
+      "capability": "x-sangfor.user_details.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "lang": "zh-CN",
+        "tls_verify": true,
+        "directory_domain": "fake-corporate"
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {
+        "id": "fake-object"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/user/queryById",
+            "query": {
+              "directoryDomain": "fake-corporate",
+              "id": "fake-object"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "id": "fake-object"
+              },
+              "msg": "ok",
+              "traceId": "fake-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R19b CN-001 user detail configured directory",
+      "secret": {
+        "app_id": "fake-app-id",
+        "app_secret": "fake-secret"
+      }
+    },
+    {
+      "capability": "x-sangfor.user_details.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "lang": "zh-CN",
+        "tls_verify": true,
+        "directory_domain": "fake-corporate"
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {
+        "id": "fake-object",
+        "directoryDomain": "fake-other"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/user/queryById",
+            "query": {
+              "directoryDomain": "fake-other",
+              "id": "fake-object"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "id": "fake-object"
+              },
+              "msg": "ok",
+              "traceId": "fake-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R19b CN-001 user detail override directory",
+      "secret": {
+        "app_id": "fake-app-id",
+        "app_secret": "fake-secret"
+      }
+    },
+    {
+      "config": {
+        "lang": "zh-CN",
+        "tls_verify": true,
+        "directory_domain": "fake-corporate"
+      },
+      "dataset": "asset-account",
+      "expect": {
+        "rows": [
+          {
+            "account_id": "sf-user-10",
+            "account_name": "ops",
+            "data_type": "account",
+            "event_time": "2026-10-07T00:00:00Z"
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "pageIndex": 1,
+              "pageSize": 100,
+              "recursive": 0,
+              "directoryDomain": "fake-corporate"
+            },
+            "headers": {
+              "X-Ca-Key": "fake-atrust-key",
+              "X-Ca-Sign": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/v3/user/queryAll",
+            "query": {
+              "lang": "zh-CN"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "data": [
+                  {
+                    "directoryDomain": "local",
+                    "externalId": "sf-account-10",
+                    "id": "sf-user-10",
+                    "name": "ops"
+                  }
+                ]
+              },
+              "msg": "ok",
+              "traceId": "sf-fixture-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R19b CN-001 user inventory configured directory",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "app_id": "fake-atrust-key",
+        "app_secret": "fake-atrust-secret"
+      }
+    },
+    {
+      "capability": "x-sangfor.group_details.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "lang": "zh-CN",
+        "tls_verify": true,
+        "directory_domain": "fake-corporate"
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {
+        "id": "fake-object"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/group/queryById",
+            "query": {
+              "directoryDomain": "fake-corporate",
+              "id": "fake-object"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "id": "fake-object"
+              },
+              "msg": "ok",
+              "traceId": "fake-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R19b CN-001 group detail configured directory",
+      "secret": {
+        "app_id": "fake-app-id",
+        "app_secret": "fake-secret"
+      }
+    },
+    {
+      "capability": "x-sangfor.group_details.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "lang": "zh-CN",
+        "tls_verify": true,
+        "directory_domain": "fake-corporate"
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {
+        "id": "fake-object",
+        "directoryDomain": "fake-other"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/group/queryById",
+            "query": {
+              "directoryDomain": "fake-other",
+              "id": "fake-object"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "id": "fake-object"
+              },
+              "msg": "ok",
+              "traceId": "fake-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R19b CN-001 group detail override directory",
+      "secret": {
+        "app_id": "fake-app-id",
+        "app_secret": "fake-secret"
+      }
+    },
+    {
+      "config": {
+        "lang": "zh-CN",
+        "tls_verify": true,
+        "directory_domain": "fake-corporate"
+      },
+      "dataset": "config-group",
+      "expect": {
+        "rows": [
+          {
+            "attributes": {
+              "externalId": "sf-org-10",
+              "fullPath": "/operations",
+              "id": "sf-group-10",
+              "name": "operations"
+            },
+            "config_type": "object",
+            "data_type": "object",
+            "event_time": "2026-10-07T00:00:00Z",
+            "object_id": "sf-group-10",
+            "object_name": "operations"
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "pageIndex": 1,
+              "pageSize": 100,
+              "recursive": 0,
+              "directoryDomain": "fake-corporate"
+            },
+            "headers": {
+              "X-Ca-Key": "fake-atrust-key",
+              "X-Ca-Sign": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/v3/group/queryAll",
+            "query": {
+              "lang": "zh-CN"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "data": [
+                  {
+                    "externalId": "sf-org-10",
+                    "fullPath": "/operations",
+                    "id": "sf-group-10",
+                    "name": "operations"
+                  }
+                ]
+              },
+              "msg": "ok",
+              "traceId": "sf-fixture-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R19b CN-001 group inventory configured directory",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "app_id": "fake-atrust-key",
+        "app_secret": "fake-atrust-secret"
+      }
+    },
+    {
+      "capability": "x-sangfor.role_details.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "lang": "zh-CN",
+        "tls_verify": true,
+        "directory_domain": "fake-corporate"
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {
+        "id": "fake-object"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/role/queryById",
+            "query": {
+              "directoryDomain": "fake-corporate",
+              "id": "fake-object"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "id": "fake-object"
+              },
+              "msg": "ok",
+              "traceId": "fake-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R19b CN-001 role detail configured directory",
+      "secret": {
+        "app_id": "fake-app-id",
+        "app_secret": "fake-secret"
+      }
+    },
+    {
+      "capability": "x-sangfor.role_details.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "lang": "zh-CN",
+        "tls_verify": true,
+        "directory_domain": "fake-corporate"
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {
+        "id": "fake-object",
+        "directoryDomain": "fake-other"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/role/queryById",
+            "query": {
+              "directoryDomain": "fake-other",
+              "id": "fake-object"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "id": "fake-object"
+              },
+              "msg": "ok",
+              "traceId": "fake-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R19b CN-001 role detail override directory",
+      "secret": {
+        "app_id": "fake-app-id",
+        "app_secret": "fake-secret"
+      }
+    },
+    {
+      "config": {
+        "lang": "zh-CN",
+        "tls_verify": true,
+        "directory_domain": "fake-corporate"
+      },
+      "dataset": "config-role",
+      "expect": {
+        "rows": [
+          {
+            "attributes": {
+              "externalId": "sf-role-external-10",
+              "id": "sf-role-10",
+              "name": "reader"
+            },
+            "config_type": "object",
+            "data_type": "object",
+            "event_time": "2026-10-07T00:00:00Z",
+            "object_id": "sf-role-10",
+            "object_name": "reader"
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "pageIndex": 1,
+              "pageSize": 100,
+              "recursive": 0,
+              "directoryDomain": "fake-corporate"
+            },
+            "headers": {
+              "X-Ca-Key": "fake-atrust-key",
+              "X-Ca-Sign": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/api/v3/role/queryAll",
+            "query": {
+              "lang": "zh-CN"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "data": [
+                  {
+                    "externalId": "sf-role-external-10",
+                    "id": "sf-role-10",
+                    "name": "reader"
+                  }
+                ]
+              },
+              "msg": "ok",
+              "traceId": "sf-fixture-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R19b CN-001 role inventory configured directory",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "app_id": "fake-atrust-key",
+        "app_secret": "fake-atrust-secret"
+      }
+    },
+    {
+      "config": {
+        "lang": "zh-CN",
+        "tls_verify": true
+      },
+      "dataset": "asset-online-account",
+      "expect": {
+        "rows": [
+          {
+            "account_id": "sf-user-10",
+            "account_name": "ops",
+            "data_type": "account",
+            "event_time": "2026-10-07T00:00:00Z",
+            "online": true,
+            "x-sangfor.session_id": "sf-session-10"
+          },
+          {
+            "account_id": "sf-user-10",
+            "account_name": "ops",
+            "data_type": "account",
+            "event_time": "2026-10-07T00:00:00Z",
+            "online": true,
+            "x-sangfor.session_id": "sf-session-11"
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "X-Ca-Key": "fake-atrust-key",
+              "X-Ca-Sign": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/api/v1/monitor/getUserStatus",
+            "query": {
+              "pageIndex": 1,
+              "pageSize": 100
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 2,
+                "data": [
+                  {
+                    "id": "sf-session-10",
+                    "name": "ops",
+                    "userId": "sf-user-10",
+                    "domain": "local"
+                  },
+                  {
+                    "id": "sf-session-11",
+                    "name": "ops",
+                    "userId": "sf-user-10",
+                    "domain": "local"
+                  }
+                ],
+                "pageIndex": 1
+              },
+              "msg": "ok",
+              "traceId": "sf-fixture-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R19b CN-005 two sessions retain one account identity",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "app_id": "fake-atrust-key",
+        "app_secret": "fake-atrust-secret"
+      }
+    },
+    {
+      "name": "R19b CN-004 device detail rejects missing",
+      "capability": "x-sangfor.device_details.read",
+      "input": {},
+      "config": {
+        "lang": "zh-CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "app_id": "fake-atrust-key",
+        "app_secret": "fake-atrust-secret"
+      },
+      "mock": [],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "R19b CN-004 device detail rejects both",
+      "capability": "x-sangfor.device_details.read",
+      "input": {
+        "mac": "02-00-00-00-00-01",
+        "id": "fake-host"
+      },
+      "config": {
+        "lang": "zh-CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "app_id": "fake-atrust-key",
+        "app_secret": "fake-atrust-secret"
+      },
+      "mock": [],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "config": {
+        "lang": "zh-CN",
+        "tls_verify": true
+      },
+      "dataset": "config-user-directory",
+      "expect": {
+        "success": false
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "X-Ca-Key": "fake-atrust-key",
+              "X-Ca-Sign": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/api/v1/userDirectory/queryAll",
+            "query": {
+              "pageIndex": 1,
+              "pageSize": 100,
+              "isPage": "1"
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "data": [
+                  {
+                    "id": "sf-directory-10",
+                    "name": "local",
+                    "type": "local"
+                  }
+                ],
+                "pageIndex": 1,
+                "pageSize": 100,
+                "pageCount": 1
+              },
+              "msg": "ok",
+              "traceId": "sf-fixture-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R19b CN-002 missing directory count fails explicitly",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "app_id": "fake-atrust-key",
+        "app_secret": "fake-atrust-secret"
+      }
+    },
+    {
+      "name": "R19b CN-005 kickout ambiguous account denied",
+      "capability": "identity.session.kickout",
+      "config": {
+        "lang": "zh-CN",
+        "tls_verify": true,
+        "interface_verified": true
+      },
+      "secret": {
+        "app_id": "fake-atrust-key",
+        "app_secret": "fake-atrust-secret"
+      },
+      "input": {
+        "account": "sf-user-10",
+        "reason": "fake-r19b-reason"
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "X-Ca-Key": "fake-atrust-key",
+              "X-Ca-Sign": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/api/v1/monitor/getUserStatus",
+            "query": {
+              "pageIndex": 1,
+              "pageSize": 100
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 2,
+                "data": [
+                  {
+                    "id": "sf-session-10",
+                    "userId": "sf-user-10",
+                    "name": "operator",
+                    "domain": "local"
+                  },
+                  {
+                    "id": "sf-session-11",
+                    "userId": "sf-user-10",
+                    "name": "operator",
+                    "domain": "local"
+                  }
+                ],
+                "pageIndex": 1
+              },
+              "msg": "ok",
+              "traceId": "sf-fixture-trace"
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "headers": {
+              "X-Ca-Key": "fake-atrust-key",
+              "X-Ca-Sign": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/api/v1/monitor/getUserStatus",
+            "query": {
+              "pageIndex": 1,
+              "pageSize": 100
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 2,
+                "data": [
+                  {
+                    "id": "sf-session-10",
+                    "userId": "sf-user-10",
+                    "name": "operator",
+                    "domain": "local"
+                  },
+                  {
+                    "id": "sf-session-11",
+                    "userId": "sf-user-10",
+                    "name": "operator",
+                    "domain": "local"
+                  }
+                ],
+                "pageIndex": 1
+              },
+              "msg": "ok",
+              "traceId": "sf-fixture-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "R19b CN-005 kickout specific session only",
+      "capability": "identity.session.kickout",
+      "config": {
+        "lang": "zh-CN",
+        "tls_verify": true,
+        "interface_verified": true
+      },
+      "secret": {
+        "app_id": "fake-atrust-key",
+        "app_secret": "fake-atrust-secret"
+      },
+      "input": {
+        "account": "sf-session-10",
+        "reason": "fake-r19b-reason"
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "X-Ca-Key": "fake-atrust-key",
+              "X-Ca-Sign": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/api/v1/monitor/getUserStatus",
+            "query": {
+              "pageIndex": 1,
+              "pageSize": 100
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 2,
+                "data": [
+                  {
+                    "id": "sf-session-10",
+                    "userId": "sf-user-10",
+                    "name": "operator",
+                    "domain": "local"
+                  },
+                  {
+                    "id": "sf-session-11",
+                    "userId": "sf-user-10",
+                    "name": "operator",
+                    "domain": "local"
+                  }
+                ],
+                "pageIndex": 1
+              },
+              "msg": "ok",
+              "traceId": "sf-fixture-trace"
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "headers": {
+              "X-Ca-Key": "fake-atrust-key",
+              "X-Ca-Sign": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/api/v1/monitor/getUserStatus",
+            "query": {
+              "pageIndex": 1,
+              "pageSize": 100
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 2,
+                "data": [
+                  {
+                    "id": "sf-session-10",
+                    "userId": "sf-user-10",
+                    "name": "operator",
+                    "domain": "local"
+                  },
+                  {
+                    "id": "sf-session-11",
+                    "userId": "sf-user-10",
+                    "name": "operator",
+                    "domain": "local"
+                  }
+                ],
+                "pageIndex": 1
+              },
+              "msg": "ok",
+              "traceId": "sf-fixture-trace"
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/monitor/kickoutUsers",
+            "bodyJSON": {
+              "idList": [
+                "sf-session-10"
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {},
+              "msg": "ok"
+            }
+          }
+        },
+        {
+          "match": {
+            "headers": {
+              "X-Ca-Key": "fake-atrust-key",
+              "X-Ca-Sign": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/api/v1/monitor/getUserStatus",
+            "query": {
+              "pageIndex": 1,
+              "pageSize": 100
+            }
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {
+                "count": 1,
+                "data": [
+                  {
+                    "id": "sf-session-11",
+                    "userId": "sf-user-10",
+                    "name": "operator",
+                    "domain": "local"
+                  }
+                ],
+                "pageIndex": 1
+              },
+              "msg": "ok",
+              "traceId": "sf-fixture-trace"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    }
+  ]
+}

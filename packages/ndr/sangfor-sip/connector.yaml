@@ -1,0 +1,89 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "15s",
+    "maxResponseBytes": "4MiB",
+    "maxConcurrency": 2
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "x-sf-title": {
+          "zh": "设备接口地址",
+          "en": "Device API origin"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Verify server certificate"
+        }
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-title": {
+          "zh": "接口账户",
+          "en": "API account"
+        }
+      },
+      "platform_name": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-title": {
+          "zh": "参数 platform_name",
+          "en": "Platform name"
+        }
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "账户凭据",
+          "en": "Account credential"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "platform_name",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/sangforinter/v1/auth/party/login",
+        "body": {
+          "rand": "${unixMillis(now) % 2147483647}",
+          "userName": "${config.username}",
+          "clientProduct": "",
+          "clientVersion": "",
+          "clientId": 0,
+          "desc": "",
+          "auth": "${sha1Hex(string(unixMillis(now) % 2147483647) + secret.password + 'sangfor3party' + config.username)}",
+          "platformName": "${config.platform_name}"
+        },
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "extract": {
+          "token": "resp.body.data.token"
+        }
+      },
+      "apply": {},
+      "ttl": "1s",
+      "reloginWhen": "resp.status == 401 || (has(resp.body.code) && resp.body.code == 13)"
+    }
+  }
+}

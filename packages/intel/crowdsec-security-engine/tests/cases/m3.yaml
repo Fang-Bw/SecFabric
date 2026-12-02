@@ -1,0 +1,121 @@
+{
+  "cases": [
+    {
+      "name": "M3 alerts two inventory rows",
+      "dataset": "alerts",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "machine_id": "fake-b1-machine"
+      },
+      "secret": {
+        "password": "fake-b1-password",
+        "api_key": "fake-b1-api-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/watchers/login",
+            "bodyJSON": {
+              "machine_id": "fake-b1-machine",
+              "password": "fake-b1-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-b1-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/alerts",
+            "query": {},
+            "headers": {
+              "Authorization": "Bearer fake-b1-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 71,
+                "uuid": "b1-alert",
+                "created_at": "2026-10-07T12:00:00Z",
+                "start_at": "2026-10-07T12:00:00Z",
+                "stop_at": "2026-10-07T12:00:00Z",
+                "message": "B1 validation",
+                "scenario": "manual",
+                "source": {
+                  "scope": "Ip",
+                  "value": "192.0.2.91",
+                  "ip": "192.0.2.91"
+                },
+                "decisions": [
+                  {
+                    "id": 91,
+                    "origin": "cscli",
+                    "type": "ban",
+                    "scope": "Ip",
+                    "value": "192.0.2.91",
+                    "duration": "1h",
+                    "scenario": "manual"
+                  }
+                ]
+              },
+              {
+                "id": 72,
+                "uuid": "inventory-second",
+                "created_at": "2026-10-07T12:00:00Z",
+                "start_at": "2026-10-07T12:00:00Z",
+                "stop_at": "2026-10-07T12:00:00Z",
+                "message": "B1 validation",
+                "scenario": "manual",
+                "source": {
+                  "scope": "Ip",
+                  "value": "192.0.2.240",
+                  "ip": "192.0.2.240"
+                },
+                "decisions": [
+                  {
+                    "id": 92,
+                    "origin": "cscli",
+                    "type": "ban",
+                    "scope": "Ip",
+                    "value": "192.0.2.240",
+                    "duration": "1h",
+                    "scenario": "manual"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "manual",
+            "description": "B1 validation",
+            "src_ip": "192.0.2.91",
+            "vendor_type": "manual"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "other",
+            "alert_name": "manual",
+            "description": "B1 validation",
+            "src_ip": "192.0.2.240",
+            "vendor_type": "manual"
+          }
+        ]
+      }
+    }
+  ]
+}

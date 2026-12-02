@@ -1,0 +1,33 @@
+{
+  "datasets": [
+    {
+      "id": "config-policy",
+      "kind": "config",
+      "data_types": [
+        "policy"
+      ],
+      "operation": "policy.list",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {},
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'policy'",
+        "config_type": "'policy'",
+        "object_id": "r.id",
+        "object_name": "r.name",
+        "attributes": "r",
+        "rule_seq": "has(r.index) && r.index.matches('^[0-9]+$') ? int(r.index) : dyn(null)",
+        "rule_action": "has(r.action) ? (r.action == '1' ? 'allow' : (r.action == '2' ? 'deny' : 'other')) : dyn(null)",
+        "enabled": "has(r.enabled) ? r.enabled == 'true' : dyn(null)",
+        "src_addrs": "has(r.iptables) ? r.iptables.map(t, t.src.iplist.map(x, x.ip + '/' + x.mask)).flatten() : dyn(null)",
+        "dst_addrs": "has(r.iptables) ? r.iptables.map(t, t.dst.iplist.map(x, x.ip + '/' + x.mask)).flatten() : dyn(null)"
+      }
+    }
+  ]
+}

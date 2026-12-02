@@ -1,0 +1,57 @@
+{
+  "name": "r12c-reference.policy.assets",
+  "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig-policy-api#ListAssets",
+  "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+  "reference": {
+    "service": "threatbook__onesig-policy-api",
+    "input": {
+      "payloadJson": "{}"
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "apiKey": "fake-api-key",
+      "secret": "fake-api-secret"
+    },
+    "method": "threatbook.onesig.policy.v1.OneSigPolicyService/ListAssets",
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    }
+  },
+  "sfp": {
+    "operation": "policy_asset.list",
+    "input": {},
+    "config": {
+      "tls_verify": true
+    },
+    "secret": {
+      "api_key": "fake-api-key",
+      "api_secret": "fake-api-secret"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/v3/asset/list",
+      "status": 200,
+      "body": {
+        "data": {
+          "list": []
+        },
+        "responseCode": 0,
+        "verboseMsg": "ok"
+      }
+    }
+  ],
+  "masks": [
+    {
+      "path": "/requests/*/query/timestamp/0",
+      "reason": "Per-request signature timestamp; both signatures are independently recomputed."
+    }
+  ]
+}

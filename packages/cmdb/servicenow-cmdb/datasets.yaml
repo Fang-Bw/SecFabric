@@ -1,0 +1,103 @@
+{
+  "datasets": [
+    {
+      "id": "asset-server",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "servers.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "ci_id": "(has(r.sys_id) && type(r.sys_id)==map ? default(r.sys_id.value, '') : '')",
+        "ci_class": "(has(r.sys_class_name) && type(r.sys_class_name)==map ? default(r.sys_class_name.value, '') : '')",
+        "host_name": "(has(r.name) && type(r.name)==map ? default(r.name.value, '') : '')",
+        "owner": "(has(r.owned_by) && type(r.owned_by)==map ? default(r.owned_by.display_value, '') : '')",
+        "owner_group": "(has(r.support_group) && type(r.support_group)==map ? default(r.support_group.display_value, '') : '')",
+        "department": "(has(r.department) && type(r.department)==map ? default(r.department.display_value, '') : '')",
+        "location": "(has(r.location) && type(r.location)==map ? default(r.location.display_value, '') : '')",
+        "updated_time": "(has(r.sys_updated_on) && type(r.sys_updated_on)==map ? default(r.sys_updated_on.value, '') : '') != '' ? timestamp(r.sys_updated_on.value.replace(' ', 'T') + 'Z') : null",
+        "host_ip": "(has(r.ip_address) && type(r.ip_address)==map ? default(r.ip_address.value, '') : '') != '' ? r.ip_address.value : null"
+      }
+    },
+    {
+      "id": "asset-service",
+      "kind": "asset",
+      "data_types": [
+        "business"
+      ],
+      "operation": "services.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'business'",
+        "ci_id": "(has(r.sys_id) && type(r.sys_id)==map ? default(r.sys_id.value, '') : '')",
+        "ci_class": "(has(r.sys_class_name) && type(r.sys_class_name)==map ? default(r.sys_class_name.value, '') : '')",
+        "host_name": "(has(r.name) && type(r.name)==map ? default(r.name.value, '') : '')",
+        "owner": "(has(r.owned_by) && type(r.owned_by)==map ? default(r.owned_by.display_value, '') : '')",
+        "owner_group": "(has(r.support_group) && type(r.support_group)==map ? default(r.support_group.display_value, '') : '')",
+        "department": "(has(r.department) && type(r.department)==map ? default(r.department.display_value, '') : '')",
+        "location": "(has(r.location) && type(r.location)==map ? default(r.location.display_value, '') : '')",
+        "updated_time": "(has(r.sys_updated_on) && type(r.sys_updated_on)==map ? default(r.sys_updated_on.value, '') : '') != '' ? timestamp(r.sys_updated_on.value.replace(' ', 'T') + 'Z') : null",
+        "business_name": "(has(r.name) && type(r.name)==map ? default(r.name.value, '') : '')",
+        "business_id": "(has(r.sys_id) && type(r.sys_id)==map ? default(r.sys_id.value, '') : '')",
+        "criticality": "enumMap('criticality', (has(r.busines_criticality) && type(r.busines_criticality)==map ? default(r.busines_criticality.value, '') : ''))"
+      },
+      "enums": {
+        "criticality": {
+          "1 - most critical": "critical",
+          "2 - somewhat critical": "high",
+          "3 - less critical": "medium",
+          "4 - not critical": "low",
+          "*": null
+        }
+      }
+    },
+    {
+      "id": "asset-application",
+      "kind": "asset",
+      "data_types": [
+        "business"
+      ],
+      "operation": "applications.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'business'",
+        "ci_id": "(has(r.sys_id) && type(r.sys_id)==map ? default(r.sys_id.value, '') : '')",
+        "ci_class": "(has(r.sys_class_name) && type(r.sys_class_name)==map ? default(r.sys_class_name.value, '') : '')",
+        "host_name": "(has(r.name) && type(r.name)==map ? default(r.name.value, '') : '')",
+        "owner": "(has(r.owned_by) && type(r.owned_by)==map ? default(r.owned_by.display_value, '') : '')",
+        "owner_group": "(has(r.support_group) && type(r.support_group)==map ? default(r.support_group.display_value, '') : '')",
+        "department": "(has(r.department) && type(r.department)==map ? default(r.department.display_value, '') : '')",
+        "location": "(has(r.location) && type(r.location)==map ? default(r.location.display_value, '') : '')",
+        "updated_time": "(has(r.sys_updated_on) && type(r.sys_updated_on)==map ? default(r.sys_updated_on.value, '') : '') != '' ? timestamp(r.sys_updated_on.value.replace(' ', 'T') + 'Z') : null",
+        "business_name": "(has(r.name) && type(r.name)==map ? default(r.name.value, '') : '')",
+        "business_id": "(has(r.sys_id) && type(r.sys_id)==map ? default(r.sys_id.value, '') : '')"
+      }
+    }
+  ]
+}

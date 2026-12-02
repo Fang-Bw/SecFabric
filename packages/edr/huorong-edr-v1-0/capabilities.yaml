@@ -1,0 +1,235 @@
+{
+  "bindings": [
+    {
+      "capability": "endpoint.scan",
+      "fieldSource": "octobus-impl",
+      "irreversible": {
+        "en": "Task submission only; the sources provide no task result reader or verifiable restoration workflow",
+        "zh": "仅确认任务提交；来源未提供任务结果读取和可验证的恢复流程"
+      },
+      "onVerifyFail": "alert",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "请先确认设备接口 / Confirm device interface compatibility"
+        }
+      ],
+      "snapshot": {
+        "input": {},
+        "operation": "host.list"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {},
+          "operation": "host.list"
+        },
+        {
+          "id": "change",
+          "input": {
+            "clients": "${steps.current.items.filter(r,r.local_ip == cap.host || r.computer_name == cap.host || r.client_name == cap.host).map(r,r.client_id)}",
+            "mode": "${cap.mode}",
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.local_ip == cap.host || r.computer_name == cap.host || r.client_name == cap.host).size() == 1}"
+          },
+          "operation": "task.scan"
+        }
+      ]
+    },
+    {
+      "capability": "host.isolate",
+      "fieldSource": "octobus-impl",
+      "irreversible": {
+        "en": "Task submission only; the sources provide no task result reader or verifiable restoration workflow",
+        "zh": "仅确认任务提交；来源未提供任务结果读取和可验证的恢复流程"
+      },
+      "onVerifyFail": "alert",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "请先确认设备接口 / Confirm device interface compatibility"
+        },
+        {
+          "expr": "cap.mode == 'network'",
+          "message": "只支持网络隔离 / Only network isolation is supported"
+        }
+      ],
+      "snapshot": {
+        "input": {},
+        "operation": "host.list"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {},
+          "operation": "host.list"
+        },
+        {
+          "id": "change",
+          "input": {
+            "clients": "${steps.current.items.filter(r,r.local_ip == cap.host || r.computer_name == cap.host || r.client_name == cap.host).map(r,r.client_id)}",
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.local_ip == cap.host || r.computer_name == cap.host || r.client_name == cap.host).size() == 1}"
+          },
+          "operation": "task.isolate"
+        }
+      ]
+    },
+    {
+      "capability": "host.release",
+      "fieldSource": "octobus-impl",
+      "irreversible": {
+        "en": "Task submission only; the sources provide no task result reader or verifiable restoration workflow",
+        "zh": "仅确认任务提交；来源未提供任务结果读取和可验证的恢复流程"
+      },
+      "onVerifyFail": "alert",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "请先确认设备接口 / Confirm device interface compatibility"
+        }
+      ],
+      "snapshot": {
+        "input": {},
+        "operation": "host.list"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {},
+          "operation": "host.list"
+        },
+        {
+          "id": "change",
+          "input": {
+            "clients": "${steps.current.items.filter(r,r.local_ip == cap.host || r.computer_name == cap.host || r.client_name == cap.host).map(r,r.client_id)}",
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.local_ip == cap.host || r.computer_name == cap.host || r.client_name == cap.host).size() == 1}"
+          },
+          "operation": "task.release"
+        }
+      ]
+    },
+    {
+      "capability": "x-huorong.client_details.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "clients": "${cap.clients}",
+            "options": "${cap.options}"
+          },
+          "operation": "host.lookup"
+        }
+      ]
+    },
+    {
+      "capability": "x-huorong.online_macs.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "limit": "${cap.limit}",
+            "offset": "${cap.offset}"
+          },
+          "operation": "host.online_macs"
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {
+      "id": "x-huorong.client_details.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "clients": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "options": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "clients"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "Read endpoint details",
+        "zh": "终端详情查询"
+      }
+    },
+    {
+      "id": "x-huorong.online_macs.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 200,
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "Read online MAC addresses",
+        "zh": "在线 MAC 查询"
+      }
+    }
+  ]
+}

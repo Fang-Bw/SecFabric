@@ -1,0 +1,46 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify,true)}",
+    "timeout": "15s",
+    "maxResponseBytes": "8MiB",
+    "maxConcurrency": 2
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "csrf_token": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true
+      },
+      "staff_name": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "base_url",
+      "csrf_token",
+      "staff_name"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": {
+      "in": "query",
+      "name": "csrf_token",
+      "value": "${secret.csrf_token}"
+    }
+  }
+}

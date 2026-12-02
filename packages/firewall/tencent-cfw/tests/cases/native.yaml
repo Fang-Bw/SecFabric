@@ -1,0 +1,155 @@
+{
+  "cases": [
+    {
+      "name": "rules.list",
+      "operation": "rules.list",
+      "config": {
+        "tls_verify": true,
+        "region": "ap-guangzhou",
+        "secret_id": "fake-b2-access-id",
+        "instance_id": "fixture-instance"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "bodyJSON": {
+              "Limit": 20,
+              "Offset": 0
+            },
+            "headers": {
+              "X-TC-Action": "DescribeAcLists"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "Data": [],
+                "Total": 0,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "rules.create",
+      "operation": "rules.create",
+      "config": {
+        "tls_verify": true,
+        "region": "ap-guangzhou",
+        "secret_id": "fake-b2-access-id",
+        "instance_id": "fixture-instance"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "comment": "secfabric:managed"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "bodyJSON": {
+              "Data": [
+                {
+                  "OrderIndex": 0,
+                  "SourceIp": "192.0.2.71",
+                  "TargetIp": "0.0.0.0/0",
+                  "SourceType": 1,
+                  "TargetType": 1,
+                  "Direction": 1,
+                  "Protocol": "ANY",
+                  "Strategy": "drop",
+                  "Port": "-1/-1",
+                  "Detail": "secfabric:managed"
+                }
+              ],
+              "Type": 0,
+              "Enable": 1
+            },
+            "headers": {
+              "X-TC-Action": "CreateAcRules"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "Data": [],
+                "Total": 0,
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "rules.delete",
+      "operation": "rules.delete",
+      "config": {
+        "tls_verify": true,
+        "region": "ap-guangzhou",
+        "secret_id": "fake-b2-access-id",
+        "instance_id": "fixture-instance"
+      },
+      "secret": {
+        "secret_key": "fake-b2-signing-key"
+      },
+      "input": {
+        "id": "fixture-id"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "bodyJSON": {
+              "Id": "fixture-id"
+            },
+            "headers": {
+              "X-TC-Action": "DeleteAcRule"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "Data": [
+                  {
+                    "Id": "fixture-id",
+                    "SourceIp": "192.0.2.71"
+                  }
+                ],
+                "RequestId": "fixture-request"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    }
+  ]
+}

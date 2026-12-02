@@ -1,0 +1,86 @@
+{
+  "operations": [
+    {
+      "id": "blacklist.add",
+      "title": {
+        "en": "BlockIP",
+        "zh": "BlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/nsfocus__ads_v4-5-r90-f06#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/facade/unifiedInterface.php",
+        "query": {
+          "target": "blackList",
+          "action_type": "add",
+          "ip": "${input.ip}"
+        }
+      },
+      "response": {
+        "success": "resp.status in [200,201,204,209,210] && (type(resp.body) == map && has(resp.body.content) && type(resp.body.content) == map && has(resp.body.content.actionErrors) && type(resp.body.content.actionErrors) == list && size(resp.body.content.actionErrors) > 0 && jsonCompact(resp.body.content.actionErrors[0]).contains('记录已在黑名单中') || !jsonCompact(resp.body).lowerAscii().contains('error'))",
+        "data": "resp.body",
+        "error": {
+          "code": "'NSFOCUS_ADS_REJECTED'",
+          "message": "'ADS did not acknowledge the requested action'"
+        }
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "en": "UnblockIP",
+        "zh": "UnblockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/nsfocus__ads_v4-5-r90-f06#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/facade/unifiedInterface.php",
+        "query": {
+          "target": "blackList",
+          "action_type": "delete",
+          "ip": "${input.ip}"
+        }
+      },
+      "response": {
+        "success": "resp.status in [200,201,204,209,210] && (!jsonCompact(resp.body).lowerAscii().contains('error'))",
+        "data": "resp.body",
+        "error": {
+          "code": "'NSFOCUS_ADS_REJECTED'",
+          "message": "'ADS did not acknowledge the requested action'"
+        }
+      }
+    }
+  ]
+}

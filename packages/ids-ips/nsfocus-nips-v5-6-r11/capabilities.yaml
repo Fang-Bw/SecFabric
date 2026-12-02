@@ -1,0 +1,18 @@
+{
+  "bindings": [
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "blacklist.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,!has(cap.target) || cap.target == '' || r.name == cap.target).map(r,{'target':r.name,'kind':'ip','raw':r})}"
+      }
+    }
+  ]
+}

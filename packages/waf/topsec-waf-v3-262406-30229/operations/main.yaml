@@ -1,0 +1,1024 @@
+{
+  "operations": [
+    {
+      "id": "login",
+      "title": {
+        "en": "Login",
+        "zh": "Login"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#Login",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/home/restLogin/",
+        "query": {
+          "name": "${config.username}",
+          "password": "${aesCBCEncryptBase64(secret.aes_key, secret.aes_iv, secret.password, 'pkcs7')}",
+          "ngtosAuth": "${aesCBCEncryptBase64(secret.aes_key, secret.aes_iv, string(size(secret.password) + size(secret.password.split('').filter(c, size(bytes(c)) == 4))), 'pkcs7')}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true && has(resp.body.data.authid) && has(resp.body.tokens) && size(resp.body.tokens) > 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "ip_groups.show",
+      "title": {
+        "en": "ShowIpGroups",
+        "zh": "ShowIpGroups"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#ShowIpGroups",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/home/default/show/",
+        "query": {
+          "commands[0][waf_ip_group_show]": "",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/show/' + ('[{\"waf_ip_group_show\":\"\"}]'))}",
+          "errorMode": "1"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'rows':resp.body.rows,'total':resp.body.total}"
+      }
+    },
+    {
+      "id": "server_policies.show",
+      "title": {
+        "en": "ShowServerPolicies",
+        "zh": "ShowServerPolicies"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#ShowServerPolicies",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/home/default/show/",
+        "query": {
+          "commands[0][waf_server_policy_show]": "",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/show/' + ('[{\"waf_server_policy_show\":\"\"}]'))}",
+          "errorMode": "1"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'rows':resp.body.rows,'total':resp.body.total}"
+      }
+    },
+    {
+      "id": "ip_groups.add_black",
+      "title": {
+        "en": "AddBlackIp",
+        "zh": "AddBlackIp"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#AddBlackIp",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          },
+          "mask": {
+            "type": "integer",
+            "default": 32,
+            "minimum": 0,
+            "maximum": 32
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global"
+            ],
+            "default": "global"
+          }
+        },
+        "required": [
+          "name",
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/default/add/",
+        "body": {
+          "commands[0][waf_ip_group_add][name]": "${input.name}",
+          "commands[0][waf_ip_group_add][group]": "${input.scope}",
+          "commands[0][waf_ip_group_add][address]": "${input.ip + '/' + string(input.mask) + ',black'}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/add/' + ('[{\"waf_ip_group_add\":' + ('{' + '\"name\":' + jsonCompact(input.name) + ',\"group\":' + jsonCompact(input.scope) + ',\"address\":' + jsonCompact(input.ip + '/' + string(input.mask) + ',black') + '}') + '}]'))}",
+          "errorMode": "1"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "ip_groups.add_white",
+      "title": {
+        "en": "AddWhiteIp",
+        "zh": "AddWhiteIp"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#AddWhiteIp",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          },
+          "mask": {
+            "type": "integer",
+            "default": 32,
+            "minimum": 0,
+            "maximum": 32
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global"
+            ],
+            "default": "global"
+          }
+        },
+        "required": [
+          "name",
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/default/add/",
+        "body": {
+          "commands[0][waf_ip_group_add][name]": "${input.name}",
+          "commands[0][waf_ip_group_add][group]": "${input.scope}",
+          "commands[0][waf_ip_group_add][address]": "${input.ip + '/' + string(input.mask) + ',white'}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/add/' + ('[{\"waf_ip_group_add\":' + ('{' + '\"name\":' + jsonCompact(input.name) + ',\"group\":' + jsonCompact(input.scope) + ',\"address\":' + jsonCompact(input.ip + '/' + string(input.mask) + ',white') + '}') + '}]'))}",
+          "errorMode": "1"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "ip_groups.delete",
+      "title": {
+        "en": "DeleteIpGroup",
+        "zh": "DeleteIpGroup"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#DeleteIpGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/default/delete/",
+        "body": {
+          "commands[0][waf_ip_group_delete][name]": "${input.name}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/delete/' + ('[{\"waf_ip_group_delete\":' + ('{' + '\"name\":' + jsonCompact(input.name) + '}') + '}]'))}",
+          "errorMode": "1"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "server_policies.add",
+      "title": {
+        "en": "AddServerPolicy",
+        "zh": "AddServerPolicy"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#AddServerPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enable": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trafficLog": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "securityPolicy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ipGroup": {
+            "type": "string",
+            "minLength": 1
+          },
+          "serverEnvironment": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "enable",
+          "trafficLog",
+          "mode",
+          "securityPolicy",
+          "ipGroup",
+          "serverEnvironment"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/default/add/",
+        "body": {
+          "commands[0][waf_server_policy_add][name]": "${input.name}",
+          "commands[0][waf_server_policy_add][enable]": "${input.enable}",
+          "commands[0][waf_server_policy_add][traffic-log]": "${input.trafficLog}",
+          "commands[0][waf_server_policy_add][mode]": "${input.mode}",
+          "commands[0][waf_server_policy_add][security-policy]": "${input.securityPolicy}",
+          "commands[0][waf_server_policy_add][ip-group]": "${input.ipGroup}",
+          "commands[0][waf_server_policy_add][server-environment]": "${input.serverEnvironment}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/add/' + ('[{\"waf_server_policy_add\":' + ('{' + '\"name\":' + jsonCompact(input.name) + ',\"enable\":' + jsonCompact(input.enable) + ',\"traffic-log\":' + jsonCompact(input.trafficLog) + ',\"mode\":' + jsonCompact(input.mode) + ',\"security-policy\":' + jsonCompact(input.securityPolicy) + ',\"ip-group\":' + jsonCompact(input.ipGroup) + ',\"server-environment\":' + jsonCompact(input.serverEnvironment) + '}') + '}]'))}",
+          "errorMode": "1"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "server_policies.modify",
+      "title": {
+        "en": "ModifyServerPolicy",
+        "zh": "ModifyServerPolicy"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#ModifyServerPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enable": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trafficLog": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "securityPolicy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ipGroup": {
+            "type": "string",
+            "minLength": 1
+          },
+          "serverEnvironment": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "enable",
+          "trafficLog",
+          "mode",
+          "securityPolicy",
+          "ipGroup",
+          "serverEnvironment"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/default/modify/",
+        "body": {
+          "commands[0][waf_server_policy_modify][name]": "${input.name}",
+          "commands[0][waf_server_policy_modify][enable]": "${input.enable}",
+          "commands[0][waf_server_policy_modify][traffic-log]": "${input.trafficLog}",
+          "commands[0][waf_server_policy_modify][mode]": "${input.mode}",
+          "commands[0][waf_server_policy_modify][security-policy]": "${input.securityPolicy}",
+          "commands[0][waf_server_policy_modify][ip-group]": "${input.ipGroup}",
+          "commands[0][waf_server_policy_modify][server-environment]": "${input.serverEnvironment}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/modify/' + ('[{\"waf_server_policy_modify\":' + ('{' + '\"name\":' + jsonCompact(input.name) + ',\"enable\":' + jsonCompact(input.enable) + ',\"traffic-log\":' + jsonCompact(input.trafficLog) + ',\"mode\":' + jsonCompact(input.mode) + ',\"security-policy\":' + jsonCompact(input.securityPolicy) + ',\"ip-group\":' + jsonCompact(input.ipGroup) + ',\"server-environment\":' + jsonCompact(input.serverEnvironment) + '}') + '}]'))}",
+          "errorMode": "1"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "server_policies.delete",
+      "title": {
+        "en": "DeleteServerPolicy",
+        "zh": "DeleteServerPolicy"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#DeleteServerPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/default/delete/",
+        "body": {
+          "commands[0][waf_server_policy_delete][name]": "${input.name}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/delete/' + ('[{\"waf_server_policy_delete\":' + ('{' + '\"name\":' + jsonCompact(input.name) + '}') + '}]'))}",
+          "errorMode": "1"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "custom_policies.show",
+      "title": {
+        "en": "ShowCustomPolicies",
+        "zh": "ShowCustomPolicies"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#ShowCustomPolicies",
+      "input": {
+        "type": "object",
+        "properties": {
+          "securityPolicy": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "securityPolicy"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/home/default/show/",
+        "query": {
+          "commands[0][waf_url_rewrite_show_name][security-policy]": "${input.securityPolicy}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/show/' + ('[{\"waf_url_rewrite_show_name\":' + ('{' + '\"security-policy\":' + jsonCompact(input.securityPolicy) + '}') + '}]'))}",
+          "errorMode": "1"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'rows':resp.body.rows,'total':resp.body.total}"
+      }
+    },
+    {
+      "id": "defence.show",
+      "title": {
+        "en": "ShowDefencePolicy",
+        "zh": "ShowDefencePolicy"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#ShowDefencePolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "securityPolicy": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "securityPolicy"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/home/default/show/",
+        "query": {
+          "commands[0][waf_defence_policy_show][security-policy]": "${input.securityPolicy}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/show/' + ('[{\"waf_defence_policy_show\":' + ('{' + '\"security-policy\":' + jsonCompact(input.securityPolicy) + '}') + '}]'))}",
+          "errorMode": "1"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'rows':resp.body.rows,'total':resp.body.total}"
+      }
+    },
+    {
+      "id": "rule_actions.show",
+      "title": {
+        "en": "ShowRuleActions",
+        "zh": "ShowRuleActions"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#ShowRuleActions",
+      "input": {
+        "type": "object",
+        "properties": {
+          "securityPolicy": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "securityPolicy"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/home/default/show/",
+        "query": {
+          "commands[0][waf_rule_action_show_ruletype][security-policy]": "${input.securityPolicy}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/show/' + ('[{\"waf_rule_action_show_ruletype\":' + ('{' + '\"security-policy\":' + jsonCompact(input.securityPolicy) + '}') + '}]'))}",
+          "errorMode": "1"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'rows':resp.body.rows,'total':resp.body.total}"
+      }
+    },
+    {
+      "id": "custom_policies.delete",
+      "title": {
+        "en": "DeleteCustomPolicy",
+        "zh": "DeleteCustomPolicy"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#DeleteCustomPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "securityPolicy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "securityPolicy",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/home/default/delete/",
+        "body": {
+          "commands[0][waf_user_policy_delete][security-policy]": "${input.securityPolicy}",
+          "commands[0][waf_user_policy_delete][name]": "${input.name}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/home/default/delete/' + ('[{\"waf_user_policy_delete\":' + ('{' + '\"security-policy\":' + jsonCompact(input.securityPolicy) + ',\"name\":' + jsonCompact(input.name) + '}') + '}]'))}",
+          "errorMode": "1"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "custom_policies.add",
+      "title": {
+        "en": "AddCustomPolicy",
+        "zh": "AddCustomPolicy"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#AddCustomPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "securityPolicy": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "enable": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "default": "on"
+          },
+          "level": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "default": "medium"
+          },
+          "processPhase": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "default": "request_header"
+          },
+          "actionType": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "default": "deny"
+          },
+          "actionData": {
+            "type": "string",
+            "default": ""
+          },
+          "logInfo": {
+            "type": "string",
+            "default": ""
+          },
+          "variableName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "variableInput": {
+            "type": "string",
+            "default": ""
+          },
+          "operator": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "expression": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "securityPolicy",
+          "name",
+          "variableName",
+          "operator",
+          "expression"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/SE/Security/userDefinedAdd/",
+        "body": {
+          "security_policy": "${input.securityPolicy}",
+          "name": "${input.name}",
+          "enable": "${input.enable}",
+          "level": "${input.level}",
+          "processPhase": "${input.processPhase}",
+          "action_type": "${input.actionType}",
+          "action_data": "${input.actionData}",
+          "logInfo": "${input.logInfo}",
+          "conditionList1": "${'{\"variables\":[{\"name\":' + jsonCompact(input.variableName) + ',\"input\":' + jsonCompact(input.variableInput) + '}],\"operator\":' + jsonCompact(input.operator) + ',\"expression\":' + jsonCompact(input.expression) + ',\"trfns\":[\"none\"]}'}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/SE/Security/userDefinedAdd/' + ('{' + '\"security_policy\":' + jsonCompact(input.securityPolicy) + ',\"name\":' + jsonCompact(input.name) + ',\"enable\":' + jsonCompact(input.enable) + ',\"level\":' + jsonCompact(input.level) + ',\"processPhase\":' + jsonCompact(input.processPhase) + ',\"action_type\":' + jsonCompact(input.actionType) + ',\"action_data\":' + jsonCompact(input.actionData) + ',\"logInfo\":' + jsonCompact(input.logInfo) + ',\"conditionList1\":' + jsonCompact('{\"variables\":[{\"name\":' + jsonCompact(input.variableName) + ',\"input\":' + jsonCompact(input.variableInput) + '}],\"operator\":' + jsonCompact(input.operator) + ',\"expression\":' + jsonCompact(input.expression) + ',\"trfns\":[\"none\"]}') + '}'))}"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "custom_policies.modify",
+      "title": {
+        "en": "ModifyCustomPolicy",
+        "zh": "ModifyCustomPolicy"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#ModifyCustomPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "securityPolicy": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "enable": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "level": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "processPhase": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "actionType": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "actionData": {
+            "type": "string"
+          },
+          "logInfo": {
+            "type": "string"
+          },
+          "variableName": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "variableInput": {
+            "type": "string"
+          },
+          "operator": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "expression": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "securityPolicy",
+          "name",
+          "enable",
+          "level",
+          "processPhase",
+          "actionType",
+          "actionData",
+          "logInfo",
+          "variableName",
+          "variableInput",
+          "operator",
+          "expression"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/SE/Security/userDefinedEdit/",
+        "body": {
+          "security_policy": "${input.securityPolicy}",
+          "name": "${input.name}",
+          "enable": "${input.enable}",
+          "level": "${input.level}",
+          "processPhase": "${input.processPhase}",
+          "action_type": "${input.actionType}",
+          "action_data": "${input.actionData}",
+          "logInfo": "${input.logInfo}",
+          "conditionList1": "${'{\"variables\":[{\"name\":' + jsonCompact(input.variableName) + ',\"input\":' + jsonCompact(input.variableInput) + '}],\"operator\":' + jsonCompact(input.operator) + ',\"expression\":' + jsonCompact(input.expression) + ',\"trfns\":[\"none\"]}'}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/SE/Security/userDefinedEdit/' + ('{' + '\"security_policy\":' + jsonCompact(input.securityPolicy) + ',\"name\":' + jsonCompact(input.name) + ',\"enable\":' + jsonCompact(input.enable) + ',\"level\":' + jsonCompact(input.level) + ',\"processPhase\":' + jsonCompact(input.processPhase) + ',\"action_type\":' + jsonCompact(input.actionType) + ',\"action_data\":' + jsonCompact(input.actionData) + ',\"logInfo\":' + jsonCompact(input.logInfo) + ',\"conditionList1\":' + jsonCompact('{\"variables\":[{\"name\":' + jsonCompact(input.variableName) + ',\"input\":' + jsonCompact(input.variableInput) + '}],\"operator\":' + jsonCompact(input.operator) + ',\"expression\":' + jsonCompact(input.expression) + ',\"trfns\":[\"none\"]}') + '}'))}"
+        },
+        "query": {
+          "userMark": "${secret.user_mark}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "built_rules.show",
+      "title": {
+        "en": "ShowBuiltRules",
+        "zh": "ShowBuiltRules"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#ShowBuiltRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "securityPolicy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ruleType": {
+            "type": "string",
+            "default": "built"
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          "rows": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1
+          }
+        },
+        "required": [
+          "securityPolicy"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/SE/builtRule/showList/",
+        "query": {
+          "security_policy": "${input.securityPolicy}",
+          "rule_type": "${input.ruleType}",
+          "page": "${string(int(double(input.page)))}",
+          "rows": "${string(int(double(input.rows)))}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/SE/builtRule/showList/' + ('{' + '\"security_policy\":' + jsonCompact(input.securityPolicy) + ',\"rule_type\":' + jsonCompact(input.ruleType) + ',\"page\":' + jsonCompact(string(int(double(input.page)))) + ',\"rows\":' + jsonCompact(string(int(double(input.rows)))) + '}'))}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'rows':resp.body.rows,'total':resp.body.total}"
+      }
+    },
+    {
+      "id": "built_rules.search",
+      "title": {
+        "en": "SearchBuiltRules",
+        "zh": "SearchBuiltRules"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#SearchBuiltRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "securityPolicy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ruleType": {
+            "type": "string",
+            "default": "built"
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          },
+          "rows": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1
+          },
+          "attackType": {
+            "type": "string",
+            "default": "all"
+          },
+          "conditionQuery": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "securityPolicy"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/SE/builtRule/searchList/",
+        "query": {
+          "security_policy": "${input.securityPolicy}",
+          "rule_type": "${input.ruleType}",
+          "attack_type": "${input.attackType}",
+          "conditionQuery": "${input.conditionQuery}",
+          "page": "${string(int(double(input.page)))}",
+          "rows": "${string(int(double(input.rows)))}",
+          "userMark": "${secret.user_mark}",
+          "token": "${secret.session_token}",
+          "codeRun": "${md5Hex(secret.session_secret + secret.session_token + '/SE/builtRule/searchList/' + ('{' + '\"security_policy\":' + jsonCompact(input.securityPolicy) + ',\"rule_type\":' + jsonCompact(input.ruleType) + ',\"attack_type\":' + jsonCompact(input.attackType) + ',\"conditionQuery\":' + jsonCompact(input.conditionQuery) + ',\"page\":' + jsonCompact(string(int(double(input.page)))) + ',\"rows\":' + jsonCompact(string(int(double(input.rows)))) + '}'))}"
+        },
+        "headers": {
+          "Cookie": "${secret.cookie}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.result) && resp.body.result == true",
+        "data": "{'rows':resp.body.rows,'total':resp.body.total}"
+      }
+    }
+  ]
+}

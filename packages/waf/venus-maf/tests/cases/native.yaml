@@ -1,0 +1,954 @@
+{
+  "cases": [
+    {
+      "name": "health.login",
+      "operation": "health.login",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fc0f83d8b6a45c4a14c6e86f095dbeb0393a8eef2085df5a129eade12b121029"
+            },
+            "headers": {
+              "device-type": "api"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-new-issued-auth"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "sites.create",
+      "operation": "sites.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "name": "test-site",
+        "ip": "192.0.2.10",
+        "port": 80,
+        "server_name": [
+          "example.test"
+        ],
+        "upstream": {
+          "http_type": "http",
+          "load_balance_algo": "round_robin",
+          "server_addr": [
+            {
+              "ip": "192.0.2.11",
+              "port": 8080,
+              "weight": 100
+            }
+          ]
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/add",
+            "bodyJSON": {
+              "name": "test-site",
+              "ip": "192.0.2.10",
+              "port": 80,
+              "server_name": [
+                "example.test"
+              ],
+              "upstream": {
+                "http_type": "http",
+                "load_balance_algo": "round_robin",
+                "server_addr": [
+                  {
+                    "ip": "192.0.2.11",
+                    "port": 8080,
+                    "weight": 100
+                  }
+                ]
+              },
+              "description": "",
+              "enable": 0,
+              "http_type": "http",
+              "net_mode": 0,
+              "safe_mode": 0
+            },
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "sites.delete",
+      "operation": "sites.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "id": 7,
+        "name": "test-site"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/delete",
+            "bodyJSON": [
+              {
+                "id": 7,
+                "name": "test-site"
+              }
+            ],
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "sites.list",
+      "operation": "sites.list",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/protect/vs/find",
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            },
+            "query": {
+              "page": "1",
+              "pageSize": "1"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "list": [],
+                "total": 0,
+                "page": 1,
+                "pageSize": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "delete.text_success",
+      "operation": "sites.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "id": 7,
+        "name": "test-site"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/delete",
+            "bodyJSON": [
+              {
+                "id": 7,
+                "name": "test-site"
+              }
+            ],
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": "success"
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "create.proto_zero_defaults",
+      "operation": "sites.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "name": "test-site",
+        "ip": "192.0.2.10",
+        "port": 80,
+        "server_name": [
+          "example.test"
+        ],
+        "upstream": {
+          "server_addr": [
+            {
+              "ip": "192.0.2.11",
+              "port": 8080
+            }
+          ]
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/add",
+            "bodyJSON": {
+              "name": "test-site",
+              "ip": "192.0.2.10",
+              "port": 80,
+              "server_name": [
+                "example.test"
+              ],
+              "upstream": {
+                "http_type": "http",
+                "load_balance_algo": "round_robin",
+                "server_addr": [
+                  {
+                    "ip": "192.0.2.11",
+                    "port": 8080,
+                    "weight": 0
+                  }
+                ]
+              },
+              "description": "",
+              "enable": 0,
+              "http_type": "http",
+              "net_mode": 0,
+              "safe_mode": 0
+            },
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "delete.trimmed_name",
+      "operation": "sites.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "id": 7,
+        "name": " test-site "
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/delete",
+            "bodyJSON": [
+              {
+                "id": 7,
+                "name": "test-site"
+              }
+            ],
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "list.empty_name_omitted",
+      "operation": "sites.list",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "name": "  "
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/protect/vs/find",
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            },
+            "query": {
+              "page": "1",
+              "pageSize": "1"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "list": [],
+                "total": 0,
+                "page": 1,
+                "pageSize": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "create.trimmed_name",
+      "operation": "sites.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "name": " test-site ",
+        "ip": "192.0.2.10",
+        "port": 80,
+        "server_name": [
+          "example.test"
+        ],
+        "upstream": {
+          "http_type": "http",
+          "load_balance_algo": "round_robin",
+          "server_addr": [
+            {
+              "ip": "192.0.2.11",
+              "port": 8080,
+              "weight": 100
+            }
+          ]
+        },
+        "description": " description "
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/add",
+            "bodyJSON": {
+              "name": "test-site",
+              "ip": "192.0.2.10",
+              "port": 80,
+              "server_name": [
+                "example.test"
+              ],
+              "upstream": {
+                "http_type": "http",
+                "load_balance_algo": "round_robin",
+                "server_addr": [
+                  {
+                    "ip": "192.0.2.11",
+                    "port": 8080,
+                    "weight": 100
+                  }
+                ]
+              },
+              "description": "description",
+              "enable": 0,
+              "http_type": "http",
+              "net_mode": 0,
+              "safe_mode": 0
+            },
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "sites.create.text_newline",
+      "operation": "sites.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "name": "test-site",
+        "ip": "192.0.2.10",
+        "port": 80,
+        "server_name": [
+          "example.test"
+        ],
+        "upstream": {
+          "http_type": "http",
+          "load_balance_algo": "round_robin",
+          "server_addr": [
+            {
+              "ip": "192.0.2.11",
+              "port": 8080,
+              "weight": 100
+            }
+          ]
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/add",
+            "bodyJSON": {
+              "name": "test-site",
+              "ip": "192.0.2.10",
+              "port": 80,
+              "server_name": [
+                "example.test"
+              ],
+              "upstream": {
+                "http_type": "http",
+                "load_balance_algo": "round_robin",
+                "server_addr": [
+                  {
+                    "ip": "192.0.2.11",
+                    "port": 8080,
+                    "weight": 100
+                  }
+                ]
+              },
+              "description": "",
+              "enable": 0,
+              "http_type": "http",
+              "net_mode": 0,
+              "safe_mode": 0
+            },
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": "success\n",
+            "headers": {
+              "Content-Type": "text/plain"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "sites.create.text_padded_uppercase",
+      "operation": "sites.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "name": "test-site",
+        "ip": "192.0.2.10",
+        "port": 80,
+        "server_name": [
+          "example.test"
+        ],
+        "upstream": {
+          "http_type": "http",
+          "load_balance_algo": "round_robin",
+          "server_addr": [
+            {
+              "ip": "192.0.2.11",
+              "port": 8080,
+              "weight": 100
+            }
+          ]
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/add",
+            "bodyJSON": {
+              "name": "test-site",
+              "ip": "192.0.2.10",
+              "port": 80,
+              "server_name": [
+                "example.test"
+              ],
+              "upstream": {
+                "http_type": "http",
+                "load_balance_algo": "round_robin",
+                "server_addr": [
+                  {
+                    "ip": "192.0.2.11",
+                    "port": 8080,
+                    "weight": 100
+                  }
+                ]
+              },
+              "description": "",
+              "enable": 0,
+              "http_type": "http",
+              "net_mode": 0,
+              "safe_mode": 0
+            },
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": " SUCCESS ",
+            "headers": {
+              "Content-Type": "text/plain"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "sites.create.text_failure",
+      "operation": "sites.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "name": "test-site",
+        "ip": "192.0.2.10",
+        "port": 80,
+        "server_name": [
+          "example.test"
+        ],
+        "upstream": {
+          "http_type": "http",
+          "load_balance_algo": "round_robin",
+          "server_addr": [
+            {
+              "ip": "192.0.2.11",
+              "port": 8080,
+              "weight": 100
+            }
+          ]
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/add",
+            "bodyJSON": {
+              "name": "test-site",
+              "ip": "192.0.2.10",
+              "port": 80,
+              "server_name": [
+                "example.test"
+              ],
+              "upstream": {
+                "http_type": "http",
+                "load_balance_algo": "round_robin",
+                "server_addr": [
+                  {
+                    "ip": "192.0.2.11",
+                    "port": 8080,
+                    "weight": 100
+                  }
+                ]
+              },
+              "description": "",
+              "enable": 0,
+              "http_type": "http",
+              "net_mode": 0,
+              "safe_mode": 0
+            },
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": "failed\n",
+            "headers": {
+              "Content-Type": "text/plain"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "sites.delete.text_newline",
+      "operation": "sites.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "id": 7,
+        "name": "test-site"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/delete",
+            "bodyJSON": [
+              {
+                "id": 7,
+                "name": "test-site"
+              }
+            ],
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": "success\n",
+            "headers": {
+              "Content-Type": "text/plain"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "sites.delete.text_padded_uppercase",
+      "operation": "sites.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "id": 7,
+        "name": "test-site"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/delete",
+            "bodyJSON": [
+              {
+                "id": 7,
+                "name": "test-site"
+              }
+            ],
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": " SUCCESS ",
+            "headers": {
+              "Content-Type": "text/plain"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "sites.delete.text_failure",
+      "operation": "sites.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "id": 7,
+        "name": "test-site"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/protect/vs/delete",
+            "bodyJSON": [
+              {
+                "id": 7,
+                "name": "test-site"
+              }
+            ],
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": "failed\n",
+            "headers": {
+              "Content-Type": "text/plain"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "list.explicit_page_size",
+      "operation": "sites.list",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "device_type": "api",
+        "auth_token": "CMCC_NFV"
+      },
+      "secret": {
+        "password": "fake-vr-password",
+        "authorization": "fake-vr-password-session"
+      },
+      "input": {
+        "page": 2,
+        "page_size": 10
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/protect/vs/find",
+            "headers": {
+              "authorization": "fake-vr-password-session",
+              "device-type": "api",
+              "auth-token": "CMCC_NFV"
+            },
+            "query": {
+              "page": "2",
+              "pageSize": "10"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "list": [],
+                "total": 0,
+                "page": 2,
+                "pageSize": 10
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "operations": [
+    {
+      "id": "ip.reputation",
+      "title": {
+        "en": "QueryIPReputation",
+        "zh": "查询 IP 信誉"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/threatbook__tip_v4#QueryIPReputation",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/tip_api/v4/ip",
+        "query": {
+          "resource": "${input.resource}",
+          "lang": "zh"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.response_code) || resp.body.response_code == 0)",
+        "data": "resp.body.data",
+        "items": "resp.body.data"
+      }
+    }
+  ]
+}

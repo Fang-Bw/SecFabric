@@ -1,0 +1,139 @@
+{
+  "name": "block.update",
+  "sourceRef": "octobus@fe5f59b:services/dbappsecurity__mingyu-waf#UpdateBlockRule",
+  "note": "Independently authored pinned HTTP facts. Native response is preserved. All differences remain visible; no appliance certification. Random RSA PKCS#1 v1.5 ciphertexts differ by construction; no ciphertext masking is applied. RPC field projections differ from full native objects.",
+  "reference": {
+    "service": "dbappsecurity__mingyu-waf",
+    "method": "mingyu_waf.v1.WafService/UpdateBlockRule",
+    "input": {
+      "name": "secfabric-192.0.2.17",
+      "description": "secfabric:managed",
+      "effectTimeRange": "",
+      "conditionGroups": [
+        {
+          "conditions": [
+            {
+              "field": "sip",
+              "ipList": [
+                "192.0.2.17"
+              ],
+              "negate": false
+            }
+          ]
+        }
+      ],
+      "applyTo": "all_apps",
+      "siteIds": [],
+      "enabled": true,
+      "id": "block-17"
+    },
+    "config": {
+      "host": "$upstream",
+      "verify_ssl": true
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-r13b-password"
+    },
+    "runtimeBinRename": {
+      "from": "mingyu-waf",
+      "to": "dbappsecurity-mingyu-waf"
+    }
+  },
+  "sfp": {
+    "operation": "block.update",
+    "input": {
+      "id": "block-17",
+      "rule": {
+        "name": "secfabric-192.0.2.17",
+        "description": "secfabric:managed",
+        "effect_time_range": "",
+        "cond_suites": [
+          {
+            "cond_terms": [
+              {
+                "field": "sip",
+                "operator": "exact match",
+                "operand": [
+                  "192.0.2.17"
+                ],
+                "neg": false
+              }
+            ]
+          }
+        ],
+        "action": {
+          "name": "deny"
+        },
+        "adapt_new_app": "all_apps",
+        "apps": [],
+        "enable": true
+      }
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true,
+      "interface_verified": true
+    },
+    "secret": {
+      "password": "fake-r13b-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v2/system/auth/public_key/",
+      "status": 200,
+      "body": {
+        "code": "SUCCESS",
+        "data": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw19o5xAsbGpN8onfkomF\n9yEGvpLGHDkUEINfJQYPVy9ls0sv15Qy835Ijj6C+6477sm3ZfZtkSQiUNsnr3la\n0c8Qk8f1ul+QG8/LF+q2zdbnfMKMOC3RqsHQnBL3JIi05ZPWtuLW28AZBZR+JwbJ\nPA88zluS+EdLsP9XJY/41kbFNsGZngXcP0SSa7Co4h5IhFEVLuMyQJCDTAk4B7S5\nc/KtLIUhCiSUKHvV6KauMhS5k3rgNKWAt5xxdsGiFBe8JIEt1Cn2c07RgaPEw045\nCUUA/cuMXYuz7jUQdwPESRlEcNLRkju+nrzIDgqbOpj4zsmvyBPH/Wo75zcaOYC8\npQIDAQAB\n-----END PUBLIC KEY-----\n"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v2/system/user/login/",
+      "status": 200,
+      "body": {
+        "code": "SUCCESS",
+        "data": {
+          "token": "fake-r13b-token"
+        }
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/security/basic_rules/block-17/",
+      "status": 200,
+      "body": {
+        "code": "SUCCESS",
+        "data": {
+          "_pk": "block-17",
+          "name": "secfabric-192.0.2.17",
+          "description": "secfabric:managed",
+          "effect_time_range": "",
+          "cond_suites": [
+            {
+              "cond_terms": [
+                {
+                  "field": "sip",
+                  "operator": "exact match",
+                  "operand": [
+                    "192.0.2.17"
+                  ],
+                  "neg": false
+                }
+              ]
+            }
+          ],
+          "action": {
+            "name": "deny"
+          },
+          "adapt_new_app": "all_apps",
+          "apps": [],
+          "enable": true
+        }
+      }
+    }
+  ],
+  "masks": []
+}

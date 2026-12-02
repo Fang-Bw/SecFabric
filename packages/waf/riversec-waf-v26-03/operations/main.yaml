@@ -1,0 +1,2620 @@
+{
+  "operations": [
+    {
+      "id": "blacklist.status",
+      "title": {
+        "en": "GetBlacklistStatus",
+        "zh": "GetBlacklistStatus"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#GetBlacklistStatus",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/ip_black_list/switch",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"GET\", \"/api/v1/ip_black_list/switch\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.set_status",
+      "title": {
+        "en": "SetBlacklistStatus",
+        "zh": "SetBlacklistStatus"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#SetBlacklistStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ],
+            "title": "status",
+            "description": "Native status field. / 原生 status 字段。"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/ip_black_list/switch",
+        "body": "${{\"value\":input.status}}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"POST\", \"/api/v1/ip_black_list/switch\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact({\"value\":input.status}))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.get",
+      "title": {
+        "en": "GetBlacklist",
+        "zh": "GetBlacklist"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#GetBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/ip_black_list",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"GET\", \"/api/v1/ip_black_list\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.set",
+      "title": {
+        "en": "SetBlacklist",
+        "zh": "SetBlacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#SetBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "sf-ip-or-cidr"
+            },
+            "minItems": 1,
+            "maxItems": 100000,
+            "title": "items",
+            "description": "Native items field. / 原生 items 字段。"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/ip_black_list",
+        "body": "${{\"items\":input.items.map(x, x.contains(\"/\") ? x : x + (x.contains(\":\") ? \"/128\" : \"/32\"))}}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"POST\", \"/api/v1/ip_black_list\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact({\"items\":input.items.map(x, x.contains(\"/\") ? x : x + (x.contains(\":\") ? \"/128\" : \"/32\"))}))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.add",
+      "title": {
+        "en": "AddBlacklistItems",
+        "zh": "AddBlacklistItems"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#AddBlacklistItems",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "sf-ip-or-cidr"
+            },
+            "minItems": 1,
+            "maxItems": 100000,
+            "title": "items",
+            "description": "Native items field. / 原生 items 字段。"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/ip_black_list",
+        "body": "${{\"items\":input.items.map(x, x.contains(\"/\") ? x : x + (x.contains(\":\") ? \"/128\" : \"/32\"))}}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"PUT\", \"/api/v1/ip_black_list\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact({\"items\":input.items.map(x, x.contains(\"/\") ? x : x + (x.contains(\":\") ? \"/128\" : \"/32\"))}))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.clear",
+      "title": {
+        "en": "ClearBlacklist",
+        "zh": "ClearBlacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#ClearBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/ip_black_list",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"DELETE\", \"/api/v1/ip_black_list\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.block",
+      "title": {
+        "en": "BlockIP",
+        "zh": "BlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "sf-ip-or-cidr"
+            },
+            "minItems": 1,
+            "maxItems": 100000,
+            "title": "items",
+            "description": "Native items field. / 原生 items 字段。"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/ip_black_list",
+        "body": "${{\"items\":input.items.map(x, x.contains(\"/\") ? x : x + (x.contains(\":\") ? \"/128\" : \"/32\"))}}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"PUT\", \"/api/v1/ip_black_list\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact({\"items\":input.items.map(x, x.contains(\"/\") ? x : x + (x.contains(\":\") ? \"/128\" : \"/32\"))}))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0 && has(resp.body.added_number) && resp.body.added_number > 0 && has(resp.body.invalid_ip) && size(resp.body.invalid_ip) == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.unblock_replace",
+      "title": {
+        "en": "UnblockIP",
+        "zh": "UnblockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "remaining_items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "sf-ip-or-cidr"
+            },
+            "minItems": 1,
+            "maxItems": 100000,
+            "title": "remaining_items",
+            "description": "Native remaining_items field. / 原生 remaining_items 字段。"
+          }
+        },
+        "required": [
+          "remaining_items"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/ip_black_list",
+        "body": "${{\"items\":input.remaining_items.map(x, x.contains(\"/\") ? x : x + (x.contains(\":\") ? \"/128\" : \"/32\"))}}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"POST\", \"/api/v1/ip_black_list\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact({\"items\":input.remaining_items.map(x, x.contains(\"/\") ? x : x + (x.contains(\":\") ? \"/128\" : \"/32\"))}))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "blacklist.unblock_clear",
+      "title": {
+        "en": "UnblockIP",
+        "zh": "UnblockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/ip_black_list",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"DELETE\", \"/api/v1/ip_black_list\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "sites.list",
+      "title": {
+        "en": "ListProtectedSites",
+        "zh": "ListProtectedSites"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#ListProtectedSites",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/protected_sites",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"GET\", \"/api/v1/protected_sites\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0 && has(resp.body.sites) && type(resp.body.sites) == list",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "sites.create",
+      "title": {
+        "en": "CreateProtectedSite",
+        "zh": "CreateProtectedSite"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#CreateProtectedSite",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 26,
+            "title": "name",
+            "description": "Native name field. / 原生 name 字段。"
+          },
+          "invalid_action": {
+            "type": "string",
+            "enum": [
+              "reject",
+              "blank",
+              "redirect"
+            ],
+            "title": "invalid_action",
+            "description": "Native invalid_action field. / 原生 invalid_action 字段。"
+          },
+          "invalid_action_redirect_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "invalid_action_redirect_path",
+            "description": "Native invalid_action_redirect_path field. / 原生 invalid_action_redirect_path 字段。"
+          },
+          "ip_strategy": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "all_ip",
+                  "ip_white_list",
+                  "ip_protection_list"
+                ],
+                "title": "type",
+                "description": "Native type field. / 原生 type 字段。"
+              },
+              "ip_white_list": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ip": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "ip",
+                      "description": "Native ip field. / 原生 ip 字段。"
+                    },
+                    "mask": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "mask",
+                      "description": "Native mask field. / 原生 mask 字段。"
+                    },
+                    "comments": {
+                      "type": "string",
+                      "title": "comments",
+                      "description": "Native comments field. / 原生 comments 字段。"
+                    },
+                    "format": {
+                      "type": "string",
+                      "enum": [
+                        "mask",
+                        "segment"
+                      ],
+                      "title": "format",
+                      "description": "Native format field. / 原生 format 字段。"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 1000,
+                "title": "ip_white_list",
+                "description": "Native ip_white_list field. / 原生 ip_white_list 字段。"
+              },
+              "ip_protection_list": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "ip": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "ip",
+                      "description": "Native ip field. / 原生 ip 字段。"
+                    },
+                    "mask": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "mask",
+                      "description": "Native mask field. / 原生 mask 字段。"
+                    },
+                    "comments": {
+                      "type": "string",
+                      "title": "comments",
+                      "description": "Native comments field. / 原生 comments 字段。"
+                    },
+                    "format": {
+                      "type": "string",
+                      "enum": [
+                        "mask",
+                        "segment"
+                      ],
+                      "title": "format",
+                      "description": "Native format field. / 原生 format 字段。"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 1000,
+                "title": "ip_protection_list",
+                "description": "Native ip_protection_list field. / 原生 ip_protection_list 字段。"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "title": "ip_strategy",
+            "description": "Native ip_strategy field. / 原生 ip_strategy 字段。"
+          },
+          "web_essential_strategy": {
+            "type": "object",
+            "properties": {
+              "enable": {
+                "type": "boolean",
+                "title": "enable",
+                "description": "Native enable field. / 原生 enable 字段。"
+              },
+              "automated_tool_interception": {
+                "type": "boolean",
+                "title": "automated_tool_interception",
+                "description": "Native automated_tool_interception field. / 原生 automated_tool_interception 字段。"
+              },
+              "crack_behavior_interception": {
+                "type": "boolean",
+                "title": "crack_behavior_interception",
+                "description": "Native crack_behavior_interception field. / 原生 crack_behavior_interception 字段。"
+              },
+              "prevent_scanner": {
+                "type": "boolean",
+                "title": "prevent_scanner",
+                "description": "Native prevent_scanner field. / 原生 prevent_scanner 字段。"
+              },
+              "request_white_list": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "url",
+                      "description": "Native url field. / 原生 url 字段。"
+                    },
+                    "comments": {
+                      "type": "string",
+                      "title": "comments",
+                      "description": "Native comments field. / 原生 comments 字段。"
+                    },
+                    "method": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "method",
+                      "description": "Native method field. / 原生 method 字段。"
+                    },
+                    "case_sensitive": {
+                      "type": "boolean",
+                      "title": "case_sensitive",
+                      "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 1000,
+                "title": "request_white_list",
+                "description": "Native request_white_list field. / 原生 request_white_list 字段。"
+              },
+              "response_white_list": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "url",
+                      "description": "Native url field. / 原生 url 字段。"
+                    },
+                    "comments": {
+                      "type": "string",
+                      "title": "comments",
+                      "description": "Native comments field. / 原生 comments 字段。"
+                    },
+                    "case_sensitive": {
+                      "type": "boolean",
+                      "title": "case_sensitive",
+                      "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 1000,
+                "title": "response_white_list",
+                "description": "Native response_white_list field. / 原生 response_white_list 字段。"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "title": "web_essential_strategy",
+            "description": "Native web_essential_strategy field. / 原生 web_essential_strategy 字段。"
+          },
+          "web_power_strategy": {
+            "type": "object",
+            "properties": {
+              "enable": {
+                "type": "boolean",
+                "title": "enable",
+                "description": "Native enable field. / 原生 enable 字段。"
+              },
+              "form_encryption": {
+                "type": "boolean",
+                "title": "form_encryption",
+                "description": "Native form_encryption field. / 原生 form_encryption 字段。"
+              },
+              "cookie_encryption": {
+                "type": "boolean",
+                "title": "cookie_encryption",
+                "description": "Native cookie_encryption field. / 原生 cookie_encryption 字段。"
+              },
+              "verification_list": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "url",
+                      "description": "Native url field. / 原生 url 字段。"
+                    },
+                    "comments": {
+                      "type": "string",
+                      "title": "comments",
+                      "description": "Native comments field. / 原生 comments 字段。"
+                    },
+                    "method": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "method",
+                      "description": "Native method field. / 原生 method 字段。"
+                    },
+                    "case_sensitive": {
+                      "type": "boolean",
+                      "title": "case_sensitive",
+                      "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 1000,
+                "title": "verification_list",
+                "description": "Native verification_list field. / 原生 verification_list 字段。"
+              },
+              "encapsulation_list": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "url",
+                      "description": "Native url field. / 原生 url 字段。"
+                    },
+                    "comments": {
+                      "type": "string",
+                      "title": "comments",
+                      "description": "Native comments field. / 原生 comments 字段。"
+                    },
+                    "case_sensitive": {
+                      "type": "boolean",
+                      "title": "case_sensitive",
+                      "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 1000,
+                "title": "encapsulation_list",
+                "description": "Native encapsulation_list field. / 原生 encapsulation_list 字段。"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "title": "web_power_strategy",
+            "description": "Native web_power_strategy field. / 原生 web_power_strategy 字段。"
+          },
+          "waf_strategy": {
+            "type": "object",
+            "properties": {
+              "enable": {
+                "type": "boolean",
+                "title": "enable",
+                "description": "Native enable field. / 原生 enable 字段。"
+              },
+              "monitor_only": {
+                "type": "boolean",
+                "title": "monitor_only",
+                "description": "Native monitor_only field. / 原生 monitor_only 字段。"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "basic",
+                  "standard",
+                  "strict"
+                ],
+                "title": "type",
+                "description": "Native type field. / 原生 type 字段。"
+              },
+              "white_list": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "url",
+                      "description": "Native url field. / 原生 url 字段。"
+                    },
+                    "rule_id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "rule_id",
+                      "description": "Native rule_id field. / 原生 rule_id 字段。"
+                    },
+                    "comments": {
+                      "type": "string",
+                      "title": "comments",
+                      "description": "Native comments field. / 原生 comments 字段。"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 1000,
+                "title": "white_list",
+                "description": "Native white_list field. / 原生 white_list 字段。"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "title": "waf_strategy",
+            "description": "Native waf_strategy field. / 原生 waf_strategy 字段。"
+          },
+          "ai_waf_strategy": {
+            "type": "object",
+            "properties": {
+              "enable": {
+                "type": "boolean",
+                "title": "enable",
+                "description": "Native enable field. / 原生 enable 字段。"
+              },
+              "monitor_only": {
+                "type": "boolean",
+                "title": "monitor_only",
+                "description": "Native monitor_only field. / 原生 monitor_only 字段。"
+              },
+              "white_list": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4096,
+                      "title": "url",
+                      "description": "Native url field. / 原生 url 字段。"
+                    },
+                    "comments": {
+                      "type": "string",
+                      "title": "comments",
+                      "description": "Native comments field. / 原生 comments 字段。"
+                    },
+                    "case_sensitive": {
+                      "type": "boolean",
+                      "title": "case_sensitive",
+                      "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 1000,
+                "title": "white_list",
+                "description": "Native white_list field. / 原生 white_list 字段。"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "title": "ai_waf_strategy",
+            "description": "Native ai_waf_strategy field. / 原生 ai_waf_strategy 字段。"
+          },
+          "static_resource_list": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "static_resource_list",
+            "description": "Native static_resource_list field. / 原生 static_resource_list 字段。"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "domain",
+              "ipv4",
+              "ipv6",
+              "regex"
+            ],
+            "title": "type",
+            "description": "Native type field. / 原生 type 字段。"
+          },
+          "site": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "site",
+            "description": "Native site field. / 原生 site 字段。"
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "http",
+              "https"
+            ],
+            "title": "protocol",
+            "description": "Native protocol field. / 原生 protocol 字段。"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "title": "port",
+            "description": "Native port field. / 原生 port 字段。"
+          },
+          "protection_mode": {
+            "type": "string",
+            "enum": [
+              "intercept",
+              "monitor",
+              "passthrough"
+            ],
+            "title": "protection_mode",
+            "description": "Native protection_mode field. / 原生 protection_mode 字段。"
+          },
+          "upstream": {
+            "type": "object",
+            "properties": {
+              "protocol": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "https"
+                ],
+                "title": "protocol",
+                "description": "Native protocol field. / 原生 protocol 字段。"
+              },
+              "upstream_list": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "enable": {
+                      "type": "boolean",
+                      "title": "enable",
+                      "description": "Native enable field. / 原生 enable 字段。"
+                    },
+                    "ip": {
+                      "type": "string",
+                      "format": "sf-ip-or-cidr",
+                      "title": "ip",
+                      "description": "Native ip field. / 原生 ip 字段。"
+                    },
+                    "port": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 65535,
+                      "title": "port",
+                      "description": "Native port field. / 原生 port 字段。"
+                    }
+                  },
+                  "required": [
+                    "enable",
+                    "ip",
+                    "port"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 1000,
+                "title": "upstream_list",
+                "description": "Native upstream_list field. / 原生 upstream_list 字段。"
+              },
+              "load_balance": {
+                "type": "string",
+                "enum": [
+                  "ip_hash",
+                  "round_robin",
+                  "cookie_sticky"
+                ],
+                "title": "load_balance",
+                "description": "Native load_balance field. / 原生 load_balance 字段。"
+              },
+              "health_check": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "disable",
+                      "tcp",
+                      "http"
+                    ],
+                    "title": "type",
+                    "description": "Native type field. / 原生 type 字段。"
+                  },
+                  "interval": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "title": "interval",
+                    "description": "Native interval field. / 原生 interval 字段。"
+                  },
+                  "retry_times": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "title": "retry_times",
+                    "description": "Native retry_times field. / 原生 retry_times 字段。"
+                  },
+                  "timeout": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "title": "timeout",
+                    "description": "Native timeout field. / 原生 timeout 字段。"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "title": "health_check",
+                "description": "Native health_check field. / 原生 health_check 字段。"
+              }
+            },
+            "required": [
+              "protocol",
+              "upstream_list"
+            ],
+            "additionalProperties": false,
+            "title": "upstream",
+            "description": "Native upstream field. / 原生 upstream 字段。"
+          }
+        },
+        "required": [
+          "type",
+          "site",
+          "protocol",
+          "port",
+          "protection_mode",
+          "upstream"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/protected_sites",
+        "body": "${input}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"POST\", \"/api/v1/protected_sites\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact(input))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'id':resp.body.id}"
+      }
+    },
+    {
+      "id": "sites.get",
+      "title": {
+        "en": "GetProtectedSite",
+        "zh": "GetProtectedSite"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#GetProtectedSite",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "id",
+            "description": "Native id field. / 原生 id 字段。"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/protected_sites/${input.id}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"GET\", \"/api/v1/protected_sites/\" + input.id, \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "sites.update",
+      "title": {
+        "en": "UpdateProtectedSite",
+        "zh": "UpdateProtectedSite"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#UpdateProtectedSite",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "id",
+            "description": "Native id field. / 原生 id 字段。"
+          },
+          "config": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 26,
+                "title": "name",
+                "description": "Native name field. / 原生 name 字段。"
+              },
+              "invalid_action": {
+                "type": "string",
+                "enum": [
+                  "reject",
+                  "blank",
+                  "redirect"
+                ],
+                "title": "invalid_action",
+                "description": "Native invalid_action field. / 原生 invalid_action 字段。"
+              },
+              "invalid_action_redirect_path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "title": "invalid_action_redirect_path",
+                "description": "Native invalid_action_redirect_path field. / 原生 invalid_action_redirect_path 字段。"
+              },
+              "ip_strategy": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "all_ip",
+                      "ip_white_list",
+                      "ip_protection_list"
+                    ],
+                    "title": "type",
+                    "description": "Native type field. / 原生 type 字段。"
+                  },
+                  "ip_white_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "ip": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "ip",
+                          "description": "Native ip field. / 原生 ip 字段。"
+                        },
+                        "mask": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "mask",
+                          "description": "Native mask field. / 原生 mask 字段。"
+                        },
+                        "comments": {
+                          "type": "string",
+                          "title": "comments",
+                          "description": "Native comments field. / 原生 comments 字段。"
+                        },
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "mask",
+                            "segment"
+                          ],
+                          "title": "format",
+                          "description": "Native format field. / 原生 format 字段。"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 1000,
+                    "title": "ip_white_list",
+                    "description": "Native ip_white_list field. / 原生 ip_white_list 字段。"
+                  },
+                  "ip_protection_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "ip": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "ip",
+                          "description": "Native ip field. / 原生 ip 字段。"
+                        },
+                        "mask": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "mask",
+                          "description": "Native mask field. / 原生 mask 字段。"
+                        },
+                        "comments": {
+                          "type": "string",
+                          "title": "comments",
+                          "description": "Native comments field. / 原生 comments 字段。"
+                        },
+                        "format": {
+                          "type": "string",
+                          "enum": [
+                            "mask",
+                            "segment"
+                          ],
+                          "title": "format",
+                          "description": "Native format field. / 原生 format 字段。"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 1000,
+                    "title": "ip_protection_list",
+                    "description": "Native ip_protection_list field. / 原生 ip_protection_list 字段。"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "title": "ip_strategy",
+                "description": "Native ip_strategy field. / 原生 ip_strategy 字段。"
+              },
+              "web_essential_strategy": {
+                "type": "object",
+                "properties": {
+                  "enable": {
+                    "type": "boolean",
+                    "title": "enable",
+                    "description": "Native enable field. / 原生 enable 字段。"
+                  },
+                  "automated_tool_interception": {
+                    "type": "boolean",
+                    "title": "automated_tool_interception",
+                    "description": "Native automated_tool_interception field. / 原生 automated_tool_interception 字段。"
+                  },
+                  "crack_behavior_interception": {
+                    "type": "boolean",
+                    "title": "crack_behavior_interception",
+                    "description": "Native crack_behavior_interception field. / 原生 crack_behavior_interception 字段。"
+                  },
+                  "prevent_scanner": {
+                    "type": "boolean",
+                    "title": "prevent_scanner",
+                    "description": "Native prevent_scanner field. / 原生 prevent_scanner 字段。"
+                  },
+                  "request_white_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "url",
+                          "description": "Native url field. / 原生 url 字段。"
+                        },
+                        "comments": {
+                          "type": "string",
+                          "title": "comments",
+                          "description": "Native comments field. / 原生 comments 字段。"
+                        },
+                        "method": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "method",
+                          "description": "Native method field. / 原生 method 字段。"
+                        },
+                        "case_sensitive": {
+                          "type": "boolean",
+                          "title": "case_sensitive",
+                          "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 1000,
+                    "title": "request_white_list",
+                    "description": "Native request_white_list field. / 原生 request_white_list 字段。"
+                  },
+                  "response_white_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "url",
+                          "description": "Native url field. / 原生 url 字段。"
+                        },
+                        "comments": {
+                          "type": "string",
+                          "title": "comments",
+                          "description": "Native comments field. / 原生 comments 字段。"
+                        },
+                        "case_sensitive": {
+                          "type": "boolean",
+                          "title": "case_sensitive",
+                          "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 1000,
+                    "title": "response_white_list",
+                    "description": "Native response_white_list field. / 原生 response_white_list 字段。"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "title": "web_essential_strategy",
+                "description": "Native web_essential_strategy field. / 原生 web_essential_strategy 字段。"
+              },
+              "web_power_strategy": {
+                "type": "object",
+                "properties": {
+                  "enable": {
+                    "type": "boolean",
+                    "title": "enable",
+                    "description": "Native enable field. / 原生 enable 字段。"
+                  },
+                  "form_encryption": {
+                    "type": "boolean",
+                    "title": "form_encryption",
+                    "description": "Native form_encryption field. / 原生 form_encryption 字段。"
+                  },
+                  "cookie_encryption": {
+                    "type": "boolean",
+                    "title": "cookie_encryption",
+                    "description": "Native cookie_encryption field. / 原生 cookie_encryption 字段。"
+                  },
+                  "verification_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "url",
+                          "description": "Native url field. / 原生 url 字段。"
+                        },
+                        "comments": {
+                          "type": "string",
+                          "title": "comments",
+                          "description": "Native comments field. / 原生 comments 字段。"
+                        },
+                        "method": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "method",
+                          "description": "Native method field. / 原生 method 字段。"
+                        },
+                        "case_sensitive": {
+                          "type": "boolean",
+                          "title": "case_sensitive",
+                          "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 1000,
+                    "title": "verification_list",
+                    "description": "Native verification_list field. / 原生 verification_list 字段。"
+                  },
+                  "encapsulation_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "url",
+                          "description": "Native url field. / 原生 url 字段。"
+                        },
+                        "comments": {
+                          "type": "string",
+                          "title": "comments",
+                          "description": "Native comments field. / 原生 comments 字段。"
+                        },
+                        "case_sensitive": {
+                          "type": "boolean",
+                          "title": "case_sensitive",
+                          "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 1000,
+                    "title": "encapsulation_list",
+                    "description": "Native encapsulation_list field. / 原生 encapsulation_list 字段。"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "title": "web_power_strategy",
+                "description": "Native web_power_strategy field. / 原生 web_power_strategy 字段。"
+              },
+              "waf_strategy": {
+                "type": "object",
+                "properties": {
+                  "enable": {
+                    "type": "boolean",
+                    "title": "enable",
+                    "description": "Native enable field. / 原生 enable 字段。"
+                  },
+                  "monitor_only": {
+                    "type": "boolean",
+                    "title": "monitor_only",
+                    "description": "Native monitor_only field. / 原生 monitor_only 字段。"
+                  },
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "basic",
+                      "standard",
+                      "strict"
+                    ],
+                    "title": "type",
+                    "description": "Native type field. / 原生 type 字段。"
+                  },
+                  "white_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "url",
+                          "description": "Native url field. / 原生 url 字段。"
+                        },
+                        "rule_id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "rule_id",
+                          "description": "Native rule_id field. / 原生 rule_id 字段。"
+                        },
+                        "comments": {
+                          "type": "string",
+                          "title": "comments",
+                          "description": "Native comments field. / 原生 comments 字段。"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 1000,
+                    "title": "white_list",
+                    "description": "Native white_list field. / 原生 white_list 字段。"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "title": "waf_strategy",
+                "description": "Native waf_strategy field. / 原生 waf_strategy 字段。"
+              },
+              "ai_waf_strategy": {
+                "type": "object",
+                "properties": {
+                  "enable": {
+                    "type": "boolean",
+                    "title": "enable",
+                    "description": "Native enable field. / 原生 enable 字段。"
+                  },
+                  "monitor_only": {
+                    "type": "boolean",
+                    "title": "monitor_only",
+                    "description": "Native monitor_only field. / 原生 monitor_only 字段。"
+                  },
+                  "white_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "url",
+                          "description": "Native url field. / 原生 url 字段。"
+                        },
+                        "comments": {
+                          "type": "string",
+                          "title": "comments",
+                          "description": "Native comments field. / 原生 comments 字段。"
+                        },
+                        "case_sensitive": {
+                          "type": "boolean",
+                          "title": "case_sensitive",
+                          "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 1000,
+                    "title": "white_list",
+                    "description": "Native white_list field. / 原生 white_list 字段。"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "title": "ai_waf_strategy",
+                "description": "Native ai_waf_strategy field. / 原生 ai_waf_strategy 字段。"
+              },
+              "static_resource_list": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "title": "static_resource_list",
+                "description": "Native static_resource_list field. / 原生 static_resource_list 字段。"
+              },
+              "protection_mode": {
+                "type": "string",
+                "enum": [
+                  "intercept",
+                  "monitor",
+                  "passthrough"
+                ],
+                "title": "protection_mode",
+                "description": "Native protection_mode field. / 原生 protection_mode 字段。"
+              },
+              "upstream": {
+                "type": "object",
+                "properties": {
+                  "protocol": {
+                    "type": "string",
+                    "enum": [
+                      "http",
+                      "https"
+                    ],
+                    "title": "protocol",
+                    "description": "Native protocol field. / 原生 protocol 字段。"
+                  },
+                  "upstream_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "enable": {
+                          "type": "boolean",
+                          "title": "enable",
+                          "description": "Native enable field. / 原生 enable 字段。"
+                        },
+                        "ip": {
+                          "type": "string",
+                          "format": "sf-ip-or-cidr",
+                          "title": "ip",
+                          "description": "Native ip field. / 原生 ip 字段。"
+                        },
+                        "port": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 65535,
+                          "title": "port",
+                          "description": "Native port field. / 原生 port 字段。"
+                        }
+                      },
+                      "required": [
+                        "enable",
+                        "ip",
+                        "port"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "title": "upstream_list",
+                    "description": "Native upstream_list field. / 原生 upstream_list 字段。"
+                  },
+                  "load_balance": {
+                    "type": "string",
+                    "enum": [
+                      "ip_hash",
+                      "round_robin",
+                      "cookie_sticky"
+                    ],
+                    "title": "load_balance",
+                    "description": "Native load_balance field. / 原生 load_balance 字段。"
+                  },
+                  "health_check": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "disable",
+                          "tcp",
+                          "http"
+                        ],
+                        "title": "type",
+                        "description": "Native type field. / 原生 type 字段。"
+                      },
+                      "interval": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "title": "interval",
+                        "description": "Native interval field. / 原生 interval 字段。"
+                      },
+                      "retry_times": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "title": "retry_times",
+                        "description": "Native retry_times field. / 原生 retry_times 字段。"
+                      },
+                      "timeout": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "title": "timeout",
+                        "description": "Native timeout field. / 原生 timeout 字段。"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false,
+                    "title": "health_check",
+                    "description": "Native health_check field. / 原生 health_check 字段。"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "title": "upstream",
+                "description": "Native upstream field. / 原生 upstream 字段。",
+                "minProperties": 1
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "minProperties": 1,
+            "title": "config",
+            "description": "Native config field. / 原生 config 字段。"
+          }
+        },
+        "required": [
+          "id",
+          "config"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/protected_sites/${input.id}",
+        "body": "${input.config}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"PUT\", \"/api/v1/protected_sites/\" + input.id, \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact(input.config))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "sites.delete",
+      "title": {
+        "en": "DeleteProtectedSite",
+        "zh": "DeleteProtectedSite"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#DeleteProtectedSite",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "id",
+            "description": "Native id field. / 原生 id 字段。"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/protected_sites/${input.id}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"DELETE\", \"/api/v1/protected_sites/\" + input.id, \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "sites.batch_update",
+      "title": {
+        "en": "BatchUpdateProtectedSites",
+        "zh": "BatchUpdateProtectedSites"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#BatchUpdateProtectedSites",
+      "input": {
+        "type": "object",
+        "properties": {
+          "site_list": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "minItems": 1,
+            "maxItems": 1000,
+            "title": "site_list",
+            "description": "Native site_list field. / 原生 site_list 字段。"
+          },
+          "config": {
+            "type": "object",
+            "properties": {
+              "protection_mode": {
+                "type": "string",
+                "enum": [
+                  "intercept",
+                  "monitor",
+                  "passthrough"
+                ],
+                "title": "protection_mode",
+                "description": "Native protection_mode field. / 原生 protection_mode 字段。"
+              },
+              "upstream": {
+                "type": "object",
+                "properties": {
+                  "protocol": {
+                    "type": "string",
+                    "enum": [
+                      "http",
+                      "https"
+                    ],
+                    "title": "protocol",
+                    "description": "Native protocol field. / 原生 protocol 字段。"
+                  },
+                  "upstream_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "enable": {
+                          "type": "boolean",
+                          "title": "enable",
+                          "description": "Native enable field. / 原生 enable 字段。"
+                        },
+                        "ip": {
+                          "type": "string",
+                          "format": "sf-ip-or-cidr",
+                          "title": "ip",
+                          "description": "Native ip field. / 原生 ip 字段。"
+                        },
+                        "port": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 65535,
+                          "title": "port",
+                          "description": "Native port field. / 原生 port 字段。"
+                        }
+                      },
+                      "required": [
+                        "enable",
+                        "ip",
+                        "port"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "title": "upstream_list",
+                    "description": "Native upstream_list field. / 原生 upstream_list 字段。"
+                  },
+                  "load_balance": {
+                    "type": "string",
+                    "enum": [
+                      "ip_hash",
+                      "round_robin",
+                      "cookie_sticky"
+                    ],
+                    "title": "load_balance",
+                    "description": "Native load_balance field. / 原生 load_balance 字段。"
+                  },
+                  "health_check": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "disable",
+                          "tcp",
+                          "http"
+                        ],
+                        "title": "type",
+                        "description": "Native type field. / 原生 type 字段。"
+                      },
+                      "interval": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "title": "interval",
+                        "description": "Native interval field. / 原生 interval 字段。"
+                      },
+                      "retry_times": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "title": "retry_times",
+                        "description": "Native retry_times field. / 原生 retry_times 字段。"
+                      },
+                      "timeout": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "title": "timeout",
+                        "description": "Native timeout field. / 原生 timeout 字段。"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false,
+                    "title": "health_check",
+                    "description": "Native health_check field. / 原生 health_check 字段。"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "title": "upstream",
+                "description": "Native upstream field. / 原生 upstream 字段。",
+                "minProperties": 1
+              },
+              "web_essential_strategy": {
+                "type": "object",
+                "properties": {
+                  "enable": {
+                    "type": "boolean",
+                    "title": "enable",
+                    "description": "Native enable field. / 原生 enable 字段。"
+                  },
+                  "automated_tool_interception": {
+                    "type": "boolean",
+                    "title": "automated_tool_interception",
+                    "description": "Native automated_tool_interception field. / 原生 automated_tool_interception 字段。"
+                  },
+                  "crack_behavior_interception": {
+                    "type": "boolean",
+                    "title": "crack_behavior_interception",
+                    "description": "Native crack_behavior_interception field. / 原生 crack_behavior_interception 字段。"
+                  },
+                  "prevent_scanner": {
+                    "type": "boolean",
+                    "title": "prevent_scanner",
+                    "description": "Native prevent_scanner field. / 原生 prevent_scanner 字段。"
+                  },
+                  "request_white_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "url",
+                          "description": "Native url field. / 原生 url 字段。"
+                        },
+                        "comments": {
+                          "type": "string",
+                          "title": "comments",
+                          "description": "Native comments field. / 原生 comments 字段。"
+                        },
+                        "method": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "method",
+                          "description": "Native method field. / 原生 method 字段。"
+                        },
+                        "case_sensitive": {
+                          "type": "boolean",
+                          "title": "case_sensitive",
+                          "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 1000,
+                    "title": "request_white_list",
+                    "description": "Native request_white_list field. / 原生 request_white_list 字段。"
+                  },
+                  "response_white_list": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4096,
+                          "title": "url",
+                          "description": "Native url field. / 原生 url 字段。"
+                        },
+                        "comments": {
+                          "type": "string",
+                          "title": "comments",
+                          "description": "Native comments field. / 原生 comments 字段。"
+                        },
+                        "case_sensitive": {
+                          "type": "boolean",
+                          "title": "case_sensitive",
+                          "description": "Native case_sensitive field. / 原生 case_sensitive 字段。"
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 1000,
+                    "title": "response_white_list",
+                    "description": "Native response_white_list field. / 原生 response_white_list 字段。"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "title": "web_essential_strategy",
+                "description": "Native web_essential_strategy field. / 原生 web_essential_strategy 字段。"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "minProperties": 1,
+            "title": "config",
+            "description": "Native config field. / 原生 config 字段。"
+          }
+        },
+        "required": [
+          "site_list",
+          "config"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/batch_protected_sites",
+        "body": "${input}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"PUT\", \"/api/v1/batch_protected_sites\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact(input))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "cluster.sso",
+      "title": {
+        "en": "GetSSOToken",
+        "zh": "GetSSOToken"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#GetSSOToken",
+      "input": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "default": "admin",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_.-]+$",
+            "title": "username",
+            "description": "Native username field. / 原生 username 字段。"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/rcm/sso_token",
+        "query": {
+          "$expr": "[mergeObjects({\"username\":input.username}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"GET\", \"/api/v1/rcm/sso_token\", [urlQueryEscape(\"username\").replace(\"+\",\"%20\").replace(\"~\",\"%7E\") + \"=\" + urlQueryEscape(string(input.username)).replace(\"+\",\"%20\").replace(\"~\",\"%7E\")].join(\"&\"), p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0 && has(resp.body.url) && type(resp.body.url) == string && resp.body.url != \"\"",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "cluster.info",
+      "title": {
+        "en": "GetClusterInfo",
+        "zh": "GetClusterInfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#GetClusterInfo",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/rcm/cluster_info",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"GET\", \"/api/v1/rcm/cluster_info\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "cluster.rollback",
+      "title": {
+        "en": "RollbackCluster",
+        "zh": "RollbackCluster"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#RollbackCluster",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/rcm/rollback",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"GET\", \"/api/v1/rcm/rollback\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "editor.status",
+      "title": {
+        "en": "GetEditorStatus",
+        "zh": "GetEditorStatus"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#GetEditorStatus",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/ubbv2/manual_rule/switch",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"GET\", \"/api/v1/ubbv2/manual_rule/switch\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "editor.set_status",
+      "title": {
+        "en": "SetEditorStatus",
+        "zh": "SetEditorStatus"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#SetEditorStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ],
+            "title": "status",
+            "description": "Native status field. / 原生 status 字段。"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/ubbv2/manual_rule/switch",
+        "body": "${input}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"POST\", \"/api/v1/ubbv2/manual_rule/switch\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact(input))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "rules.web",
+      "title": {
+        "en": "UpdateWebRule",
+        "zh": "UpdateWebRule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#UpdateWebRule",
+      "input": {
+        "type": "object",
+        "properties": {
+          "manual_rule": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "manual_rule",
+            "description": "Native manual_rule field. / 原生 manual_rule 字段。",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "manual_rule"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/ubbv2/manual_rule/web",
+        "body": "${mergeObjects(input, {\"manual_rule\":input.manual_rule.trim()})}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"POST\", \"/api/v1/ubbv2/manual_rule/web\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact(mergeObjects(input, {\"manual_rule\":input.manual_rule.trim()})))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "rules.app",
+      "title": {
+        "en": "UpdateAppRule",
+        "zh": "UpdateAppRule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#UpdateAppRule",
+      "input": {
+        "type": "object",
+        "properties": {
+          "manual_rule": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "manual_rule",
+            "description": "Native manual_rule field. / 原生 manual_rule 字段。",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "manual_rule"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/ubbv2/manual_rule/app",
+        "body": "${mergeObjects(input, {\"manual_rule\":input.manual_rule.trim()})}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"POST\", \"/api/v1/ubbv2/manual_rule/app\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact(mergeObjects(input, {\"manual_rule\":input.manual_rule.trim()})))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "rules.status",
+      "title": {
+        "en": "GetRuleStatus",
+        "zh": "GetRuleStatus"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#GetRuleStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "id",
+            "description": "Native id field. / 原生 id 字段。"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/ubbv2/rule/switch",
+        "query": {
+          "$expr": "[mergeObjects({\"id\":input.id}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"GET\", \"/api/v1/ubbv2/rule/switch\", [urlQueryEscape(\"id\").replace(\"+\",\"%20\").replace(\"~\",\"%7E\") + \"=\" + urlQueryEscape(string(input.id)).replace(\"+\",\"%20\").replace(\"~\",\"%7E\")].join(\"&\"), p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "rules.set_status",
+      "title": {
+        "en": "SetRuleStatus",
+        "zh": "SetRuleStatus"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#SetRuleStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "id",
+            "description": "Native id field. / 原生 id 字段。"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ],
+            "title": "status",
+            "description": "Native status field. / 原生 status 字段。"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/ubbv2/rule/switch",
+        "body": "${input}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"POST\", \"/api/v1/ubbv2/rule/switch\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact(input))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "resources.upload",
+      "title": {
+        "en": "UploadResourceFile",
+        "zh": "UploadResourceFile"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#UploadResourceFile",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+            "title": "file_name",
+            "description": "Native file_name field. / 原生 file_name 字段。"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "list",
+              "js",
+              "html"
+            ],
+            "title": "type",
+            "description": "Native type field. / 原生 type 字段。"
+          },
+          "file_content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2621440,
+            "title": "file_content",
+            "description": "Native file_content field. / 原生 file_content 字段。",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "file_name",
+          "type",
+          "file_content"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/ubbv2/resource_file",
+        "body": "${mergeObjects(input, {\"file_content\":input.file_content.trim()})}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"POST\", \"/api/v1/ubbv2/resource_file\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact(mergeObjects(input, {\"file_content\":input.file_content.trim()})))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "apis.list",
+      "title": {
+        "en": "ListAPIs",
+        "zh": "ListAPIs"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#ListAPIs",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/abd/api",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"GET\", \"/api/v1/abd/api\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "apis.add",
+      "title": {
+        "en": "AddAPI",
+        "zh": "AddAPI"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#AddAPI",
+      "input": {
+        "type": "object",
+        "properties": {
+          "api_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "api_name",
+            "description": "Native api_name field. / 原生 api_name 字段。",
+            "pattern": "\\S"
+          },
+          "group_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "group_name",
+            "description": "Native group_name field. / 原生 group_name 字段。",
+            "pattern": "\\S"
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "method",
+            "description": "Native method field. / 原生 method 字段。",
+            "pattern": "\\S"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "title": "port",
+            "description": "Native port field. / 原生 port 字段。"
+          },
+          "host": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "host",
+            "description": "Native host field. / 原生 host 字段。",
+            "pattern": "\\S"
+          },
+          "api_endpoint": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "api_endpoint",
+            "description": "Native api_endpoint field. / 原生 api_endpoint 字段。",
+            "pattern": "\\S"
+          },
+          "match_sub_path": {
+            "type": "string",
+            "enum": [
+              "true",
+              "false"
+            ],
+            "title": "match_sub_path",
+            "description": "Native match_sub_path field. / 原生 match_sub_path 字段。"
+          },
+          "enable_args": {
+            "type": "string",
+            "enum": [
+              "true",
+              "false"
+            ],
+            "title": "enable_args",
+            "description": "Native enable_args field. / 原生 enable_args 字段。"
+          },
+          "api_max_body_args_cnt": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "api_max_body_args_cnt",
+            "description": "Native api_max_body_args_cnt field. / 原生 api_max_body_args_cnt 字段。"
+          },
+          "api_max_query_args_cnt": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "api_max_query_args_cnt",
+            "description": "Native api_max_query_args_cnt field. / 原生 api_max_query_args_cnt 字段。"
+          },
+          "api_max_body_size": {
+            "type": "integer",
+            "minimum": 0,
+            "title": "api_max_body_size",
+            "description": "Native api_max_body_size field. / 原生 api_max_body_size 字段。"
+          },
+          "missing_header": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "missing_header",
+            "description": "Native missing_header field. / 原生 missing_header 字段。"
+          },
+          "forbidden_header": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "title": "forbidden_header",
+            "description": "Native forbidden_header field. / 原生 forbidden_header 字段。"
+          },
+          "manual_tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "minItems": 0,
+            "maxItems": 1000,
+            "title": "manual_tags",
+            "description": "Native manual_tags field. / 原生 manual_tags 字段。",
+            "default": []
+          }
+        },
+        "required": [
+          "api_name",
+          "group_name",
+          "method",
+          "port",
+          "host",
+          "api_endpoint",
+          "match_sub_path"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/abd/api",
+        "body": "${mergeObjects(input, {\"api_name\":input.api_name.trim(), \"group_name\":input.group_name.trim(), \"method\":input.method.trim(), \"host\":input.host.trim(), \"api_endpoint\":input.api_endpoint.trim()})}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"POST\", \"/api/v1/abd/api\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact(mergeObjects(input, {\"api_name\":input.api_name.trim(), \"group_name\":input.group_name.trim(), \"method\":input.method.trim(), \"host\":input.host.trim(), \"api_endpoint\":input.api_endpoint.trim()})))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "apis.delete",
+      "title": {
+        "en": "DeleteAPI",
+        "zh": "DeleteAPI"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#DeleteAPI",
+      "input": {
+        "type": "object",
+        "properties": {
+          "api_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "api_id",
+            "description": "Native api_id field. / 原生 api_id 字段。"
+          }
+        },
+        "required": [
+          "api_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/abd/api",
+        "query": {
+          "$expr": "[mergeObjects({\"api_id\":input.api_id}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"DELETE\", \"/api/v1/abd/api\", [urlQueryEscape(\"api_id\").replace(\"+\",\"%20\").replace(\"~\",\"%7E\") + \"=\" + urlQueryEscape(string(input.api_id)).replace(\"+\",\"%20\").replace(\"~\",\"%7E\")].join(\"&\"), p.timestamp, p.nonce, p.tokenid, md5Hex(\"\")].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "apis.ignore",
+      "title": {
+        "en": "IgnoreAPI",
+        "zh": "IgnoreAPI"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#IgnoreAPI",
+      "input": {
+        "type": "object",
+        "properties": {
+          "api_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "api_id",
+            "description": "Native api_id field. / 原生 api_id 字段。"
+          }
+        },
+        "required": [
+          "api_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/abd/ignore_api",
+        "body": "${input}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"PUT\", \"/api/v1/abd/ignore_api\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact(input))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    },
+    {
+      "id": "apis.set_online",
+      "title": {
+        "en": "SetAPIOnlineStatus",
+        "zh": "SetAPIOnlineStatus"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#SetAPIOnlineStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "id",
+            "description": "Native id field. / 原生 id 字段。"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ],
+            "title": "status",
+            "description": "Native status field. / 原生 status 字段。"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/abd/api_online",
+        "body": "${input}",
+        "query": {
+          "$expr": "[mergeObjects({}, {\"timestamp\":string(unixSeconds(now)),\"nonce\":uuid(),\"tokenid\":config.token_id})].map(p, mergeObjects(p,{\"signature\":hmacSHA256Hex(secret.token_value, [\"POST\", \"/api/v1/abd/api_online\", \"\", p.timestamp, p.nonce, p.tokenid, md5Hex(jsonCompact(input))].join(\"\\n\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && type(resp.body) == map && has(resp.body.err_no) && resp.body.err_no == 0",
+        "data": "{'success':true}"
+      }
+    }
+  ]
+}

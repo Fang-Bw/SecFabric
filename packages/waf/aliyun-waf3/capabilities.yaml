@@ -1,0 +1,86 @@
+{
+  "bindings": [
+    {
+      "capability": "x-aliyun.waf.resources.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "native.list",
+          "input": {
+            "PageNumber": "${cap.PageNumber}",
+            "PageSize": "${cap.PageSize}"
+          }
+        }
+      ],
+      "output": {
+        "page": "${cap.PageNumber}",
+        "pageSize": "${cap.PageSize}",
+        "total": "${steps.read.data.TotalCount}",
+        "items": "${steps.read.data.Resources}"
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "id": "x-aliyun.waf.resources.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "Read native Resources (single page)",
+        "zh": "读取原生 Resources（单页）"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "PageNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "PageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "description": "Select one native page; request later pages explicitly. / 选择一个原生页面；后续页面须显式请求。"
+      },
+      "output": {
+        "type": "object",
+        "description": "Single-page result: page and pageSize are the requested page bounds, total is the native total, and items contains this page only. / 单页结果：page、pageSize 为请求页边界，total 为原生总数，items 仅包含当前页。",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "page",
+          "pageSize",
+          "total",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

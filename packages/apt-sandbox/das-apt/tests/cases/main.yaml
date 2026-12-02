@@ -1,0 +1,185 @@
+{
+  "cases": [
+    {
+      "name": "assets.list protocol",
+      "operation": "assets.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/openapi/asset/list",
+            "headers": {
+              "apikey": "fake-b3-key"
+            },
+            "bodyJSON": {
+              "offset": 0,
+              "limit": 100
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "total": 1,
+              "data": [
+                {
+                  "ip": "192.0.2.61",
+                  "mac": "02:00:00:00:00:61",
+                  "firstFoundTime": "2025-01-02 00:00:00",
+                  "lastFoundTime": "2026-01-01 00:00:00"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1 && result.items[0].ip == \"192.0.2.61\""
+      }
+    },
+    {
+      "name": "asset-host normalized current state",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/openapi/asset/list",
+            "headers": {
+              "apikey": "fake-b3-key"
+            },
+            "bodyJSON": {
+              "offset": 0,
+              "limit": 100
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "total": 1,
+              "data": [
+                {
+                  "ip": "192.0.2.61",
+                  "mac": "02:00:00:00:00:61",
+                  "firstFoundTime": "2025-01-02 00:00:00",
+                  "lastFoundTime": "2026-01-01 00:00:00"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "host",
+            "host_ip": "192.0.2.61"
+          }
+        ]
+      },
+      "dataset": "asset-host",
+      "now": "2026-10-07T12:00:00Z"
+    },
+    {
+      "name": "assets.get protocol",
+      "operation": "assets.get",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {
+        "ip": "192.0.2.61"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/openapi/asset/list",
+            "headers": {
+              "apikey": "fake-b3-key"
+            },
+            "bodyJSON": {
+              "offset": 0,
+              "limit": 10,
+              "ip": "192.0.2.61"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "total": 1,
+              "data": [
+                {
+                  "ip": "192.0.2.61",
+                  "mac": "02:00:00:00:00:61",
+                  "firstFoundTime": "2025-01-02 00:00:00",
+                  "lastFoundTime": "2026-01-01 00:00:00"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.ip == \"192.0.2.61\""
+      }
+    },
+    {
+      "name": "denied credentials",
+      "operation": "assets.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/openapi/asset/list",
+            "headers": {
+              "apikey": "fake-b3-key"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "code": 403
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    }
+  ]
+}

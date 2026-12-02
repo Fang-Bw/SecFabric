@@ -1,0 +1,51 @@
+{
+  "name": "resources.upload",
+  "sourceRef": "octobus@fe5f59b:services/riversec__waf_26-03#UploadResourceFile",
+  "note": "Independent signed native primitive. Unblock workflow uses explicit caller-computed remaining list; all raw mutations project success only, SSO credentials suppressed. Signature uses each side actual JSON bytes; parity differences are retained.",
+  "reference": {
+    "service": "riversec__waf_26-03",
+    "method": "Riversec_Botgate_WAF.ProgrammableRuleService/UploadResourceFile",
+    "input": {
+      "file_name": "example.list",
+      "type": "list",
+      "file_content": "192.0.2.2\n"
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "tokenId": "fake-river-id",
+      "tokenValue": "fake-vr-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "resources.upload",
+    "input": {
+      "file_name": "example.list",
+      "type": "list",
+      "file_content": "192.0.2.2\n"
+    },
+    "config": {
+      "tls_verify": true,
+      "token_id": "fake-river-id"
+    },
+    "secret": {
+      "token_value": "fake-vr-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/v1/ubbv2/resource_file",
+      "status": 200,
+      "body": {
+        "err_no": 0
+      }
+    }
+  ],
+  "masks": []
+}

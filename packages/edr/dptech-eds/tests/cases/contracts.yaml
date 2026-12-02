@@ -1,0 +1,222 @@
+{
+  "cases": [
+    {
+      "name": "BatchBlockIPs request contract",
+      "operation": "batchblockips",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "192.0.2.41",
+        "group": "fixture-group"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/func/web_main/api/maf/maf_addrfilter/maf_addrfilter/mafcustomv4wblist",
+            "bodyJSON": {
+              "mafcustomv4wblist": {
+                "GroupStr": "fixture-group",
+                "LeftAge": "-1",
+                "Action": "2",
+                "CheckLib": "0",
+                "IPStart": "192.0.2.41",
+                "IPEnd": "192.0.2.41"
+              }
+            },
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "BatchBlockIPsIPv6 request contract",
+      "operation": "batchblockipsipv6",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "2001:db8::41",
+        "group": "fixture-group"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/func/web_main/api/maf/maf_addrfilter/maf_addrfilter/mafcustomv6wblist",
+            "bodyJSON": {
+              "mafcustomv6wblist": {
+                "GroupStr": "fixture-group",
+                "LeftAge": "-1",
+                "Action": "2",
+                "CheckLib": "0",
+                "IP": "2001:db8::41"
+              }
+            },
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "BatchUnblockIPs request contract",
+      "operation": "batchunblockips",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "192.0.2.41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/func/web_main/api/maf/maf_addrfilter/maf_addrfilter/mafcustomv4wblist",
+            "bodyJSON": {
+              "mafcustomv4wblist": {
+                "IPaddr": "192.0.2.41"
+              }
+            },
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "BatchUnblockIPsIPv6 request contract",
+      "operation": "batchunblockipsipv6",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "2001:db8::41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/func/web_main/api/maf/maf_addrfilter/maf_addrfilter/mafcustomv6wblist",
+            "bodyJSON": {
+              "mafcustomv6wblist": {
+                "IP": "2001:db8::41"
+              }
+            },
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "Unavailable probe never reaches device",
+      "operation": "probe.unavailable",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {},
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "unblock rejects ignored group selector",
+      "operation": "batchunblockips",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "ip": "192.0.2.41",
+        "group": "fixture-group"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_INPUT_INVALID"
+      }
+    }
+  ]
+}

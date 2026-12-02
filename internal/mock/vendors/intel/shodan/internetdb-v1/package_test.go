@@ -1,0 +1,70 @@
+package mockvendor
+
+import (
+	"context"
+	"encoding/json"
+	"github.com/JimWen/secfabric/internal/dataquery/filter"
+	"github.com/JimWen/secfabric/internal/executor"
+	"github.com/JimWen/secfabric/internal/pkgspec"
+	"github.com/JimWen/secfabric/internal/pkgtest"
+	"github.com/stretchr/testify/require"
+	"net/http/httptest"
+	"testing"
+)
+
+// Historical inventory sizes are floors; TestR16c0CatalogHistory also protects
+// every original member, so additions cannot hide lost coverage.
+func TestNativePackageProtocolAndRows(t *testing.T) {
+	p, report := pkgspec.Load("../../../../../../packages/intel/shodan-internetdb-v1")
+	require.Empty(t, report.Errors, report.String())
+	require.GreaterOrEqual(t, len(p.Operations), 2) // Includes the configured readonly probe alias.
+	require.NotEmpty(t, p.Datasets)
+	require.NotEmpty(t, p.Bindings)
+	for _, in := range p.Interfaces {
+		require.Equal(t, "confirmed", in.Status)
+		require.NotEmpty(t, in.Note)
+	}
+	result := pkgtest.Run(context.Background(), p, "")
+	require.NotEmpty(t, result.Cases)
+	for _, c := range result.Cases {
+		require.Equal(t, "PASS", c.Status, c.Name+": "+c.Message)
+	}
+}
+
+func TestPackageAgainstIndependentMock(t *testing.T) {
+	p, report := pkgspec.Load("../../../../../../packages/intel/shodan-internetdb-v1")
+	require.Empty(t, report.Errors, report.String())
+	server := httptest.NewServer(New(42, "fake-public-key"))
+	defer server.Close()
+	e := executor.New(executor.Options{})
+	defer e.Close()
+	d := executor.Device{ID: "public-test", PackageRef: p, Config: map[string]any{"base_url": server.URL}, Secret: map[string]any{"api_key": "fake-public-key"}}
+	cases := []struct{ operation, input, field string }{{operation: "ip.lookup", input: "{\"ip\": \"192.0.2.47\"}", field: "ip"}}
+	for _, c := range cases {
+		t.Run(c.operation, func(t *testing.T) {
+			input := map[string]any{}
+			require.NoError(t, json.Unmarshal([]byte(c.input), &input))
+			result, err := e.Invoke(context.Background(), d, c.operation, input)
+			require.NoError(t, err)
+			require.Contains(t, result.Data, c.field)
+		})
+	}
+	for _, path := range []string{"/unknown", "/"} {
+		w := httptest.NewRecorder()
+		New(42, "fake-public-key").ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		require.Equal(t, 404, w.Code)
+	}
+}
+func TestIOCPushdown(t *testing.T) {
+	p, report := pkgspec.Load("../../../../../../packages/intel/shodan-internetdb-v1")
+	require.Empty(t, report.Errors)
+	for _, dataset := range p.Datasets {
+		for field, push := range dataset.Pushdown {
+			plan, err := dataset.Plan(context.Background(), filter.Node{Field: field, Op: "eq", Value: "192.0.2.47"}, filter.TimeRange{}, false)
+			require.NoError(t, err)
+			for input := range push.Input {
+				require.Contains(t, plan.Input, input)
+			}
+		}
+	}
+}

@@ -1,0 +1,180 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "policy.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "policy.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,r.action == '2' && r.enabled == 'true' && r.protocol == '0').map(r,r.iptables.filter(t,t == {'src':{'iplist':t.src.iplist,'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}).map(t,t.src.iplist.filter(i,i.mask == '255.255.255.255').map(i,{'target':i.ip,'kind':'ip','raw':r})).flatten()).flatten().filter(r,!has(cap.target) || cap.target == '' || r.target == cap.target)}"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "Confirm interface / 确认接口"
+        },
+        {
+          "expr": "!cap.ip.contains('/') && !cap.ip.contains(':')",
+          "message": "Single IPv4 required / 仅单 IPv4"
+        }
+      ],
+      "snapshot": {
+        "operation": "policy.list",
+        "input": {}
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "policy.list",
+          "input": {}
+        },
+        {
+          "id": "guard",
+          "operation": "policy.list",
+          "input": {
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() <= 1 && steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'index':r.index,'protocol':'0','alarm':'1','action':'2','enabled':'true','iptables':[{'src':{'iplist':[{'ip':cap.ip,'mask':'255.255.255.255'}],'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}]},{'id':r.id})) && steps.current.items.all(r,r.enabled != 'true' || r.action == '2')}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "policy.create",
+          "input": {
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() <= 1 && steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'index':r.index,'protocol':'0','alarm':'1','action':'2','enabled':'true','iptables':[{'src':{'iplist':[{'ip':cap.ip,'mask':'255.255.255.255'}],'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}]},{'id':r.id})) && steps.current.items.all(r,r.enabled != 'true' || r.action == '2')}",
+            "policy": "${{'name':'secfabric-'+cap.ip,'index':string(steps.current.items.size() == 0 ? 1 : steps.current.items.map(r,int(r.index)).sort()[steps.current.items.size()-1]+1),'protocol':'0','alarm':'1','action':'2','enabled':'true','iptables':[{'src':{'iplist':[{'ip':cap.ip,'mask':'255.255.255.255'}],'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}]}}"
+          },
+          "skipIf": "steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() > 0"
+        }
+      ],
+      "verify": {
+        "operation": "policy.list",
+        "input": {},
+        "assert": "!result.truncated && result.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() == 1 && result.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'index':r.index,'protocol':'0','alarm':'1','action':'2','enabled':'true','iptables':[{'src':{'iplist':[{'ip':cap.ip,'mask':'255.255.255.255'}],'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}]},{'id':r.id})) && (steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() > 0 ? result.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r.id == steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip)))[0].id) : (has(steps.patch) && has(steps.patch.data) && has(steps.patch.data.result) && type(steps.patch.data.result) == list && steps.patch.data.result.size() == 1 && has(steps.patch.data.result[0].id) && type(steps.patch.data.result[0].id) == string && steps.patch.data.result[0].id != '' && result.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r.id == steps.patch.data.result[0].id)))"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "policy.delete",
+          "input": {
+            "safe": "${!steps.rollback_current.truncated && steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() <= 1 && steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'index':r.index,'protocol':'0','alarm':'1','action':'2','enabled':'true','iptables':[{'src':{'iplist':[{'ip':cap.ip,'mask':'255.255.255.255'}],'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}]},{'id':r.id})) && steps.rollback_current.items.all(r,r.enabled != 'true' || r.action == '2') && (steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() > 0 || (has(steps.patch) && has(steps.patch.data) && has(steps.patch.data.result) && type(steps.patch.data.result) == list && steps.patch.data.result.size() == 1 && has(steps.patch.data.result[0].id) && type(steps.patch.data.result[0].id) == string && steps.patch.data.result[0].id != '' && steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r.id == steps.patch.data.result[0].id)))}",
+            "id": "${steps.patch.data.result[0].id}"
+          },
+          "skipIf": "steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() > 0 || steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() == 0"
+        },
+        {
+          "id": "rollback_guard",
+          "operation": "policy.list",
+          "input": {
+            "safe": "${!steps.rollback_current.truncated && steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() <= 1 && steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'index':r.index,'protocol':'0','alarm':'1','action':'2','enabled':'true','iptables':[{'src':{'iplist':[{'ip':cap.ip,'mask':'255.255.255.255'}],'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}]},{'id':r.id})) && steps.rollback_current.items.all(r,r.enabled != 'true' || r.action == '2') && (steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() > 0 || (has(steps.patch) && has(steps.patch.data) && has(steps.patch.data.result) && type(steps.patch.data.result) == list && steps.patch.data.result.size() == 1 && has(steps.patch.data.result[0].id) && type(steps.patch.data.result[0].id) == string && steps.patch.data.result[0].id != '' && steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r.id == steps.patch.data.result[0].id)))}"
+          }
+        },
+        {
+          "id": "rollback_current",
+          "operation": "policy.list",
+          "input": {}
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "Confirm interface / 确认接口"
+        },
+        {
+          "expr": "!cap.ip.contains('/') && !cap.ip.contains(':')",
+          "message": "Single IPv4 required / 仅单 IPv4"
+        }
+      ],
+      "snapshot": {
+        "operation": "policy.list",
+        "input": {}
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "policy.list",
+          "input": {}
+        },
+        {
+          "id": "guard",
+          "operation": "policy.list",
+          "input": {
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() <= 1 && steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'index':r.index,'protocol':'0','alarm':'1','action':'2','enabled':'true','iptables':[{'src':{'iplist':[{'ip':cap.ip,'mask':'255.255.255.255'}],'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}]},{'id':r.id})) && steps.current.items.all(r,r.enabled != 'true' || r.action == '2')}"
+          }
+        },
+        {
+          "id": "patch",
+          "operation": "policy.delete",
+          "input": {
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() <= 1 && steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'index':r.index,'protocol':'0','alarm':'1','action':'2','enabled':'true','iptables':[{'src':{'iplist':[{'ip':cap.ip,'mask':'255.255.255.255'}],'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}]},{'id':r.id})) && steps.current.items.all(r,r.enabled != 'true' || r.action == '2')}",
+            "id": "${steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip)))[0].id}"
+          },
+          "skipIf": "steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() == 0"
+        }
+      ],
+      "verify": {
+        "operation": "policy.list",
+        "input": {},
+        "assert": "!result.truncated && result.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() == 0"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "policy.create",
+          "input": {
+            "safe": "${!steps.rollback_current.truncated && steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() <= 1 && steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'index':r.index,'protocol':'0','alarm':'1','action':'2','enabled':'true','iptables':[{'src':{'iplist':[{'ip':cap.ip,'mask':'255.255.255.255'}],'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}]},{'id':r.id})) && !steps.rollback_current.items.exists(r,r.index == steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip)))[0].index) && steps.rollback_current.items.all(r,r.enabled != 'true' || r.action == '2')}",
+            "policy": "${{'name':'secfabric-'+cap.ip,'index':steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip)))[0].index,'protocol':'0','alarm':'1','action':'2','enabled':'true','iptables':[{'src':{'iplist':[{'ip':cap.ip,'mask':'255.255.255.255'}],'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}]}}"
+          },
+          "skipIf": "steps.current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() == 0 || steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() > 0"
+        },
+        {
+          "id": "rollback_guard",
+          "operation": "policy.list",
+          "input": {
+            "safe": "${!steps.rollback_current.truncated && steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).size() <= 1 && steps.rollback_current.items.filter(r,r.iptables.exists(t,t.src.iplist.exists(i,i.ip == cap.ip))).all(r,r == mergeObjects({'name':'secfabric-'+cap.ip,'index':r.index,'protocol':'0','alarm':'1','action':'2','enabled':'true','iptables':[{'src':{'iplist':[{'ip':cap.ip,'mask':'255.255.255.255'}],'port1':'0','port2':'0','typeid':'0'},'mulsrc':'false','id':'0','dst':{'iplist':[{'ip':'0.0.0.0','mask':'0.0.0.0'}],'port1':'0','port2':'0','typeid':'0'}}]},{'id':r.id})) && steps.rollback_current.items.all(r,r.enabled != 'true' || r.action == '2')}"
+          }
+        },
+        {
+          "id": "rollback_current",
+          "operation": "policy.list",
+          "input": {}
+        }
+      ],
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      }
+    }
+  ]
+}

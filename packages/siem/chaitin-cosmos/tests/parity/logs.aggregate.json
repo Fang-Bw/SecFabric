@@ -1,0 +1,73 @@
+{
+  "name": "logs.aggregate",
+  "sourceRef": "octobus@fe5f59b:services/chaitin__cosmos#SearchAggregationStatistics",
+  "reference": {
+    "service": "chaitin__cosmos",
+    "method": "Chaitin_COSMOS.Chaitin_COSMOS/SearchAggregationStatistics",
+    "config": {
+      "endpoint": "$upstream"
+    },
+    "secret": {
+      "api_token": "fake-siem-token"
+    },
+    "input": {
+      "key": [
+        "src_ip"
+      ],
+      "count": 20,
+      "asc": false
+    },
+    "endpointBindings": {
+      "endpoint": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "logs.aggregate",
+    "input": {
+      "key": [
+        "src_ip"
+      ],
+      "count": 20,
+      "asc": false
+    },
+    "config": {
+      "tls_verify": true
+    },
+    "secret": {
+      "api_token": "fake-siem-token"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/pedestal/rpc",
+      "status": 200,
+      "body": {
+        "jsonrpc": "2.0",
+        "id": "0",
+        "result": {
+          "data": [
+            {
+              "result": {
+                "src_ip": "192.0.2.52"
+              },
+              "data": [
+                {
+                  "start_time": 1791417600,
+                  "count": 2
+                }
+              ],
+              "count": 2
+            }
+          ],
+          "total": 2
+        }
+      }
+    }
+  ],
+  "note": "Native result preserves full upstream JSON; reference protobuf output wrappers may differ."
+}

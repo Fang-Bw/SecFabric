@@ -1,0 +1,126 @@
+{
+  "name": "sites.create_defaults",
+  "sourceRef": "octobus@fe5f59b:services/venus__maf#CreateSite",
+  "note": "Explicit native primitive. Manual authorization; reference automatic login, lookup and verification remain additional requests. Login output deliberately suppresses credentials.",
+  "reference": {
+    "service": "venus__maf",
+    "method": "Venus_MAF.Venus_MAF/CreateSite",
+    "input": {
+      "name": "test-site",
+      "ip": "192.0.2.10",
+      "port": 80,
+      "server_name": [
+        "example.test"
+      ],
+      "upstream": {
+        "server_addr": [
+          {
+            "ip": "192.0.2.11",
+            "port": 8080
+          }
+        ]
+      }
+    },
+    "config": {
+      "baseUrl": "$upstream",
+      "deviceType": "api",
+      "authToken": "CMCC_NFV"
+    },
+    "secret": {
+      "password": "fake-vr-password",
+      "username": "demo"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1"
+    }
+  },
+  "sfp": {
+    "operation": "sites.create",
+    "input": {
+      "name": "test-site",
+      "ip": "192.0.2.10",
+      "port": 80,
+      "server_name": [
+        "example.test"
+      ],
+      "upstream": {
+        "server_addr": [
+          {
+            "ip": "192.0.2.11",
+            "port": 8080
+          }
+        ]
+      }
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true,
+      "device_type": "api",
+      "auth_token": "CMCC_NFV"
+    },
+    "secret": {
+      "password": "fake-vr-password",
+      "authorization": "fake-vr-password-session"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/v3/login",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "authorization": "fake-new-issued-auth"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/protect/vs/add",
+      "status": 200,
+      "body": {
+        "code": 0
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/protect/vs/find",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "list": [
+            {
+              "name": "test-site",
+              "ip": "192.0.2.10",
+              "port": 80,
+              "server_name": [
+                "example.test"
+              ],
+              "upstream": {
+                "http_type": "http",
+                "load_balance_algo": "round_robin",
+                "server_addr": [
+                  {
+                    "ip": "192.0.2.11",
+                    "port": 8080,
+                    "weight": 0
+                  }
+                ]
+              },
+              "description": "",
+              "enable": 0,
+              "http_type": "http",
+              "net_mode": 0,
+              "safe_mode": 0,
+              "id": 7
+            }
+          ],
+          "total": 1
+        }
+      }
+    }
+  ],
+  "masks": []
+}

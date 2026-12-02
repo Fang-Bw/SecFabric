@@ -1,0 +1,91 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify,true)}",
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "maxConcurrency": 4,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "X-TC-Version": "${default(config.version,'2022-11-21')}",
+      "X-TC-Region": "${default(config.region,'')}"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "base_url",
+      "secret_id",
+      "secret_key"
+    ],
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https?://[^/?#@]+/?$"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "version": {
+        "type": "string",
+        "default": "2022-11-21"
+      },
+      "region": {
+        "type": "string",
+        "default": ""
+      },
+      "secret_id": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true
+      },
+      "secret_key": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true
+      },
+      "token": {
+        "type": "string",
+        "x-sf-secret": true
+      }
+    }
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "timestamp": "string(unixSeconds(now))",
+        "date": "utcFormat(now, '%Y-%m-%d')",
+        "scope": "vars.date + '/csip/tc3_request'",
+        "canonical": "[request.method, request.path, request.query, 'content-type:' + request.headers['content-type'] + '\\nhost:' + request.host + '\\n', 'content-type;host', sha256Hex(request.bodyText)].join('\\n')",
+        "message": "['TC3-HMAC-SHA256', vars.timestamp, vars.scope, sha256Hex(vars.canonical)].join('\\n')",
+        "dateKey": "base64Decode(hmacSHA256Base64('TC3' + secret.secret_key, vars.date))",
+        "serviceKey": "base64Decode(hmacSHA256Base64(vars.dateKey, 'csip'))",
+        "signingKey": "base64Decode(hmacSHA256Base64(vars.serviceKey, 'tc3_request'))"
+      },
+      "headers": {
+        "X-TC-Timestamp": "${vars.timestamp}",
+        "X-TC-Token": "${default(secret.token,'')}",
+        "Authorization": "${'TC3-HMAC-SHA256 Credential=' + secret.secret_id + '/' + vars.scope + ', SignedHeaders=content-type;host, Signature=' + hmacSHA256Hex(vars.signingKey, vars.message)}"
+      }
+    }
+  },
+  "templates": {
+    "tc3": {
+      "method": "POST",
+      "path": "/",
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && !(has(resp.body.Response) ? has(resp.body.Response.Error) : has(resp.body.Error))",
+        "data": "has(resp.body.Response) ? resp.body.Response : resp.body",
+        "error": {
+          "code": "has(resp.body.Response.Error.Code) ? string(resp.body.Response.Error.Code) : 'TencentCloudError'",
+          "message": "'Tencent Cloud API request failed'"
+        }
+      }
+    }
+  }
+}

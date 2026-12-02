@@ -1,0 +1,8 @@
+DROP TABLE IF EXISTS sf_lease;
+DROP TABLE IF EXISTS sf_setting;
+DROP TABLE IF EXISTS sf_audit_log;
+DROP TABLE IF EXISTS sf_api_token;
+DROP TABLE IF EXISTS sf_session;
+DROP TABLE IF EXISTS sf_role_binding;
+DROP TABLE IF EXISTS sf_role;
+DROP TABLE IF EXISTS sf_user;

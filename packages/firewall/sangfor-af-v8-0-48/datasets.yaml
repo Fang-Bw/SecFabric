@@ -1,0 +1,104 @@
+{
+  "datasets": [
+    {
+      "data_types": [
+        "address_group"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "config-address-group",
+      "kind": "config",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "attributes": "r",
+        "config_type": "'address_group'",
+        "data_type": "'address_group'",
+        "event_time": "now",
+        "object_id": "r.name",
+        "object_name": "r.name",
+        "members": "(has(r.ipRanges) ? r.ipRanges.map(x, has(x.end) && x.end != '' && x.end != x.start ? x.start + '-' + x.end : (has(x.bits) ? x.start + '/' + string(x.bits) : x.start)) : []) + (has(r.domains) ? r.domains : []) + (has(r.refIpGroup) ? r.refIpGroup : [])"
+      },
+      "operation": "address_group.list",
+      "time": {
+        "field": "event_time"
+      }
+    },
+    {
+      "data_types": [
+        "object"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "config-blacklist",
+      "kind": "config",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "attributes": "r",
+        "config_type": "'object'",
+        "data_type": "'object'",
+        "enabled": "r.enable",
+        "event_time": "now",
+        "object_id": "r.url",
+        "object_name": "r.url",
+        "summary": "r.description"
+      },
+      "operation": "access_list.list",
+      "time": {
+        "field": "event_time"
+      }
+    },
+    {
+      "data_types": [
+        "policy"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "config-policy",
+      "kind": "config",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "attributes": "r",
+        "config_type": "'policy'",
+        "data_type": "'policy'",
+        "enabled": "r.enable",
+        "event_time": "now",
+        "object_id": "r.name",
+        "object_name": "r.name",
+        "src_zones": "has(r.srcZones) ? r.srcZones : dyn(null)",
+        "dst_zones": "has(r.dstZones) ? r.dstZones : dyn(null)"
+      },
+      "operation": "policy.list",
+      "time": {
+        "field": "event_time"
+      }
+    },
+    {
+      "data_types": [
+        "network_connection"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "event-network-session",
+      "kind": "event",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "data_type": "'network_connection'",
+        "dst_ip": "r.flow0.dstIp",
+        "dst_port": "r.flow0.dstPort",
+        "event_time": "now",
+        "host_ip": "r.flow0.srcIp",
+        "proto": "r.flow0.proto == 6 ? 'tcp' : (r.flow0.proto == 17 ? 'udp' : string(r.flow0.proto))",
+        "src_ip": "r.flow0.srcIp",
+        "src_port": "r.flow0.srcPort"
+      },
+      "operation": "session.list",
+      "time": {
+        "field": "event_time"
+      }
+    }
+  ]
+}

@@ -1,0 +1,578 @@
+{
+  "cases": [
+    {
+      "name": "projects normalized factual rows",
+      "dataset": "projects",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/projects",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "projects": [
+                {
+                  "id": "project-71",
+                  "name": "lab",
+                  "domain_id": "default",
+                  "enabled": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "project-71",
+            "object_name": "lab",
+            "attributes": {
+              "id": "project-71",
+              "name": "lab",
+              "domain_id": "default",
+              "enabled": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "servers normalized factual rows",
+      "dataset": "servers",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v2/project-71/servers",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "servers": [
+                {
+                  "id": "server-71",
+                  "name": "worker",
+                  "status": "ACTIVE",
+                  "created": "2026-10-07T12:00:00Z",
+                  "updated": "2026-10-07T12:00:00Z",
+                  "tenant_id": "project-71",
+                  "flavor": {
+                    "id": "small"
+                  },
+                  "addresses": {}
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "server-71",
+            "object_name": "worker",
+            "attributes": {
+              "id": "server-71",
+              "name": "worker",
+              "status": "ACTIVE",
+              "created": "2026-10-07T12:00:00Z",
+              "updated": "2026-10-07T12:00:00Z",
+              "tenant_id": "project-71",
+              "flavor": {
+                "id": "small"
+              },
+              "addresses": {}
+            },
+            "first_seen": "2026-10-07T12:00:00Z",
+            "last_seen": "2026-10-07T12:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "networks normalized factual rows",
+      "dataset": "networks",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v2.0/networks",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000",
+              "project_id": "project-71"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "networks": [
+                {
+                  "id": "net-71",
+                  "name": "lab-net",
+                  "status": "ACTIVE",
+                  "admin_state_up": true,
+                  "project_id": "project-71",
+                  "subnets": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "net-71",
+            "object_name": "lab-net",
+            "attributes": {
+              "id": "net-71",
+              "name": "lab-net",
+              "status": "ACTIVE",
+              "admin_state_up": true,
+              "project_id": "project-71",
+              "subnets": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "volumes normalized factual rows",
+      "dataset": "volumes",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/project-71/volumes",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "volumes": [
+                {
+                  "id": "volume-71",
+                  "name": "data",
+                  "status": "available",
+                  "size": 8,
+                  "created_at": "2026-10-07T12:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "volume-71",
+            "object_name": "data",
+            "attributes": {
+              "id": "volume-71",
+              "name": "data",
+              "status": "available",
+              "size": 8,
+              "created_at": "2026-10-07T12:00:00Z"
+            },
+            "first_seen": "2026-10-07T12:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "flavors normalized factual rows",
+      "dataset": "flavors",
+      "now": "2026-10-08T00:00:00Z",
+      "time": {
+        "earliest": "2026-10-07T12:00:00Z",
+        "latest": "2026-10-07T12:01:00Z"
+      },
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v2/project-71/flavors",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "flavors": [
+                {
+                  "id": "small",
+                  "name": "small",
+                  "vcpus": 2,
+                  "ram": 2048,
+                  "disk": 16
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "small",
+            "object_name": "small",
+            "attributes": {
+              "id": "small",
+              "name": "small",
+              "vcpus": 2,
+              "ram": 2048,
+              "disk": 16
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

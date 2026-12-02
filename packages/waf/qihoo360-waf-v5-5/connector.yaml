@@ -1,0 +1,104 @@
+{
+  "auth": {
+    "session": {
+      "apply": {
+        "headers": {
+          "Cookie": "${'username=' + secret.username + '; token=' + (type(auth.token) == bool ? (auth.token ? 'True' : 'False') : string(auth.token)) + '; fromrootvsys=' + (type(auth.fromrootvsys) == bool ? (auth.fromrootvsys ? 'True' : 'False') : string(auth.fromrootvsys)) + '; role=' + (type(auth.role) == bool ? (auth.role ? 'True' : 'False') : string(auth.role)) + '; vsysId=' + (type(auth.vsysId) == bool ? (auth.vsysId ? 'True' : 'False') : string(auth.vsysId)) + (auth.platform == null || auth.platform == '' || auth.platform == false || auth.platform == 0 ? '' : '; platform=' + (type(auth.platform) == bool ? (auth.platform ? 'True' : 'False') : string(auth.platform)))}"
+        }
+      },
+      "login": {
+        "body": {
+          "lang": "zh_CN",
+          "password": "${base64Encode(secret.password)}",
+          "username": "${base64Encode(secret.username)}"
+        },
+        "extract": {
+          "fromrootvsys": "resp.body.result[0].fromrootvsys",
+          "platform": "has(resp.body.result[0].platform) ? resp.body.result[0].platform : null",
+          "role": "resp.body.result[0].role",
+          "token": "resp.body.result[0].token",
+          "vsysId": "resp.body.result[0].vsysId"
+        },
+        "method": "POST",
+        "path": "/rest/api/login",
+        "success": "resp.status >= 200 && resp.status < 300 && has(resp.body.success) && resp.body.success == true && has(resp.body.result) && type(resp.body.result) == list && resp.body.result.size() > 0 && ['token','fromrootvsys','role','vsysId'].all(k,k in resp.body.result[0] && resp.body.result[0][k] != null && resp.body.result[0][k] != '')"
+      },
+      "logout": {
+        "body": {
+          "protocol": "${config.base_url.startsWith('https:') ? 'https' : 'http'}",
+          "role": "${auth.role}",
+          "token": "${auth.token}",
+          "username": "${secret.username}"
+        },
+        "method": "DELETE",
+        "path": "/rest/api/login"
+      },
+      "reloginWhen": "type(resp.body) == map && has(resp.body.exception) && type(resp.body.exception) == map && ((has(resp.body.exception.code) && resp.body.exception.code in [400000005,'400000005','loginError_1002']) || (has(resp.body.exception.message) && resp.body.exception.message != null && (type(resp.body.exception.message) in [list,map] ? jsonCompact(resp.body.exception.message) : (type(resp.body.exception.message) == bool ? (resp.body.exception.message ? 'True' : 'False') : string(resp.body.exception.message))).lowerAscii().contains('invalid login')))",
+      "ttl": "20m"
+    },
+    "type": "session"
+  },
+  "credentials": {
+    "properties": {
+      "base_url": {
+        "title": "Appliance service URL",
+        "type": "string",
+        "x-sf-input": "url",
+        "x-sf-title": {
+          "zh": "设备服务入口",
+          "en": "Appliance service URL"
+        }
+      },
+      "password": {
+        "title": "Account password",
+        "type": "string",
+        "x-sf-input": "password",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "账户口令",
+          "en": "Account password"
+        }
+      },
+      "tls_verify": {
+        "default": true,
+        "title": "Validate server certificate",
+        "type": "boolean",
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Validate server certificate"
+        }
+      },
+      "username": {
+        "title": "Login account",
+        "type": "string",
+        "x-sf-input": "text",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "登录账户",
+          "en": "Login account"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "type": "object"
+  },
+  "http": {
+    "baseURL": "${config.base_url}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "maxConcurrency": 4,
+    "maxResponseBytes": "20MiB",
+    "rateLimit": {
+      "burst": 10,
+      "rps": 5
+    },
+    "timeout": "30s",
+    "tlsVerify": "${config.tls_verify}"
+  },
+  "transport": "http"
+}

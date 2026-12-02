@@ -1,0 +1,70 @@
+{
+  "rules": [
+    {
+      "id": "single-entry-envelope",
+      "type": "output-map",
+      "from": "/output/entry",
+      "to": "/output",
+      "operations": [
+        "blacklist.get",
+        "blacklist.create",
+        "blacklist.delete"
+      ],
+      "reason": "The RPC wraps the same complete native entry in one envelope. Preserve all remaining siblings."
+    },
+    {
+      "id": "single-domain",
+      "type": "proto3-default",
+      "path": "/output/domain",
+      "default": 0,
+      "reason": "The pinned protobuf omits the zero value of this exact scalar field.",
+      "operations": [
+        "blacklist.get",
+        "blacklist.create",
+        "blacklist.delete"
+      ]
+    },
+    {
+      "id": "single-isDefault",
+      "type": "proto3-default",
+      "path": "/output/isDefault",
+      "default": false,
+      "reason": "The pinned protobuf omits the zero value of this exact scalar field.",
+      "operations": [
+        "blacklist.get",
+        "blacklist.create",
+        "blacklist.delete"
+      ]
+    },
+    {
+      "id": "list-domain",
+      "type": "proto3-default",
+      "path": "/output/items/*/domain",
+      "default": 0,
+      "reason": "The pinned protobuf omits the zero value of this exact scalar field.",
+      "operations": [
+        "deny_list.list"
+      ]
+    },
+    {
+      "id": "list-isDefault",
+      "type": "proto3-default",
+      "path": "/output/items/*/isDefault",
+      "default": false,
+      "reason": "The pinned protobuf omits the zero value of this exact scalar field.",
+      "operations": [
+        "deny_list.list"
+      ]
+    },
+    {
+      "id": "offset-zero",
+      "type": "proto3-default",
+      "path": "/output/itemsOffset",
+      "default": 0,
+      "reason": "The pinned protobuf omits the zero value of this exact scalar field.",
+      "operations": [
+        "deny_list.list"
+      ]
+    }
+  ]
+}

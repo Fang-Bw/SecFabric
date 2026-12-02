@@ -1,0 +1,185 @@
+{
+  "auth": {
+    "session": {
+      "apply": {
+        "headers": {
+          "Cookie": "${auth.cookie}"
+        }
+      },
+      "before": [
+        {
+          "extract": {
+            "cookie": "(default(auth.cookie, '').split('; ').filter(c, c != '' && !(c.split('=')[0] in ('set-cookie' in resp.headers ? resp.headers['set-cookie'].split(',').map(c, c.split(';')[0].trim()).filter(c, c.contains('=')) : []).map(n, n.split('=')[0]))) + ('set-cookie' in resp.headers ? resp.headers['set-cookie'].split(',').map(c, c.split(';')[0].trim()).filter(c, c.contains('=')) : [])).join('; ')"
+          },
+          "headers": {
+            "Cookie": "${default(auth.cookie, '')}"
+          },
+          "method": "GET",
+          "path": "/v3/captcha",
+          "query": {
+            "lang": "zh"
+          },
+          "success": "resp.status >= 200 && resp.status < 300 && (type(resp.body) != map || !has(resp.body.data) || (type(resp.body.data) == map && (!has(resp.body.data.enableCaptcha) || !(!(resp.body.data.enableCaptcha == null || resp.body.data.enableCaptcha == false || resp.body.data.enableCaptcha == 0 || resp.body.data.enableCaptcha == '' || (type(resp.body.data.enableCaptcha) in [list,map] && resp.body.data.enableCaptcha.size() == 0)))) && (!has(resp.body.data.enableTotp) || !(!(resp.body.data.enableTotp == null || resp.body.data.enableTotp == false || resp.body.data.enableTotp == 0 || resp.body.data.enableTotp == '' || (type(resp.body.data.enableTotp) in [list,map] && resp.body.data.enableTotp.size() == 0))))))"
+        }
+      ],
+      "login": {
+        "body": {
+          "password": "${secret.password}",
+          "username": "${config.username}"
+        },
+        "extract": {
+          "cookie": "(default(auth.cookie, '').split('; ').filter(c, c != '' && !(c.split('=')[0] in ('set-cookie' in resp.headers ? resp.headers['set-cookie'].split(',').map(c, c.split(';')[0].trim()).filter(c, c.contains('=')) : []).map(n, n.split('=')[0]))) + ('set-cookie' in resp.headers ? resp.headers['set-cookie'].split(',').map(c, c.split(';')[0].trim()).filter(c, c.contains('=')) : [])).join('; ')"
+        },
+        "headers": {
+          "Cookie": "${default(auth.cookie, '')}"
+        },
+        "method": "POST",
+        "path": "/v3/login",
+        "query": {
+          "lang": "zh"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && has(resp.body.responseCode) && resp.body.responseCode == 0 && ((default(auth.cookie, '').split('; ').filter(c, c != '' && !(c.split('=')[0] in ('set-cookie' in resp.headers ? resp.headers['set-cookie'].split(',').map(c, c.split(';')[0].trim()).filter(c, c.contains('=')) : []).map(n, n.split('=')[0]))) + ('set-cookie' in resp.headers ? resp.headers['set-cookie'].split(',').map(c, c.split(';')[0].trim()).filter(c, c.contains('=')) : [])).join('; ')) != ''"
+      },
+      "logout": {
+        "body": {},
+        "headers": {
+          "Cookie": "${default(auth.cookie, '')}"
+        },
+        "method": "POST",
+        "path": "/v3/logout",
+        "query": {
+          "lang": "zh"
+        }
+      },
+      "reloginWhen": "resp.status in [401,403] || (type(resp.body) == map && has(resp.body.responseCode) && resp.body.responseCode in [1019,1020,1021,1022])",
+      "ttl": "20m"
+    },
+    "type": "session"
+  },
+  "credentials": {
+    "properties": {
+      "api_prefix": {
+        "default": "",
+        "description": "连接地址之后的可选路径部分；设备直接提供根路径时使用空字符串。",
+        "title": "接口地址前缀",
+        "type": "string",
+        "x-sf-input": "text",
+        "x-sf-title": {
+          "zh": "接口地址前缀",
+          "en": "Request path prefix"
+        }
+      },
+      "base_url": {
+        "description": "按设备接口要求填写此参数；留空值与省略值的行为由接口决定。",
+        "title": "设备连接地址",
+        "type": "string",
+        "x-sf-input": "url",
+        "x-sf-title": {
+          "zh": "设备连接地址",
+          "en": "Appliance origin"
+        }
+      },
+      "oaep_hash": {
+        "default": "sha1",
+        "description": "对应设备敏感字段加密协议的摘要选项；支持 sha1 与 sha256。",
+        "title": "敏感字段加密摘要算法",
+        "type": "string",
+        "x-sf-input": "text",
+        "x-sf-title": {
+          "zh": "敏感字段加密摘要算法",
+          "en": "Sensitive-field encryption digest"
+        }
+      },
+      "password": {
+        "title": "登录账户口令",
+        "type": "string",
+        "x-sf-input": "password",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "登录账户口令",
+          "en": "Login account password"
+        }
+      },
+      "tls_verify": {
+        "default": true,
+        "title": "验证设备证书链",
+        "type": "boolean",
+        "x-sf-title": {
+          "zh": "验证设备证书链",
+          "en": "Validate appliance certificate"
+        }
+      },
+      "username": {
+        "title": "登录账户名称",
+        "type": "string",
+        "x-sf-input": "text",
+        "x-sf-title": {
+          "zh": "登录账户名称",
+          "en": "Login account name"
+        }
+      },
+      "api_key": {
+        "type": "string",
+        "title": "接口访问凭证",
+        "x-sf-secret": true,
+        "x-sf-input": "password",
+        "x-sf-title": {
+          "zh": "接口访问凭证",
+          "en": "API access credential"
+        }
+      },
+      "api_secret": {
+        "type": "string",
+        "title": "签名共享密钥",
+        "x-sf-secret": true,
+        "x-sf-input": "password",
+        "x-sf-title": {
+          "zh": "签名共享密钥",
+          "en": "Shared signing key"
+        }
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false,
+        "title": "已核验当前设备接口",
+        "x-sf-title": {
+          "zh": "已核验当前设备接口",
+          "en": "Device interface reviewed"
+        }
+      }
+    },
+    "required": [
+      "base_url"
+    ],
+    "type": "object",
+    "anyOf": [
+      {
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      {
+        "required": [
+          "api_key",
+          "api_secret"
+        ]
+      }
+    ]
+  },
+  "http": {
+    "baseURL": "${config.base_url + default(config.api_prefix, '')}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "maxConcurrency": 4,
+    "maxResponseBytes": "20MiB",
+    "rateLimit": {
+      "burst": 10,
+      "rps": 5
+    },
+    "timeout": "30s",
+    "tlsVerify": "${config.tls_verify}"
+  },
+  "transport": "http"
+}

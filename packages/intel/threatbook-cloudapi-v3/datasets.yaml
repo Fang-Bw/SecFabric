@@ -1,0 +1,68 @@
+{
+  "datasets": [
+    {
+      "id": "intel-ip",
+      "kind": "intel",
+      "data_types": [
+        "ip"
+      ],
+      "operation": "ip.reputation",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "resource": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'ip'",
+        "ioc_value": "r.ioc_value",
+        "vendor_type": "has(r.judgments) && size(r.judgments) > 0 ? r.judgments.join(',') : dyn(null)"
+      },
+      "fieldSource": "vendor-docs"
+    },
+    {
+      "id": "intel-domain",
+      "kind": "intel",
+      "data_types": [
+        "domain"
+      ],
+      "operation": "domain.query",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "resource": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'domain'",
+        "ioc_value": "r.ioc_value",
+        "vendor_type": "has(r.judgments) && size(r.judgments) > 0 ? r.judgments.join(',') : dyn(null)"
+      },
+      "fieldSource": "vendor-docs"
+    }
+  ]
+}

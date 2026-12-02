@@ -1,0 +1,78 @@
+{
+  "name": "blacklist.list",
+  "sourceRef": "octobus@fe5f59b:services/nsfocus__nips_v5-6-r11#ListBlacklist",
+  "sfp": {
+    "operation": "blacklist.list",
+    "input": {},
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": false,
+      "username": "fixture-user",
+      "interface_verified": true
+    },
+    "secret": {
+      "password": "fake-b3-password"
+    }
+  },
+  "masks": [],
+  "reference": {
+    "service": "nsfocus__nips_v5-6-r11",
+    "method": "Nsfocus_NIPS_V56R11.Nsfocus_NIPS_V56R11/ListBlacklist",
+    "input": {},
+    "config": {
+      "host": "$upstream",
+      "username": "fixture-user"
+    },
+    "secret": {
+      "password": "fake-b3-password"
+    },
+    "setup": [
+      {
+        "method": "Nsfocus_NIPS_V56R11.Nsfocus_NIPS_V56R11/Login",
+        "input": {}
+      }
+    ],
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/system/account/login/login",
+      "status": 200,
+      "headers": {
+        "Set-Cookie": "sid=fake-b3-nips; Path=/; HttpOnly"
+      },
+      "body": {
+        "code": 2000,
+        "data": {
+          "api_key": "fake-b3-api",
+          "security_key": "fake-b3-sign"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/policy/globalList/black/manual",
+      "status": 200,
+      "body": {
+        "code": 2000,
+        "data": {
+          "data": [
+            {
+              "id": 91,
+              "name": "192.0.2.91",
+              "start_time": "",
+              "end_time": "",
+              "abstract": "operator-owned",
+              "enabled": "1",
+              "threat_type": "9"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

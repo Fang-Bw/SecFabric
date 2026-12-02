@@ -1,0 +1,48 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "status",
+          "operation": "session.status",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "raw": "${steps.status.data}",
+        "version": ""
+      }
+    },
+    {
+      "capability": "waf.site.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "sites",
+          "operation": "site.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.sites.items.filter(r, !has(cap.name) || cap.name == '' || r.name == cap.name).map(r, {'id': has(r.id) ? string(r.id) : r.name, 'name': r.name, 'raw': r})}"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "list",
+          "operation": "blocklist.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "items": "${steps.list.items.filter(r, !has(cap.target) || cap.target == '' || r.ip == cap.target).map(r, {'target': r.ip, 'kind': r.ip.contains('/') ? 'cidr' : 'ip', 'raw': r})}"
+      }
+    }
+  ]
+}

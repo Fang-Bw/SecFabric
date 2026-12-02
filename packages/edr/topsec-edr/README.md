@@ -1,0 +1,17 @@
+# Topsec EDR
+
+Native facts: `octobus@fe5f59b:services/topsec__edr`. No live-device verification.
+
+All six RPCs are inventoried. The connector performs AES-256-CBC/PKCS#7 login at `/auth/token`, using the observed password digest sequence (three MD5 rounds, then three SHA-256 rounds, uppercase hexadecimal). The credential-bearing standalone `session.login` operation stays hidden; the session manager owns login, token caching and one retry after a 401.
+
+Configure `username` and encrypted secrets `password`, `aes_key` (32 UTF-8 bytes), `aes_iv` (16 bytes), and `sign_salt`. Protocol material must be supplied as credentials; no real AES key, IV or signing salt is embedded in this package. The unpublished first-stage preissued-token profile has been replaced by this session profile. Existing draft devices must supply these fields before probing.
+
+`clients.list` and `client.get` send encrypted JSON to `/api/v1/getCustomList` with `collection=terminalManager`, bearer session token and the native nonce/time/MD5 query signature. Listing uses managed encrypted body page/page_size pagination from page 1, bounded to 200 pages of 25 records. Callers cannot override those pagination fields. A short or empty page ends retrieval, including when the upstream omits total. Plain list responses may use a data wrapper or top-level list; an absent list is an empty result. The `asset-host` dataset maps only evidenced terminal IP, hostname and OS version; `event_time` is collection time (D32). `alerts.stats`, `system.view` and `system.info` retain native JSON responses. No response-control capability is bound.
+
+**Response limit:** the reference accepts plaintext JSON or an `encryptStr` response envelope. R13g only adds AES encryption, so this package supports the plaintext JSON response variant. Encrypted login or business responses fail closed; it does not report ciphertext as a successful query or asset record. AES response decryption remains a framework proposal, not an implemented capability.
+
+The local mock uses obvious synthetic protocol material and validates AES padding, login digest, token, signed query and encrypted terminal payloads. Tests cover login reuse, wrong credentials, encrypted-response rejection, two-page retrieval and normalized collection-time rows. Offline ciphertext vectors are independently generated with OpenSSL using fake material.
+
+Parity includes login setup for each business method. Committed fixtures contain fake AES material. The batch runner reads the pinned reference's fixed authentication facts into a disposable SFP copy, invokes the unmodified shared parity tool with mandatory network isolation, and copies only a report that contains none of those material values. Nonce/signature, ciphertext serialization and output projection differences are retained; no equality is claimed by masking encrypted bodies. The hidden lifecycle RPC is covered by those setup requests, not exposed as a standalone raw login.
+
+Reference business fixtures declare `undici@7.16.0` (MIT) through `reference.runtimeDependencies`, because the pinned service imports it without declaring it. The reference SDK is also pinned to `0.6.1` for compatible request-field handling. Both pins apply only to the disposable reference runtime. Run the shared tool’s explicit `-prepare-deps` step with a dedicated npm cache, then use that same cache for the offline, network-isolated parity run.

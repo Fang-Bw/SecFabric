@@ -1,0 +1,587 @@
+{
+  "operations": [
+    {
+      "id": "namespaces.list",
+      "title": {
+        "en": "ListNamespaces",
+        "zh": "查询命名空间"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#ListNamespaces",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string"
+          },
+          "label_selector": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "enum": [
+              1000
+            ],
+            "description": "Automatic collection uses a fixed 1000-item page; omit this field."
+          },
+          "continue_token": {
+            "type": "string",
+            "enum": [
+              ""
+            ],
+            "description": "Automatic collection starts from the first page; manual resume is unavailable."
+          },
+          "field_selector": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, (has(input.label_selector) && input.label_selector != '' ? {'labelSelector': input.label_selector} : {})), (has(input.continue) && input.continue != '' ? {'continue': input.continue} : {})), (has(input.field_selector) && input.field_selector != '' ? {'fieldSelector': input.field_selector} : {})), {'limit': input.limit})"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.items"
+      },
+      "pagination": {
+        "type": "cursor",
+        "cursorParam": "continue",
+        "limitParam": "limit",
+        "pageSize": 1000,
+        "maxPages": 50,
+        "nextCursor": "default(resp.body.metadata.continue, '')",
+        "in": "body"
+      }
+    },
+    {
+      "id": "pods.list",
+      "title": {
+        "en": "ListPods",
+        "zh": "查询全局工作负载"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#ListPods",
+      "input": {
+        "type": "object",
+        "properties": {
+          "label_selector": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "enum": [
+              1000
+            ],
+            "description": "Automatic collection uses a fixed 1000-item page; omit this field."
+          },
+          "continue_token": {
+            "type": "string",
+            "enum": [
+              ""
+            ],
+            "description": "Automatic collection starts from the first page; manual resume is unavailable."
+          },
+          "field_selector": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/pods",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, (has(input.label_selector) && input.label_selector != '' ? {'labelSelector': input.label_selector} : {})), (has(input.continue) && input.continue != '' ? {'continue': input.continue} : {})), (has(input.field_selector) && input.field_selector != '' ? {'fieldSelector': input.field_selector} : {})), {'limit': input.limit})"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.items"
+      },
+      "pagination": {
+        "type": "cursor",
+        "cursorParam": "continue",
+        "limitParam": "limit",
+        "pageSize": 1000,
+        "maxPages": 50,
+        "nextCursor": "default(resp.body.metadata.continue, '')",
+        "in": "body"
+      }
+    },
+    {
+      "id": "services.list",
+      "title": {
+        "en": "ListServices",
+        "zh": "查询全局服务"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#ListServices",
+      "input": {
+        "type": "object",
+        "properties": {
+          "label_selector": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "enum": [
+              1000
+            ],
+            "description": "Automatic collection uses a fixed 1000-item page; omit this field."
+          },
+          "continue_token": {
+            "type": "string",
+            "enum": [
+              ""
+            ],
+            "description": "Automatic collection starts from the first page; manual resume is unavailable."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/services",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects({}, (has(input.label_selector) && input.label_selector != '' ? {'labelSelector': input.label_selector} : {})), (has(input.continue) && input.continue != '' ? {'continue': input.continue} : {})), {'limit': input.limit})"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.items"
+      },
+      "pagination": {
+        "type": "cursor",
+        "cursorParam": "continue",
+        "limitParam": "limit",
+        "pageSize": 1000,
+        "maxPages": 50,
+        "nextCursor": "default(resp.body.metadata.continue, '')",
+        "in": "body"
+      }
+    },
+    {
+      "id": "deployments.list",
+      "title": {
+        "en": "ListDeployments",
+        "zh": "查询全局部署"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#ListDeployments",
+      "input": {
+        "type": "object",
+        "properties": {
+          "label_selector": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "enum": [
+              1000
+            ],
+            "description": "Automatic collection uses a fixed 1000-item page; omit this field."
+          },
+          "continue_token": {
+            "type": "string",
+            "enum": [
+              ""
+            ],
+            "description": "Automatic collection starts from the first page; manual resume is unavailable."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/apis/apps/v1/deployments",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects({}, (has(input.label_selector) && input.label_selector != '' ? {'labelSelector': input.label_selector} : {})), (has(input.continue) && input.continue != '' ? {'continue': input.continue} : {})), {'limit': input.limit})"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.items"
+      },
+      "pagination": {
+        "type": "cursor",
+        "cursorParam": "continue",
+        "limitParam": "limit",
+        "pageSize": 1000,
+        "maxPages": 50,
+        "nextCursor": "default(resp.body.metadata.continue, '')",
+        "in": "body"
+      }
+    },
+    {
+      "id": "nodes.list",
+      "title": {
+        "en": "ListNodes",
+        "zh": "查询节点"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#ListNodes",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string"
+          },
+          "label_selector": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "enum": [
+              1000
+            ],
+            "description": "Automatic collection uses a fixed 1000-item page; omit this field."
+          },
+          "continue_token": {
+            "type": "string",
+            "enum": [
+              ""
+            ],
+            "description": "Automatic collection starts from the first page; manual resume is unavailable."
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/nodes",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects({}, (has(input.label_selector) && input.label_selector != '' ? {'labelSelector': input.label_selector} : {})), (has(input.continue) && input.continue != '' ? {'continue': input.continue} : {})), {'limit': input.limit})"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.items"
+      },
+      "pagination": {
+        "type": "cursor",
+        "cursorParam": "continue",
+        "limitParam": "limit",
+        "pageSize": 1000,
+        "maxPages": 50,
+        "nextCursor": "default(resp.body.metadata.continue, '')",
+        "in": "body"
+      }
+    },
+    {
+      "id": "pod.get",
+      "title": {
+        "en": "GetPod",
+        "zh": "读取工作负载"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#GetPod",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "namespace",
+          "name"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/${input.namespace}/pods/${input.name}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "pod.logs",
+      "title": {
+        "en": "GetPodLogs",
+        "zh": "读取工作负载日志"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#GetPodLogs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "container": {
+            "type": "string"
+          },
+          "tail_lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "since_seconds": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "previous": {
+            "type": "boolean"
+          },
+          "timestamps": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "namespace",
+          "name"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/${input.namespace}/pods/${input.name}/log",
+        "headers": {
+          "Accept": "*/*"
+        },
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, (has(input.container) && input.container != '' ? {'container': input.container} : {})), (has(input.tail_lines) ? {'tailLines': input.tail_lines} : {})), (has(input.since_seconds) ? {'sinceSeconds': input.since_seconds} : {})), (default(input.previous, false) ? {'previous': true} : {})), (default(input.timestamps, false) ? {'timestamps': true} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "pods.namespace.list",
+      "title": {
+        "en": "List namespaced pods",
+        "zh": "查询命名空间工作负载"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#ListPods",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label_selector": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "enum": [
+              1000
+            ],
+            "description": "Automatic collection uses a fixed 1000-item page; omit this field."
+          },
+          "continue_token": {
+            "type": "string",
+            "enum": [
+              ""
+            ],
+            "description": "Automatic collection starts from the first page; manual resume is unavailable."
+          },
+          "field_selector": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "namespace"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/${input.namespace}/pods",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects({}, (has(input.label_selector) && input.label_selector != '' ? {'labelSelector': input.label_selector} : {})), (has(input.continue) && input.continue != '' ? {'continue': input.continue} : {})), (has(input.field_selector) && input.field_selector != '' ? {'fieldSelector': input.field_selector} : {})), {'limit': input.limit})"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.items"
+      },
+      "pagination": {
+        "type": "cursor",
+        "cursorParam": "continue",
+        "limitParam": "limit",
+        "pageSize": 1000,
+        "maxPages": 50,
+        "nextCursor": "default(resp.body.metadata.continue, '')",
+        "in": "body"
+      }
+    },
+    {
+      "id": "services.namespace.list",
+      "title": {
+        "en": "List namespaced services",
+        "zh": "查询命名空间服务"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#ListServices",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label_selector": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "enum": [
+              1000
+            ],
+            "description": "Automatic collection uses a fixed 1000-item page; omit this field."
+          },
+          "continue_token": {
+            "type": "string",
+            "enum": [
+              ""
+            ],
+            "description": "Automatic collection starts from the first page; manual resume is unavailable."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "namespace"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/namespaces/${input.namespace}/services",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects({}, (has(input.label_selector) && input.label_selector != '' ? {'labelSelector': input.label_selector} : {})), (has(input.continue) && input.continue != '' ? {'continue': input.continue} : {})), {'limit': input.limit})"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.items"
+      },
+      "pagination": {
+        "type": "cursor",
+        "cursorParam": "continue",
+        "limitParam": "limit",
+        "pageSize": 1000,
+        "maxPages": 50,
+        "nextCursor": "default(resp.body.metadata.continue, '')",
+        "in": "body"
+      }
+    },
+    {
+      "id": "deployments.namespace.list",
+      "title": {
+        "en": "List namespaced deployments",
+        "zh": "查询命名空间部署"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#ListDeployments",
+      "input": {
+        "type": "object",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label_selector": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "enum": [
+              1000
+            ],
+            "description": "Automatic collection uses a fixed 1000-item page; omit this field."
+          },
+          "continue_token": {
+            "type": "string",
+            "enum": [
+              ""
+            ],
+            "description": "Automatic collection starts from the first page; manual resume is unavailable."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "namespace"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/apis/apps/v1/namespaces/${input.namespace}/deployments",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects(mergeObjects({}, (has(input.label_selector) && input.label_selector != '' ? {'labelSelector': input.label_selector} : {})), (has(input.continue) && input.continue != '' ? {'continue': input.continue} : {})), {'limit': input.limit})"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.items"
+      },
+      "pagination": {
+        "type": "cursor",
+        "cursorParam": "continue",
+        "limitParam": "limit",
+        "pageSize": 1000,
+        "maxPages": 50,
+        "nextCursor": "default(resp.body.metadata.continue, '')",
+        "in": "body"
+      }
+    }
+  ]
+}

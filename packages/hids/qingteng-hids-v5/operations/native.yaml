@@ -1,0 +1,1794 @@
+{
+  "operations": [
+    {
+      "id": "hosts.list",
+      "title": {
+        "zh": "查询主机",
+        "en": "ListHosts"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#ListHosts; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-asset/service-asset/v1/hosts/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name_like": {
+            "type": "string",
+            "default": ""
+          },
+          "ip_like": {
+            "type": "string",
+            "default": ""
+          },
+          "agent_id": {
+            "type": "string",
+            "default": ""
+          },
+          "kernel_version": {
+            "type": "string",
+            "default": ""
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "agent_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "agent_status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "group_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "os_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "host_type": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-asset/service-asset/v1/hosts/list",
+        "body": {
+          "query": {
+            "$expr": "mergeObjects(mergeObjects(mergeObjects((input.name_like != '' ? {'name_like':input.name_like} : {}),(input.ip_like != '' ? {'ip_like':input.ip_like} : {})),mergeObjects((input.agent_id != '' ? {'agent_id':input.agent_id} : {}),mergeObjects((input.kernel_version != '' ? {'kernel_version':input.kernel_version} : {}),(input.ids != [] ? {'ids':input.ids} : {})))),mergeObjects(mergeObjects((input.agent_ids != [] ? {'agent_ids':input.agent_ids} : {}),mergeObjects((input.agent_status != [] ? {'agent_status':input.agent_status} : {}),(input.group_ids != [] ? {'group_ids':input.group_ids} : {}))),mergeObjects((input.tag_ids != [] ? {'tag_ids':input.tag_ids} : {}),mergeObjects((input.os_types != [] ? {'os_types':input.os_types} : {}),(input.host_type != [] ? {'host_type':input.host_type} : {})))))"
+          },
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "sort": "${input.sort}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "startPage": 0,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "host.get",
+      "title": {
+        "zh": "读取主机",
+        "en": "GetHost"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#GetHost; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-asset/service-asset/v1/hosts/${input.id}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/oapi/com-qt-app-asset/service-asset/v1/hosts/${input.id}"
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "hosts.count",
+      "title": {
+        "zh": "统计主机",
+        "en": "CountHosts"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#CountHosts; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-asset/service-asset/v1/hosts/count",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name_like": {
+            "type": "string",
+            "default": ""
+          },
+          "ip_like": {
+            "type": "string",
+            "default": ""
+          },
+          "agent_id": {
+            "type": "string",
+            "default": ""
+          },
+          "kernel_version": {
+            "type": "string",
+            "default": ""
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "agent_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "agent_status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "group_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "os_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "host_type": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-asset/service-asset/v1/hosts/count",
+        "body": {
+          "query": {
+            "$expr": "mergeObjects(mergeObjects(mergeObjects((input.name_like != '' ? {'name_like':input.name_like} : {}),(input.ip_like != '' ? {'ip_like':input.ip_like} : {})),mergeObjects((input.agent_id != '' ? {'agent_id':input.agent_id} : {}),mergeObjects((input.kernel_version != '' ? {'kernel_version':input.kernel_version} : {}),(input.ids != [] ? {'ids':input.ids} : {})))),mergeObjects(mergeObjects((input.agent_ids != [] ? {'agent_ids':input.agent_ids} : {}),mergeObjects((input.agent_status != [] ? {'agent_status':input.agent_status} : {}),(input.group_ids != [] ? {'group_ids':input.group_ids} : {}))),mergeObjects((input.tag_ids != [] ? {'tag_ids':input.tag_ids} : {}),mergeObjects((input.os_types != [] ? {'os_types':input.os_types} : {}),(input.host_type != [] ? {'host_type':input.host_type} : {})))))"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "total": "resp.body.total"
+      }
+    },
+    {
+      "id": "agents.list",
+      "title": {
+        "zh": "查询 Agent",
+        "en": "ListAgents"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#ListAgents; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-os-agent/service-agent2/v1/host-agent/agents/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "default": ""
+          },
+          "hostname": {
+            "type": "string",
+            "default": ""
+          },
+          "ip": {
+            "type": "string",
+            "default": ""
+          },
+          "host_type": {
+            "type": "string",
+            "default": ""
+          },
+          "agent_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "version": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "run_mode": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "run_level": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "os_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "os_arches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "select_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-os-agent/service-agent2/v1/host-agent/agents/list",
+        "body": {
+          "$expr": "mergeObjects({'page':input.page - 1,'size':input.size,'sort':input.sort,'query':mergeObjects(mergeObjects(mergeObjects((input.agent_id != '' ? {'agent_id':input.agent_id} : {}),(input.hostname != '' ? {'hostname':input.hostname} : {})),mergeObjects((input.ip != '' ? {'ip':input.ip} : {}),mergeObjects((input.host_type != '' ? {'host_type':input.host_type} : {}),(input.agent_ids != [] ? {'agent_ids':input.agent_ids} : {})))),mergeObjects(mergeObjects((input.status != [] ? {'status':input.status} : {}),mergeObjects((input.version != [] ? {'version':input.version} : {}),(input.run_mode != [] ? {'run_mode':input.run_mode} : {}))),mergeObjects((input.run_level != [] ? {'run_level':input.run_level} : {}),mergeObjects((input.os_types != [] ? {'os_types':input.os_types} : {}),(input.os_arches != [] ? {'os_arches':input.os_arches} : {})))))}, size(input.select_fields) > 0 ? {'select_fields':input.select_fields} : {})"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 100,
+        "startPage": 0,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "agents.count",
+      "title": {
+        "zh": "统计 Agent",
+        "en": "CountAgents"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#CountAgents; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-os-agent/service-agent2/v1/host-agent/agents/count",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "default": ""
+          },
+          "hostname": {
+            "type": "string",
+            "default": ""
+          },
+          "ip": {
+            "type": "string",
+            "default": ""
+          },
+          "host_type": {
+            "type": "string",
+            "default": ""
+          },
+          "agent_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "version": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "run_mode": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "run_level": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "os_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "os_arches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-os-agent/service-agent2/v1/host-agent/agents/count",
+        "body": {
+          "query": {
+            "$expr": "mergeObjects(mergeObjects(mergeObjects((input.agent_id != '' ? {'agent_id':input.agent_id} : {}),(input.hostname != '' ? {'hostname':input.hostname} : {})),mergeObjects((input.ip != '' ? {'ip':input.ip} : {}),mergeObjects((input.host_type != '' ? {'host_type':input.host_type} : {}),(input.agent_ids != [] ? {'agent_ids':input.agent_ids} : {})))),mergeObjects(mergeObjects((input.status != [] ? {'status':input.status} : {}),mergeObjects((input.version != [] ? {'version':input.version} : {}),(input.run_mode != [] ? {'run_mode':input.run_mode} : {}))),mergeObjects((input.run_level != [] ? {'run_level':input.run_level} : {}),mergeObjects((input.os_types != [] ? {'os_types':input.os_types} : {}),(input.os_arches != [] ? {'os_arches':input.os_arches} : {})))))"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "total": "resp.body.total"
+      }
+    },
+    {
+      "id": "detections.list",
+      "title": {
+        "zh": "查询检测告警",
+        "en": "ListDetections"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#ListDetections; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-ids/service-ids/v1/detections",
+      "input": {
+        "type": "object",
+        "properties": {
+          "detection_title": {
+            "type": "string",
+            "default": ""
+          },
+          "agent_id": {
+            "type": "string",
+            "default": ""
+          },
+          "host_ip": {
+            "type": "string",
+            "default": ""
+          },
+          "hostname": {
+            "type": "string",
+            "default": ""
+          },
+          "container_id": {
+            "type": "string",
+            "default": ""
+          },
+          "container_name": {
+            "type": "string",
+            "default": ""
+          },
+          "cluster_name": {
+            "type": "string",
+            "default": ""
+          },
+          "pod_name": {
+            "type": "string",
+            "default": ""
+          },
+          "namespace": {
+            "type": "string",
+            "default": ""
+          },
+          "detection_code": {
+            "type": "string",
+            "default": ""
+          },
+          "rule_id": {
+            "type": "string",
+            "default": ""
+          },
+          "keyword": {
+            "type": "string",
+            "default": ""
+          },
+          "severities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "statuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "detection_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "tactics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "techniques": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "element_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "group_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "os_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "detection_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "detection_type_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "start_time": {
+            "type": "string",
+            "default": ""
+          },
+          "end_time": {
+            "type": "string",
+            "default": ""
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "show_detail": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-ids/service-ids/v1/detections",
+        "body": {
+          "query": {
+            "$expr": "mergeObjects(mergeObjects(mergeObjects(mergeObjects((input.detection_title != '' ? {'detection_title':input.detection_title} : {}),mergeObjects((input.agent_id != '' ? {'agent_id':input.agent_id} : {}),(input.host_ip != '' ? {'host_ip':input.host_ip} : {}))),mergeObjects((input.hostname != '' ? {'hostname':input.hostname} : {}),mergeObjects((input.container_id != '' ? {'container_id':input.container_id} : {}),(input.container_name != '' ? {'container_name':input.container_name} : {})))),mergeObjects(mergeObjects((input.cluster_name != '' ? {'cluster_name':input.cluster_name} : {}),mergeObjects((input.pod_name != '' ? {'pod_name':input.pod_name} : {}),(input.namespace != '' ? {'namespace':input.namespace} : {}))),mergeObjects((input.detection_code != '' ? {'detection_code':input.detection_code} : {}),mergeObjects((input.rule_id != '' ? {'rule_id':input.rule_id} : {}),(input.keyword != '' ? {'keyword':input.keyword} : {}))))),mergeObjects(mergeObjects(mergeObjects((input.severities != [] ? {'severities':input.severities} : {}),mergeObjects((input.statuses != [] ? {'statuses':input.statuses} : {}),(input.detection_types != [] ? {'detection_types':input.detection_types} : {}))),mergeObjects((input.tactics != [] ? {'tactics':input.tactics} : {}),mergeObjects((input.techniques != [] ? {'techniques':input.techniques} : {}),(input.element_types != [] ? {'element_types':input.element_types} : {})))),mergeObjects(mergeObjects((input.group_ids != [] ? {'group_ids':input.group_ids} : {}),mergeObjects((input.os_types != [] ? {'os_types':input.os_types} : {}),(input.detection_ids != [] ? {'detection_ids':input.detection_ids} : {}))),mergeObjects(mergeObjects((input.tag_ids != [] ? {'tag_ids':input.tag_ids} : {}),(input.detection_type_codes != [] ? {'detection_type_codes':input.detection_type_codes} : {})),mergeObjects((input.start_time != '' ? {'start_time':input.start_time} : {}),(input.end_time != '' ? {'end_time':input.end_time} : {}))))))"
+          },
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "sort": "${input.sort}",
+          "show_detail": "${input.show_detail}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.detections",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "startPage": 0,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "detection.get",
+      "title": {
+        "zh": "读取检测告警",
+        "en": "GetDetection"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#GetDetection; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-ids/service-ids/v1/detections",
+      "input": {
+        "type": "object",
+        "properties": {
+          "detection_id": {
+            "type": "string",
+            "default": ""
+          },
+          "detection_code": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "properties": {
+              "detection_id": {
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "properties": {
+              "detection_code": {
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-ids/service-ids/v1/detections",
+        "body": {
+          "page": 0,
+          "size": 1,
+          "sort": [
+            "-last_detection_time"
+          ],
+          "show_detail": true,
+          "query": {
+            "$expr": "mergeObjects(input.detection_id != '' ? {'detection_ids':[input.detection_id]} : {}, input.detection_code != '' ? {'detection_code':input.detection_code} : {})"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && size(resp.body.detections) > 0",
+        "data": "resp.body",
+        "items": "resp.body.detections",
+        "total": "resp.body.total"
+      }
+    },
+    {
+      "id": "response.results",
+      "title": {
+        "zh": "查询响应结果",
+        "en": "ListResponseResults"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#ListResponseResults; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-ids/service-ids/v1/elements/operation/results",
+      "input": {
+        "type": "object",
+        "properties": {
+          "element_type": {
+            "type": "string",
+            "default": ""
+          },
+          "host_ip": {
+            "type": "string",
+            "default": ""
+          },
+          "hostname": {
+            "type": "string",
+            "default": ""
+          },
+          "operator": {
+            "type": "string",
+            "default": ""
+          },
+          "detection_code": {
+            "type": "string",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "default": ""
+          },
+          "operation_methods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "KILL_PROCESS",
+              "ISOLATE_FILE",
+              "DIS_ISOLATE_FILE",
+              "DELETE_FILE",
+              "REPAIR_FILE",
+              "PAUSE_CONTAINER",
+              "UNPAUSE_CONTAINER",
+              "ISOLATE_CONTAINER",
+              "DIS_ISOLATE_CONTAINER",
+              "DELETE_CONTAINER",
+              "ISOLATE_HOST_BI",
+              "ISOLATE_HOST_UNI",
+              "DIS_ISOLATE_HOST",
+              "BLOCKED_NETWORK",
+              "UN_BLOCKED_NETWORK"
+            ],
+            "minItems": 1
+          },
+          "operation_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "operation_statuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "group_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "element_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "start_time": {
+            "type": "integer",
+            "default": 0
+          },
+          "end_time": {
+            "type": "integer",
+            "default": 0
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-ids/service-ids/v1/elements/operation/results",
+        "body": {
+          "query": {
+            "$expr": "mergeObjects(mergeObjects(mergeObjects((input.element_type != '' ? {'element_type':input.element_type} : {}),mergeObjects((input.host_ip != '' ? {'host_ip':input.host_ip} : {}),(input.hostname != '' ? {'hostname':input.hostname} : {}))),mergeObjects((input.operator != '' ? {'operator':input.operator} : {}),mergeObjects((input.detection_code != '' ? {'detection_code':input.detection_code} : {}),(input.source != '' ? {'source':input.source} : {})))),mergeObjects(mergeObjects((input.operation_methods != [] ? {'operation_methods':input.operation_methods} : {}),mergeObjects((input.operation_types != [] ? {'operation_types':input.operation_types} : {}),(input.operation_statuses != [] ? {'operation_statuses':input.operation_statuses} : {}))),mergeObjects(mergeObjects((input.group_ids != [] ? {'group_ids':input.group_ids} : {}),(input.element_ids != [] ? {'element_ids':input.element_ids} : {})),mergeObjects((input.start_time != 0 ? {'start_time':input.start_time} : {}),(input.end_time != 0 ? {'end_time':input.end_time} : {})))))"
+          },
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "sort": "${input.sort}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "startPage": 0,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "response.history",
+      "title": {
+        "zh": "查询响应历史",
+        "en": "ListResponseHistory"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#ListResponseHistory; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-ids/service-ids/v1/elements/operation/history",
+      "input": {
+        "type": "object",
+        "properties": {
+          "element_type": {
+            "type": "string",
+            "default": "Host",
+            "enum": [
+              "Process",
+              "File",
+              "Host",
+              "Container",
+              "Net"
+            ]
+          },
+          "host_ip": {
+            "type": "string",
+            "default": ""
+          },
+          "hostname": {
+            "type": "string",
+            "default": ""
+          },
+          "operator": {
+            "type": "string",
+            "default": ""
+          },
+          "detection_code": {
+            "type": "string",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "default": ""
+          },
+          "operation_methods": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "operation_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "operation_statuses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "group_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "element_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "start_time": {
+            "type": "integer",
+            "default": 0
+          },
+          "end_time": {
+            "type": "integer",
+            "default": 0
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-ids/service-ids/v1/elements/operation/history",
+        "body": {
+          "query": {
+            "$expr": "mergeObjects(mergeObjects(mergeObjects((input.element_type != '' ? {'element_type':input.element_type} : {}),mergeObjects((input.host_ip != '' ? {'host_ip':input.host_ip} : {}),(input.hostname != '' ? {'hostname':input.hostname} : {}))),mergeObjects((input.operator != '' ? {'operator':input.operator} : {}),mergeObjects((input.detection_code != '' ? {'detection_code':input.detection_code} : {}),(input.source != '' ? {'source':input.source} : {})))),mergeObjects(mergeObjects((input.operation_methods != [] ? {'operation_methods':input.operation_methods} : {}),mergeObjects((input.operation_types != [] ? {'operation_types':input.operation_types} : {}),(input.operation_statuses != [] ? {'operation_statuses':input.operation_statuses} : {}))),mergeObjects(mergeObjects((input.group_ids != [] ? {'group_ids':input.group_ids} : {}),(input.element_ids != [] ? {'element_ids':input.element_ids} : {})),mergeObjects((input.start_time != 0 ? {'start_time':input.start_time} : {}),(input.end_time != 0 ? {'end_time':input.end_time} : {})))))"
+          },
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "sort": "${input.sort}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "startPage": 0,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "response.infos",
+      "title": {
+        "zh": "读取响应对象信息",
+        "en": "GetElementOperationInfos"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#GetElementOperationInfos; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-ids/service-ids/v1/elements/operation/element-infos",
+      "input": {
+        "type": "object",
+        "properties": {
+          "element_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "element_type": {
+            "type": "string",
+            "default": ""
+          },
+          "detection_code": {
+            "type": "string",
+            "default": ""
+          },
+          "show_detail": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-ids/service-ids/v1/elements/operation/element-infos",
+        "body": {
+          "element_ids": "${input.element_ids}",
+          "element_type": "${input.element_type}",
+          "detection_code": "${input.detection_code}",
+          "show_detail": "${input.show_detail}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data",
+        "total": "resp.body.total"
+      }
+    },
+    {
+      "id": "baselines.list",
+      "title": {
+        "zh": "查询基线模板",
+        "en": "ListBaselines"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#ListBaselines; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-baseline/service-baseline/v1/baselines/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name_like": {
+            "type": "string",
+            "default": ""
+          },
+          "platform_like": {
+            "type": "string",
+            "default": ""
+          },
+          "app_name_like": {
+            "type": "string",
+            "default": ""
+          },
+          "category_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "is_builtin": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "default": null
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-baseline/service-baseline/v1/baselines/list",
+        "body": {
+          "query": {
+            "$expr": "mergeObjects(mergeObjects((input.name_like != '' ? {'name_like':input.name_like} : {}),(input.platform_like != '' ? {'platform_like':input.platform_like} : {})),mergeObjects((input.app_name_like != '' ? {'app_name_like':input.app_name_like} : {}),mergeObjects((input.category_ids != [] ? {'category_ids':input.category_ids} : {}),(input.is_builtin != null ? {'is_builtin':input.is_builtin} : {}))))"
+          },
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "sort": "${input.sort}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "startPage": 0,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "baseline.get",
+      "title": {
+        "zh": "读取基线模板",
+        "en": "GetBaseline"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#GetBaseline; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-baseline/service-baseline/v1/baselines/${input.baseline_id}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "baseline_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "baseline_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/oapi/com-qt-app-baseline/service-baseline/v1/baselines/${input.baseline_id}"
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "baseline.tasks",
+      "title": {
+        "zh": "查询基线任务",
+        "en": "ListBaselineTasks"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#ListBaselineTasks; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-baseline/service-baseline/v1/tasks/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip_like": {
+            "type": "string",
+            "default": ""
+          },
+          "host_name_like": {
+            "type": "string",
+            "default": ""
+          },
+          "agent_id_like": {
+            "type": "string",
+            "default": ""
+          },
+          "name_like": {
+            "type": "string",
+            "default": ""
+          },
+          "baseline_id": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "category_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-baseline/service-baseline/v1/tasks/list",
+        "body": {
+          "query": {
+            "$expr": "mergeObjects(mergeObjects((input.ip_like != '' ? {'ip_like':input.ip_like} : {}),mergeObjects((input.host_name_like != '' ? {'host_name_like':input.host_name_like} : {}),(input.agent_id_like != '' ? {'agent_id_like':input.agent_id_like} : {}))),mergeObjects((input.name_like != '' ? {'name_like':input.name_like} : {}),mergeObjects((input.baseline_id != [] ? {'baseline_id':input.baseline_id} : {}),(input.category_ids != [] ? {'category_ids':input.category_ids} : {}))))"
+          },
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "sort": "${input.sort}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.baseline_task"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "startPage": 0,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "baseline.status",
+      "title": {
+        "zh": "读取基线任务状态",
+        "en": "GetBaselineTaskStatus"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#GetBaselineTaskStatus; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-baseline/service-baseline/v1/tasks/${input.task_id}/status",
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/oapi/com-qt-app-baseline/service-baseline/v1/tasks/${input.task_id}/status"
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.task_status"
+      }
+    },
+    {
+      "id": "baseline.results",
+      "title": {
+        "zh": "查询基线检查结果",
+        "en": "ListBaselineTaskResults"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v5#ListBaselineTaskResults; qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-baseline/service-baseline/v1/tasks/${input.task_id != '' ? input.task_id : config.baseline_task_id}/results/${input.baseline_id != '' ? input.baseline_id : config.baseline_id}/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "check_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "agent_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "code": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "default": []
+          },
+          "flag": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "default": []
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 50
+          },
+          "sort": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "task_id": {
+            "type": "string",
+            "default": ""
+          },
+          "baseline_id": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-baseline/service-baseline/v1/tasks/${input.task_id != '' ? input.task_id : config.baseline_task_id}/results/${input.baseline_id != '' ? input.baseline_id : config.baseline_id}/list",
+        "body": {
+          "query": {
+            "$expr": "mergeObjects(mergeObjects((input.check_ids != [] ? {'check_ids':input.check_ids} : {}),(input.agent_ids != [] ? {'agent_ids':input.agent_ids} : {})),mergeObjects((input.code != [] ? {'code':input.code} : {}),(input.flag != [] ? {'flag':input.flag} : {})))"
+          },
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "sort": "${input.sort}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.results"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "startPage": 0,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.definitions",
+      "title": {
+        "zh": "assets.definitions",
+        "en": "assets.definitions"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-asset/service-asset/v1/asset-definitions/builtin/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "default": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-asset/service-asset/v1/asset-definitions/builtin/list",
+        "body": {}
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data"
+      }
+    },
+    {
+      "id": "assets.process",
+      "title": {
+        "zh": "assets.process",
+        "en": "assets.process"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-asset/service-asset/v1/asset-data/qtasset_process/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "default": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-asset/service-asset/v1/asset-data/qtasset_process/list",
+        "body": {
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "query": []
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.port",
+      "title": {
+        "zh": "assets.port",
+        "en": "assets.port"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-asset/service-asset/v1/asset-data/qtasset_netstat/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "default": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-asset/service-asset/v1/asset-data/qtasset_netstat/list",
+        "body": {
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "query": []
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.account",
+      "title": {
+        "zh": "assets.account",
+        "en": "assets.account"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-asset/service-asset/v1/asset-data/${config.asset_account_name}/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "default": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-asset/service-asset/v1/asset-data/${config.asset_account_name}/list",
+        "body": {
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "query": []
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.software",
+      "title": {
+        "zh": "assets.software",
+        "en": "assets.software"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-asset/service-asset/v1/asset-data/qtasset_host_app/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "default": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-asset/service-asset/v1/asset-data/qtasset_host_app/list",
+        "body": {
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "query": []
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "vulnerabilities.list",
+      "title": {
+        "zh": "vulnerabilities.list",
+        "en": "vulnerabilities.list"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-vulnerable/service-vul/v1/vuls/host-poc/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "default": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-vulnerable/service-vul/v1/vuls/host-poc/list",
+        "body": {
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "query": {}
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "events.list",
+      "title": {
+        "zh": "events.list",
+        "en": "events.list"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-eventcollect/service-event-collect/v1/events/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "default": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-eventcollect/service-event-collect/v1/events/list",
+        "body": {
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "query": {}
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.data"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "events.hosts",
+      "title": {
+        "zh": "events.hosts",
+        "en": "events.hosts"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-shenrui-api@5.1.5,5.1.9:/oapi/com-qt-app-eventcollect/service-event-collect/v1/host-events/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1
+          },
+          "size": {
+            "type": "integer",
+            "default": 50
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oapi/com-qt-app-eventcollect/service-event-collect/v1/host-events/list",
+        "body": {
+          "page": "${input.page - 1}",
+          "size": "${input.size}",
+          "query": {}
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "resp.body.infos"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    }
+  ]
+}

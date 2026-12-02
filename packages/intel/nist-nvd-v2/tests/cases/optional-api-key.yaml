@@ -1,0 +1,334 @@
+{
+  "cases": [
+    {
+      "name": "cve.lookup API key omitted",
+      "operation": "cve.lookup",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "secret": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "headers": {
+              "apiKey": ""
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {
+              "error": "unexpected API key header"
+            }
+          },
+          "times": 0
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "headers": {
+              "apiKey": {
+                "exists": true
+              }
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {
+              "error": "unexpected API key header"
+            }
+          },
+          "times": 0
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 0,
+              "vulnerabilities": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data.totalResults == 0"
+      }
+    },
+    {
+      "name": "cve.lookup API key empty",
+      "operation": "cve.lookup",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "secret": {
+        "api_key": ""
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "headers": {
+              "apiKey": ""
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {
+              "error": "unexpected API key header"
+            }
+          },
+          "times": 0
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "headers": {
+              "apiKey": {
+                "exists": true
+              }
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {
+              "error": "unexpected API key header"
+            }
+          },
+          "times": 0
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 0,
+              "vulnerabilities": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data.totalResults == 0"
+      }
+    },
+    {
+      "name": "cve.lookup API key configured",
+      "operation": "cve.lookup",
+      "input": {
+        "cve_id": "CVE-2026-47001"
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "secret": {
+        "api_key": "fake-nvd-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "headers": {
+              "apiKey": "fake-nvd-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 0,
+              "vulnerabilities": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data.totalResults == 0"
+      }
+    },
+    {
+      "name": "cve.search API key omitted",
+      "operation": "cve.search",
+      "input": {
+        "limit": 1
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "secret": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "headers": {
+              "apiKey": ""
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {
+              "error": "unexpected API key header"
+            }
+          },
+          "times": 0
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "headers": {
+              "apiKey": {
+                "exists": true
+              }
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {
+              "error": "unexpected API key header"
+            }
+          },
+          "times": 0
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 0,
+              "vulnerabilities": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data.totalResults == 0"
+      }
+    },
+    {
+      "name": "cve.search API key empty",
+      "operation": "cve.search",
+      "input": {
+        "limit": 1
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "secret": {
+        "api_key": ""
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "headers": {
+              "apiKey": ""
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {
+              "error": "unexpected API key header"
+            }
+          },
+          "times": 0
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "headers": {
+              "apiKey": {
+                "exists": true
+              }
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {
+              "error": "unexpected API key header"
+            }
+          },
+          "times": 0
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 0,
+              "vulnerabilities": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data.totalResults == 0"
+      }
+    },
+    {
+      "name": "cve.search API key configured",
+      "operation": "cve.search",
+      "input": {
+        "limit": 1
+      },
+      "config": {
+        "base_url": "http://mock.invalid"
+      },
+      "secret": {
+        "api_key": "fake-nvd-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/json/cves/2.0",
+            "headers": {
+              "apiKey": "fake-nvd-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "totalResults": 0,
+              "vulnerabilities": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200 && result.data.totalResults == 0"
+      }
+    }
+  ]
+}

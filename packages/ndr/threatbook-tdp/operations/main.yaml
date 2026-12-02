@@ -1,0 +1,134 @@
+{
+  "operations": [
+    {
+      "id": "domain.block",
+      "title": {
+        "en": "Block domain",
+        "zh": "阻断域名"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__tdp#BlockDomain",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ioc_list": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "format": "hostname"
+            },
+            "title": "待处理域名清单",
+            "x-sf-title": {
+              "zh": "待处理域名清单",
+              "en": "Domains to process"
+            }
+          },
+          "remark": {
+            "type": "string",
+            "minLength": 1,
+            "title": "操作备注",
+            "x-sf-title": {
+              "zh": "操作备注",
+              "en": "Operation note"
+            }
+          }
+        },
+        "required": [
+          "ioc_list",
+          "remark"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/linkage_block/deny_list/operate",
+        "query": {
+          "auth_timestamp": "${unixSeconds(now)}",
+          "sign": "${hmacSHA256Base64(secret.signing_secret, secret.api_key + string(unixSeconds(now))).replace('+','-').replace('/','_').replace('=','')}"
+        },
+        "body": {
+          "block_direction": "out",
+          "operate": "add",
+          "ioc_list": "${input.ioc_list}",
+          "remark": "${input.remark}"
+        },
+        "headers": {
+          "Content-Type": "application/json;charset=UTF-8"
+        }
+      },
+      "response": {
+        "success": "resp.status in [200, 201, 204, 209, 210] && (!has(resp.body.response_code) || resp.body.response_code == 0) && (!has(resp.body.responseCode) || resp.body.responseCode == 0) && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "has(resp.body.data) ? resp.body.data : null"
+      }
+    },
+    {
+      "id": "domain.unblock",
+      "title": {
+        "en": "Unblock domain",
+        "zh": "解除阻断域名"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__tdp#UnblockDomain",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ioc_list": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "format": "hostname"
+            },
+            "title": "待处理域名清单",
+            "x-sf-title": {
+              "zh": "待处理域名清单",
+              "en": "Domains to process"
+            }
+          },
+          "remark": {
+            "type": "string",
+            "minLength": 1,
+            "title": "操作备注",
+            "x-sf-title": {
+              "zh": "操作备注",
+              "en": "Operation note"
+            }
+          }
+        },
+        "required": [
+          "ioc_list",
+          "remark"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/linkage_block/deny_list/operate",
+        "query": {
+          "auth_timestamp": "${unixSeconds(now)}",
+          "sign": "${hmacSHA256Base64(secret.signing_secret, secret.api_key + string(unixSeconds(now))).replace('+','-').replace('/','_').replace('=','')}"
+        },
+        "body": {
+          "block_direction": "out",
+          "operate": "delete",
+          "ioc_list": "${input.ioc_list}",
+          "remark": "${input.remark}"
+        },
+        "headers": {
+          "Content-Type": "application/json;charset=UTF-8"
+        }
+      },
+      "response": {
+        "success": "resp.status in [200, 201, 204, 209, 210] && (!has(resp.body.response_code) || resp.body.response_code == 0) && (!has(resp.body.responseCode) || resp.body.responseCode == 0) && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "has(resp.body.data) ? resp.body.data : null"
+      }
+    }
+  ]
+}

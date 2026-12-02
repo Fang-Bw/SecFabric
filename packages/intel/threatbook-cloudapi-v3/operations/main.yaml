@@ -1,0 +1,93 @@
+{
+  "operations": [
+    {
+      "id": "ip.reputation",
+      "title": {
+        "en": "IpReputation",
+        "zh": "查询 IP 信誉"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/threatbook__cloudapi_v3#IpReputation; CN-TB-IP https://x.threatbook.com/apiDocs/ip/reputation",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lang": {
+            "type": "string",
+            "default": "zh"
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/v3/scene/ip_reputation",
+        "query": {
+          "resource": "${input.resource}",
+          "lang": "${input.lang}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.response_code) || resp.body.response_code == 0)",
+        "data": "resp.body.data",
+        "items": "resp.body.data.map(ioc, ioc).sort().map(ioc, mergeObjects(resp.body.data[ioc], {'ioc_value': ioc}))"
+      }
+    },
+    {
+      "id": "domain.query",
+      "title": {
+        "en": "DomainQuery",
+        "zh": "查询域名情报"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/threatbook__cloudapi_v3#DomainQuery; CN-TB-DOMAIN https://x.threatbook.com/apiDocs/domain/query",
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lang": {
+            "type": "string",
+            "default": "zh"
+          },
+          "exclude": {
+            "type": "string",
+            "default": "cas"
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/v3/domain/query",
+        "query": {
+          "resource": "${input.resource}",
+          "lang": "${input.lang}",
+          "exclude": "${input.exclude}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.response_code) || resp.body.response_code == 0)",
+        "data": "resp.body.data",
+        "items": "resp.body.data.map(ioc, ioc).sort().map(ioc, mergeObjects(resp.body.data[ioc], {'ioc_value': ioc}))"
+      }
+    }
+  ]
+}

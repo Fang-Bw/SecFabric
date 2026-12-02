@@ -1,0 +1,54 @@
+{
+  "name": "decisions.delete",
+  "sourceRef": "octobus@fe5f59b:services/crowdsec__security-engine#DeleteDecision",
+  "reference": {
+    "service": "crowdsec__security-engine",
+    "method": "Crowdsec_SECURITY_ENGINE.Crowdsec_SECURITY_ENGINE/DeleteDecision",
+    "input": {
+      "decision_id": 91
+    },
+    "config": {
+      "endpoint": "$upstream"
+    },
+    "secret": {
+      "machineId": "fake-b1-machine",
+      "password": "fake-b1-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "decisions.delete",
+    "input": {
+      "decision_id": "91"
+    },
+    "config": {
+      "base_url": "http://mock",
+      "machine_id": "fake-b1-machine"
+    },
+    "secret": {
+      "password": "fake-b1-password",
+      "api_key": "fake-b1-api-key"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/v1/watchers/login",
+      "status": 200,
+      "body": {
+        "token": "fake-b1-session"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/decisions/91",
+      "status": 200,
+      "body": {
+        "nbDeleted": "1"
+      }
+    }
+  ]
+}

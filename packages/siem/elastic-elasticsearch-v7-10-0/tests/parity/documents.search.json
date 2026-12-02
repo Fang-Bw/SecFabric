@@ -1,0 +1,72 @@
+{
+  "name": "documents.search",
+  "sourceRef": "octobus@fe5f59b:services/elastic__elasticsearch_7-10-0#SearchDocuments",
+  "reference": {
+    "service": "elastic__elasticsearch_7-10-0",
+    "method": "Elasticsearch_7_10_0.Elasticsearch_7_10_0/SearchDocuments",
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-siem-password"
+    },
+    "input": {
+      "index": "fixture-events",
+      "query": "{\"match_all\":{}}",
+      "from": 0,
+      "size": 10
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "documents.search",
+    "input": {
+      "index": "fixture-events",
+      "query": {
+        "match_all": {}
+      },
+      "from": 0,
+      "size": 10
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-siem-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/fixture-events/_search",
+      "status": 200,
+      "body": {
+        "took": 2,
+        "hits": {
+          "total": {
+            "value": 1,
+            "relation": "eq"
+          },
+          "hits": [
+            {
+              "_index": "fixture-events",
+              "_id": "doc-52",
+              "_source": {
+                "message": "synthetic event"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "note": "Native result preserves full upstream JSON; reference protobuf output wrappers may differ."
+}

@@ -1,0 +1,660 @@
+{
+  "operations": [
+    {
+      "id": "login",
+      "title": {
+        "en": "Login",
+        "zh": "Login"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#Login",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "HeraAccountNoAuthService.Login",
+          "params": [
+            {
+              "username": "${config.username}",
+              "password": "${secret.password}"
+            }
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "logout",
+      "title": {
+        "en": "Logout",
+        "zh": "Logout"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#Logout",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "HeraAccountNoAuthService.Logout",
+          "params": [
+            "${input}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result"
+      }
+    },
+    {
+      "id": "search_alarms",
+      "title": {
+        "en": "SearchAlarms",
+        "zh": "SearchAlarms"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#SearchAlarms",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "AlarmService.SearchAlarmList",
+          "params": [
+            "${input}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result",
+        "items": "has(resp.body.result.data) && type(resp.body.result.data) == list ? resp.body.result.data : (has(resp.body.result.list) && type(resp.body.result.list) == list ? resp.body.result.list : [])",
+        "total": "has(resp.body.result.total_count) ? int(resp.body.result.total_count) : 0"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "pageSize": 200,
+        "maxPages": 25,
+        "offsetParam": "offset",
+        "limitParam": "count"
+      }
+    },
+    {
+      "id": "get_alarm",
+      "title": {
+        "en": "GetAlarm",
+        "zh": "GetAlarm"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#GetAlarm",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "AlarmService.GetAlarm",
+          "params": [
+            "${input}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result"
+      }
+    },
+    {
+      "id": "search_block_rules",
+      "title": {
+        "en": "SearchBlockRules",
+        "zh": "SearchBlockRules"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#SearchBlockRules",
+      "input": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "RulesService.SearchBlockRules",
+          "params": [
+            "${mergeObjects({'agent_id':default(input.agent_id,config.agent_id),'offset':input.offset,'count':input.count},has(input.status) ? {'status':input.status} : {})}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result",
+        "items": "has(resp.body.result.data) && type(resp.body.result.data) == list ? resp.body.result.data : (has(resp.body.result.list) && type(resp.body.result.list) == list ? resp.body.result.list : [])",
+        "total": "has(resp.body.result.total_count) ? int(resp.body.result.total_count) : 0"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "pageSize": 200,
+        "maxPages": 25,
+        "offsetParam": "offset",
+        "limitParam": "count"
+      }
+    },
+    {
+      "id": "create_block_rule",
+      "title": {
+        "en": "CreateBlockRule",
+        "zh": "CreateBlockRule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#CreateBlockRule",
+      "input": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "RulesService.CreateBlockRules",
+          "params": [
+            {
+              "agent_ids": "${input.agent_ids}",
+              "Ips": "${input.Ips}",
+              "name": "${input.name}",
+              "description": "${default(input.description, \"\")}",
+              "dst_ip": "${default(input.dst_ip, \"\")}",
+              "protocol": "${default(input.protocol, \"\")}",
+              "action": "${default(input.action, \"block\")}",
+              "status": "${default(input.status, \"2\")}",
+              "block_time_type": "${default(input.block_time_type, 1)}",
+              "block_time_value": "${default(input.block_time_value, 86400)}",
+              "block_time_duration": "${default(input.block_time_duration, 3600)}"
+            }
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result"
+      }
+    },
+    {
+      "id": "update_block_rule_status",
+      "title": {
+        "en": "UpdateBlockRuleStatus",
+        "zh": "UpdateBlockRuleStatus"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#UpdateBlockRuleStatus",
+      "input": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "RulesService.UpdateBlockRulesStatus",
+          "params": [
+            {
+              "agent_id": "${default(input.agent_id, config.agent_id)}",
+              "id": "${input.id}",
+              "status": "${default(input.status, \"2\")}"
+            }
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result"
+      }
+    },
+    {
+      "id": "delete_block_rule",
+      "title": {
+        "en": "DeleteBlockRule",
+        "zh": "DeleteBlockRule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#DeleteBlockRule",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "RulesService.UpdateBlockRules",
+          "params": [
+            "${input}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result"
+      }
+    },
+    {
+      "id": "list_firewalls",
+      "title": {
+        "en": "ListFirewalls",
+        "zh": "ListFirewalls"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#ListFirewalls",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "FirewallService.SearchFirewall",
+          "params": [
+            "${input}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result",
+        "items": "has(resp.body.result.data) && type(resp.body.result.data) == list ? resp.body.result.data : (has(resp.body.result.list) && type(resp.body.result.list) == list ? resp.body.result.list : [])",
+        "total": "has(resp.body.result.total_count) ? int(resp.body.result.total_count) : 0"
+      }
+    },
+    {
+      "id": "create_black_list",
+      "title": {
+        "en": "CreateBlackList",
+        "zh": "CreateBlackList"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#CreateBlackList",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "FirewallService.BatchCreateBlackList",
+          "params": [
+            "${input}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result"
+      }
+    },
+    {
+      "id": "delete_black_list",
+      "title": {
+        "en": "DeleteBlackList",
+        "zh": "DeleteBlackList"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#DeleteBlackList",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "FirewallService.DeleteBlackList",
+          "params": [
+            "${input}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result"
+      }
+    },
+    {
+      "id": "search_black_list",
+      "title": {
+        "en": "SearchBlackList",
+        "zh": "SearchBlackList"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#SearchBlackList",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "FirewallService.SearchBlackList",
+          "params": [
+            "${input}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result",
+        "items": "has(resp.body.result.data) && type(resp.body.result.data) == list ? resp.body.result.data : (has(resp.body.result.list) && type(resp.body.result.list) == list ? resp.body.result.list : [])",
+        "total": "has(resp.body.result.total_count) ? int(resp.body.result.total_count) : 0"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "pageSize": 200,
+        "maxPages": 25,
+        "offsetParam": "offset",
+        "limitParam": "count"
+      }
+    },
+    {
+      "id": "get_system_status",
+      "title": {
+        "en": "GetSystemStatus",
+        "zh": "GetSystemStatus"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#GetSystemStatus",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "OpsService.GetBaseInfo",
+          "params": [
+            "${input}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result"
+      }
+    },
+    {
+      "id": "search_assets",
+      "title": {
+        "en": "SearchAssets",
+        "zh": "SearchAssets"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#SearchAssets",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "AssetService.GetAssetList",
+          "params": [
+            "${input}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result",
+        "items": "has(resp.body.result.data) && type(resp.body.result.data) == list ? resp.body.result.data : (has(resp.body.result.list) && type(resp.body.result.list) == list ? resp.body.result.list : [])",
+        "total": "has(resp.body.result.total_count) ? int(resp.body.result.total_count) : 0"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageSize": 200,
+        "maxPages": 25,
+        "pageParam": "page_num",
+        "limitParam": "page_size",
+        "startPage": 1
+      }
+    },
+    {
+      "id": "get_agent_groups",
+      "title": {
+        "en": "GetAgentGroups",
+        "zh": "GetAgentGroups"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#GetAgentGroups",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rpc",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "jsonrpc": "2.0",
+          "id": "secfabric",
+          "method": "AssetService.GetAgentGroups",
+          "params": [
+            "${input}"
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.error) && has(resp.body.result)",
+        "error": {
+          "code": "has(resp.body.error) ? string(resp.body.error.code) : 'rpc_error'",
+          "message": "'Device JSON-RPC request failed'"
+        },
+        "data": "resp.body.result",
+        "items": "has(resp.body.result.data) && type(resp.body.result.data) == list ? resp.body.result.data : (has(resp.body.result.list) && type(resp.body.result.list) == list ? resp.body.result.list : [])",
+        "total": "has(resp.body.result.total_count) ? int(resp.body.result.total_count) : 0"
+      }
+    }
+  ]
+}

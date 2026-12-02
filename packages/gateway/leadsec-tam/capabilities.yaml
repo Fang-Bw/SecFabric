@@ -1,0 +1,98 @@
+{
+  "definitions": [
+    {
+      "id": "x-leadsec.blacklist.add",
+      "kind": "mutation",
+      "risk": "L2",
+      "title": {
+        "zh": "永久添加 IPv4 黑名单",
+        "en": "Permanently add an IPv4 block"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4",
+            "x-sf-target": "ip-or-cidr"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "ip",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "applied"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-leadsec.blacklist.add",
+      "fieldSource": "octobus-impl",
+      "irreversible": {
+        "zh": "固定来源没有删除接口；永久条目须在设备上人工移除",
+        "en": "No removal interface is established; permanent entries require manual removal on the device"
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified,false)",
+          "message": "请先确认设备接口 / Verify device compatibility first"
+        }
+      ],
+      "snapshot": {
+        "operation": "read100",
+        "input": {
+          "ip": "${cap.ip}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "read100",
+          "input": {
+            "ip": "${cap.ip}"
+          }
+        },
+        {
+          "id": "change",
+          "operation": "addblacklist",
+          "input": {
+            "ips": [
+              "${cap.ip}"
+            ],
+            "remark": "secfabric:${cap.reason}"
+          },
+          "skipIf": "steps.current.items.exists(r,r.ipadd == cap.ip)"
+        }
+      ],
+      "verify": {
+        "operation": "read100",
+        "input": {
+          "ip": "${cap.ip}"
+        },
+        "assert": "result.items.exists(r,r.ipadd == cap.ip)"
+      },
+      "onVerifyFail": "alert",
+      "output": {
+        "applied": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "definitions": [
+    {
+      "id": "x-threatbook.domain.block",
+      "kind": "mutation",
+      "risk": "L2",
+      "title": {
+        "en": "Block domain",
+        "zh": "阻断域名"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "format": "hostname",
+            "minLength": 1,
+            "x-sf-target": "domain",
+            "title": "域名",
+            "x-sf-title": {
+              "zh": "域名",
+              "en": "Domain"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "title": "处置原因",
+            "x-sf-title": {
+              "zh": "处置原因",
+              "en": "Reason"
+            }
+          }
+        },
+        "required": [
+          "domain",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "title": "是否已受理",
+            "x-sf-title": {
+              "zh": "是否已受理",
+              "en": "Accepted"
+            }
+          }
+        },
+        "required": [
+          "accepted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "x-threatbook.tdp_host.host.compromised",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "List compromised host",
+        "zh": "列出失陷主机"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "time_from": {
+            "type": "integer",
+            "default": 0,
+            "title": "时间范围起点（秒）",
+            "x-sf-title": {
+              "zh": "时间范围起点（秒）",
+              "en": "Start time in seconds"
+            }
+          },
+          "time_to": {
+            "type": "integer",
+            "default": 0,
+            "title": "时间范围终点（秒）",
+            "x-sf-title": {
+              "zh": "时间范围终点（秒）",
+              "en": "End time in seconds"
+            }
+          },
+          "keyword": {
+            "type": "string",
+            "default": "",
+            "title": "检索关键词",
+            "x-sf-title": {
+              "zh": "检索关键词",
+              "en": "Search term"
+            }
+          },
+          "cur_page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "title": "请求页码",
+            "x-sf-title": {
+              "zh": "请求页码",
+              "en": "Requested page"
+            }
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20,
+            "title": "单页记录上限",
+            "x-sf-title": {
+              "zh": "单页记录上限",
+              "en": "Maximum records per page"
+            }
+          },
+          "sort_by": {
+            "type": "string",
+            "default": "severity",
+            "title": "排序字段",
+            "x-sf-title": {
+              "zh": "排序字段",
+              "en": "Sort by"
+            }
+          },
+          "sort_flag": {
+            "type": "string",
+            "default": "desc",
+            "title": "排序方向",
+            "x-sf-title": {
+              "zh": "排序方向",
+              "en": "Sort flag"
+            }
+          },
+          "direction": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "in",
+              "lateral",
+              "out"
+            ],
+            "title": "流量方向",
+            "x-sf-title": {
+              "zh": "流量方向",
+              "en": "Direction"
+            }
+          },
+          "threat_type": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "exploit",
+              "ransom",
+              "phishing",
+              "unknown_url",
+              "file",
+              "virus",
+              "tunneling",
+              "infil",
+              "dc",
+              "persistence",
+              "shell",
+              "c2",
+              "trojan",
+              "botnet",
+              "worm",
+              "rat",
+              "dga",
+              "mining",
+              "exfil",
+              "dnslog",
+              "attack_out",
+              "hfish_honeypot",
+              "post_exploit"
+            ],
+            "title": "威胁类型",
+            "x-sf-title": {
+              "zh": "威胁类型",
+              "en": "Threat type"
+            }
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "title": "状态",
+            "x-sf-title": {
+              "zh": "状态",
+              "en": "Status"
+            }
+          },
+          "disposal_status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "title": "处置状态",
+            "x-sf-title": {
+              "zh": "处置状态",
+              "en": "Disposal status"
+            }
+          },
+          "result": {
+            "type": "string",
+            "default": "",
+            "title": "结果",
+            "x-sf-title": {
+              "zh": "结果",
+              "en": "Result"
+            }
+          },
+          "extra_condition": {
+            "type": "object",
+            "default": {},
+            "title": "附加筛选条件",
+            "x-sf-title": {
+              "zh": "附加筛选条件",
+              "en": "Extra condition"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {}
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-threatbook.domain.block",
+      "fieldSource": "octobus-request",
+      "irreversible": {
+        "en": "The available API cannot inspect previous membership or verify restoration. No automatic rollback or TTL is available.",
+        "zh": "接口无法读取原有封禁状态或验证恢复结果；不提供自动回滚或 TTL。"
+      },
+      "precheck": [
+        {
+          "expr": "cap.domain != '' && cap.reason != ''",
+          "message": "Domain and reason are required"
+        }
+      ],
+      "steps": [
+        {
+          "id": "block",
+          "operation": "domain.block",
+          "input": {
+            "ioc_list": "${[cap.domain]}",
+            "remark": "${cap.reason}"
+          }
+        }
+      ],
+      "output": {
+        "accepted": true
+      }
+    },
+    {
+      "capability": "x-threatbook.tdp_host.host.compromised",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "compromised_host.list",
+          "input": {
+            "$expr": "cap"
+          }
+        }
+      ],
+      "output": "${steps.read.data}"
+    }
+  ]
+}

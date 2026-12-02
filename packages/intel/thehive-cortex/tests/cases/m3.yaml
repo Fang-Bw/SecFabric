@@ -1,0 +1,67 @@
+{
+  "cases": [
+    {
+      "name": "M3 analysis-jobs two inventory rows",
+      "dataset": "analysis-jobs",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/job",
+            "query": {
+              "range": "all"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": "job-b1",
+                "status": "Success",
+                "data": "case-b1.example",
+                "dataType": "domain",
+                "analyzerId": "synthetic-analyzer",
+                "createdAt": 1791374400000
+              },
+              {
+                "id": "inventory-second",
+                "status": "Success",
+                "data": "inventory-second.example",
+                "dataType": "domain",
+                "analyzerId": "synthetic-analyzer",
+                "createdAt": 1791374400000
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "domain",
+            "ioc_value": "case-b1.example",
+            "vendor_type": "Success"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "domain",
+            "ioc_value": "inventory-second.example",
+            "vendor_type": "Success"
+          }
+        ]
+      }
+    }
+  ]
+}

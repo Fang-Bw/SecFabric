@@ -1,0 +1,37 @@
+transport: http
+http:
+  baseURL: '${config.base_url}'
+  tlsVerify: '${default(config.tls_verify, true)}'
+  timeout: 5s
+  headers: { Accept: application/json }
+  rateLimit: { rps: 100, burst: 100 }
+  maxConcurrency: 4
+  maxResponseBytes: 2MiB
+credentials:
+  type: object
+  required: [base_url, username, password]
+  properties:
+    base_url: { type: string, format: uri, title: Device URL, x-sf-title: { zh: 设备地址, en: Device URL }, x-sf-input: url }
+    username: { type: string, title: Username, x-sf-title: { zh: 用户名, en: Username } }
+    password: { type: string, title: Password, x-sf-title: { zh: 密码, en: Password }, x-sf-secret: true, x-sf-input: password }
+    tls_verify: { type: boolean, default: true, title: Verify TLS, x-sf-title: { zh: 校验 TLS 证书, en: Verify TLS certificate } }
+auth:
+  type: session
+  session:
+    login:
+      method: POST
+      path: /api/v1/login
+      body: { username: '${config.username}', password: '${secret.password}' }
+      success: resp.status == 200 && resp.body.code == 0
+      extract: { token: resp.body.data.token }
+    apply:
+      cookies: { SESSIONID: '${auth.token}' }
+    ttl: 20m
+    reloginWhen: resp.status == 401 || (has(resp.body.code) && resp.body.code == 401)
+templates:
+  json_api:
+    method: GET
+    response:
+      success: resp.status == 200 && resp.body.code == 0
+      error: { code: 'string(resp.body.code)', message: resp.body.message }
+      data: resp.body.data

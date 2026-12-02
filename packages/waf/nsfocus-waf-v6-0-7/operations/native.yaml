@@ -1,0 +1,141 @@
+{
+  "operations": [
+    {
+      "id": "policy.list",
+      "title": {
+        "zh": "读取防护策略",
+        "en": "List protection policies"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/nsfocus__waf_v6-0-7#ListBlockedIPs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/v3/l4acl"
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "type(resp.body) == list ? resp.body : [resp.body]"
+      }
+    },
+    {
+      "id": "policy.create",
+      "title": {
+        "zh": "创建访问控制策略",
+        "en": "Create access control policy"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/nsfocus__waf_v6-0-7#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "type": "object"
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [
+          "policy"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rest/v3/l4acl",
+        "body": "${[input.policy]}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && has(resp.body.result) && resp.body.result.size() == 1 && has(resp.body.result[0].id) && resp.body.result[0].id != ''",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "policy.delete",
+      "title": {
+        "zh": "删除访问控制策略",
+        "en": "Delete access control policy"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/nsfocus__waf_v6-0-7#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/rest/v3/l4acl/${input.id}"
+      },
+      "response": {
+        "success": "resp.status in [200,204,404]",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "policy.get",
+      "title": {
+        "zh": "读取单条访问控制策略",
+        "en": "Get access control policy"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/nsfocus__waf_v6-0-7#ListBlockedIPs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/v3/l4acl/${input.id}"
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

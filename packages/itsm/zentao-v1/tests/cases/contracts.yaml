@@ -1,0 +1,3226 @@
+{
+  "cases": [
+    {
+      "name": "read never-edited Bug with null edit dates",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "capability": "ticket.read",
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": null,
+              "resolvedDate": null,
+              "openedBuild": "trunk",
+              "editedDate": null
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.ticket_id == '1' && result.data.status == 'new' && result.data.priority == 'p2' && result.data.updated_time == '' && result.data.assignee == '' && result.data.raw.lastEditedDate == null"
+      }
+    },
+    {
+      "name": "probe configured Bug fallback",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "module.probe",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/products/1/bugs",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "page": 1,
+              "limit": 1,
+              "total": 1,
+              "bugs": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[0].configured_resource == 'bugs'"
+      }
+    },
+    {
+      "name": "reject failed authentication",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "record.get",
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 401,
+            "body": {
+              "error": "unauthorized"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "reject cross-product record",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "record.get",
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 2,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "reject malformed ticket id before request",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "record.get",
+      "input": {
+        "ticket_id": "../2"
+      },
+      "mock": [],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "unknown enums preserve raw values",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "capability": "ticket.read",
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 9,
+              "status": "vendor-custom",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == '' && result.data.status_raw == 'vendor-custom' && result.data.priority == '' && result.data.priority_raw == '9'"
+      }
+    },
+    {
+      "name": "Bug pagination",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "records.list",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/products/1/bugs",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "page": 1,
+              "limit": 1,
+              "total": 2,
+              "bugs": [
+                {
+                  "id": 1,
+                  "product": 1,
+                  "module": 0,
+                  "title": "Security investigation",
+                  "type": "security",
+                  "steps": "Investigate",
+                  "severity": 3,
+                  "pri": 2,
+                  "status": "active",
+                  "assignedTo": null,
+                  "openedBy": {
+                    "account": "demo"
+                  },
+                  "openedDate": "2026-10-15T08:00:00Z",
+                  "lastEditedDate": "2026-10-16T08:00:00Z",
+                  "resolvedDate": null,
+                  "openedBuild": "trunk"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/products/1/bugs",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "page": 2,
+              "limit": 1,
+              "total": 2,
+              "bugs": [
+                {
+                  "id": 2,
+                  "product": 1,
+                  "module": 0,
+                  "title": "Security investigation",
+                  "type": "security",
+                  "steps": "Investigate",
+                  "severity": 3,
+                  "pri": 2,
+                  "status": "active",
+                  "assignedTo": null,
+                  "openedBy": {
+                    "account": "demo"
+                  },
+                  "openedDate": "2026-10-15T08:00:00Z",
+                  "lastEditedDate": "2026-10-16T08:00:00Z",
+                  "resolvedDate": null,
+                  "openedBuild": "trunk"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 2"
+      }
+    },
+    {
+      "name": "operation bugs.create",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "bugs.create",
+      "input": {
+        "fields": {
+          "title": "Security investigation",
+          "steps": "Investigate",
+          "pri": 2,
+          "severity": 3,
+          "type": "security",
+          "module": 0
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/products/1/bugs",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "title": "Security investigation",
+              "steps": "Investigate",
+              "pri": 2,
+              "severity": 3,
+              "type": "security",
+              "module": 0
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "operation record.edit",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "record.edit",
+      "input": {
+        "ticket_id": "1",
+        "fields": {
+          "title": "Security investigation",
+          "pri": 1,
+          "severity": 3,
+          "type": "security"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "title": "Security investigation",
+              "pri": 1,
+              "severity": 3,
+              "type": "security"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "operation record.delete",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "record.delete",
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "message": "success"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "operation bug.resolve",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "bug.resolve",
+      "input": {
+        "ticket_id": "1",
+        "fields": {
+          "resolution": "fixed",
+          "resolvedBuild": "trunk",
+          "comment": "Fixed"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/bugs/1/resolve",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "resolution": "fixed",
+              "resolvedBuild": "trunk",
+              "comment": "Fixed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "operation bug.close",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "bug.close",
+      "input": {
+        "ticket_id": "1",
+        "fields": {
+          "comment": "Verified"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/bugs/1/close",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "comment": "Verified"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "operation bug.active",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "bug.active",
+      "input": {
+        "ticket_id": "1",
+        "fields": {
+          "comment": "Reopen",
+          "openedBuild": "trunk"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/bugs/1/active",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "comment": "Reopen"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "dataset normalized Bug fields",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "dataset": "incident-tickets",
+      "now": "2026-10-19T00:00:00Z",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/products/1/bugs",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "page": 1,
+              "limit": 100,
+              "total": 1,
+              "bugs": [
+                {
+                  "id": 1,
+                  "product": 1,
+                  "module": 0,
+                  "title": "Security investigation",
+                  "type": "security",
+                  "steps": "Investigate",
+                  "severity": 3,
+                  "pri": 2,
+                  "status": "active",
+                  "assignedTo": null,
+                  "openedBy": {
+                    "account": "demo"
+                  },
+                  "openedDate": "2026-10-15T08:00:00Z",
+                  "lastEditedDate": "2026-10-16T08:00:00Z",
+                  "resolvedDate": null,
+                  "openedBuild": "trunk"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-19T00:00:00Z",
+            "data_type": "task",
+            "ticket_id": "1",
+            "ticket_number": "1",
+            "title": "Security investigation",
+            "status": "new",
+            "status_raw": "active",
+            "priority": "p2",
+            "priority_raw": "2",
+            "assignee": "",
+            "requester": "demo",
+            "category": "security",
+            "created_time": "2026-10-15T08:00:00Z",
+            "updated_time": "2026-10-16T08:00:00Z",
+            "resolved_time": null,
+            "raw": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "native product filter continues over another product",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "tickets",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "records.list",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/tickets",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "page": 1,
+              "limit": 1,
+              "total": 2,
+              "tickets": [
+                {
+                  "id": 1,
+                  "product": 2,
+                  "module": 0,
+                  "title": "Security investigation",
+                  "type": "security",
+                  "steps": "Investigate",
+                  "severity": 3,
+                  "pri": 2,
+                  "status": "active",
+                  "assignedTo": null,
+                  "openedBy": {
+                    "account": "demo"
+                  },
+                  "openedDate": "2026-10-15T08:00:00Z",
+                  "lastEditedDate": "2026-10-16T08:00:00Z",
+                  "resolvedDate": null,
+                  "openedBuild": "trunk"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/tickets",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "page": 2,
+              "limit": 1,
+              "total": 2,
+              "tickets": [
+                {
+                  "id": 1,
+                  "product": 1,
+                  "module": 0,
+                  "title": "Security investigation",
+                  "type": "security",
+                  "steps": "Investigate",
+                  "severity": 3,
+                  "pri": 2,
+                  "status": "active",
+                  "assignedTo": null,
+                  "openedBy": {
+                    "account": "demo"
+                  },
+                  "openedDate": "2026-10-15T08:00:00Z",
+                  "lastEditedDate": "2026-10-16T08:00:00Z",
+                  "resolvedDate": null,
+                  "openedBuild": "trunk"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1"
+      }
+    },
+    {
+      "name": "operation tickets.create",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "tickets",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "tickets.create",
+      "input": {
+        "fields": {
+          "product": 1,
+          "module": 0,
+          "title": "Security investigation",
+          "type": "security"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tickets",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "update verify and restore captured priority",
+      "capability": "ticket.update",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "input": {
+        "ticket_id": "1",
+        "priority": "p1",
+        "reason": "Security escalation"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "title": "Security investigation",
+              "severity": 3,
+              "type": "security",
+              "pri": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 1,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 1,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "title": "Security investigation",
+              "severity": 3,
+              "type": "security",
+              "pri": 2
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "verify detects acknowledged but ignored update",
+      "capability": "ticket.update",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "input": {
+        "ticket_id": "1",
+        "priority": "p1",
+        "reason": "Security escalation"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "title": "Security investigation",
+              "severity": 3,
+              "type": "security",
+              "pri": 1
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "title": "Security investigation",
+              "severity": 3,
+              "type": "security",
+              "pri": 2
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "resolve close verify then reactivate",
+      "capability": "ticket.close",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "input": {
+        "ticket_id": "1",
+        "resolution": "Root cause fixed",
+        "reason": "Recovery verified"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/bugs/1/resolve",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "resolution": "fixed",
+              "resolvedBuild": "trunk",
+              "comment": "Root cause fixed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "resolved",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": "2026-10-19T08:00:00Z",
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/bugs/1/close",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "comment": "Root cause fixed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "closed",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": "2026-10-19T08:00:00Z",
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "closed",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": "2026-10-19T08:00:00Z",
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/bugs/1/active",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "comment": "Recovery verified"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "create verify then delete only returned id",
+      "capability": "ticket.create",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "input": {
+        "title": "New finding",
+        "description": "Investigate evidence",
+        "priority": "p2",
+        "type": "task",
+        "reason": "Security triage"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/products/1/bugs",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "title": "New finding",
+              "steps": "Investigate evidence",
+              "pri": 2,
+              "severity": 3,
+              "type": "security",
+              "module": 0
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 100,
+              "product": 1,
+              "module": 0,
+              "title": "New finding",
+              "type": "security",
+              "steps": "Investigate evidence",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/100",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 100,
+              "product": 1,
+              "module": 0,
+              "title": "New finding",
+              "type": "security",
+              "steps": "Investigate evidence",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api.php/v1/bugs/100",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "message": "success"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "native create documented fields then description verify delete",
+      "capability": "ticket.create",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "tickets",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "input": {
+        "title": "New finding",
+        "description": "Investigate evidence",
+        "priority": "p2",
+        "type": "incident",
+        "reason": "Security triage"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tickets",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "product": 1,
+              "title": "New finding",
+              "type": "security",
+              "module": 0
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 100,
+              "product": 1,
+              "module": 0,
+              "title": "New finding",
+              "type": "security",
+              "pri": 0,
+              "status": "wait",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "resolvedDate": null,
+              "desc": "",
+              "editedDate": "2026-10-16T08:00:00Z"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/api.php/v1/tickets/100",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "desc": "Investigate evidence"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 100,
+              "product": 1,
+              "module": 0,
+              "title": "New finding",
+              "type": "security",
+              "pri": 0,
+              "status": "wait",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "resolvedDate": null,
+              "desc": "Investigate evidence",
+              "editedDate": "2026-10-16T08:00:00Z"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/tickets/100",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 100,
+              "product": 1,
+              "module": 0,
+              "title": "New finding",
+              "type": "security",
+              "pri": 0,
+              "status": "wait",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "resolvedDate": null,
+              "desc": "Investigate evidence",
+              "editedDate": "2026-10-16T08:00:00Z"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api.php/v1/tickets/100",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "message": "success"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "native dataset preserves unset priority",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "tickets",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/tickets",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "page": 1,
+              "limit": 100,
+              "total": 1,
+              "tickets": [
+                {
+                  "id": 1,
+                  "product": 1,
+                  "module": 0,
+                  "title": "Security investigation",
+                  "type": "security",
+                  "pri": 0,
+                  "status": "wait",
+                  "assignedTo": null,
+                  "openedBy": {
+                    "account": "demo"
+                  },
+                  "openedDate": "2026-10-15T08:00:00Z",
+                  "resolvedDate": null,
+                  "desc": "Native description",
+                  "editedDate": "2026-10-16T08:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-19T00:00:00Z",
+            "data_type": "incident",
+            "ticket_id": "1",
+            "ticket_number": "1",
+            "title": "Security investigation",
+            "status": "new",
+            "status_raw": "wait",
+            "priority": null,
+            "priority_raw": "0",
+            "assignee": "",
+            "requester": "demo",
+            "category": "security",
+            "created_time": "2026-10-15T08:00:00Z",
+            "updated_time": "2026-10-16T08:00:00Z",
+            "resolved_time": null,
+            "raw": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "pri": 0,
+              "status": "wait",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "resolvedDate": null,
+              "desc": "Native description",
+              "editedDate": "2026-10-16T08:00:00Z"
+            }
+          }
+        ]
+      },
+      "dataset": "incident-tickets",
+      "now": "2026-10-19T00:00:00Z"
+    },
+    {
+      "name": "unsupported assignment rejected before any write",
+      "capability": "ticket.create",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "input": {
+        "title": "New finding",
+        "description": "Investigate evidence",
+        "priority": "p2",
+        "type": "task",
+        "reason": "Security triage",
+        "assignee": "fake-user"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "documented Bug list status object preserves raw",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "dataset": "incident-tickets",
+      "now": "2026-10-19T00:00:00Z",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/products/1/bugs",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "page": 1,
+              "limit": 100,
+              "total": 1,
+              "bugs": [
+                {
+                  "id": 1,
+                  "product": 1,
+                  "module": 0,
+                  "title": "Security investigation",
+                  "type": "security",
+                  "steps": "Investigate",
+                  "severity": 3,
+                  "pri": 2,
+                  "status": {
+                    "code": "active",
+                    "name": "Active"
+                  },
+                  "assignedTo": null,
+                  "openedBy": {
+                    "account": "demo"
+                  },
+                  "openedDate": "2026-10-15T08:00:00Z",
+                  "lastEditedDate": "2026-10-16T08:00:00Z",
+                  "resolvedDate": null,
+                  "openedBuild": "trunk"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-19T00:00:00Z",
+            "data_type": "task",
+            "ticket_id": "1",
+            "ticket_number": "1",
+            "title": "Security investigation",
+            "status": "new",
+            "status_raw": "active",
+            "priority": "p2",
+            "priority_raw": "2",
+            "assignee": "",
+            "requester": "demo",
+            "category": "security",
+            "created_time": "2026-10-15T08:00:00Z",
+            "updated_time": "2026-10-16T08:00:00Z",
+            "resolved_time": null,
+            "raw": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": {
+                "code": "active",
+                "name": "Active"
+              },
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "read Bug object status code",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "capability": "ticket.read",
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": {
+                "code": "active",
+                "name": "Active"
+              },
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.ticket_id == '1' && result.data.status == 'new' && result.data.priority == 'p2'"
+      }
+    },
+    {
+      "name": "unknown Bug status object preserves code",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "capability": "ticket.read",
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 9,
+              "status": {
+                "code": "vendor-custom",
+                "name": "Custom"
+              },
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == '' && result.data.status_raw == 'vendor-custom' && result.data.priority == '' && result.data.priority_raw == '9'"
+      }
+    },
+    {
+      "name": "resolved Bug object status skips solve and closes safely",
+      "capability": "ticket.close",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "input": {
+        "ticket_id": "1",
+        "resolution": "Root cause fixed",
+        "reason": "Recovery verified"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": {
+                "code": "resolved",
+                "name": "Documented status"
+              },
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": {
+                "code": "resolved",
+                "name": "Documented status"
+              },
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/bugs/1/close",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "comment": "Root cause fixed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": {
+                "code": "closed",
+                "name": "Documented status"
+              },
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": "2026-10-19T08:00:00Z",
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": {
+                "code": "closed",
+                "name": "Documented status"
+              },
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": "2026-10-19T08:00:00Z",
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/bugs/1/active",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "comment": "Recovery verified"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": {
+                "code": "active",
+                "name": "Documented status"
+              },
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "rejected resolve does not activate an unchanged Bug",
+      "capability": "ticket.close",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "input": {
+        "ticket_id": "1",
+        "resolution": "Root cause fixed",
+        "reason": "Recovery verified"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/bugs/1/resolve",
+            "headers": {
+              "Token": "fake-zentao-session"
+            },
+            "bodyJSON": {
+              "resolution": "fixed",
+              "resolvedBuild": "trunk",
+              "comment": "Root cause fixed"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {
+              "error": "transition rejected"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "laboratory token creation returns HTTP 201",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "capability": "ticket.read",
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 201,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": "security",
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": {
+                "account": "demo"
+              },
+              "openedDate": "2026-10-15T08:00:00Z",
+              "lastEditedDate": "2026-10-16T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.ticket_id == '1' && result.data.status == 'new' && result.data.priority == 'p2'"
+      }
+    },
+    {
+      "name": "empty 200 response does not prove ticket module availability",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "tickets",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "operation": "module.probe",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/tickets",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "read Bug fallback from null edit date",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "capability": "ticket.read",
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": null,
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": null,
+              "openedDate": "2026-10-15T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk",
+              "lastEditedDate": null,
+              "editedDate": "2026-10-16T08:00:00Z"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.updated_time == '2026-10-16T08:00:00Z' && result.data.assignee == '' && result.data.requester == '' && result.data.category == '' && result.data.title == 'Security investigation'"
+      }
+    },
+    {
+      "name": "read Bug without edit-date fields",
+      "config": {
+        "base_url": "http://mock",
+        "account": "demo",
+        "product_id": 1,
+        "resource": "bugs",
+        "issue_type": "security",
+        "module_id": 0,
+        "severity": 3,
+        "resolved_build": "trunk"
+      },
+      "secret": {
+        "password": "fake-zentao-password"
+      },
+      "capability": "ticket.read",
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v1/tokens",
+            "bodyJSON": {
+              "account": "demo",
+              "password": "fake-zentao-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fake-zentao-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v1/bugs/1",
+            "headers": {
+              "Token": "fake-zentao-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "product": 1,
+              "module": 0,
+              "title": "Security investigation",
+              "type": null,
+              "steps": "Investigate",
+              "severity": 3,
+              "pri": 2,
+              "status": "active",
+              "assignedTo": null,
+              "openedBy": null,
+              "openedDate": "2026-10-15T08:00:00Z",
+              "resolvedDate": null,
+              "openedBuild": "trunk"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.updated_time == '' && result.data.assignee == '' && result.data.requester == '' && result.data.category == '' && result.data.title == 'Security investigation'"
+      }
+    }
+  ]
+}

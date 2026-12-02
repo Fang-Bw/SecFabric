@@ -1,0 +1,48 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "businesses",
+          "operation": "businesses.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.businesses.data}"
+      }
+    },
+    {
+      "capability": "asset.lookup",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "hosts",
+          "operation": "hosts.list",
+          "input": {
+            "$expr": "has(cap.ip) ? (has(cap.hostname) ? (has(cap.ci_id) ? {'ip':cap.ip,'hostname':cap.hostname,'ci_id':cap.ci_id} : {'ip':cap.ip,'hostname':cap.hostname}) : (has(cap.ci_id) ? {'ip':cap.ip,'ci_id':cap.ci_id} : {'ip':cap.ip})) : (has(cap.hostname) ? (has(cap.ci_id) ? {'hostname':cap.hostname,'ci_id':cap.ci_id} : {'hostname':cap.hostname}) : {'ci_id':cap.ci_id})"
+          }
+        },
+        {
+          "id": "businesses",
+          "operation": "businesses.list",
+          "input": {},
+          "skipIf": "size(steps.hosts.items) == 0"
+        },
+        {
+          "id": "topology",
+          "operation": "hosts.topology",
+          "input": {},
+          "skipIf": "size(steps.hosts.items) == 0"
+        }
+      ],
+      "output": {
+        "items": "${steps.hosts.items.map(h, {'ci_id': string(h.bk_host_id), 'ci_class':'host', 'name':default(h.bk_host_name,''), 'ips':default(h.bk_host_innerip,'').split(',').filter(ip, ip != ''), 'owner': (default(h.operator,'') != '' ? h.operator : default((size(steps.businesses.items) == 1 ? steps.businesses.items[0] : {}).bk_biz_maintainer, '')), 'business_name':default((size(steps.businesses.items) == 1 ? steps.businesses.items[0] : {}).bk_biz_name,''), 'contacts': ([default(h.operator,''),default(h.bk_bak_operator,''),default((size(steps.businesses.items) == 1 ? steps.businesses.items[0] : {}).bk_biz_maintainer, ''),default((size(steps.businesses.items) == 1 ? steps.businesses.items[0] : {}).bk_biz_developer,''),default((size(steps.businesses.items) == 1 ? steps.businesses.items[0] : {}).bk_biz_productor,''),default((size(steps.businesses.items) == 1 ? steps.businesses.items[0] : {}).bk_biz_tester,'')]).filter(c,c != ''), 'raw':{'host':h,'business':(size(steps.businesses.items) == 1 ? steps.businesses.items[0] : {}),'topology':steps.topology.items.filter(t,t.bk_host_id == h.bk_host_id)}})}"
+      }
+    }
+  ]
+}

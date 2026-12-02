@@ -1,0 +1,92 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "maxResponseBytes": "1MiB",
+    "maxConcurrency": 4,
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "api_token": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "lang": {
+        "type": "string",
+        "default": "zh_CN"
+      },
+      "role": {
+        "type": "string",
+        "default": "admin"
+      },
+      "vsys_id": {
+        "type": "string",
+        "default": "0"
+      },
+      "fromrootvsys": {
+        "type": "string",
+        "default": "true"
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/rest/api/login",
+        "body": {
+          "$expr": "has(secret.api_token) && secret.api_token != '' ? {'api_token': secret.api_token} : {'lang': config.lang, 'username': base64Encode(config.username), 'password': base64Encode(secret.password)}"
+        },
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).token) && type((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).token) == string && (has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).token != '' && (has((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).username) ? (has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).username : config.username) == config.username && (has((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).role) ? string((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).role) : 'admin') == default(config.role, 'admin') && (has((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).vsysId) ? string((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).vsysId) : '0') == default(config.vsys_id, '0') && (has((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).fromrootvsys) ? string((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).fromrootvsys) : 'true') == default(config.fromrootvsys, 'true')",
+        "extract": {
+          "token": "(has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).token",
+          "cookie": "(('set-cookie' in resp.headers ? resp.headers['set-cookie'].split(',').map(c, c.split(';')[0].trim()).filter(c, c.startsWith('PHPSESSID=')).map(c, c.substring(10)).join('') : '') != '' ? 'PHPSESSID=' + urlQueryEscape('set-cookie' in resp.headers ? resp.headers['set-cookie'].split(',').map(c, c.split(';')[0].trim()).filter(c, c.startsWith('PHPSESSID=')).map(c, c.substring(10)).join('') : '').replace('+', '%20').replace('%21', '!').replace('%27', \"'\").replace('%28', '(').replace('%29', ')').replace('%2A', '*') + '; ' : '') + 'username=' + urlQueryEscape(has((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).username) ? (has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).username : config.username).replace('+', '%20').replace('%21', '!').replace('%27', \"'\").replace('%28', '(').replace('%29', ')').replace('%2A', '*') + '; token=' + urlQueryEscape((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).token).replace('+', '%20').replace('%21', '!').replace('%27', \"'\").replace('%28', '(').replace('%29', ')').replace('%2A', '*') + '; vsysId=' + urlQueryEscape(has((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).vsysId) ? string((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).vsysId) : '0').replace('+', '%20').replace('%21', '!').replace('%27', \"'\").replace('%28', '(').replace('%29', ')').replace('%2A', '*') + '; role=' + urlQueryEscape(has((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).role) ? string((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).role) : 'admin').replace('+', '%20').replace('%21', '!').replace('%27', \"'\").replace('%28', '(').replace('%29', ')').replace('%2A', '*') + '; fromrootvsys=' + urlQueryEscape(has((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).fromrootvsys) ? string((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).fromrootvsys) : 'true').replace('+', '%20').replace('%21', '!').replace('%27', \"'\").replace('%28', '(').replace('%29', ')').replace('%2A', '*')"
+        }
+      },
+      "apply": {
+        "headers": {
+          "Cookie": "${auth.cookie}",
+          "X-Auth-Token": "${auth.token}",
+          "X-Auth-Username": "${config.username}",
+          "X-Auth-Role": "${default(config.role, 'admin')}",
+          "X-Auth-VsysId": "${default(config.vsys_id, '0')}",
+          "X-Auth-Fromrootvsys": "${default(config.fromrootvsys, 'true')}"
+        }
+      },
+      "ttl": "20m",
+      "reloginWhen": "resp.status == 401 || resp.status == 403"
+    }
+  }
+}

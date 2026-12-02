@@ -1,0 +1,728 @@
+{
+  "datasets": [
+    {
+      "id": "asset-host",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "data.asset.host",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "ip": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "severity": {
+          "ops": [
+            "gte"
+          ],
+          "input": {
+            "min_level": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "severity": "has(r.severity) ? r.severity : null",
+        "host_ip": "has(r.host_ip) ? r.host_ip : null",
+        "host_name": "has(r.host_name) ? r.host_name : null",
+        "os_type": "has(r.os_type) ? r.os_type : null",
+        "vendor_type": "has(r.vendor_type) ? r.vendor_type : null",
+        "pname": "has(r.pname) ? r.pname : null",
+        "ppname": "has(r.ppname) ? r.ppname : null",
+        "cmdline": "has(r.cmdline) ? r.cmdline : null",
+        "euser": "has(r.euser) ? r.euser : null",
+        "pid": "has(r.pid) ? r.pid : null",
+        "ppid": "has(r.ppid) ? r.ppid : null",
+        "file_path": "has(r.file_path) ? r.file_path : null",
+        "file_md5": "has(r.file_md5) ? r.file_md5 : null",
+        "src_ip": "has(r.src_ip) ? r.src_ip : null",
+        "src_port": "has(r.src_port) ? r.src_port : null",
+        "dst_ip": "has(r.dst_ip) ? r.dst_ip : null",
+        "dst_port": "has(r.dst_port) ? r.dst_port : null",
+        "proto": "has(r.proto) ? r.proto : null",
+        "domain": "has(r.domain) ? r.domain : null",
+        "account_name": "has(r.account_name) ? r.account_name : null",
+        "software_name": "has(r.software_name) ? r.software_name : null",
+        "software_version": "has(r.software_version) ? r.software_version : null",
+        "os_version": "has(r.os_version) ? r.os_version : null",
+        "online": "has(r.online) ? r.online : null",
+        "last_seen": "timestamp(int(r.ts) / 1000) + duration(string(int(r.ts) % 1000) + 'ms')"
+      },
+      "enums": {},
+      "fieldSource": "first-party"
+    },
+    {
+      "id": "asset-process",
+      "kind": "asset",
+      "data_types": [
+        "process"
+      ],
+      "operation": "data.asset.process",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "ip": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "severity": {
+          "ops": [
+            "gte"
+          ],
+          "input": {
+            "min_level": "${q.value}"
+          }
+        },
+        "pname": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "process_name": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'process'",
+        "severity": "has(r.severity) ? r.severity : null",
+        "host_ip": "has(r.host_ip) ? r.host_ip : null",
+        "host_name": "has(r.host_name) ? r.host_name : null",
+        "os_type": "has(r.os_type) ? r.os_type : null",
+        "vendor_type": "has(r.vendor_type) ? r.vendor_type : null",
+        "pname": "has(r.pname) ? r.pname : null",
+        "ppname": "has(r.ppname) ? r.ppname : null",
+        "cmdline": "has(r.cmdline) ? r.cmdline : null",
+        "euser": "has(r.euser) ? r.euser : null",
+        "pid": "has(r.pid) ? r.pid : null",
+        "ppid": "has(r.ppid) ? r.ppid : null",
+        "file_path": "has(r.file_path) ? r.file_path : null",
+        "file_md5": "has(r.file_md5) ? r.file_md5 : null",
+        "src_ip": "has(r.src_ip) ? r.src_ip : null",
+        "src_port": "has(r.src_port) ? r.src_port : null",
+        "dst_ip": "has(r.dst_ip) ? r.dst_ip : null",
+        "dst_port": "has(r.dst_port) ? r.dst_port : null",
+        "proto": "has(r.proto) ? r.proto : null",
+        "domain": "has(r.domain) ? r.domain : null",
+        "account_name": "has(r.account_name) ? r.account_name : null",
+        "software_name": "has(r.software_name) ? r.software_name : null",
+        "software_version": "has(r.software_version) ? r.software_version : null",
+        "os_version": "has(r.os_version) ? r.os_version : null",
+        "online": "has(r.online) ? r.online : null",
+        "last_seen": "timestamp(int(r.ts) / 1000) + duration(string(int(r.ts) % 1000) + 'ms')"
+      },
+      "enums": {},
+      "fieldSource": "first-party"
+    },
+    {
+      "id": "asset-port",
+      "kind": "asset",
+      "data_types": [
+        "port"
+      ],
+      "operation": "data.asset.port",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "ip": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "severity": {
+          "ops": [
+            "gte"
+          ],
+          "input": {
+            "min_level": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'port'",
+        "severity": "has(r.severity) ? r.severity : null",
+        "host_ip": "has(r.host_ip) ? r.host_ip : null",
+        "host_name": "has(r.host_name) ? r.host_name : null",
+        "os_type": "has(r.os_type) ? r.os_type : null",
+        "vendor_type": "has(r.vendor_type) ? r.vendor_type : null",
+        "pname": "has(r.pname) ? r.pname : null",
+        "ppname": "has(r.ppname) ? r.ppname : null",
+        "cmdline": "has(r.cmdline) ? r.cmdline : null",
+        "euser": "has(r.euser) ? r.euser : null",
+        "pid": "has(r.pid) ? r.pid : null",
+        "ppid": "has(r.ppid) ? r.ppid : null",
+        "file_path": "has(r.file_path) ? r.file_path : null",
+        "file_md5": "has(r.file_md5) ? r.file_md5 : null",
+        "src_ip": "has(r.src_ip) ? r.src_ip : null",
+        "src_port": "has(r.src_port) ? r.src_port : null",
+        "dst_ip": "has(r.dst_ip) ? r.dst_ip : null",
+        "dst_port": "has(r.dst_port) ? r.dst_port : null",
+        "proto": "has(r.proto) ? r.proto : null",
+        "domain": "has(r.domain) ? r.domain : null",
+        "account_name": "has(r.account_name) ? r.account_name : null",
+        "software_name": "has(r.software_name) ? r.software_name : null",
+        "software_version": "has(r.software_version) ? r.software_version : null",
+        "os_version": "has(r.os_version) ? r.os_version : null",
+        "online": "has(r.online) ? r.online : null",
+        "last_seen": "timestamp(int(r.ts) / 1000) + duration(string(int(r.ts) % 1000) + 'ms')"
+      },
+      "enums": {},
+      "fieldSource": "first-party"
+    },
+    {
+      "id": "asset-account",
+      "kind": "asset",
+      "data_types": [
+        "account"
+      ],
+      "operation": "data.asset.account",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "ip": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "severity": {
+          "ops": [
+            "gte"
+          ],
+          "input": {
+            "min_level": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'account'",
+        "severity": "has(r.severity) ? r.severity : null",
+        "host_ip": "has(r.host_ip) ? r.host_ip : null",
+        "host_name": "has(r.host_name) ? r.host_name : null",
+        "os_type": "has(r.os_type) ? r.os_type : null",
+        "vendor_type": "has(r.vendor_type) ? r.vendor_type : null",
+        "pname": "has(r.pname) ? r.pname : null",
+        "ppname": "has(r.ppname) ? r.ppname : null",
+        "cmdline": "has(r.cmdline) ? r.cmdline : null",
+        "euser": "has(r.euser) ? r.euser : null",
+        "pid": "has(r.pid) ? r.pid : null",
+        "ppid": "has(r.ppid) ? r.ppid : null",
+        "file_path": "has(r.file_path) ? r.file_path : null",
+        "file_md5": "has(r.file_md5) ? r.file_md5 : null",
+        "src_ip": "has(r.src_ip) ? r.src_ip : null",
+        "src_port": "has(r.src_port) ? r.src_port : null",
+        "dst_ip": "has(r.dst_ip) ? r.dst_ip : null",
+        "dst_port": "has(r.dst_port) ? r.dst_port : null",
+        "proto": "has(r.proto) ? r.proto : null",
+        "domain": "has(r.domain) ? r.domain : null",
+        "account_name": "has(r.account_name) ? r.account_name : null",
+        "software_name": "has(r.software_name) ? r.software_name : null",
+        "software_version": "has(r.software_version) ? r.software_version : null",
+        "os_version": "has(r.os_version) ? r.os_version : null",
+        "online": "has(r.online) ? r.online : null",
+        "last_seen": "timestamp(int(r.ts) / 1000) + duration(string(int(r.ts) % 1000) + 'ms')"
+      },
+      "enums": {},
+      "fieldSource": "first-party"
+    },
+    {
+      "id": "asset-software",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "data.asset.software",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "ip": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "severity": {
+          "ops": [
+            "gte"
+          ],
+          "input": {
+            "min_level": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "severity": "has(r.severity) ? r.severity : null",
+        "host_ip": "has(r.host_ip) ? r.host_ip : null",
+        "host_name": "has(r.host_name) ? r.host_name : null",
+        "os_type": "has(r.os_type) ? r.os_type : null",
+        "vendor_type": "has(r.vendor_type) ? r.vendor_type : null",
+        "pname": "has(r.pname) ? r.pname : null",
+        "ppname": "has(r.ppname) ? r.ppname : null",
+        "cmdline": "has(r.cmdline) ? r.cmdline : null",
+        "euser": "has(r.euser) ? r.euser : null",
+        "pid": "has(r.pid) ? r.pid : null",
+        "ppid": "has(r.ppid) ? r.ppid : null",
+        "file_path": "has(r.file_path) ? r.file_path : null",
+        "file_md5": "has(r.file_md5) ? r.file_md5 : null",
+        "src_ip": "has(r.src_ip) ? r.src_ip : null",
+        "src_port": "has(r.src_port) ? r.src_port : null",
+        "dst_ip": "has(r.dst_ip) ? r.dst_ip : null",
+        "dst_port": "has(r.dst_port) ? r.dst_port : null",
+        "proto": "has(r.proto) ? r.proto : null",
+        "domain": "has(r.domain) ? r.domain : null",
+        "account_name": "has(r.account_name) ? r.account_name : null",
+        "software_name": "has(r.software_name) ? r.software_name : null",
+        "software_version": "has(r.software_version) ? r.software_version : null",
+        "os_version": "has(r.os_version) ? r.os_version : null",
+        "online": "has(r.online) ? r.online : null",
+        "last_seen": "timestamp(int(r.ts) / 1000) + duration(string(int(r.ts) % 1000) + 'ms')"
+      },
+      "enums": {},
+      "fieldSource": "first-party"
+    },
+    {
+      "id": "event-process_start",
+      "kind": "event",
+      "data_types": [
+        "process_start"
+      ],
+      "operation": "data.event.process_start",
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "from": "${q.time.from}",
+          "to": "${q.time.to}"
+        }
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "ip": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "severity": {
+          "ops": [
+            "gte"
+          ],
+          "input": {
+            "min_level": "${q.value}"
+          }
+        },
+        "pname": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "process_name": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "timestamp(int(r.ts) / 1000) + duration(string(int(r.ts) % 1000) + 'ms')",
+        "data_type": "'process_start'",
+        "severity": "has(r.severity) ? r.severity : null",
+        "host_ip": "has(r.host_ip) ? r.host_ip : null",
+        "host_name": "has(r.host_name) ? r.host_name : null",
+        "os_type": "has(r.os_type) ? r.os_type : null",
+        "vendor_type": "has(r.vendor_type) ? r.vendor_type : null",
+        "pname": "has(r.pname) ? r.pname : null",
+        "ppname": "has(r.ppname) ? r.ppname : null",
+        "cmdline": "has(r.cmdline) ? r.cmdline : null",
+        "euser": "has(r.euser) ? r.euser : null",
+        "pid": "has(r.pid) ? r.pid : null",
+        "ppid": "has(r.ppid) ? r.ppid : null",
+        "file_path": "has(r.file_path) ? r.file_path : null",
+        "file_md5": "has(r.file_md5) ? r.file_md5 : null",
+        "src_ip": "has(r.src_ip) ? r.src_ip : null",
+        "src_port": "has(r.src_port) ? r.src_port : null",
+        "dst_ip": "has(r.dst_ip) ? r.dst_ip : null",
+        "dst_port": "has(r.dst_port) ? r.dst_port : null",
+        "proto": "has(r.proto) ? r.proto : null",
+        "domain": "has(r.domain) ? r.domain : null",
+        "login_user": "has(r.login_user) ? r.login_user : null",
+        "login_result": "has(r.login_result) ? r.login_result : null",
+        "login_type": "has(r.login_type) ? r.login_type : null",
+        "file_action": "has(r.file_action) ? r.file_action : null"
+      },
+      "enums": {},
+      "fieldSource": "first-party"
+    },
+    {
+      "id": "event-login",
+      "kind": "event",
+      "data_types": [
+        "login"
+      ],
+      "operation": "data.event.login",
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "from": "${q.time.from}",
+          "to": "${q.time.to}"
+        }
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "ip": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "severity": {
+          "ops": [
+            "gte"
+          ],
+          "input": {
+            "min_level": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "timestamp(int(r.ts) / 1000) + duration(string(int(r.ts) % 1000) + 'ms')",
+        "data_type": "'login'",
+        "severity": "has(r.severity) ? r.severity : null",
+        "host_ip": "has(r.host_ip) ? r.host_ip : null",
+        "host_name": "has(r.host_name) ? r.host_name : null",
+        "os_type": "has(r.os_type) ? r.os_type : null",
+        "vendor_type": "has(r.vendor_type) ? r.vendor_type : null",
+        "pname": "has(r.pname) ? r.pname : null",
+        "ppname": "has(r.ppname) ? r.ppname : null",
+        "cmdline": "has(r.cmdline) ? r.cmdline : null",
+        "euser": "has(r.euser) ? r.euser : null",
+        "pid": "has(r.pid) ? r.pid : null",
+        "ppid": "has(r.ppid) ? r.ppid : null",
+        "file_path": "has(r.file_path) ? r.file_path : null",
+        "file_md5": "has(r.file_md5) ? r.file_md5 : null",
+        "src_ip": "has(r.src_ip) ? r.src_ip : null",
+        "src_port": "has(r.src_port) ? r.src_port : null",
+        "dst_ip": "has(r.dst_ip) ? r.dst_ip : null",
+        "dst_port": "has(r.dst_port) ? r.dst_port : null",
+        "proto": "has(r.proto) ? r.proto : null",
+        "domain": "has(r.domain) ? r.domain : null",
+        "login_user": "has(r.login_user) ? r.login_user : null",
+        "login_result": "has(r.login_result) ? r.login_result : null",
+        "login_type": "has(r.login_type) ? r.login_type : null",
+        "file_action": "has(r.file_action) ? r.file_action : null"
+      },
+      "enums": {},
+      "fieldSource": "first-party"
+    },
+    {
+      "id": "event-file",
+      "kind": "event",
+      "data_types": [
+        "file"
+      ],
+      "operation": "data.event.file",
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "from": "${q.time.from}",
+          "to": "${q.time.to}"
+        }
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "ip": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "severity": {
+          "ops": [
+            "gte"
+          ],
+          "input": {
+            "min_level": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "timestamp(int(r.ts) / 1000) + duration(string(int(r.ts) % 1000) + 'ms')",
+        "data_type": "'file'",
+        "severity": "has(r.severity) ? r.severity : null",
+        "host_ip": "has(r.host_ip) ? r.host_ip : null",
+        "host_name": "has(r.host_name) ? r.host_name : null",
+        "os_type": "has(r.os_type) ? r.os_type : null",
+        "vendor_type": "has(r.vendor_type) ? r.vendor_type : null",
+        "pname": "has(r.pname) ? r.pname : null",
+        "ppname": "has(r.ppname) ? r.ppname : null",
+        "cmdline": "has(r.cmdline) ? r.cmdline : null",
+        "euser": "has(r.euser) ? r.euser : null",
+        "pid": "has(r.pid) ? r.pid : null",
+        "ppid": "has(r.ppid) ? r.ppid : null",
+        "file_path": "has(r.file_path) ? r.file_path : null",
+        "file_md5": "has(r.file_md5) ? r.file_md5 : null",
+        "src_ip": "has(r.src_ip) ? r.src_ip : null",
+        "src_port": "has(r.src_port) ? r.src_port : null",
+        "dst_ip": "has(r.dst_ip) ? r.dst_ip : null",
+        "dst_port": "has(r.dst_port) ? r.dst_port : null",
+        "proto": "has(r.proto) ? r.proto : null",
+        "domain": "has(r.domain) ? r.domain : null",
+        "login_user": "has(r.login_user) ? r.login_user : null",
+        "login_result": "has(r.login_result) ? r.login_result : null",
+        "login_type": "has(r.login_type) ? r.login_type : null",
+        "file_action": "has(r.file_action) ? r.file_action : null"
+      },
+      "enums": {},
+      "fieldSource": "first-party"
+    },
+    {
+      "id": "alert",
+      "kind": "alert",
+      "data_types": [
+        "malware",
+        "brute_force",
+        "webshell",
+        "c2",
+        "exploit",
+        "lateral_movement",
+        "privilege_escalation",
+        "suspicious_process",
+        "recon",
+        "data_exfiltration",
+        "other"
+      ],
+      "operation": "data.alert",
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "from": "${q.time.from}",
+          "to": "${q.time.to}"
+        }
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "ip": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "severity": {
+          "ops": [
+            "gte"
+          ],
+          "input": {
+            "min_level": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "timestamp(int(r.ts) / 1000) + duration(string(int(r.ts) % 1000) + 'ms')",
+        "data_type": "enumMap('alert_type', r.data_type)",
+        "severity": "has(r.severity) ? r.severity : null",
+        "host_ip": "has(r.host_ip) ? r.host_ip : null",
+        "host_name": "has(r.host_name) ? r.host_name : null",
+        "os_type": "has(r.os_type) ? r.os_type : null",
+        "vendor_type": "has(r.vendor_type) ? r.vendor_type : null",
+        "alert_name": "has(r.alert_name) ? r.alert_name : null",
+        "rule_name": "has(r.rule_name) ? r.rule_name : null",
+        "description": "has(r.description) ? r.description : null",
+        "confidence": "has(r.confidence) ? r.confidence : null",
+        "tags": "has(r.tags) ? r.tags : null",
+        "pname": "has(r.pname) ? r.pname : null",
+        "ppname": "has(r.ppname) ? r.ppname : null",
+        "cmdline": "has(r.cmdline) ? r.cmdline : null",
+        "euser": "has(r.euser) ? r.euser : null",
+        "src_ip": "has(r.src_ip) ? r.src_ip : null",
+        "src_port": "has(r.src_port) ? r.src_port : null",
+        "dst_ip": "has(r.dst_ip) ? r.dst_ip : null",
+        "dst_port": "has(r.dst_port) ? r.dst_port : null",
+        "proto": "has(r.proto) ? r.proto : null",
+        "domain": "has(r.domain) ? r.domain : null"
+      },
+      "enums": {
+        "alert_type": {
+          "malware": "malware",
+          "brute_force": "brute_force",
+          "webshell": "webshell",
+          "c2": "c2",
+          "exploit": "exploit",
+          "lateral_movement": "lateral_movement",
+          "privilege_escalation": "privilege_escalation",
+          "suspicious_process": "suspicious_process",
+          "recon": "recon",
+          "data_exfiltration": "data_exfiltration",
+          "other": "other"
+        }
+      },
+      "fieldSource": "first-party"
+    },
+    {
+      "id": "baseline",
+      "kind": "baseline",
+      "data_types": [],
+      "operation": "data.baseline",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "ip": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "severity": {
+          "ops": [
+            "gte"
+          ],
+          "input": {
+            "min_level": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "severity": "has(r.severity) ? r.severity : null",
+        "host_ip": "has(r.host_ip) ? r.host_ip : null",
+        "host_name": "has(r.host_name) ? r.host_name : null",
+        "os_type": "has(r.os_type) ? r.os_type : null",
+        "vendor_type": "has(r.vendor_type) ? r.vendor_type : null",
+        "check_item": "has(r.check_item) ? r.check_item : null",
+        "standard": "has(r.standard) ? r.standard : null",
+        "result": "has(r.result) ? r.result : null",
+        "expected": "has(r.expected) ? r.expected : null",
+        "actual": "has(r.actual) ? r.actual : null",
+        "fix_status": "has(r.fix_status) ? r.fix_status : null",
+        "description": "has(r.description) ? r.description : null",
+        "tags": "has(r.tags) ? r.tags : null",
+        "last_seen": "timestamp(int(r.ts) / 1000) + duration(string(int(r.ts) % 1000) + 'ms')"
+      },
+      "enums": {},
+      "fieldSource": "first-party"
+    },
+    {
+      "id": "risk-weak_password",
+      "kind": "risk",
+      "data_types": [
+        "weak_password"
+      ],
+      "operation": "data.risk.weak_password",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "ip": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "severity": {
+          "ops": [
+            "gte"
+          ],
+          "input": {
+            "min_level": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'weak_password'",
+        "severity": "has(r.severity) ? r.severity : null",
+        "host_ip": "has(r.host_ip) ? r.host_ip : null",
+        "host_name": "has(r.host_name) ? r.host_name : null",
+        "os_type": "has(r.os_type) ? r.os_type : null",
+        "vendor_type": "has(r.vendor_type) ? r.vendor_type : null",
+        "risk_name": "has(r.risk_name) ? r.risk_name : null",
+        "account_name": "has(r.account_name) ? r.account_name : null",
+        "service": "has(r.service) ? r.service : null",
+        "port": "has(r.port) ? r.port : null",
+        "fix_status": "has(r.fix_status) ? r.fix_status : null",
+        "description": "has(r.description) ? r.description : null",
+        "tags": "has(r.tags) ? r.tags : null",
+        "last_seen": "timestamp(int(r.ts) / 1000) + duration(string(int(r.ts) % 1000) + 'ms')"
+      },
+      "enums": {},
+      "fieldSource": "first-party"
+    }
+  ]
+}

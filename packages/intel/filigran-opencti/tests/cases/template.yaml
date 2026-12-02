@@ -1,0 +1,690 @@
+{
+  "cases": [
+    {
+      "name": "indicators.search protocol",
+      "operation": "indicators.search",
+      "input": {
+        "search": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "query { indicators(first: 20, search: \"case-b1.example\") { edges { node { id standard_id name pattern_type pattern valid_from valid_until indicator_types description x_opencti_score } } pageInfo { globalCount hasNextPage } } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "indicators": {
+                  "edges": [
+                    {
+                      "node": {
+                        "id": "indicator-b1",
+                        "name": "B1 indicator",
+                        "pattern_type": "stix",
+                        "pattern": "[domain-name:value = 'case-b1.example']",
+                        "indicator_types": [
+                          "malicious-activity"
+                        ],
+                        "x_opencti_score": 70
+                      }
+                    }
+                  ],
+                  "pageInfo": {
+                    "globalCount": 1,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "observables.search protocol",
+      "operation": "observables.search",
+      "input": {
+        "search": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "query { stixCyberObservables(first: 20, search: \"case-b1.example\") { edges { node { id standard_id entity_type observable_value } } pageInfo { globalCount hasNextPage } } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "stixCyberObservables": {
+                  "edges": [
+                    {
+                      "node": {
+                        "id": "observable-b1",
+                        "standard_id": "domain-name--b1",
+                        "entity_type": "Domain-Name",
+                        "observable_value": "case-b1.example"
+                      }
+                    }
+                  ],
+                  "pageInfo": {
+                    "globalCount": 1,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "reports.search protocol",
+      "operation": "reports.search",
+      "input": {
+        "search": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "query { reports(first: 20, search: \"case-b1.example\") { edges { node { id standard_id name description published report_types } } pageInfo { globalCount hasNextPage } } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "reports": {
+                  "edges": [
+                    {
+                      "node": {
+                        "id": "report-b1",
+                        "name": "B1 report",
+                        "description": "Synthetic report",
+                        "published": "2026-10-07T00:00:00Z",
+                        "report_types": [
+                          "threat-report"
+                        ]
+                      }
+                    }
+                  ],
+                  "pageInfo": {
+                    "globalCount": 1,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "indicators.create protocol",
+      "operation": "indicators.create",
+      "input": {
+        "name": "B1 indicator",
+        "pattern_type": "stix",
+        "pattern": "[domain-name:value = 'case-b1.example']",
+        "indicator_types": [
+          "malicious-activity"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "mutation { indicatorAdd(input: {name: \"B1 indicator\", pattern_type: \"stix\", pattern: \"[domain-name:value = 'case-b1.example']\", indicator_types: [\"malicious-activity\"]}) { id standard_id name pattern_type pattern valid_from valid_until indicator_types description x_opencti_score } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "indicatorAdd": {
+                  "id": "indicator-b1",
+                  "name": "B1 indicator",
+                  "pattern_type": "stix",
+                  "pattern": "[domain-name:value = 'case-b1.example']",
+                  "indicator_types": [
+                    "malicious-activity"
+                  ],
+                  "x_opencti_score": 70
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "observables.create protocol",
+      "operation": "observables.create",
+      "input": {
+        "type": "Domain-Name",
+        "value": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "mutation { stixCyberObservableAdd(type: \"Domain-Name\", DomainName: { value: \"case-b1.example\" }) { id standard_id entity_type observable_value } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "stixCyberObservableAdd": {
+                  "id": "observable-b1",
+                  "standard_id": "domain-name--b1",
+                  "entity_type": "Domain-Name",
+                  "observable_value": "case-b1.example"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "reports.create protocol",
+      "operation": "reports.create",
+      "input": {
+        "name": "B1 report",
+        "published": "2026-10-07T00:00:00Z"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "mutation { reportAdd(input: {name: \"B1 report\", published: \"2026-10-07T00:00:00Z\"}) { id standard_id name description published report_types } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "reportAdd": {
+                  "id": "report-b1",
+                  "name": "B1 report",
+                  "description": "Synthetic report",
+                  "published": "2026-10-07T00:00:00Z",
+                  "report_types": [
+                    "threat-report"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "observables normalized IOC collection time",
+      "dataset": "observables",
+      "now": "2026-10-07T12:00:00Z",
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "query { stixCyberObservables(first: 20, search: \"case-b1.example\") { edges { node { id standard_id entity_type observable_value } } pageInfo { globalCount hasNextPage } } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "stixCyberObservables": {
+                  "edges": [
+                    {
+                      "node": {
+                        "id": "observable-b1",
+                        "standard_id": "domain-name--b1",
+                        "entity_type": "Domain-Name",
+                        "observable_value": "case-b1.example"
+                      }
+                    }
+                  ],
+                  "pageInfo": {
+                    "globalCount": 1,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "domain",
+            "ioc_value": "case-b1.example",
+            "vendor_type": "Domain-Name"
+          }
+        ],
+        "input": {
+          "search": "case-b1.example"
+        }
+      }
+    },
+    {
+      "name": "observable irreversible capability",
+      "capability": "x-filigran.observable.create",
+      "input": {
+        "type": "Domain-Name",
+        "value": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "mutation { stixCyberObservableAdd(type: \"Domain-Name\", DomainName: { value: \"case-b1.example\" }) { id standard_id entity_type observable_value } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "stixCyberObservableAdd": {
+                  "id": "observable-b1",
+                  "standard_id": "domain-name--b1",
+                  "entity_type": "Domain-Name",
+                  "observable_value": "case-b1.example"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.applied"
+      }
+    },
+    {
+      "name": "GraphQL errors fail closed",
+      "operation": "observables.search",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "errors": [
+                {
+                  "message": "synthetic failure"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "email observable uses evidenced GraphQL field",
+      "operation": "observables.create",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "input": {
+        "type": "Email-Addr",
+        "value": "ioc@example.test"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "mutation { stixCyberObservableAdd(type: \"Email-Addr\", EmailAddress: { value: \"ioc@example.test\" }) { id standard_id entity_type observable_value } }",
+              "variables": {}
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "stixCyberObservableAdd": {
+                  "id": "mail-b1",
+                  "entity_type": "Email-Addr",
+                  "observable_value": "ioc@example.test"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "next page is explicitly truncated without an invented cursor",
+      "operation": "observables.search",
+      "input": {
+        "search": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "query { stixCyberObservables(first: 20, search: \"case-b1.example\") { edges { node { id standard_id entity_type observable_value } } pageInfo { globalCount hasNextPage } } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "stixCyberObservables": {
+                  "edges": [
+                    {
+                      "node": {
+                        "id": "observable-b1",
+                        "standard_id": "domain-name--b1",
+                        "entity_type": "Domain-Name",
+                        "observable_value": "case-b1.example"
+                      }
+                    }
+                  ],
+                  "pageInfo": {
+                    "globalCount": 2,
+                    "hasNextPage": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.truncated && result.pages == 1 && result.total == 2 && size(result.items) == 1"
+      }
+    },
+    {
+      "name": "unsupported IOC types remain raw without normalization errors",
+      "operation": "observables.search",
+      "input": {
+        "search": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "query { stixCyberObservables(first: 20, search: \"case-b1.example\") { edges { node { id standard_id entity_type observable_value } } pageInfo { globalCount hasNextPage } } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "stixCyberObservables": {
+                  "edges": [
+                    {
+                      "node": {
+                        "id": "observable-b1",
+                        "standard_id": "domain-name--b1",
+                        "entity_type": "Domain-Name",
+                        "observable_value": "case-b1.example"
+                      }
+                    },
+                    {
+                      "node": {
+                        "id": "mail",
+                        "entity_type": "Email-Addr",
+                        "observable_value": "ioc@example.test"
+                      }
+                    }
+                  ],
+                  "pageInfo": {
+                    "globalCount": 2,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1"
+      }
+    },
+    {
+      "name": "unsupported full page cannot silently claim completeness",
+      "operation": "observables.search",
+      "input": {
+        "search": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "query { stixCyberObservables(first: 20, search: \"case-b1.example\") { edges { node { id standard_id entity_type observable_value } } pageInfo { globalCount hasNextPage } } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "stixCyberObservables": {
+                  "edges": [
+                    {
+                      "node": {
+                        "id": "mail",
+                        "entity_type": "Email-Addr",
+                        "observable_value": "ioc@example.test"
+                      }
+                    }
+                  ],
+                  "pageInfo": {
+                    "globalCount": 2,
+                    "hasNextPage": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    }
+  ]
+}

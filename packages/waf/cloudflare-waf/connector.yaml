@@ -1,0 +1,102 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Device URL",
+        "x-sf-title": {
+          "en": "Device URL",
+          "zh": "设备地址"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS certificate",
+        "x-sf-title": {
+          "en": "Verify TLS certificate",
+          "zh": "验证 TLS 证书"
+        }
+      },
+      "scope": {
+        "type": "string",
+        "enum": [
+          "zones",
+          "accounts"
+        ],
+        "default": "zones",
+        "title": "Rule scope",
+        "x-sf-title": {
+          "en": "Rule scope",
+          "zh": "规则范围"
+        }
+      },
+      "scope_id": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Scope ID",
+        "x-sf-title": {
+          "en": "Scope ID",
+          "zh": "范围 ID"
+        }
+      },
+      "zone_id": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Zone ID",
+        "x-sf-title": {
+          "en": "Zone ID",
+          "zh": "区域 ID"
+        }
+      },
+      "api_token": {
+        "type": "string",
+        "x-sf-secret": true,
+        "title": "API Token",
+        "x-sf-title": {
+          "en": "API Token",
+          "zh": "API 令牌"
+        }
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false,
+        "title": "API compatibility confirmed",
+        "x-sf-title": {
+          "en": "API compatibility confirmed",
+          "zh": "已确认接口兼容"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "scope_id",
+      "zone_id",
+      "api_token"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": {
+      "token": "${secret.api_token}"
+    }
+  }
+}

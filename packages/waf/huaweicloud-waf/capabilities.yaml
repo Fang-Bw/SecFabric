@@ -1,0 +1,192 @@
+{
+  "bindings": [
+    {
+      "capability": "allowlist.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "items": "${steps.list.items.filter(r, has(r.white) && r.white == 1 && has(r.addr) && r.addr != '' && (!has(cap.target) || cap.target == '' || r.addr == cap.target)).map(r, {'target':r.addr,'kind':r.addr.contains('/') ? 'cidr' : 'ip','raw':r})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {},
+          "operation": "whiteblackip_rule.list"
+        }
+      ]
+    },
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "items": "${steps.list.items.filter(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr != '' && (!has(cap.target) || cap.target == '' || r.addr == cap.target)).map(r, {'target':r.addr,'kind':r.addr.contains('/') ? 'cidr' : 'ip','raw':r})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {},
+          "operation": "whiteblackip_rule.list"
+        }
+      ]
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "需确认接口已验证 / Confirm this adapter has been verified for the device"
+        },
+        {
+          "expr": "default(config.policy_enforced, false)",
+          "message": "需确认策略已对目标站点生效 / Confirm this policy protects the intended sites"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "仅支持单 IP；CIDR 的写入语义未验证 / Mutation supports individual IP addresses only"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "undo",
+          "input": {
+            "rule_id": "${!steps.rollback_current.truncated && steps.rollback_current.items.exists(r, has(r.id) && r.id == steps.change.data.ruleId && has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip && has(r.name) && r.name == 'octo-block-' + cap.ip.replace('.', '-') && has(r.description) && r.description.startsWith('secfabric:')) ? steps.change.data.ruleId : ''}"
+          },
+          "operation": "whiteblackip_rule.delete",
+          "skipIf": "!has(steps.change) || (steps.change.data.ruleId != '' && !steps.rollback_current.truncated && !steps.rollback_current.items.exists(r, has(r.id) && r.id == steps.change.data.ruleId))"
+        },
+        {
+          "id": "rollback_current",
+          "input": {},
+          "operation": "whiteblackip_rule.list"
+        }
+      ],
+      "snapshot": {
+        "id": "snapshot",
+        "input": {},
+        "operation": "whiteblackip_rule.list"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {},
+          "operation": "whiteblackip_rule.list"
+        },
+        {
+          "id": "change",
+          "input": {
+            "comment": "${'secfabric:' + cap.reason}",
+            "ip": "${!steps.current.truncated && !steps.current.items.exists(r, has(r.white) && r.white == 1 && has(r.addr) && r.addr == cap.ip) ? cap.ip : ''}"
+          },
+          "operation": "whiteblackip_rule.create",
+          "skipIf": "steps.current.items.filter(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip).size() > 0"
+        }
+      ],
+      "verify": {
+        "assert": "(!has(steps.change) || steps.change.data.ruleId != '') && !result.truncated && result.items.exists(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip)",
+        "input": {},
+        "operation": "whiteblackip_rule.list"
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "octobus-impl",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "需确认接口已验证 / Confirm this adapter has been verified for the device"
+        },
+        {
+          "expr": "default(config.policy_enforced, false)",
+          "message": "需确认策略已对目标站点生效 / Confirm this policy protects the intended sites"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "仅支持单 IP；CIDR 的写入语义未验证 / Mutation supports individual IP addresses only"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "comment": "${steps.current.items.filter(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip)[0].description}",
+            "ip": "${!steps.rollback_current.truncated && steps.rollback_current.items.filter(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip).size() == 0 ? cap.ip : ''}"
+          },
+          "operation": "whiteblackip_rule.create",
+          "skipIf": "!has(steps.change) || (!steps.rollback_current.truncated && steps.rollback_current.items.filter(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip).size() == 1 && steps.rollback_current.items.filter(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip).all(r, has(r.name) && r.name == 'octo-block-' + cap.ip.replace('.', '-') && has(r.description) && r.description.startsWith('secfabric:') && r.description == steps.current.items.filter(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip)[0].description))"
+        },
+        {
+          "id": "rollback_current",
+          "input": {},
+          "operation": "whiteblackip_rule.list"
+        }
+      ],
+      "snapshot": {
+        "id": "snapshot",
+        "input": {},
+        "operation": "whiteblackip_rule.list"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {},
+          "operation": "whiteblackip_rule.list"
+        },
+        {
+          "id": "change",
+          "input": {
+            "rule_id": "${!steps.current.truncated && steps.current.items.filter(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip).size() == 1 && steps.current.items.filter(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip).all(r, has(r.name) && r.name == 'octo-block-' + cap.ip.replace('.', '-') && has(r.description) && r.description.startsWith('secfabric:')) ? steps.current.items.filter(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip)[0].id : ''}"
+          },
+          "operation": "whiteblackip_rule.delete",
+          "skipIf": "steps.current.items.filter(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip).size() == 0 && !steps.current.truncated"
+        }
+      ],
+      "verify": {
+        "assert": "!result.truncated && !result.items.exists(r, has(r.white) && r.white == 0 && has(r.addr) && r.addr == cap.ip)",
+        "input": {},
+        "operation": "whiteblackip_rule.list"
+      }
+    },
+    {
+      "capability": "waf.rule.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "items": "${!has(cap.siteId) || cap.siteId == '' || (!steps.sites.truncated && steps.sites.items.exists(s, has(s.id) && s.id == cap.siteId && has(s.policyid) && s.policyid == config.policy_id)) ? steps.list.items.map(r, {'id':has(r.id) ? r.id : '', 'name':has(r.name) ? r.name : '', 'action':has(r.white) && r.white == 0 ? 'block' : has(r.white) && r.white == 1 ? 'allow' : 'log', 'raw':r}) : dyn(null)}"
+      },
+      "steps": [
+        {
+          "id": "sites",
+          "input": {},
+          "operation": "host.list",
+          "skipIf": "!has(cap.siteId) || cap.siteId == ''"
+        },
+        {
+          "id": "list",
+          "input": {},
+          "operation": "whiteblackip_rule.list"
+        }
+      ]
+    },
+    {
+      "capability": "waf.site.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "items": "${steps.list.items.filter(r, !has(cap.name) || cap.name == '' || (has(r.hostname) && r.hostname.contains(cap.name))).map(r, {'id':has(r.id) ? r.id : '', 'name':has(r.hostname) ? r.hostname : '', 'domains':has(r.hostname) && r.hostname != '' ? [r.hostname] : [], 'raw':r})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {},
+          "operation": "host.list"
+        }
+      ]
+    }
+  ]
+}

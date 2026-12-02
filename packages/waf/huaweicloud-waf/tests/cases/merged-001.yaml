@@ -1,0 +1,3677 @@
+{
+  "cases": [
+    {
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.applied",
+        "rollback": true,
+        "success": true,
+        "verify": true
+      },
+      "input": {
+        "ip": "192.0.2.222",
+        "reason": "fake-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [],
+              "total": 0
+            },
+            "status": 200
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [],
+              "total": 0
+            },
+            "status": 200
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "addr": "192.0.2.222",
+              "description": "secfabric:fake-case",
+              "name": "octo-block-192-0-2-222",
+              "white": 0
+            },
+            "method": "POST",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip"
+          },
+          "respond": {
+            "body": {
+              "id": "fake-created"
+            },
+            "status": 200
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "addr": "192.0.2.222",
+                  "description": "secfabric:fake-case",
+                  "id": "fake-created",
+                  "name": "octo-block-192-0-2-222",
+                  "timestamp": 1791331200000,
+                  "white": 0
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "addr": "192.0.2.222",
+                  "description": "secfabric:fake-case",
+                  "id": "fake-created",
+                  "name": "octo-block-192-0-2-222",
+                  "timestamp": 1791331200000,
+                  "white": 0
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip/fake-created"
+          },
+          "respond": {
+            "body": {
+              "id": "fake-created"
+            },
+            "status": 200
+          },
+          "times": 1
+        }
+      ],
+      "name": "merged-001-001: network.block_ip",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.applied",
+        "rollback": true,
+        "success": true,
+        "verify": true
+      },
+      "input": {
+        "ip": "192.0.2.222",
+        "reason": "fake-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "addr": "192.0.2.222",
+                  "description": "secfabric:fake-case",
+                  "id": "fake-created",
+                  "name": "octo-block-192-0-2-222",
+                  "timestamp": 1791331200000,
+                  "white": 0
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "addr": "192.0.2.222",
+                  "description": "secfabric:fake-case",
+                  "id": "fake-created",
+                  "name": "octo-block-192-0-2-222",
+                  "timestamp": 1791331200000,
+                  "white": 0
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip/fake-created"
+          },
+          "respond": {
+            "body": {
+              "id": "fake-created"
+            },
+            "status": 200
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [],
+              "total": 0
+            },
+            "status": 200
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [],
+              "total": 0
+            },
+            "status": 200
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "addr": "192.0.2.222",
+              "description": "secfabric:fake-case",
+              "name": "octo-block-192-0-2-222",
+              "white": 0
+            },
+            "method": "POST",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip"
+          },
+          "respond": {
+            "body": {
+              "id": "fake-created"
+            },
+            "status": 200
+          },
+          "times": 1
+        }
+      ],
+      "name": "merged-001-002: network.unblock_ip",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "dataset": "config-ip-rule",
+      "expect": {
+        "rows": [],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [],
+              "total": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-003: config-ip-rule",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "dataset": "config-policy",
+      "expect": {
+        "rows": [],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [],
+              "total": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-004: config-policy",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "dataset": "config-site",
+      "expect": {
+        "rows": [],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/instance",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [],
+              "total": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-005: config-site",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.items.size() == 0",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/instance",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [],
+              "total": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-006: host.list",
+      "operation": "host.list",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.items.size() == 0",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [],
+              "total": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-007: policy.list",
+      "operation": "policy.list",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.items.size() == 0",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [],
+              "total": 0
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-008: whiteblackip_rule.list",
+      "operation": "whiteblackip_rule.list",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "dataset": "config-ip-rule",
+      "expect": {
+        "input": {},
+        "rows": [
+          {
+            "attributes": {
+              "addr": "203.0.113.66",
+              "description": "Synthetic deny",
+              "id": "fake-deny",
+              "name": "independent-deny",
+              "timestamp": 1791331200000,
+              "white": 0
+            },
+            "config_type": "object",
+            "data_type": "object",
+            "event_time": "2026-10-07T00:00:00Z",
+            "object_id": "fake-deny",
+            "object_name": "203.0.113.66"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-deny",
+                  "name": "independent-deny",
+                  "timestamp": 1791331200000,
+                  "white": 0
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-009: config-ip-rule",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "dataset": "config-policy",
+      "expect": {
+        "input": {},
+        "rows": [
+          {
+            "attributes": {
+              "action": {
+                "category": "block"
+              },
+              "id": "fake-policy",
+              "level": 2,
+              "name": "Story policy",
+              "timestamp": 1791331200000
+            },
+            "config_type": "object",
+            "data_type": "object",
+            "event_time": "2026-10-07T00:00:00Z",
+            "object_id": "fake-policy",
+            "object_name": "Story policy"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "action": {
+                    "category": "block"
+                  },
+                  "id": "fake-policy",
+                  "level": 2,
+                  "name": "Story policy",
+                  "timestamp": 1791331200000
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-010: config-policy",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "dataset": "config-site",
+      "expect": {
+        "input": {},
+        "rows": [
+          {
+            "attributes": {
+              "access_code": "fake-access",
+              "hostname": "story-victim.example",
+              "id": "fake-site",
+              "policyid": "fake-policy",
+              "protect_status": "OPEN",
+              "timestamp": 1791331200000
+            },
+            "config_type": "object",
+            "data_type": "object",
+            "event_time": "2026-10-07T00:00:00Z",
+            "object_id": "fake-site",
+            "object_name": "story-victim.example"
+          }
+        ],
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/instance",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "access_code": "fake-access",
+                  "hostname": "story-victim.example",
+                  "id": "fake-site",
+                  "policyid": "fake-policy",
+                  "protect_status": "OPEN",
+                  "timestamp": 1791331200000
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-011: config-site",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_FORBIDDEN",
+        "success": false
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/instance",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "message": "synthetic rejection"
+            },
+            "status": 403
+          }
+        }
+      ],
+      "name": "merged-001-012: host.list",
+      "operation": "host.list",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_FORBIDDEN",
+        "success": false
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "message": "synthetic rejection"
+            },
+            "status": 403
+          }
+        }
+      ],
+      "name": "merged-001-013: policy.list",
+      "operation": "policy.list",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_FORBIDDEN",
+        "success": false
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "message": "synthetic rejection"
+            },
+            "status": 403
+          }
+        }
+      ],
+      "name": "merged-001-014: whiteblackip_rule.list",
+      "operation": "whiteblackip_rule.list",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "policy_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/v1/sample/waf/policy/sample/cc"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-015: cc_rule.create",
+      "operation": "cc_rule.create",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "policy_id": "sample",
+        "project_id": "sample",
+        "query": {},
+        "rule_id": "sample"
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "DELETE",
+            "path": "/v1/sample/waf/policy/sample/cc/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-016: cc_rule.delete",
+      "operation": "cc_rule.delete",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "policy_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/policy/sample/cc"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-017: cc_rule.list",
+      "operation": "cc_rule.list",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/composite-waf/host"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-018: composite_host.list",
+      "operation": "composite_host.list",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/config/console"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-019: console.config",
+      "operation": "console.config",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "policy_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/v1/sample/waf/policy/sample/custom"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-020: custom_rule.create",
+      "operation": "custom_rule.create",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "policy_id": "sample",
+        "project_id": "sample",
+        "query": {},
+        "rule_id": "sample"
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "DELETE",
+            "path": "/v1/sample/waf/policy/sample/custom/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-021: custom_rule.delete",
+      "operation": "custom_rule.delete",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "policy_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/policy/sample/custom"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-022: custom_rule.list",
+      "operation": "custom_rule.list",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/v1/sample/waf/event/attack/log/job"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-023: event_export.create",
+      "operation": "event_export.create",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/event/attack/logs"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-024: event.list",
+      "operation": "event.list",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/event/attack/log/download"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-025: event_log.download",
+      "operation": "event_log.download",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "eventid": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/event/attack/logs/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-026: event.show",
+      "operation": "event.show",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "policy_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/policy/sample/geoip"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-027: geoip_rule.list",
+      "operation": "geoip_rule.list",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/v1/sample/waf/instance"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-028: host.create",
+      "operation": "host.create",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "instance_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "DELETE",
+            "path": "/v1/sample/waf/instance/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-029: host.delete",
+      "operation": "host.delete",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/instance",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "access_code": "fake-access",
+                  "hostname": "story-victim.example",
+                  "id": "fake-site",
+                  "policyid": "fake-policy",
+                  "protect_status": "OPEN",
+                  "timestamp": 1791331200000
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-030: host.list",
+      "operation": "host.list",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "instance_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/instance/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-031: host.show",
+      "operation": "host.show",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "instance_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "PATCH",
+            "path": "/v1/sample/waf/instance/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-032: host.update",
+      "operation": "host.update",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "instance_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "PUT",
+            "path": "/v1/sample/waf/instance/sample/protect-status"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-033: host_protection.update",
+      "operation": "host_protection.update",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/overviews/attack/types"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-034: overview_attack.types",
+      "operation": "overview_attack.types",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/overviews/statistics/bandwidth"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-035: overview.bandwidth",
+      "operation": "overview.bandwidth",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/overviews/statistics/qps"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-036: overview.qps",
+      "operation": "overview.qps",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/overviews/statistics/response_code"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-037: overview_response.code",
+      "operation": "overview_response.code",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/overviews/statistics"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-038: overview.statistics",
+      "operation": "overview.statistics",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/overviews/attack/top/host"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-039: overview_top.domains",
+      "operation": "overview_top.domains",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/overviews/attack/top/source"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-040: overview_top.ip",
+      "operation": "overview_top.ip",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/overviews/attack/top/url"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-041: overview_top.url",
+      "operation": "overview_top.url",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/v1/sample/waf/policy"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-042: policy.create",
+      "operation": "policy.create",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "policy_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "DELETE",
+            "path": "/v1/sample/waf/policy/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-043: policy.delete",
+      "operation": "policy.delete",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "action": {
+                    "category": "block"
+                  },
+                  "id": "fake-policy",
+                  "level": 2,
+                  "name": "Story policy",
+                  "timestamp": 1791331200000
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-044: policy.list",
+      "operation": "policy.list",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "policy_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/policy/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-045: policy.show",
+      "operation": "policy.show",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "policy_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "PATCH",
+            "path": "/v1/sample/waf/policy/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-046: policy.update",
+      "operation": "policy.update",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "policy_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "PUT",
+            "path": "/v1/sample/waf/policy/sample/hosts"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-047: policy_hosts.update",
+      "operation": "policy_hosts.update",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "POST",
+            "path": "/v1/sample/waf/premium-host"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-048: premium_host.create",
+      "operation": "premium_host.create",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "instance_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "DELETE",
+            "path": "/v1/sample/waf/premium-host/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-049: premium_host.delete",
+      "operation": "premium_host.delete",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/premium-host"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-050: premium_host.list",
+      "operation": "premium_host.list",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "instance_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/premium-host/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-051: premium_host.show",
+      "operation": "premium_host.show",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "instance_id": "sample",
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "PATCH",
+            "path": "/v1/sample/waf/premium-host/sample"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-052: premium_host.update",
+      "operation": "premium_host.update",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/overviews/attack/types"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-053: threat.distribution",
+      "operation": "threat.distribution",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/overviews/attack/top/source"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-054: top_source.ip",
+      "operation": "top_source.ip",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "enterprise_project_id": "",
+        "project_id": "sample",
+        "region": "cn-north-4",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "project_id": "sample",
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "Authorization": {
+                "exists": true
+              },
+              "X-Sdk-Date": {
+                "exists": true
+              }
+            },
+            "method": "GET",
+            "path": "/v1/sample/waf/overviews/attack/top/url"
+          },
+          "respond": {
+            "body": {
+              "code": 0,
+              "data": {}
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-055: top.url",
+      "operation": "top.url",
+      "probe": false,
+      "secret": {
+        "ak": "fake-conversion-secret",
+        "sk": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.ruleId == 'fake-created'",
+        "success": true
+      },
+      "input": {
+        "comment": "secfabric:fake-case",
+        "ip": "192.0.2.222"
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "addr": "192.0.2.222",
+              "description": "secfabric:fake-case",
+              "name": "octo-block-192-0-2-222",
+              "white": 0
+            },
+            "method": "POST",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip"
+          },
+          "respond": {
+            "body": {
+              "id": "fake-created"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-056: whiteblackip_rule.create",
+      "operation": "whiteblackip_rule.create",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.message == 'ok'",
+        "success": true
+      },
+      "input": {
+        "rule_id": "fake-created"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip/fake-created"
+          },
+          "respond": {
+            "body": {
+              "id": "fake-created"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-057: whiteblackip_rule.delete",
+      "operation": "whiteblackip_rule.delete",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-deny",
+                  "name": "independent-deny",
+                  "timestamp": 1791331200000,
+                  "white": 0
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-allow",
+                  "name": "independent-allow",
+                  "timestamp": 1791331200000,
+                  "white": 1
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-log",
+                  "name": "independent-log",
+                  "timestamp": 1791331200000,
+                  "white": 9
+                }
+              ],
+              "total": 3
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-058: whiteblackip_rule.list",
+      "operation": "whiteblackip_rule.list",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "capability": "waf.rule.read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.items.size() == 3",
+        "success": true
+      },
+      "input": {
+        "siteId": "fake-site"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/instance",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "access_code": "fake-access",
+                  "hostname": "story-victim.example",
+                  "id": "fake-site",
+                  "policyid": "fake-policy",
+                  "protect_status": "OPEN",
+                  "timestamp": 1791331200000
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-deny",
+                  "name": "independent-deny",
+                  "timestamp": 1791331200000,
+                  "white": 0
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-allow",
+                  "name": "independent-allow",
+                  "timestamp": 1791331200000,
+                  "white": 1
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-log",
+                  "name": "independent-log",
+                  "timestamp": 1791331200000,
+                  "white": 9
+                }
+              ],
+              "total": 3
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-059: waf.rule.read",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "capability": "waf.rule.read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_OUTPUT_SCHEMA",
+        "success": false
+      },
+      "input": {
+        "siteId": "missing-site"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/instance",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "access_code": "fake-access",
+                  "hostname": "story-victim.example",
+                  "id": "fake-site",
+                  "policyid": "fake-policy",
+                  "protect_status": "OPEN",
+                  "timestamp": 1791331200000
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-deny",
+                  "name": "independent-deny",
+                  "timestamp": 1791331200000,
+                  "white": 0
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-allow",
+                  "name": "independent-allow",
+                  "timestamp": 1791331200000,
+                  "white": 1
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-log",
+                  "name": "independent-log",
+                  "timestamp": 1791331200000,
+                  "white": 9
+                }
+              ],
+              "total": 3
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-060: waf.rule.read",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "capability": "allowlist.read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.items.size() == 1 && result.data.items[0].raw.white == 1",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-deny",
+                  "name": "independent-deny",
+                  "timestamp": 1791331200000,
+                  "white": 0
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-allow",
+                  "name": "independent-allow",
+                  "timestamp": 1791331200000,
+                  "white": 1
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-log",
+                  "name": "independent-log",
+                  "timestamp": 1791331200000,
+                  "white": 9
+                }
+              ],
+              "total": 3
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-061: allowlist.read",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "capability": "blocklist.read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.items.size() == 1 && result.data.items[0].raw.white == 0",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-deny",
+                  "name": "independent-deny",
+                  "timestamp": 1791331200000,
+                  "white": 0
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-allow",
+                  "name": "independent-allow",
+                  "timestamp": 1791331200000,
+                  "white": 1
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-log",
+                  "name": "independent-log",
+                  "timestamp": 1791331200000,
+                  "white": 9
+                }
+              ],
+              "total": 3
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-062: blocklist.read",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "capability": "waf.rule.read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.items.size() == 3 && result.data.items[2].action == 'log'",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/policy/fake-policy/whiteblackip",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-deny",
+                  "name": "independent-deny",
+                  "timestamp": 1791331200000,
+                  "white": 0
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-allow",
+                  "name": "independent-allow",
+                  "timestamp": 1791331200000,
+                  "white": 1
+                },
+                {
+                  "addr": "203.0.113.66",
+                  "description": "Synthetic deny",
+                  "id": "fake-log",
+                  "name": "independent-log",
+                  "timestamp": 1791331200000,
+                  "white": 9
+                }
+              ],
+              "total": 3
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-063: waf.rule.read",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "capability": "waf.site.read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": true,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.data.items[0].domains == ['story-victim.example']",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v1/fake-project/waf/instance",
+            "query": {
+              "page": "1",
+              "pagesize": "100"
+            }
+          },
+          "respond": {
+            "body": {
+              "items": [
+                {
+                  "access_code": "fake-access",
+                  "hostname": "story-victim.example",
+                  "id": "fake-site",
+                  "policyid": "fake-policy",
+                  "protect_status": "OPEN",
+                  "timestamp": 1791331200000
+                }
+              ],
+              "total": 1
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "merged-001-064: waf.site.read",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": false,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_PRECHECK_FAILED",
+        "success": false
+      },
+      "input": {
+        "ip": "192.0.2.222",
+        "reason": "fake-case"
+      },
+      "mock": [],
+      "name": "merged-001-065: network.block_ip",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "interface_verified": false,
+        "policy_enforced": true,
+        "policy_id": "fake-policy",
+        "project_id": "fake-project",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_PRECHECK_FAILED",
+        "success": false
+      },
+      "input": {
+        "ip": "192.0.2.222",
+        "reason": "fake-case"
+      },
+      "mock": [],
+      "name": "merged-001-066: network.unblock_ip",
+      "secret": {
+        "ak": "fake-mock-ak",
+        "sk": "fake-fixture-key"
+      }
+    }
+  ]
+}

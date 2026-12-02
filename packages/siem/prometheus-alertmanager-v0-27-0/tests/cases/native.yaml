@@ -1,0 +1,422 @@
+{
+  "cases": [
+    {
+      "name": "alerts.list request and response",
+      "operation": "alerts.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "fingerprint": "af-71",
+                "startsAt": "2026-10-07T12:00:00Z",
+                "endsAt": "2026-10-07T13:00:00Z",
+                "updatedAt": "2026-10-07T12:00:00Z",
+                "labels": {
+                  "alertname": "QueueDelay",
+                  "severity": "warning"
+                },
+                "annotations": {
+                  "summary": "Queue delay above budget"
+                },
+                "status": {
+                  "state": "active",
+                  "silencedBy": [],
+                  "inhibitedBy": []
+                },
+                "receivers": [
+                  {
+                    "name": "ops"
+                  }
+                ],
+                "generatorURL": "https://metrics.example/query"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == [{\"fingerprint\":\"af-71\",\"startsAt\":\"2026-10-07T12:00:00Z\",\"endsAt\":\"2026-10-07T13:00:00Z\",\"updatedAt\":\"2026-10-07T12:00:00Z\",\"labels\":{\"alertname\":\"QueueDelay\",\"severity\":\"warning\"},\"annotations\":{\"summary\":\"Queue delay above budget\"},\"status\":{\"state\":\"active\",\"silencedBy\":[],\"inhibitedBy\":[]},\"receivers\":[{\"name\":\"ops\"}],\"generatorURL\":\"https://metrics.example/query\"}]"
+      }
+    },
+    {
+      "name": "groups.list request and response",
+      "operation": "groups.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/alerts/groups",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "labels": {
+                  "job": "batch"
+                },
+                "receiver": {
+                  "name": "ops"
+                },
+                "alerts": [
+                  {
+                    "fingerprint": "af-71",
+                    "startsAt": "2026-10-07T12:00:00Z",
+                    "endsAt": "2026-10-07T13:00:00Z",
+                    "updatedAt": "2026-10-07T12:00:00Z",
+                    "labels": {
+                      "alertname": "QueueDelay",
+                      "severity": "warning"
+                    },
+                    "annotations": {
+                      "summary": "Queue delay above budget"
+                    },
+                    "status": {
+                      "state": "active",
+                      "silencedBy": [],
+                      "inhibitedBy": []
+                    },
+                    "receivers": [
+                      {
+                        "name": "ops"
+                      }
+                    ],
+                    "generatorURL": "https://metrics.example/query"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == [{\"labels\":{\"job\":\"batch\"},\"receiver\":{\"name\":\"ops\"},\"alerts\":[{\"fingerprint\":\"af-71\",\"startsAt\":\"2026-10-07T12:00:00Z\",\"endsAt\":\"2026-10-07T13:00:00Z\",\"updatedAt\":\"2026-10-07T12:00:00Z\",\"labels\":{\"alertname\":\"QueueDelay\",\"severity\":\"warning\"},\"annotations\":{\"summary\":\"Queue delay above budget\"},\"status\":{\"state\":\"active\",\"silencedBy\":[],\"inhibitedBy\":[]},\"receivers\":[{\"name\":\"ops\"}],\"generatorURL\":\"https://metrics.example/query\"}]}]"
+      }
+    },
+    {
+      "name": "silences.list request and response",
+      "operation": "silences.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/silences",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": "silence-71",
+                "createdBy": "fixture-user",
+                "comment": "Planned maintenance",
+                "startsAt": "2026-10-07T12:00:00Z",
+                "endsAt": "2026-10-07T13:00:00Z",
+                "updatedAt": "2026-10-07T12:00:00Z",
+                "matchers": [
+                  {
+                    "name": "job",
+                    "value": "batch",
+                    "isRegex": false,
+                    "isEqual": true
+                  }
+                ],
+                "status": {
+                  "state": "active"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == [{\"id\":\"silence-71\",\"createdBy\":\"fixture-user\",\"comment\":\"Planned maintenance\",\"startsAt\":\"2026-10-07T12:00:00Z\",\"endsAt\":\"2026-10-07T13:00:00Z\",\"updatedAt\":\"2026-10-07T12:00:00Z\",\"matchers\":[{\"name\":\"job\",\"value\":\"batch\",\"isRegex\":false,\"isEqual\":true}],\"status\":{\"state\":\"active\"}}]"
+      }
+    },
+    {
+      "name": "silence.get request and response",
+      "operation": "silence.get",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {
+        "silence_id": "silence-71"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/silence/silence-71",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "silence-71",
+              "createdBy": "fixture-user",
+              "comment": "Planned maintenance",
+              "startsAt": "2026-10-07T12:00:00Z",
+              "endsAt": "2026-10-07T13:00:00Z",
+              "updatedAt": "2026-10-07T12:00:00Z",
+              "matchers": [
+                {
+                  "name": "job",
+                  "value": "batch",
+                  "isRegex": false,
+                  "isEqual": true
+                }
+              ],
+              "status": {
+                "state": "active"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"id\":\"silence-71\",\"createdBy\":\"fixture-user\",\"comment\":\"Planned maintenance\",\"startsAt\":\"2026-10-07T12:00:00Z\",\"endsAt\":\"2026-10-07T13:00:00Z\",\"updatedAt\":\"2026-10-07T12:00:00Z\",\"matchers\":[{\"name\":\"job\",\"value\":\"batch\",\"isRegex\":false,\"isEqual\":true}],\"status\":{\"state\":\"active\"}}"
+      }
+    },
+    {
+      "name": "status.get request and response",
+      "operation": "status.get",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/status",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "cluster": {
+                "name": "cluster-71",
+                "status": "ready",
+                "peers": []
+              },
+              "versionInfo": {
+                "version": "0.27.0"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"cluster\":{\"name\":\"cluster-71\",\"status\":\"ready\",\"peers\":[]},\"versionInfo\":{\"version\":\"0.27.0\"}}"
+      }
+    },
+    {
+      "name": "receivers.list request and response",
+      "operation": "receivers.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/receivers",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "name": "ops",
+                "integrations": [
+                  {
+                    "name": "mail",
+                    "type": "email",
+                    "active": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == [{\"name\":\"ops\",\"integrations\":[{\"name\":\"mail\",\"type\":\"email\",\"active\":true}]}]"
+      }
+    },
+    {
+      "name": "forbidden response fails closed",
+      "operation": "alerts.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/alerts",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": "denied"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "device.health normalized output",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/status",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "cluster": {
+                "name": "cluster-71",
+                "status": "ready",
+                "peers": []
+              },
+              "versionInfo": {
+                "version": "0.27.0"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == 'ok'"
+      },
+      "capability": "device.health"
+    },
+    {
+      "name": "device.status.read normalized output",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "token": "fake-observe-token"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/status",
+            "headers": {
+              "Authorization": "Bearer fake-observe-token"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "cluster": {
+                "name": "cluster-71",
+                "status": "ready",
+                "peers": []
+              },
+              "versionInfo": {
+                "version": "0.27.0"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.version != ''"
+      },
+      "capability": "device.status.read"
+    }
+  ]
+}

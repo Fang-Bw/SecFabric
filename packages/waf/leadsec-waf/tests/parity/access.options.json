@@ -1,0 +1,80 @@
+{
+  "name": "access.options",
+  "sourceRef": "octobus@fe5f59b:services/leadsec__waf#ListAccessOptions",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "leadsec__waf",
+    "method": "Venus_WAF.Venus_WAF/ListAccessOptions",
+    "input": {},
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-b2-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1"
+    }
+  },
+  "sfp": {
+    "operation": "access.options",
+    "input": {},
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/mgr/login",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "authorization": "fake-b2-session"
+        }
+      },
+      "headers": {
+        "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/blacklist/add",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "if_in": [
+            "any"
+          ],
+          "servobj": [
+            "any"
+          ],
+          "addr": {
+            "obj": [
+              {
+                "name": "secfabric-fixture",
+                "item": [
+                  {
+                    "type": 0,
+                    "host": "192.0.2.71",
+                    "net": "",
+                    "range1": "",
+                    "range2": ""
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "masks": []
+}

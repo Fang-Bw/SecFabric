@@ -1,0 +1,416 @@
+{
+  "cases": [
+    {
+      "name": "analyzers.list protocol",
+      "operation": "analyzers.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/analyzer",
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": "synthetic-analyzer",
+                "name": "B1 analyzer",
+                "dataTypeList": [
+                  "domain"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "jobs.analyze protocol",
+      "operation": "jobs.analyze",
+      "input": {
+        "analyzer_id": "synthetic-analyzer",
+        "observable": {
+          "data": "case-b1.example",
+          "dataType": "domain"
+        }
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/analyzer/synthetic-analyzer/run",
+            "bodyJSON": {
+              "data": "case-b1.example",
+              "dataType": "domain"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "job-b1",
+              "status": "Success",
+              "data": "case-b1.example",
+              "dataType": "domain",
+              "analyzerId": "synthetic-analyzer",
+              "createdAt": 1791374400000
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "jobs.report protocol",
+      "operation": "jobs.report",
+      "input": {
+        "job_id": "job-b1"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/job/job-b1/report",
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "job-b1",
+              "status": "Success",
+              "data": "case-b1.example",
+              "dataType": "domain",
+              "analyzerId": "synthetic-analyzer",
+              "createdAt": 1791374400000,
+              "report": {
+                "success": true,
+                "summary": {},
+                "full": {},
+                "artifacts": []
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "jobs.list protocol",
+      "operation": "jobs.list",
+      "input": {
+        "data": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/job",
+            "query": {
+              "range": "all",
+              "dataFilter": "case-b1.example"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": "job-b1",
+                "status": "Success",
+                "data": "case-b1.example",
+                "dataType": "domain",
+                "analyzerId": "synthetic-analyzer",
+                "createdAt": 1791374400000
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "jobs.status protocol",
+      "operation": "jobs.status",
+      "input": {
+        "job_id": "job-b1"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/job/job-b1",
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "job-b1",
+              "status": "Success",
+              "data": "case-b1.example",
+              "dataType": "domain",
+              "analyzerId": "synthetic-analyzer",
+              "createdAt": 1791374400000
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "analysis-jobs normalized IOC collection time",
+      "dataset": "analysis-jobs",
+      "now": "2026-10-07T12:00:00Z",
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/job",
+            "query": {
+              "range": "all",
+              "dataFilter": "case-b1.example"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": "job-b1",
+                "status": "Success",
+                "data": "case-b1.example",
+                "dataType": "domain",
+                "analyzerId": "synthetic-analyzer",
+                "createdAt": 1791374400000
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "domain",
+            "ioc_value": "case-b1.example",
+            "vendor_type": "Success"
+          }
+        ],
+        "input": {
+          "data": "case-b1.example"
+        }
+      }
+    },
+    {
+      "name": "analysis irreversible capability",
+      "capability": "x-thehive.observable.analyze",
+      "input": {
+        "analyzer_id": "synthetic-analyzer",
+        "data": "case-b1.example",
+        "data_type": "domain"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/analyzer/synthetic-analyzer/run",
+            "bodyJSON": {
+              "data": "case-b1.example",
+              "dataType": "domain"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "job-b1",
+              "status": "Success",
+              "data": "case-b1.example",
+              "dataType": "domain",
+              "analyzerId": "synthetic-analyzer",
+              "createdAt": 1791374400000
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.applied"
+      }
+    },
+    {
+      "name": "analyzer type path is not silently ignored",
+      "operation": "analyzers.by_type",
+      "input": {
+        "data_type": "domain"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/analyzer/type/domain",
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": "domain-analyzer",
+                "dataTypeList": [
+                  "domain"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[0].id == 'domain-analyzer'"
+      }
+    },
+    {
+      "name": "unsupported IOC types remain raw without normalization errors",
+      "operation": "jobs.list",
+      "input": {
+        "data": "case-b1.example"
+      },
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/job",
+            "query": {
+              "range": "all",
+              "dataFilter": "case-b1.example"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": "job-b1",
+                "status": "Success",
+                "data": "case-b1.example",
+                "dataType": "domain",
+                "analyzerId": "synthetic-analyzer",
+                "createdAt": 1791374400000
+              },
+              {
+                "id": "file-job",
+                "dataType": "file",
+                "data": "sample.exe"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1"
+      }
+    }
+  ]
+}

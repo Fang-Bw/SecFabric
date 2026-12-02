@@ -1,0 +1,216 @@
+{
+  "operations": [
+    {
+      "id": "session.login",
+      "title": {
+        "en": "BlockIP",
+        "zh": "BlockIP"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qiming-tianqing__waf#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/mgr/login",
+        "body": {
+          "username": "${config.username}",
+          "password": "${sha256Hex(secret.password)}",
+          "name": "${config.username}",
+          "password_sha256": "${sha256Hex(secret.password)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'authenticated':true}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "address.create",
+      "title": {
+        "en": "BlockIP",
+        "zh": "BlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qiming-tianqing__waf#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "addrObjName": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "addrObjType": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "addrObjContent": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "remark": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "addrObjName",
+          "type",
+          "addrObjType",
+          "content",
+          "addrObjContent",
+          "description",
+          "remark"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/addressobject/addAddrObj",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.add",
+      "title": {
+        "en": "BlockIP",
+        "zh": "BlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qiming-tianqing__waf#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "ip",
+          "list",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/blacklist/add_submit",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "en": "UnblockIP",
+        "zh": "UnblockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qiming-tianqing__waf#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "list": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "ip",
+          "list",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/blacklist/delete",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "session.logout",
+      "title": {
+        "en": "UnblockIP",
+        "zh": "UnblockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qiming-tianqing__waf#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/login/logout",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

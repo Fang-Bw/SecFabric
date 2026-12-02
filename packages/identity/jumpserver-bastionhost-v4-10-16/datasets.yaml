@@ -1,0 +1,71 @@
+{
+  "datasets": [
+    {
+      "id": "asset-host",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "listassets",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 2000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "host_name": "r.name",
+        "host_ip": "r.address"
+      }
+    },
+    {
+      "id": "asset-account",
+      "kind": "asset",
+      "data_types": [
+        "account"
+      ],
+      "operation": "listusers",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 2000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'account'",
+        "account_id": "r.id",
+        "account_name": "r.username"
+      }
+    },
+    {
+      "id": "event-login",
+      "kind": "event",
+      "data_types": [
+        "login"
+      ],
+      "operation": "listonlinesessions",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 2000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "r.date_start",
+        "data_type": "'login'",
+        "login_user": "r.user",
+        "host_name": "r.asset",
+        "src_ip": "r.remote_addr"
+      }
+    }
+  ]
+}

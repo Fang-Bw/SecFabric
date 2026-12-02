@@ -1,0 +1,36 @@
+{
+  "datasets": [
+    {
+      "id": "vulnerability-cve",
+      "kind": "vulnerability",
+      "operation": "cve.lookup",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "cve_id": "r.id",
+        "description": "has(r.descriptions) && r.descriptions.exists(d, d.lang == 'en') ? r.descriptions.filter(d, d.lang == 'en')[0].value : null",
+        "cvss": "has(r.metrics) ? (has(r.metrics.cvssMetricV31) && r.metrics.cvssMetricV31.size() > 0 ? r.metrics.cvssMetricV31[0].cvssData.baseScore : (has(r.metrics.cvssMetricV30) && r.metrics.cvssMetricV30.size() > 0 ? r.metrics.cvssMetricV30[0].cvssData.baseScore : (has(r.metrics.cvssMetricV2) && r.metrics.cvssMetricV2.size() > 0 ? r.metrics.cvssMetricV2[0].cvssData.baseScore : null))) : null",
+        "first_seen": "has(r.published) && r.published != '' ? timestamp(r.published.endsWith('Z') ? r.published : r.published + 'Z') : null",
+        "last_seen": "has(r.lastModified) && r.lastModified != '' ? timestamp(r.lastModified.endsWith('Z') ? r.lastModified : r.lastModified + 'Z') : null"
+      },
+      "fieldSource": "octobus-impl",
+      "pushdown": {
+        "cve_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "cve_id": "${q.value}"
+          }
+        }
+      }
+    }
+  ]
+}

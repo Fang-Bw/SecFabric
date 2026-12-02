@@ -1,0 +1,63 @@
+{
+  "name": "r12c-inbound_blacklist.remove",
+  "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig#BatchUnblockByEntryIds",
+  "note": "Independently authored request facts; full result differences remain visible. No live device compatibility claim.",
+  "reference": {
+    "service": "threatbook__onesig",
+    "input": {
+      "entryIds": [
+        "fake-entry-1"
+      ],
+      "objectType": "ip"
+    },
+    "config": {
+      "baseUrl": "$upstream",
+      "allowInsecureHttp": true
+    },
+    "secret": {
+      "apiKey": "fake-key",
+      "secret": "fake-secret"
+    },
+    "method": "ThreatBook_OneSIG.ThreatBook_OneSIG/BatchUnblockByEntryIds",
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    }
+  },
+  "sfp": {
+    "operation": "inbound_blacklist.remove",
+    "input": {
+      "ids": [
+        "fake-entry-1"
+      ]
+    },
+    "config": {
+      "tls_verify": true
+    },
+    "secret": {
+      "api_key": "fake-key",
+      "api_secret": "fake-secret"
+    }
+  },
+  "upstream": [
+    {
+      "method": "DELETE",
+      "path": "/v3/blacklist/inbound",
+      "status": 200,
+      "body": {
+        "data": {},
+        "responseCode": 0,
+        "verboseMsg": "ok"
+      }
+    }
+  ],
+  "masks": [
+    {
+      "path": "/requests/*/query/timestamp/0",
+      "reason": "Per-request signature timestamp; both signatures are independently recomputed."
+    }
+  ]
+}

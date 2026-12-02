@@ -1,0 +1,106 @@
+{
+  "cases": [
+    {
+      "name": "R20 config-policy standard configuration fields",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "policy_id": "secfabric-policy",
+        "policy_name": "secfabric-deny",
+        "policy_owned": true,
+        "policy_enforced": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/mgmt/shared/authn/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-r13b-password",
+              "loginProviderName": "tmos"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": {
+                "token": "fake-r13b-token",
+                "name": "fake-token-id"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/mgmt/tm/asm/policies",
+            "query": {
+              "$select": "id,name,enforcementMode,active"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "items": [
+                {
+                  "id": "secfabric-policy",
+                  "name": "secfabric-deny",
+                  "enforcementMode": "blocking",
+                  "active": true
+                },
+                {
+                  "id": "synthetic-monitor-policy",
+                  "name": "synthetic-monitor",
+                  "enforcementMode": "transparent",
+                  "active": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_id": "secfabric-policy",
+            "object_name": "secfabric-deny",
+            "attributes": {
+              "id": "secfabric-policy",
+              "name": "secfabric-deny",
+              "enforcementMode": "blocking",
+              "active": true
+            },
+            "enabled": true
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_id": "synthetic-monitor-policy",
+            "object_name": "synthetic-monitor",
+            "attributes": {
+              "id": "synthetic-monitor-policy",
+              "name": "synthetic-monitor",
+              "enforcementMode": "transparent",
+              "active": true
+            },
+            "enabled": true
+          }
+        ]
+      },
+      "dataset": "config-policy",
+      "now": "2026-10-07T00:00:00Z"
+    }
+  ]
+}

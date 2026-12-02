@@ -1,0 +1,222 @@
+{
+  "operations": [
+    {
+      "id": "organizations.list",
+      "title": {
+        "en": "ListOrganizations",
+        "zh": "查询组织"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/openobserve__openobserve_v0-15-1#ListOrganizations",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/organizations"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "has(resp.body.data) ? resp.body.data : resp.body"
+      }
+    },
+    {
+      "id": "streams.list",
+      "title": {
+        "en": "ListStreams",
+        "zh": "查询数据流"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/openobserve__openobserve_v0-15-1#ListStreams",
+      "input": {
+        "type": "object",
+        "properties": {
+          "org_id": {
+            "type": "string"
+          },
+          "stream_type": {
+            "type": "string"
+          },
+          "fetch_schema": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/${default(input.org_id, config.org_id)}/streams",
+        "query": {
+          "$expr": "mergeObjects(mergeObjects({}, (has(input.stream_type) && input.stream_type != '' ? {'type': input.stream_type} : {})), (default(input.fetch_schema, false) ? {'fetchSchema': 'true'} : {}))"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "has(resp.body.streams) ? resp.body.streams : (has(resp.body.data) ? resp.body.data : resp.body)"
+      }
+    },
+    {
+      "id": "schema.get",
+      "title": {
+        "en": "GetStreamSchema",
+        "zh": "读取数据流字段"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/openobserve__openobserve_v0-15-1#GetStreamSchema",
+      "input": {
+        "type": "object",
+        "properties": {
+          "org_id": {
+            "type": "string"
+          },
+          "stream": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/${default(input.org_id, config.org_id)}/streams/${default(input.stream, config.stream)}/schema"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "data.search",
+      "title": {
+        "en": "SearchData",
+        "zh": "检索数据"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/openobserve__openobserve_v0-15-1#SearchData",
+      "input": {
+        "type": "object",
+        "properties": {
+          "org_id": {
+            "type": "string"
+          },
+          "stream": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 65536
+          },
+          "start_time": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_time": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 100,
+            "enum": [
+              100
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "sort_by": {
+            "type": "string"
+          },
+          "sort_desc": {
+            "type": "boolean"
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0,
+            "enum": [
+              0
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          }
+        },
+        "additionalProperties": false,
+        "dependentRequired": {
+          "start_time": [
+            "end_time"
+          ],
+          "end_time": [
+            "start_time"
+          ]
+        }
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/${default(input.org_id, config.org_id)}/${default(input.stream, config.stream)}/_search",
+        "body": {
+          "$expr": "mergeObjects({'query': mergeObjects({'sql': default(input.query, '') != '' ? input.query : 'SELECT * FROM \"' + default(input.stream, config.stream) + '\"', 'sql_mode': 'full'}, has(input.start_time) && has(input.end_time) ? {'start_time': input.start_time, 'end_time': input.end_time} : {}), 'size': input.size, 'from': input['from']}, default(input.sort_by, '') != '' ? mergeObjects({'sort_by': input.sort_by}, default(input.sort_desc, false) ? {'sort_desc': true} : {}) : {})"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.hits",
+        "total": "int(default(resp.body.total, size(resp.body.hits)))"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "from",
+        "limitParam": "size",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "functions.list",
+      "title": {
+        "en": "ListFunctions",
+        "zh": "查询处理函数"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/openobserve__openobserve_v0-15-1#ListFunctions",
+      "input": {
+        "type": "object",
+        "properties": {
+          "org_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/${default(input.org_id, config.org_id)}/functions"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "has(resp.body.functions) ? resp.body.functions : (has(resp.body.data) ? resp.body.data : resp.body)"
+      }
+    }
+  ]
+}

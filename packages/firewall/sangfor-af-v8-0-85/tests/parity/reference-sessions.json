@@ -1,0 +1,83 @@
+{
+  "name": "reference-sessions",
+  "sourceRef": "octobus@fe5f59b:services/sangfor__fw_v8-0-95#QuerySessions",
+  "note": "Independently authored response fixture from reference field facts. Output structures are compared in full; target firmware equivalence is not implied.",
+  "reference": {
+    "service": "sangfor__fw_v8-0-95",
+    "method": "Sangfor_FW_V8095.Sangfor_FW_V8095/QuerySessions",
+    "input": {
+      "start": 0,
+      "length": 50
+    },
+    "config": {
+      "host": "$upstream"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-parity-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "host": "url"
+    }
+  },
+  "sfp": {
+    "operation": "session.list",
+    "input": {},
+    "config": {
+      "username": "demo"
+    },
+    "secret": {
+      "password": "fake-parity-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/v1/namespaces/public/login",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "loginResult": {
+            "token": "fake-parity-session-token"
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/namespaces/public/sessions",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "items": [
+            {
+              "id": 17,
+              "policyName": "story-protection",
+              "flow0": {
+                "srcIp": "203.0.113.66",
+                "dstIp": "10.20.0.10",
+                "srcPort": 45100,
+                "dstPort": 443,
+                "proto": 6
+              }
+            }
+          ],
+          "totalItems": 1,
+          "itemLength": 1,
+          "totalPages": 1,
+          "pageNumber": 1,
+          "pageSize": 50,
+          "itemsOffset": 0
+        }
+      }
+    }
+  ],
+  "masks": []
+}

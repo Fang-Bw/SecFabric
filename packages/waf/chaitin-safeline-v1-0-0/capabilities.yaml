@@ -1,0 +1,336 @@
+{
+  "bindings": [
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "flocks",
+      "output": {
+        "items": "${steps.list.data.ips.filter(ip, !has(cap.target) || cap.target == '' || ip == cap.target).map(ip, {'target': ip, 'kind': ip.contains('/') ? 'cidr' : 'ip', 'source': 'managed-ip-group', 'raw': ip})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {
+            "id": "${config.block_group_id}"
+          },
+          "operation": "address_group.get"
+        }
+      ]
+    },
+    {
+      "capability": "device.health",
+      "fieldSource": "flocks",
+      "output": {
+        "raw": "${steps.info.data}",
+        "status": "ok",
+        "version": "${has(steps.info.data.version) ? string(steps.info.data.version) : ''}"
+      },
+      "steps": [
+        {
+          "id": "info",
+          "input": {},
+          "operation": "system.profile"
+        }
+      ]
+    },
+    {
+      "capability": "network.address_group.add_member",
+      "fieldSource": "flocks",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "需真机验证接口字段后启用写能力 / Verify this adapter against the device first"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "id": "${cap.group}",
+            "ip": "${cap.member}"
+          },
+          "operation": "address_group.remove_member",
+          "skipIf": "cap.member in steps.current.data.ips"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "id": "${cap.group}"
+        },
+        "operation": "address_group.get"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "id": "${cap.group}"
+          },
+          "operation": "address_group.get"
+        },
+        {
+          "id": "change",
+          "input": {
+            "id": "${cap.group}",
+            "ip": "${cap.member}"
+          },
+          "operation": "address_group.add_member",
+          "skipIf": "cap.member in steps.current.data.ips"
+        }
+      ],
+      "verify": {
+        "assert": "cap.member in result.data.ips",
+        "input": {
+          "id": "${cap.group}"
+        },
+        "operation": "address_group.get"
+      }
+    },
+    {
+      "capability": "network.address_group.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "items": "${steps.list.items.filter(r, !has(cap.name) || cap.name == '' || r.name == cap.name).map(r, {'id': string(r.id), 'name': r.name, 'members': r.original, 'raw': r})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {},
+          "operation": "address_group.list"
+        }
+      ]
+    },
+    {
+      "capability": "network.address_group.remove_member",
+      "fieldSource": "flocks",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "需真机验证接口字段后启用写能力 / Verify this adapter against the device first"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "id": "${cap.group}",
+            "ip": "${cap.member}"
+          },
+          "operation": "address_group.add_member",
+          "skipIf": "!(cap.member in steps.current.data.ips)"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "id": "${cap.group}"
+        },
+        "operation": "address_group.get"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "id": "${cap.group}"
+          },
+          "operation": "address_group.get"
+        },
+        {
+          "id": "change",
+          "input": {
+            "id": "${cap.group}",
+            "ip": "${cap.member}"
+          },
+          "operation": "address_group.remove_member",
+          "skipIf": "!(cap.member in steps.current.data.ips)"
+        }
+      ],
+      "verify": {
+        "assert": "!(cap.member in result.data.ips)",
+        "input": {
+          "id": "${cap.group}"
+        },
+        "operation": "address_group.get"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "flocks",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "需真机验证接口字段后启用写能力 / Verify this adapter against the device first"
+        },
+        {
+          "expr": "default(config.block_group_enforced, false)",
+          "message": "需确认专用 IP 组已被拒绝策略引用 / Confirm the dedicated group is enforced by a deny policy"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "id": "${config.block_group_id}",
+            "ip": "${cap.ip}"
+          },
+          "operation": "address_group.remove_member",
+          "skipIf": "cap.ip in steps.current.data.ips"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "id": "${config.block_group_id}"
+        },
+        "operation": "address_group.get"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "id": "${config.block_group_id}"
+          },
+          "operation": "address_group.get"
+        },
+        {
+          "id": "change",
+          "input": {
+            "id": "${config.block_group_id}",
+            "ip": "${cap.ip}"
+          },
+          "operation": "address_group.add_member",
+          "skipIf": "cap.ip in steps.current.data.ips"
+        }
+      ],
+      "verify": {
+        "assert": "cap.ip in result.data.ips",
+        "input": {
+          "id": "${config.block_group_id}"
+        },
+        "operation": "address_group.get"
+      }
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "flocks",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "需真机验证接口字段后启用写能力 / Verify this adapter against the device first"
+        },
+        {
+          "expr": "default(config.block_group_enforced, false)",
+          "message": "需确认专用 IP 组已被拒绝策略引用 / Confirm the dedicated group is enforced by a deny policy"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "id": "${config.block_group_id}",
+            "ip": "${cap.ip}"
+          },
+          "operation": "address_group.add_member",
+          "skipIf": "!(cap.ip in steps.current.data.ips)"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "id": "${config.block_group_id}"
+        },
+        "operation": "address_group.get"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "id": "${config.block_group_id}"
+          },
+          "operation": "address_group.get"
+        },
+        {
+          "id": "change",
+          "input": {
+            "id": "${config.block_group_id}",
+            "ip": "${cap.ip}"
+          },
+          "operation": "address_group.remove_member",
+          "skipIf": "!(cap.ip in steps.current.data.ips)"
+        }
+      ],
+      "verify": {
+        "assert": "!(cap.ip in result.data.ips)",
+        "input": {
+          "id": "${config.block_group_id}"
+        },
+        "operation": "address_group.get"
+      }
+    },
+    {
+      "capability": "x-chaitin.waf.attack_log.read",
+      "fieldSource": "flocks",
+      "output": {
+        "raw": "${steps.logs.data}"
+      },
+      "steps": [
+        {
+          "id": "logs",
+          "input": {
+            "count": "${cap.count}",
+            "offset": "${cap.offset}"
+          },
+          "operation": "attack_log.list"
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {
+      "id": "x-chaitin.waf.attack_log.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "default": 20,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "SafeLine attack log query",
+        "zh": "雷池攻击日志查询"
+      }
+    }
+  ]
+}

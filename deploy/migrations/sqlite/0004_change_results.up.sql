@@ -1,0 +1,2 @@
+ALTER TABLE sf_change_target ADD COLUMN verified BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE sf_change_target ADD COLUMN output TEXT NOT NULL DEFAULT 'null';

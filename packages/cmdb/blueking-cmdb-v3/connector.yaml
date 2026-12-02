@@ -1,0 +1,81 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "rateLimit": {
+      "rps": 10,
+      "burst": 10
+    },
+    "maxConcurrency": 2,
+    "headers": {
+      "Accept": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "API gateway endpoint"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS"
+      },
+      "bk_app_code": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Application code"
+      },
+      "bk_app_secret": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Application secret",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "bk_username": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Read-only username"
+      },
+      "bk_biz_id": {
+        "type": "integer",
+        "minimum": 1,
+        "title": "Business ID"
+      },
+      "bk_supplier_account": {
+        "type": "string",
+        "default": "0",
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "title": "Supplier account"
+      },
+      "bk_cloud_id": {
+        "type": "integer",
+        "minimum": 0,
+        "title": "Control area ID (optional)"
+      }
+    },
+    "required": [
+      "base_url",
+      "bk_app_code",
+      "bk_app_secret",
+      "bk_username",
+      "bk_biz_id"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": {
+      "in": "header",
+      "name": "X-Bkapi-Authorization",
+      "value": "${jsonCompact({'bk_app_code': config.bk_app_code, 'bk_app_secret': secret.bk_app_secret, 'bk_username': config.bk_username})}"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "models",
+          "operation": "models.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.models.data}"
+      }
+    },
+    {
+      "capability": "asset.lookup",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "servers",
+          "operation": "servers.list",
+          "input": {
+            "$expr": "cap"
+          }
+        },
+        {
+          "id": "vms",
+          "operation": "vms.list",
+          "input": {
+            "$expr": "cap"
+          }
+        },
+        {
+          "id": "ancestors",
+          "operation": "ancestors.list",
+          "skipIf": "(steps.servers.truncated || steps.vms.truncated) || size((steps.servers.items + steps.vms.items)) != 1",
+          "input": {
+            "root_id": "${string((steps.servers.items + steps.vms.items)[0]._id)}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${(steps.servers.items + steps.vms.items).map(h, [(!(steps.servers.truncated || steps.vms.truncated) && size((steps.servers.items + steps.vms.items)) == 1 ? steps.ancestors.items : [])].map(a, [(has(steps.ancestors) && !steps.ancestors.truncated ? a.filter(x,x.ci_type == 'project') : [])].map(ps, [(has(steps.ancestors) && !steps.ancestors.truncated ? a.filter(x,x.ci_type == 'product') : [])].map(products, [(has(steps.ancestors) && !steps.ancestors.truncated ? a.filter(x,x.ci_type == 'bu') : [])].map(bus, {'ci_id':string(h._id),'ci_class':h.ci_type,'name':default(h.server_name,default(h.vserver_name,'')),'ips':[default(h.private_ip,'')].filter(x,x != ''),'owner':(size((default(h.op_duty,null) == null ? [] : (type(default(h.op_duty,null)) == list ? default(h.op_duty,null) : [default(h.op_duty,null)])).filter(p, type(p) == string && p != '')) == 1 ? (default(h.op_duty,null) == null ? [] : (type(default(h.op_duty,null)) == list ? default(h.op_duty,null) : [default(h.op_duty,null)])).filter(p, type(p) == string && p != '')[0] : ''),'business_name':size(ps) == 1 ? default(ps[0].project_name,'') : '', 'department':size(bus) == 1 ? default(bus[0].bu_name,'') : '', 'environment':default(h.env,''),'contacts':(default(h.op_duty,null) == null ? [] : (type(default(h.op_duty,null)) == list ? default(h.op_duty,null) : [default(h.op_duty,null)])).filter(p, type(p) == string && p != '') + (default(h.rd_duty,null) == null ? [] : (type(default(h.rd_duty,null)) == list ? default(h.rd_duty,null) : [default(h.rd_duty,null)])).filter(p, type(p) == string && p != '') + a.map(x,(default(x.op_duty,null) == null ? [] : (type(default(x.op_duty,null)) == list ? default(x.op_duty,null) : [default(x.op_duty,null)])).filter(p, type(p) == string && p != '') + (default(x.rd_duty,null) == null ? [] : (type(default(x.rd_duty,null)) == list ? default(x.rd_duty,null) : [default(x.rd_duty,null)])).filter(p, type(p) == string && p != '') + (default(x.product_owner,null) == null ? [] : (type(default(x.product_owner,null)) == list ? default(x.product_owner,null) : [default(x.product_owner,null)])).filter(p, type(p) == string && p != '') + (default(x.product_owner_email,null) == null ? [] : (type(default(x.product_owner_email,null)) == list ? default(x.product_owner_email,null) : [default(x.product_owner_email,null)])).filter(p, type(p) == string && p != '') + (default(x.bu_owner,null) == null ? [] : (type(default(x.bu_owner,null)) == list ? default(x.bu_owner,null) : [default(x.bu_owner,null)])).filter(p, type(p) == string && p != '') + (default(x.bu_owner_email,null) == null ? [] : (type(default(x.bu_owner_email,null)) == list ? default(x.bu_owner_email,null) : [default(x.bu_owner_email,null)])).filter(p, type(p) == string && p != '') ).flatten(), 'raw':{'host':h,'ancestors':a,'relationship_status':(steps.servers.truncated || steps.vms.truncated) ? 'incomplete-host-search' : (size((steps.servers.items + steps.vms.items)) == 1 ? (steps.ancestors.truncated ? 'incomplete-ancestor-search' : 'queried') : 'ambiguous-host-match')}})[0])[0])[0])[0])}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "maxConcurrency": 4
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "x-sf-title": {
+          "zh": "设备接口地址",
+          "en": "Device API origin"
+        }
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-title": {
+          "zh": "接口账户",
+          "en": "API account"
+        }
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-input": "password",
+        "x-sf-title": {
+          "zh": "账户凭据",
+          "en": "Account credential"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Verify server certificate"
+        }
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false,
+        "x-sf-title": {
+          "zh": "参数 interface_verified",
+          "en": "Interface verified"
+        }
+      },
+      "block_group_enforced": {
+        "type": "boolean",
+        "default": false,
+        "x-sf-title": {
+          "zh": "参数 block_group_enforced",
+          "en": "Block group enforced"
+        }
+      },
+      "managed_group": {
+        "type": "string",
+        "minLength": 1,
+        "default": "secfabric-deny",
+        "x-sf-title": {
+          "zh": "参数 managed_group",
+          "en": "Managed group"
+        }
+      },
+      "policy_name": {
+        "type": "string",
+        "minLength": 1,
+        "default": "secfabric-deny",
+        "x-sf-title": {
+          "zh": "参数 policy_name",
+          "en": "Policy name"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/login",
+        "body": {
+          "name": "${config.username}",
+          "password": "${secret.password}"
+        },
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "extract": {
+          "token": "resp.body.data.loginResult.token"
+        }
+      },
+      "apply": {
+        "cookies": {
+          "token": "${auth.token}"
+        }
+      },
+      "ttl": "20m",
+      "reloginWhen": "resp.status == 401 || (has(resp.body.code) && resp.body.code in [1003,1012])"
+    }
+  }
+}

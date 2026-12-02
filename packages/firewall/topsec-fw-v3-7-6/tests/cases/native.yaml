@@ -1,0 +1,358 @@
+{
+  "cases": [
+    {
+      "name": "login",
+      "operation": "login",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass",
+        "aes_key": "fake-key-16bytes",
+        "aes_iv": "fake-iv--16bytes",
+        "session_token": "fake-token",
+        "session_secret": "fake-session-secret",
+        "cookie": "SESSID=fake-sid",
+        "user_mark": "fake-mark"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/home/restLogin/"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "data": {
+                "authid": "fake-mark"
+              },
+              "tokens": [
+                "fake-token"
+              ],
+              "secret": "fake-session-secret"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.add",
+      "operation": "blacklist.add",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass",
+        "aes_key": "fake-key-16bytes",
+        "aes_iv": "fake-iv--16bytes",
+        "session_token": "fake-token",
+        "session_secret": "fake-session-secret",
+        "cookie": "SESSID=fake-sid",
+        "user_mark": "fake-mark"
+      },
+      "input": {
+        "ip": "192.0.2.51"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/home/default/blackWhite/whiteIpAdd/",
+            "headers": {
+              "Cookie": "SESSID=fake-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "rows": [],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.delete",
+      "operation": "blacklist.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass",
+        "aes_key": "fake-key-16bytes",
+        "aes_iv": "fake-iv--16bytes",
+        "session_token": "fake-token",
+        "session_secret": "fake-session-secret",
+        "cookie": "SESSID=fake-sid",
+        "user_mark": "fake-mark"
+      },
+      "input": {
+        "ip": "192.0.2.51"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/home/default/blackListSpread/deleteLots/",
+            "headers": {
+              "Cookie": "SESSID=fake-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "rows": [],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "logout",
+      "operation": "logout",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass",
+        "aes_key": "fake-key-16bytes",
+        "aes_iv": "fake-iv--16bytes",
+        "session_token": "fake-token",
+        "session_secret": "fake-session-secret",
+        "cookie": "SESSID=fake-sid",
+        "user_mark": "fake-mark"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/home/restLogout/",
+            "headers": {
+              "Cookie": "SESSID=fake-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "rows": [],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.add.matching-ip",
+      "operation": "blacklist.add",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass",
+        "aes_key": "fake-key-16bytes",
+        "aes_iv": "fake-iv--16bytes",
+        "session_token": "fake-token",
+        "session_secret": "fake-session-secret",
+        "cookie": "SESSID=fake-sid",
+        "user_mark": "fake-mark"
+      },
+      "input": {
+        "ip": "192.0.2.51"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/home/default/blackWhite/whiteIpAdd/",
+            "headers": {
+              "Cookie": "SESSID=fake-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "data": {
+                "success": [
+                  "192.0.2.51"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.success == true"
+      }
+    },
+    {
+      "name": "blacklist.add.different-ip",
+      "operation": "blacklist.add",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass",
+        "aes_key": "fake-key-16bytes",
+        "aes_iv": "fake-iv--16bytes",
+        "session_token": "fake-token",
+        "session_secret": "fake-session-secret",
+        "cookie": "SESSID=fake-sid",
+        "user_mark": "fake-mark"
+      },
+      "input": {
+        "ip": "192.0.2.51"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/home/default/blackWhite/whiteIpAdd/",
+            "headers": {
+              "Cookie": "SESSID=fake-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "data": {
+                "success": [
+                  "192.0.2.52"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "blacklist.delete.matching-ip",
+      "operation": "blacklist.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass",
+        "aes_key": "fake-key-16bytes",
+        "aes_iv": "fake-iv--16bytes",
+        "session_token": "fake-token",
+        "session_secret": "fake-session-secret",
+        "cookie": "SESSID=fake-sid",
+        "user_mark": "fake-mark"
+      },
+      "input": {
+        "ip": "192.0.2.51"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/home/default/blackListSpread/deleteLots/",
+            "headers": {
+              "Cookie": "SESSID=fake-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "data": {
+                "success": [
+                  "192.0.2.51"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.success == true"
+      }
+    },
+    {
+      "name": "blacklist.delete.different-ip",
+      "operation": "blacklist.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass",
+        "aes_key": "fake-key-16bytes",
+        "aes_iv": "fake-iv--16bytes",
+        "session_token": "fake-token",
+        "session_secret": "fake-session-secret",
+        "cookie": "SESSID=fake-sid",
+        "user_mark": "fake-mark"
+      },
+      "input": {
+        "ip": "192.0.2.51"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/home/default/blackListSpread/deleteLots/",
+            "headers": {
+              "Cookie": "SESSID=fake-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": true,
+              "data": {
+                "success": [
+                  "192.0.2.52"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify,true)}",
+    "timeout": "8s",
+    "maxResponseBytes": "4MiB",
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/api/v3/login",
+        "body": {
+          "username": "${config.username}",
+          "password": "${sha256Hex(secret.password)}"
+        },
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "extract": {
+          "token": "resp.body.data.authorization"
+        }
+      },
+      "apply": {
+        "headers": {
+          "Authorization": "Bearer ${auth.token}",
+          "Device-Type": "SOC"
+        }
+      },
+      "ttl": "20m",
+      "reloginWhen": "resp.status == 401 || resp.status == 403"
+    }
+  },
+  "templates": {
+    "json": {
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.code) || resp.body.code == 0)",
+        "data": "resp.body"
+      }
+    }
+  }
+}

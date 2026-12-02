@@ -1,0 +1,106 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "maxConcurrency": 2,
+    "rateLimit": {
+      "rps": 20,
+      "burst": 20
+    },
+    "headers": {
+      "Accept": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "username": {
+        "type": "string"
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true
+      },
+      "project_name": {
+        "type": "string"
+      },
+      "user_domain_name": {
+        "type": "string",
+        "default": "Default"
+      },
+      "project_domain_name": {
+        "type": "string",
+        "default": "Default"
+      },
+      "project_id": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password",
+      "project_name",
+      "project_id"
+    ]
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/v3/auth/tokens",
+        "body": {
+          "auth": {
+            "identity": {
+              "methods": [
+                "password"
+              ],
+              "password": {
+                "user": {
+                  "name": "${config.username}",
+                  "password": "${secret.password}",
+                  "domain": {
+                    "name": "${default(config.user_domain_name, 'Default')}"
+                  }
+                }
+              }
+            },
+            "scope": {
+              "project": {
+                "name": "${config.project_name}",
+                "domain": {
+                  "name": "${default(config.project_domain_name, 'Default')}"
+                }
+              }
+            }
+          }
+        },
+        "success": "resp.status in [200, 201] && has(resp.body.token.project.id) && default(resp.body.token.catalog, []).size() == 0 && resp.body.token.project.id == config.project_id",
+        "extract": {
+          "token": "resp.headers['x-subject-token']"
+        }
+      },
+      "apply": {
+        "headers": {
+          "X-Auth-Token": "${auth.token}"
+        }
+      },
+      "ttl": "5m",
+      "reloginWhen": "resp.status == 401"
+    }
+  }
+}

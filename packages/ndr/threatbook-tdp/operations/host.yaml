@@ -1,0 +1,217 @@
+{
+  "operations": [
+    {
+      "id": "compromised_host.list",
+      "title": {
+        "en": "List compromised host",
+        "zh": "列出失陷主机"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__tdp-host#QueryFallHostList",
+      "input": {
+        "type": "object",
+        "properties": {
+          "time_from": {
+            "type": "integer",
+            "default": 0,
+            "title": "时间范围起点（秒）",
+            "x-sf-title": {
+              "zh": "时间范围起点（秒）",
+              "en": "Start time in seconds"
+            }
+          },
+          "time_to": {
+            "type": "integer",
+            "default": 0,
+            "title": "时间范围终点（秒）",
+            "x-sf-title": {
+              "zh": "时间范围终点（秒）",
+              "en": "End time in seconds"
+            }
+          },
+          "keyword": {
+            "type": "string",
+            "default": "",
+            "title": "检索关键词",
+            "x-sf-title": {
+              "zh": "检索关键词",
+              "en": "Search term"
+            }
+          },
+          "cur_page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1,
+            "title": "请求页码",
+            "x-sf-title": {
+              "zh": "请求页码",
+              "en": "Requested page"
+            }
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 20,
+            "title": "单页记录上限",
+            "x-sf-title": {
+              "zh": "单页记录上限",
+              "en": "Maximum records per page"
+            }
+          },
+          "sort_by": {
+            "type": "string",
+            "default": "severity",
+            "title": "排序字段",
+            "x-sf-title": {
+              "zh": "排序字段",
+              "en": "Sort by"
+            }
+          },
+          "sort_flag": {
+            "type": "string",
+            "default": "desc",
+            "title": "排序方向",
+            "x-sf-title": {
+              "zh": "排序方向",
+              "en": "Sort flag"
+            }
+          },
+          "direction": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "in",
+              "lateral",
+              "out"
+            ],
+            "title": "流量方向",
+            "x-sf-title": {
+              "zh": "流量方向",
+              "en": "Direction"
+            }
+          },
+          "threat_type": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [
+              "exploit",
+              "ransom",
+              "phishing",
+              "unknown_url",
+              "file",
+              "virus",
+              "tunneling",
+              "infil",
+              "dc",
+              "persistence",
+              "shell",
+              "c2",
+              "trojan",
+              "botnet",
+              "worm",
+              "rat",
+              "dga",
+              "mining",
+              "exfil",
+              "dnslog",
+              "attack_out",
+              "hfish_honeypot",
+              "post_exploit"
+            ],
+            "title": "威胁类型",
+            "x-sf-title": {
+              "zh": "威胁类型",
+              "en": "Threat type"
+            }
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "title": "状态",
+            "x-sf-title": {
+              "zh": "状态",
+              "en": "Status"
+            }
+          },
+          "disposal_status": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "title": "处置状态",
+            "x-sf-title": {
+              "zh": "处置状态",
+              "en": "Disposal status"
+            }
+          },
+          "result": {
+            "type": "string",
+            "default": "",
+            "title": "结果",
+            "x-sf-title": {
+              "zh": "结果",
+              "en": "Result"
+            }
+          },
+          "extra_condition": {
+            "type": "object",
+            "default": {},
+            "title": "附加筛选条件",
+            "x-sf-title": {
+              "zh": "附加筛选条件",
+              "en": "Extra condition"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/web/host/getFallHostSumList",
+        "query": {},
+        "body": {
+          "condition": {
+            "$expr": "mergeObjects({'direction': input.direction, 'result': input.result, 'threat_type': input.threat_type, 'time_from': input.time_from > 0 ? input.time_from : (input.time_to > 0 ? input.time_to : unixSeconds(now)) - 604800, 'time_to': input.time_to > 0 ? input.time_to : unixSeconds(now), 'status': input.status, 'disposal_status': input.disposal_status, 'asset_section': [], 'machine_type': [], 'assets_group': [], 'host_type': [], 'asset_levels': [], 'host_disposal_status': [], 'fuzzy': {'keyword': input.keyword, 'fieldlist': ['threat.name', 'external_ip', 'machine', 'assets.name', 'data', 'machine_name']}}, input.extra_condition)"
+          },
+          "page": {
+            "cur_page": "${input.cur_page}",
+            "page_size": "${input.page_size}",
+            "sort_by": "${input.sort_by}",
+            "sort_flag": "${input.sort_flag}"
+          }
+        },
+        "headers": {
+          "Content-Type": "application/json;charset=UTF-8",
+          "tdp-authentication": "${secret.api_key}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.response_code) || resp.body.response_code == 0)",
+        "data": "resp.body.data",
+        "items": "resp.body.data.items"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "cur_page",
+        "limitParam": "page_size",
+        "pageSize": 20,
+        "maxPages": 250,
+        "startPage": 1
+      },
+      "auth": "none"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "datasets": [
+    {
+      "data_types": [
+        "object"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "config-blacklist",
+      "kind": "config",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "attributes": "r",
+        "config_type": "'object'",
+        "data_type": "'object'",
+        "enabled": "r.enable == 'enable'",
+        "event_time": "now",
+        "object_id": "r.ip_start + '-' + r.ip_end",
+        "object_name": "r.ip_start == r.ip_end ? r.ip_start : r.ip_start + '-' + r.ip_end",
+        "summary": "r.desc"
+      },
+      "operation": "deny_list.list",
+      "pushdown": {},
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      }
+    },
+    {
+      "data_types": [
+        "policy"
+      ],
+      "fieldSource": "octobus-impl",
+      "id": "config-policy",
+      "kind": "config",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "attributes": "r",
+        "config_type": "'policy'",
+        "data_type": "'policy'",
+        "enabled": "has(r.state) ? dyn(r.state == 'enable') : null",
+        "event_time": "now",
+        "object_id": "r.name",
+        "object_name": "r.name",
+        "rule_action": "has(r.action) ? (r.action == 'permit' ? 'allow' : (r.action in ['allow','deny','drop','reject'] ? r.action : 'other')) : dyn(null)",
+        "src_zones": "has(r.src_zone) ? [r.src_zone] : dyn(null)",
+        "dst_zones": "has(r.dst_zone) ? [r.dst_zone] : dyn(null)"
+      },
+      "operation": "policy.list",
+      "pushdown": {
+        "object_name": {
+          "input": {
+            "names": [
+              "${q.value}"
+            ]
+          },
+          "ops": [
+            "eq"
+          ]
+        }
+      },
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      }
+    }
+  ]
+}

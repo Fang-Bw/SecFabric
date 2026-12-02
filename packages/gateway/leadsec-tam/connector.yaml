@@ -1,0 +1,77 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 50
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "credential": {
+        "type": "string",
+        "x-sf-secret": true
+      },
+      "username": {
+        "type": "string"
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "base_url",
+      "credential",
+      "username"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/cnddos/v2.0/api/web_login/ddos",
+        "headers": {
+          "HTTP_SIGN": "PAGE"
+        },
+        "body": {
+          "language": "zh-cn",
+          "username": "${base64Encode(config.username)}",
+          "userpwd": "${base64Encode(secret.credential)}",
+          "captchaId": "",
+          "vrifyValue": "",
+          "customize_time_out": ""
+        },
+        "success": "resp.status == 200 && string(resp.body.result) == '0'",
+        "extract": {
+          "token": "resp.body.message.token"
+        }
+      },
+      "apply": {
+        "headers": {
+          "Authorization": "Bearer ${auth.token}"
+        }
+      },
+      "ttl": "10m",
+      "reloginWhen": "resp.status == 401"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "cases": [
+    {
+      "name": "health-standard-output",
+      "capability": "device.health",
+      "config": {
+        "tls_verify": true,
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-health-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/webui/login/auth",
+            "query": {
+              "user": "demo",
+              "password": "fake-health-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "uuid": "fake-health-session"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {'status':'ok','version':'','raw':{'authenticated':true}}"
+      }
+    }
+  ]
+}

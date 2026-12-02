@@ -1,0 +1,218 @@
+{
+  "bindings": [
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "deny_list.list",
+          "input": {
+            "type": "BLACK"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,r.type == 'BLACK' && r.enable && (!has(cap.target) || cap.target == '' || r.url == cap.target)).map(r,{'target':r.url,'kind':r.url.contains('/') ? 'cidr' : 'ip','raw':r})}"
+      }
+    },
+    {
+      "capability": "allowlist.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "deny_list.list",
+          "input": {
+            "type": "WHITE"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.read.items.filter(r,r.type == 'WHITE' && r.enable && (!has(cap.target) || cap.target == '' || r.url == cap.target)).map(r,{'target':r.url,'kind':r.url.contains('/') ? 'cidr' : 'ip','raw':r})}"
+      }
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "确认接口与固件 / Confirm the device interface and firmware"
+        },
+        {
+          "expr": "!cap.ip.contains(\"/\")",
+          "message": "只接受单 IP / Single IP only"
+        }
+      ],
+      "snapshot": {
+        "operation": "deny_list.list",
+        "input": {
+          "type": "BLACK",
+          "url": "${cap.ip}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "deny_list.list",
+          "input": {
+            "type": "BLACK",
+            "url": "${cap.ip}"
+          }
+        },
+        {
+          "id": "allow",
+          "operation": "deny_list.list",
+          "input": {
+            "type": "WHITE",
+            "url": "${cap.ip}"
+          }
+        },
+        {
+          "operation": "blacklist.create",
+          "input": {
+            "url": "${cap.ip}",
+            "safe": "${!steps.current.truncated && !steps.allow.truncated && !steps.allow.items.exists(r,r.url == cap.ip) && steps.current.items.all(r, r.url != cap.ip || (r.type == 'BLACK' && r.enable && r.description == 'secfabric:managed')) && steps.current.items.filter(r,r.url == cap.ip && r.type == 'BLACK' && r.enable && has(r.description) && r.description == 'secfabric:managed').size() <= 1}",
+            "description": "secfabric:managed",
+            "enable": true,
+            "type": "BLACK"
+          },
+          "id": "patch",
+          "skipIf": "steps.current.items.exists(r,r.url == cap.ip && r.type == 'BLACK' && r.enable)"
+        }
+      ],
+      "verify": {
+        "operation": "deny_list.list",
+        "input": {
+          "type": "BLACK",
+          "url": "${cap.ip}"
+        },
+        "assert": "!result.truncated && result.items.exists(r,r.url == cap.ip && r.type == 'BLACK' && r.enable)"
+      },
+      "rollback": [
+        {
+          "operation": "blacklist.delete",
+          "input": {
+            "url": "${cap.ip}",
+            "safe": "${!steps.rollback_current.truncated && !steps.rollback_allow.truncated && !steps.rollback_allow.items.exists(r,r.url == cap.ip) && steps.rollback_current.items.all(r, r.url != cap.ip || (r.type == 'BLACK' && r.enable && r.description == 'secfabric:managed')) && steps.rollback_current.items.filter(r,r.url == cap.ip && r.type == 'BLACK' && r.enable && has(r.description) && r.description == 'secfabric:managed').size() <= 1}",
+            "type": "BLACK"
+          },
+          "id": "restore",
+          "skipIf": "steps.current.items.exists(r,r.url == cap.ip && r.type == 'BLACK' && r.enable) || !steps.rollback_current.items.exists(r,r.url == cap.ip && r.type == 'BLACK' && r.enable)"
+        },
+        {
+          "id": "rollback_allow",
+          "operation": "deny_list.list",
+          "input": {
+            "type": "WHITE",
+            "url": "${cap.ip}"
+          }
+        },
+        {
+          "id": "rollback_current",
+          "operation": "deny_list.list",
+          "input": {
+            "type": "BLACK",
+            "url": "${cap.ip}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "onVerifyFail": "rollback"
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "octobus-impl",
+      "precheck": [
+        {
+          "expr": "config.interface_verified",
+          "message": "确认接口与固件 / Confirm the device interface and firmware"
+        },
+        {
+          "expr": "!cap.ip.contains(\"/\")",
+          "message": "只接受单 IP / Single IP only"
+        }
+      ],
+      "snapshot": {
+        "operation": "deny_list.list",
+        "input": {
+          "type": "BLACK",
+          "url": "${cap.ip}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "deny_list.list",
+          "input": {
+            "type": "BLACK",
+            "url": "${cap.ip}"
+          }
+        },
+        {
+          "id": "allow",
+          "operation": "deny_list.list",
+          "input": {
+            "type": "WHITE",
+            "url": "${cap.ip}"
+          }
+        },
+        {
+          "operation": "blacklist.delete",
+          "input": {
+            "url": "${cap.ip}",
+            "safe": "${!steps.current.truncated && !steps.allow.truncated && !steps.allow.items.exists(r,r.url == cap.ip) && steps.current.items.all(r, r.url != cap.ip || (r.type == 'BLACK' && r.enable && r.description == 'secfabric:managed')) && steps.current.items.filter(r,r.url == cap.ip && r.type == 'BLACK' && r.enable && has(r.description) && r.description == 'secfabric:managed').size() <= 1}",
+            "type": "BLACK"
+          },
+          "id": "patch",
+          "skipIf": "!steps.current.items.exists(r,r.url == cap.ip && r.type == 'BLACK' && r.enable)"
+        }
+      ],
+      "verify": {
+        "operation": "deny_list.list",
+        "input": {
+          "type": "BLACK",
+          "url": "${cap.ip}"
+        },
+        "assert": "!result.truncated && !result.items.exists(r,r.url == cap.ip && r.type == 'BLACK' && r.enable)"
+      },
+      "rollback": [
+        {
+          "operation": "blacklist.create",
+          "input": {
+            "url": "${cap.ip}",
+            "safe": "${!steps.rollback_current.truncated && !steps.rollback_allow.truncated && !steps.rollback_allow.items.exists(r,r.url == cap.ip) && steps.rollback_current.items.all(r, r.url != cap.ip || (r.type == 'BLACK' && r.enable && r.description == 'secfabric:managed')) && steps.rollback_current.items.filter(r,r.url == cap.ip && r.type == 'BLACK' && r.enable && has(r.description) && r.description == 'secfabric:managed').size() <= 1}",
+            "description": "secfabric:managed",
+            "enable": true,
+            "type": "BLACK"
+          },
+          "id": "restore",
+          "skipIf": "!steps.current.items.exists(r,r.url == cap.ip && r.type == 'BLACK' && r.enable) || steps.rollback_current.items.exists(r,r.url == cap.ip && r.type == 'BLACK' && r.enable)"
+        },
+        {
+          "id": "rollback_allow",
+          "operation": "deny_list.list",
+          "input": {
+            "type": "WHITE",
+            "url": "${cap.ip}"
+          }
+        },
+        {
+          "id": "rollback_current",
+          "operation": "deny_list.list",
+          "input": {
+            "type": "BLACK",
+            "url": "${cap.ip}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "onVerifyFail": "rollback"
+    }
+  ]
+}

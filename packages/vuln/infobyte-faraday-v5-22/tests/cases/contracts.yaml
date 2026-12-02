@@ -1,0 +1,404 @@
+{
+  "cases": [
+    {
+      "name": "ListWorkspaces request contract",
+      "operation": "listworkspaces",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "workspace": "fixture-workspace"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/_api/v3/ws",
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "name": "fixture-workspace"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ListHosts request contract",
+      "operation": "listhosts",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "workspace": "fixture-workspace"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "workspace_name": "fixture-workspace"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/_api/v3/ws/fixture-workspace/hosts",
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "rows": [
+                {
+                  "id": 41,
+                  "ip": "192.0.2.41",
+                  "os": "Linux"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ListVulnerabilities request contract",
+      "operation": "listvulnerabilities",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "workspace": "fixture-workspace"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "workspace_name": "fixture-workspace"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/_api/v3/ws/fixture-workspace/vulns",
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "rows": [
+                {
+                  "id": 43,
+                  "name": "Synthetic finding",
+                  "severity": "high",
+                  "desc": "Synthetic issue"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetVulnerability request contract",
+      "operation": "getvulnerability",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "workspace": "fixture-workspace"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "workspace_name": "fixture-workspace",
+        "id": 43
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/_api/v3/ws/fixture-workspace/vulns/43",
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 43,
+              "name": "Synthetic finding"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "CreateWorkspace request contract",
+      "operation": "createworkspace",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "workspace": "fixture-workspace"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "body": {
+          "name": "fixture-created"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/_api/v3/ws",
+            "bodyJSON": {
+              "name": "fixture-created"
+            },
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 44
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "CreateHost request contract",
+      "operation": "createhost",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "workspace": "fixture-workspace"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "body": {
+          "description": "Synthetic host",
+          "ip": "192.0.2.41"
+        },
+        "workspace_name": "fixture-workspace"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/_api/v3/ws/fixture-workspace/hosts",
+            "bodyJSON": {
+              "description": "Synthetic host",
+              "ip": "192.0.2.41"
+            },
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 44
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "CreateVulnerability request contract",
+      "operation": "createvulnerability",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "workspace": "fixture-workspace"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "body": {
+          "name": "Synthetic finding",
+          "severity": "high",
+          "type": "Vulnerability"
+        },
+        "workspace_name": "fixture-workspace"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/_api/v3/ws/fixture-workspace/vulns",
+            "bodyJSON": {
+              "name": "Synthetic finding",
+              "severity": "high",
+              "type": "Vulnerability"
+            },
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 44
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "asset-host normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "workspace": "fixture-workspace"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/_api/v3/ws/fixture-workspace/hosts",
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "rows": [
+                {
+                  "id": 41,
+                  "ip": "192.0.2.41",
+                  "os": "Linux"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "host",
+            "host_ip": "192.0.2.41",
+            "os_type": "Linux"
+          }
+        ]
+      },
+      "dataset": "asset-host",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "vulnerability normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "fixture-user",
+        "workspace": "fixture-workspace"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/_api/v3/ws/fixture-workspace/vulns",
+            "headers": {
+              "Authorization": "Basic Zml4dHVyZS11c2VyOmZha2UtYjQtY3JlZGVudGlhbA=="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "rows": [
+                {
+                  "id": 43,
+                  "name": "Synthetic finding",
+                  "severity": "high",
+                  "desc": "Synthetic issue"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "",
+            "vuln_name": "Synthetic finding",
+            "description": "Synthetic issue"
+          }
+        ]
+      },
+      "dataset": "vulnerability",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    }
+  ]
+}

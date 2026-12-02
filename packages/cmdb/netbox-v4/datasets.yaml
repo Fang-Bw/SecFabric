@@ -1,0 +1,123 @@
+{
+  "datasets": [
+    {
+      "id": "devices",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "devices.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "30s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "ci_id": "'dcim.device:' + string(r.id)",
+        "ci_class": "'dcim.device'",
+        "host_name": "default(r.name, '')",
+        "host_ip": "default(r.primary_ip4.address, default(r.primary_ip6.address, '')) == '' ? dyn(null) : default(r.primary_ip4.address, default(r.primary_ip6.address, '')).split('/')[0]",
+        "owner_group": "default(r.tenant.name, null)",
+        "updated_time": "default(r.last_updated, null)",
+        "first_seen": "default(r.created, null)",
+        "raw": "r",
+        "location": "default(r.site.name, null)",
+        "os_type": "default(r.platform.name, null)"
+      },
+      "pushdown": {
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "name": "${q.value}"
+          }
+        }
+      }
+    },
+    {
+      "id": "vms",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "vms.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "30s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "ci_id": "'virtualization.virtualmachine:' + string(r.id)",
+        "ci_class": "'virtualization.virtualmachine'",
+        "host_name": "default(r.name, '')",
+        "host_ip": "default(r.primary_ip4.address, default(r.primary_ip6.address, '')) == '' ? dyn(null) : default(r.primary_ip4.address, default(r.primary_ip6.address, '')).split('/')[0]",
+        "owner_group": "default(r.tenant.name, null)",
+        "updated_time": "default(r.last_updated, null)",
+        "first_seen": "default(r.created, null)",
+        "raw": "r",
+        "location": "default(r.site.name, null)",
+        "os_type": "default(r.platform.name, null)"
+      },
+      "pushdown": {
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "name": "${q.value}"
+          }
+        }
+      }
+    },
+    {
+      "id": "ips",
+      "kind": "asset",
+      "data_types": [
+        "ip_address"
+      ],
+      "operation": "ips.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "30s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'ip_address'",
+        "ci_id": "'ipam.ipaddress:' + string(r.id)",
+        "ci_class": "'ipam.ipaddress'",
+        "host_name": "default(r.dns_name, '')",
+        "host_ip": "r.address.split('/')[0]",
+        "owner_group": "default(r.tenant.name, null)",
+        "updated_time": "default(r.last_updated, null)",
+        "first_seen": "default(r.created, null)",
+        "raw": "r",
+        "nat_ip": "(has(r.nat_inside) && r.nat_inside != null) ? r.nat_inside.address.split('/')[0] : (has(r.nat_outside) && r.nat_outside.size() == 1 ? r.nat_outside[0].address.split('/')[0] : dyn(null))"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "address": "${q.value}"
+          }
+        }
+      }
+    }
+  ]
+}

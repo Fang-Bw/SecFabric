@@ -1,0 +1,475 @@
+{
+  "cases": [
+    {
+      "name": "GetUserInfo protocol",
+      "operation": "get.user.info",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/userInfo"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "username": "synthetic-user",
+                "rest_quota": "20"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "Search protocol",
+      "operation": "search",
+      "input": {
+        "search": "ip=\"192.0.2.71\"",
+        "page": 1,
+        "page_size": 10
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/search"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "arr": [
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "BatchSearch protocol",
+      "operation": "batch.search",
+      "input": {
+        "search": "  ip=\"192.0.2.71\"  ",
+        "assets_limit": 25,
+        "fields": " ip,port ",
+        "end_time": "2026-10-07",
+        "search_type": "1",
+        "is_web": "  "
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/search/batch",
+            "query": {
+              "api-key": "fake-domestic-key"
+            },
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "task_id": 17
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.data.task_id == 17"
+      }
+    },
+    {
+      "name": "intel-ip current-state IOC translation",
+      "dataset": "intel-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "time": {
+        "earliest": "2000-01-01T00:00:00Z",
+        "latest": "2000-01-02T00:00:00Z"
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.71"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/search"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "arr": [
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          }
+        ],
+        "input": {
+          "search": "ip=\"192.0.2.71\""
+        }
+      }
+    },
+    {
+      "name": "intel-ip retrieves the second page",
+      "dataset": "intel-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "time": {
+        "earliest": "2000-01-01T00:00:00Z",
+        "latest": "2000-01-02T00:00:00Z"
+      },
+      "filter": {
+        "field": "ioc_value",
+        "op": "eq",
+        "value": "192.0.2.71"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/search",
+            "query": {
+              "page": "1",
+              "page_size": "10"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "arr": [
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  },
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  }
+                ],
+                "total": 11
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/search",
+            "query": {
+              "page": "2",
+              "page_size": "10"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "arr": [
+                  {
+                    "ip": "192.0.2.71",
+                    "domain": "evidence.example",
+                    "port": 443,
+                    "web_title": "Fixture service"
+                  }
+                ],
+                "total": 11
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.71",
+            "intel_source": "qianxin-hunter-public"
+          }
+        ],
+        "input": {
+          "search": "ip=\"192.0.2.71\""
+        }
+      }
+    },
+    {
+      "name": "device.health binding",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/userInfo"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 200,
+              "message": "ok",
+              "data": {
+                "username": "synthetic-user",
+                "rest_quota": "20"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok'"
+      },
+      "capability": "device.health"
+    },
+    {
+      "name": "BatchSearch rejects unsupported multipart input",
+      "operation": "batch.search",
+      "input": {
+        "search": "synthetic",
+        "file_content": "192.0.2.71"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_INPUT_INVALID"
+      }
+    },
+    {
+      "name": "Batch upload placeholder remains hidden",
+      "operation": "batch.upload",
+      "input": {
+        "search": "synthetic",
+        "file_content": "192.0.2.71"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "query": "ip=\"192.0.2.71\""
+      },
+      "secret": {
+        "api_key": "fake-domestic-key"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    }
+  ]
+}

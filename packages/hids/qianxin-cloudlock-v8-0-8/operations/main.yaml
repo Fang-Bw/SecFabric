@@ -1,0 +1,153 @@
+{
+  "operations": [
+    {
+      "id": "machines.list",
+      "title": {
+        "en": "QueryMachineList",
+        "zh": "QueryMachineList"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__cloudlock_v8-0-8#QueryMachineList",
+      "input": {
+        "type": "object",
+        "properties": {
+          "machine_group": {
+            "type": "string",
+            "default": ""
+          },
+          "machine_tags": {
+            "type": "string",
+            "default": ""
+          },
+          "online_status": {
+            "type": "string",
+            "default": ""
+          },
+          "run_status": {
+            "type": "string",
+            "default": ""
+          },
+          "os_type": {
+            "type": "string",
+            "default": ""
+          },
+          "operation_system": {
+            "type": "string",
+            "default": ""
+          },
+          "department": {
+            "type": "string",
+            "default": ""
+          },
+          "direct_person": {
+            "type": "string",
+            "default": ""
+          },
+          "asset_level": {
+            "type": "string",
+            "default": ""
+          },
+          "os_category": {
+            "type": "string",
+            "default": ""
+          },
+          "arch": {
+            "type": "string",
+            "default": ""
+          },
+          "system_language": {
+            "type": "string",
+            "default": ""
+          },
+          "memory_size": {
+            "type": "string",
+            "default": ""
+          },
+          "disk_size": {
+            "type": "string",
+            "default": ""
+          },
+          "disk_usage": {
+            "type": "string",
+            "default": ""
+          },
+          "kernel_version": {
+            "type": "string",
+            "default": ""
+          },
+          "group_uuid": {
+            "type": "string",
+            "default": ""
+          },
+          "current_page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "max_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 20
+          },
+          "if_show_current_group_info": {
+            "type": "integer",
+            "default": 0
+          },
+          "search_info_list": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "default": []
+          }
+        }
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/assetSrv/machineController/searchMachineList",
+        "body": {
+          "machineGroup": "${input.machine_group}",
+          "machineTags": "${input.machine_tags}",
+          "onlineStatus": "${input.online_status}",
+          "runStatus": "${input.run_status}",
+          "osType": "${input.os_type}",
+          "operationSystem": "${input.operation_system}",
+          "department": "${input.department}",
+          "directPerson": "${input.direct_person}",
+          "assetLevel": "${input.asset_level}",
+          "osCategory": "${input.os_category}",
+          "arch": "${input.arch}",
+          "systemLanguage": "${input.system_language}",
+          "memorySize": "${input.memory_size}",
+          "diskSize": "${input.disk_size}",
+          "diskUsage": "${input.disk_usage}",
+          "kernelVersion": "${input.kernel_version}",
+          "searchInfoList": "${input.search_info_list}",
+          "groupUuid": "${input.group_uuid}",
+          "currentPage": "${input.current_page}",
+          "maxResults": "${input.max_results}",
+          "ifShowCurrentGroupInfo": "${input.if_show_current_group_info}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == '1'",
+        "data": "resp.body",
+        "items": "resp.body.data.list",
+        "total": "resp.body.data.total"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "currentPage",
+        "limitParam": "maxResults",
+        "pageSize": 20,
+        "startPage": 1,
+        "maxPages": 100
+      }
+    }
+  ]
+}

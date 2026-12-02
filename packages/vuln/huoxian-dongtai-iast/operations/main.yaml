@@ -1,0 +1,524 @@
+{
+  "operations": [
+    {
+      "id": "listvulnerabilities",
+      "title": {
+        "zh": "ListVulnerabilities",
+        "en": "ListVulnerabilities"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#ListVulnerabilities",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "project_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "type": "string"
+          },
+          "level_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "vul_type": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/vulns",
+        "query": {
+          "page": "${input.page}",
+          "page_size": "${input.page_size}",
+          "project_id": "${has(input.project_id) ? input.project_id : null}",
+          "level_id": "${has(input.level_id) ? input.level_id : null}",
+          "vul_type": "${has(input.vul_type) ? input.vul_type : null}",
+          "state": "${has(input.state) ? input.state : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.data",
+        "total": "resp.body.page.alltotal"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "in": "body",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "listprojects",
+      "title": {
+        "zh": "ListProjects",
+        "en": "ListProjects"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#ListProjects",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/projects",
+        "query": {
+          "page": "${input.page}",
+          "page_size": "${input.page_size}",
+          "name": "${has(input.name) ? input.name : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.data",
+        "total": "resp.body.page.alltotal"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "in": "body",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "listagents",
+      "title": {
+        "zh": "ListAgents",
+        "en": "ListAgents"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#ListAgents",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "project_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/agents",
+        "query": {
+          "page": "${input.page}",
+          "pageSize": "${input.page_size}",
+          "project_id": "${has(input.project_id) ? input.project_id : null}",
+          "state": "${has(input.state) ? input.state : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body.data.map(a, {'id':a.id,'alias':has(a.alias) && (!has(a.token) || a.alias != a.token) ? a.alias : '', 'server':default(a.server,''),'language':default(a.language,'')})",
+        "items": "resp.body.data.map(a, {'id':a.id,'alias':has(a.alias) && (!has(a.token) || a.alias != a.token) ? a.alias : '', 'server':default(a.server,''),'language':default(a.language,'')})",
+        "total": "resp.body.page.alltotal"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "in": "body",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "getvulnerability",
+      "title": {
+        "zh": "GetVulnerability",
+        "en": "GetVulnerability"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#GetVulnerability",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/vuln/${input.id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "getproject",
+      "title": {
+        "zh": "GetProject",
+        "en": "GetProject"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#GetProject",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/project/${input.id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "getscadetail",
+      "title": {
+        "zh": "GetScaDetail",
+        "en": "GetScaDetail"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#GetScaDetail",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/sca/${input.id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "getsysteminfo",
+      "title": {
+        "zh": "GetSystemInfo",
+        "en": "GetSystemInfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#GetSystemInfo",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/system/info"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "liststrategies",
+      "title": {
+        "zh": "ListStrategies",
+        "en": "ListStrategies"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#ListStrategies",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/strategys"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "getvulnsummary",
+      "title": {
+        "zh": "GetVulnSummary",
+        "en": "GetVulnSummary"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#GetVulnSummary",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/vuln/summary_type"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "summary_type",
+      "title": {
+        "zh": "summary_type",
+        "en": "summary_type"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#GetVulnSummary",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/vuln/summary_type",
+        "query": {
+          "project_id": "${has(input.project_id) ? input.project_id : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "summary_level",
+      "title": {
+        "zh": "summary_level",
+        "en": "summary_level"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#GetVulnSummary",
+      "input": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/vuln/summary_level",
+        "query": {
+          "project_id": "${has(input.project_id) ? input.project_id : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "updatevulnstatus",
+      "title": {
+        "zh": "UpdateVulnStatus",
+        "en": "UpdateVulnStatus"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#UpdateVulnStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/vuln/status",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "createproject",
+      "title": {
+        "zh": "CreateProject",
+        "en": "CreateProject"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#CreateProject",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/project/add",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "deleteproject",
+      "title": {
+        "zh": "DeleteProject",
+        "en": "DeleteProject"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/huoxian__dongtai-iast#DeleteProject",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/project/delete",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

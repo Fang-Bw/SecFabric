@@ -1,0 +1,132 @@
+{
+  "operations": [
+    {
+      "id": "rules.list",
+      "title": {
+        "en": "ListRules",
+        "zh": "ListRules"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/tencent__cfw#ListRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 100
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "Limit": "${input.limit}",
+          "Offset": "${input.offset}"
+        },
+        "headers": {
+          "X-TC-Action": "DescribeAcLists"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response",
+        "items": "resp.body.Response.Data"
+      }
+    },
+    {
+      "id": "rules.create",
+      "title": {
+        "en": "BlockIP",
+        "zh": "BlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__cfw#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 100,
+            "default": "secfabric:managed"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "Data": "${[{'OrderIndex':0,'SourceIp':input.ip,'TargetIp':'0.0.0.0/0','SourceType':1,'TargetType':1,'Direction':1,'Protocol':'ANY','Strategy':'drop','Port':'-1/-1','Detail':input.comment}]}",
+          "Type": 0,
+          "Enable": 1
+        },
+        "headers": {
+          "X-TC-Action": "CreateAcRules"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response"
+      }
+    },
+    {
+      "id": "rules.delete",
+      "title": {
+        "en": "UnblockIP",
+        "zh": "UnblockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__cfw#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "Id": "${input.id}"
+        },
+        "headers": {
+          "X-TC-Action": "DeleteAcRule"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response"
+      }
+    }
+  ]
+}

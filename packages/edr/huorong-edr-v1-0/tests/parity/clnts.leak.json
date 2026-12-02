@@ -1,0 +1,67 @@
+{
+  "name": "host.vulnerabilities",
+  "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/huorong__endpoint-security-management-system_v2-0-19-3#ListHighRiskClients",
+  "note": "Reference firmware 2.0.19.3 differs from the retained 1.0 product label. HRESS Content-MD5 and signature cover actual wire JSON, so any encoding-dependent authentication difference remains explicit.",
+  "reference": {
+    "service": "huorong__endpoint-security-management-system_v2-0-19-3",
+    "method": "huorong.endpoint_security_management_system.v2_0_19_3.HuorongEndpointSecurityManagementSystem/ListHighRiskClients",
+    "input": {
+      "limit": 200,
+      "offset": 0
+    },
+    "config": {
+      "endpoint": "$upstream"
+    },
+    "secret": {
+      "accessKeyId": "demo",
+      "accessKeySecret": "fake-huorong-key"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.5.0"
+    }
+  },
+  "sfp": {
+    "operation": "host.vulnerabilities",
+    "input": {},
+    "config": {
+      "tls_verify": true
+    },
+    "secret": {
+      "secret_id": "demo",
+      "secret_key": "fake-huorong-key"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/clnts/_leak",
+      "status": 200,
+      "body": {
+        "errno": 0,
+        "errmsg": "",
+        "data": {
+          "list": [
+            {
+              "cid": "endpoint-fixture",
+              "hostname": "shared-victim",
+              "client_name": "shared-victim",
+              "group_name": "Shared hosts",
+              "group_id": 1,
+              "ip_addr": "10.20.0.10",
+              "call_ip": "10.20.0.10",
+              "mac": "02:00:00:20:00:10",
+              "osver": "linux",
+              "os_type": "linux",
+              "prodver": "2.0.19.3",
+              "virdb": 20261007,
+              "stat": 2
+            }
+          ],
+          "all_client": 60,
+          "risk_client": 1
+        }
+      }
+    }
+  ],
+  "masks": []
+}

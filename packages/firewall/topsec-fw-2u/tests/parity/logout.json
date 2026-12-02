@@ -1,0 +1,72 @@
+{
+  "name": "logout",
+  "sourceRef": "octobus@fe5f59b:services/topsec__fw-2u#Logout",
+  "note": "Bounded native HTTP primitive. Reference wrapper owns login/session rotation; this package requires manually provisioned session credentials. Full output and request differences are retained.",
+  "reference": {
+    "service": "topsec__fw-2u",
+    "method": "TopSec_FW_2U.TopSec_FW_2U/Logout",
+    "input": {},
+    "config": {
+      "host": "$upstream",
+      "username": "demo",
+      "skipTlsVerify": true,
+      "allow_http": true
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-topsec-pass"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "logout",
+    "input": {},
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-topsec-pass",
+      "aes_key": "fake-key-16bytes",
+      "aes_iv": "fake-iv--16bytes",
+      "session_token": "fake-token",
+      "session_secret": "fake-session-secret",
+      "cookie": "SESSID=fake-sid",
+      "user_mark": "fake-mark"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/home/login/addNoCode/",
+      "status": 200,
+      "body": {
+        "result": true,
+        "data": {
+          "authid": "fake-mark"
+        },
+        "tokens": [
+          "fake-token"
+        ],
+        "secret": "fake-session-secret"
+      },
+      "headers": {
+        "Set-Cookie": "SESSID=fake-sid; Path=/"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/home/index/logout/",
+      "status": 200,
+      "body": {
+        "result": true,
+        "rows": [],
+        "total": 0
+      }
+    }
+  ],
+  "masks": []
+}

@@ -1,0 +1,55 @@
+{
+  "name": "policy.delete",
+  "sourceRef": "octobus@fe5f59b:services/nsfocus__waf_v6-0-7#UnblockIP",
+  "note": "Independently authored pinned HTTP facts. Native response is preserved. All differences remain visible; no appliance certification. Native results retain fields omitted or wrapped by protobuf Value/Struct. Explicit-ID deletes never treat 403 as success.",
+  "reference": {
+    "service": "nsfocus__waf_v6-0-7",
+    "method": "nsfocus.waf.v6.NSFOCUSWAFService/UnblockIP",
+    "input": {
+      "policyIds": [
+        "policy-17"
+      ]
+    },
+    "config": {
+      "endpoint": "$upstream",
+      "accountId": "demo"
+    },
+    "secret": {
+      "pwd": "fake-r13b-password"
+    }
+  },
+  "sfp": {
+    "operation": "policy.delete",
+    "input": {
+      "id": "policy-17"
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true,
+      "interface_verified": true
+    },
+    "secret": {
+      "password": "fake-r13b-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/rest/v3/token",
+      "status": 200,
+      "body": {
+        "token": "fake-r13b-token",
+        "seceret_key": "fake-r13b-signing-key"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/rest/v3/l4acl/policy-17",
+      "status": 200,
+      "body": {
+        "result": "deleted successfully"
+      }
+    }
+  ],
+  "masks": []
+}

@@ -1,0 +1,49 @@
+{
+  "datasets": [
+    {
+      "id": "incident-tickets",
+      "kind": "incident",
+      "data_types": [
+        "incident",
+        "service_request"
+      ],
+      "operation": "tickets.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "map": {
+        "ticket_id": "string(r.id)",
+        "ticket_number": "string(r.id)",
+        "title": "r.name",
+        "status": "string(r.status.id) in ['1','2','3','4','5','6'] ? {'1':'new','2':'assigned','3':'in_progress','4':'pending','5':'resolved','6':'closed'}[string(r.status.id)] : dyn(null)",
+        "status_raw": "string(r.status.id)",
+        "priority": "string(r.priority) in ['1','2','3','4','5'] ? {'1':'p4','2':'p4','3':'p3','4':'p2','5':'p1'}[string(r.priority)] : dyn(null)",
+        "priority_raw": "string(r.priority)",
+        "category": "has(r.category) && r.category != null ? string(r.category.id) : ''",
+        "external_ref": "default(r.external_id,'')",
+        "created_time": "timestamp(r.date_creation)",
+        "updated_time": "timestamp(r.date_mod)",
+        "resolved_time": "has(r.date_solve) && r.date_solve != null && r.date_solve != '' ? timestamp(r.date_solve) : null",
+        "raw": "r",
+        "event_time": "now",
+        "data_type": "r.type == 1 ? 'incident' : 'service_request'"
+      },
+      "pushdown": {
+        "updated_time": {
+          "ops": [
+            "gte",
+            "lte"
+          ],
+          "input": {
+            "$expr": "q.op == 'gte' ? {'updated_from':string(timestamp(q.value))} : {'updated_to':string(timestamp(q.value))}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 10000,
+        "timeout": "25s"
+      }
+    }
+  ]
+}

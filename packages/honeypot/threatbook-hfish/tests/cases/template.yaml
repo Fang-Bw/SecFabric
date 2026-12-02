@@ -1,0 +1,888 @@
+{
+  "cases": [
+    {
+      "name": "ListAttackIPs request contract",
+      "operation": "attacks.ips",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "page": 1,
+        "limit": 20
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/attack/ip",
+            "query": {
+              "page": 1,
+              "limit": 20,
+              "api_key": "fake-b1-key"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "attack_ip": [
+                  {
+                    "ip": "192.0.2.47",
+                    "attack_count": 5,
+                    "first_attack_time": "2026-10-06T12:00:00Z",
+                    "last_attack_time": "2026-10-07T12:00:00Z",
+                    "attack_types": [
+                      "ssh"
+                    ],
+                    "country": "ZZ",
+                    "province": "Fixture",
+                    "city": "Fixture",
+                    "group": "lab",
+                    "comment": "fixture",
+                    "attack_chain_count": 1,
+                    "port_count": 2,
+                    "related_info_count": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "ListAttackIPs upstream failure",
+      "operation": "attacks.ips",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "page": 1,
+        "limit": 20
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/attack/ip",
+            "query": {
+              "page": 1,
+              "limit": 20,
+              "api_key": "fake-b1-key"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "intel-attack-ip normalized rows and pushdown",
+      "dataset": "intel-attack-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/attack/ip",
+            "query": {
+              "page": 1,
+              "limit": 20,
+              "api_key": "fake-b1-key"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "attack_ip": [
+                  {
+                    "ip": "192.0.2.47",
+                    "attack_count": 5,
+                    "first_attack_time": "2026-10-06T12:00:00Z",
+                    "last_attack_time": "2026-10-07T12:00:00Z",
+                    "attack_types": [
+                      "ssh"
+                    ],
+                    "country": "ZZ",
+                    "province": "Fixture",
+                    "city": "Fixture",
+                    "group": "lab",
+                    "comment": "fixture",
+                    "attack_chain_count": 1,
+                    "port_count": 2,
+                    "related_info_count": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47",
+            "first_seen": "2026-10-06T12:00:00Z",
+            "last_seen": "2026-10-07T12:00:00Z",
+            "tags": [
+              "ssh"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "ListAttackDetails request contract",
+      "operation": "attacks.details",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "page": 1,
+        "limit": 20,
+        "ip": "192.0.2.47",
+        "type": "ssh"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/attack/detail",
+            "query": {
+              "page": 1,
+              "limit": 20,
+              "ip": "192.0.2.47",
+              "type": "ssh",
+              "api_key": "fake-b1-key"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "total_num": 1,
+                "page_no": 1,
+                "page_size": 20,
+                "total_page": 1,
+                "detail_list": [
+                  {
+                    "id": 47,
+                    "src_ip": "192.0.2.47",
+                    "src_port": "4321",
+                    "dest_ip": "198.51.100.47",
+                    "dest_port": "22",
+                    "protocol": "tcp",
+                    "type": "ssh",
+                    "app_name": "Fixture SSH",
+                    "client_name": "sensor-47",
+                    "raw_data": "fixture-login",
+                    "country": "ZZ",
+                    "province": "Fixture",
+                    "city": "Fixture",
+                    "create_time": "2026-10-07T12:00:00Z",
+                    "attack_chain": "",
+                    "crawl_info": "",
+                    "user_info": ""
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "ListAttackDetails upstream failure",
+      "operation": "attacks.details",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "page": 1,
+        "limit": 20,
+        "ip": "192.0.2.47",
+        "type": "ssh"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/attack/detail",
+            "query": {
+              "page": 1,
+              "limit": 20,
+              "ip": "192.0.2.47",
+              "type": "ssh",
+              "api_key": "fake-b1-key"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "event-honeypot normalized rows and pushdown",
+      "dataset": "event-honeypot",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/attack/detail",
+            "query": {
+              "page": 1,
+              "limit": 20,
+              "ip": "192.0.2.47",
+              "api_key": "fake-b1-key"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "total_num": 1,
+                "page_no": 1,
+                "page_size": 20,
+                "total_page": 1,
+                "detail_list": [
+                  {
+                    "id": 47,
+                    "src_ip": "192.0.2.47",
+                    "src_port": "4321",
+                    "dest_ip": "198.51.100.47",
+                    "dest_port": "22",
+                    "protocol": "tcp",
+                    "type": "ssh",
+                    "app_name": "Fixture SSH",
+                    "client_name": "sensor-47",
+                    "raw_data": "fixture-login",
+                    "country": "ZZ",
+                    "province": "Fixture",
+                    "city": "Fixture",
+                    "create_time": "2026-10-07T12:00:00Z",
+                    "attack_chain": "",
+                    "crawl_info": "",
+                    "user_info": ""
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "network_connection",
+            "src_ip": "192.0.2.47",
+            "dst_ip": "198.51.100.47",
+            "vendor_type": "ssh",
+            "detail": "fixture-login"
+          }
+        ],
+        "input": {
+          "ip": "192.0.2.47"
+        }
+      },
+      "filter": {
+        "field": "src_ip",
+        "op": "eq",
+        "value": "192.0.2.47"
+      }
+    },
+    {
+      "name": "ListAttackAccounts request contract",
+      "operation": "attacks.accounts",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "page": 1,
+        "limit": 20
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "GetSystemInfo request contract",
+      "operation": "system.info",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/hfish/sys_info",
+            "query": {
+              "api_key": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "total_honeypots": 3,
+                "total_cardinal_honeypots": 2,
+                "total_online_honeypots": 2,
+                "total_offline_honeypots": 1,
+                "honeypot_self_cnt": {
+                  "ssh": 2
+                },
+                "clients": [
+                  {
+                    "name": "fixture-sensor",
+                    "ip": "198.51.100.47",
+                    "create_time": 1791288000,
+                    "honeypots": [
+                      {
+                        "type": "ssh",
+                        "name": "fixture-ssh",
+                        "state": 2
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "GetSystemInfo upstream failure",
+      "operation": "system.info",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/hfish/sys_info",
+            "query": {
+              "api_key": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "response_code": 1003
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    },
+    {
+      "name": "intel-attack-ip normalized rows and pushdown timezone-less vendor dates",
+      "dataset": "intel-attack-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "time_offset": "+08:00"
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/attack/ip",
+            "query": {
+              "page": 1,
+              "limit": 20,
+              "api_key": "fake-b1-key"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "attack_ip": [
+                  {
+                    "ip": "192.0.2.47",
+                    "attack_count": 5,
+                    "first_attack_time": "2026-10-06 20:00:00",
+                    "last_attack_time": "2026-10-07 20:00:00",
+                    "attack_types": [
+                      "ssh"
+                    ],
+                    "country": "ZZ",
+                    "province": "Fixture",
+                    "city": "Fixture",
+                    "group": "lab",
+                    "comment": "fixture",
+                    "attack_chain_count": 1,
+                    "port_count": 2,
+                    "related_info_count": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47",
+            "first_seen": "2026-10-06T12:00:00Z",
+            "last_seen": "2026-10-07T12:00:00Z",
+            "tags": [
+              "ssh"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "event-honeypot normalized rows and pushdown timezone-less vendor dates",
+      "dataset": "event-honeypot",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "time_offset": "+08:00"
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/attack/detail",
+            "query": {
+              "page": 1,
+              "limit": 20,
+              "ip": "192.0.2.47",
+              "api_key": "fake-b1-key"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "total_num": 1,
+                "page_no": 1,
+                "page_size": 20,
+                "total_page": 1,
+                "detail_list": [
+                  {
+                    "id": 47,
+                    "src_ip": "192.0.2.47",
+                    "src_port": "4321",
+                    "dest_ip": "198.51.100.47",
+                    "dest_port": "22",
+                    "protocol": "tcp",
+                    "type": "ssh",
+                    "app_name": "Fixture SSH",
+                    "client_name": "sensor-47",
+                    "raw_data": "fixture-login",
+                    "country": "ZZ",
+                    "province": "Fixture",
+                    "city": "Fixture",
+                    "create_time": "2026-10-07 20:00:00",
+                    "attack_chain": "",
+                    "crawl_info": "",
+                    "user_info": ""
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "network_connection",
+            "src_ip": "192.0.2.47",
+            "dst_ip": "198.51.100.47",
+            "vendor_type": "ssh",
+            "detail": "fixture-login"
+          }
+        ],
+        "input": {
+          "ip": "192.0.2.47"
+        }
+      },
+      "filter": {
+        "field": "src_ip",
+        "op": "eq",
+        "value": "192.0.2.47"
+      }
+    },
+    {
+      "name": "ListAttackIPs request contract rejected business status",
+      "operation": "attacks.ips",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "page": 1,
+        "limit": 20
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/attack/ip",
+            "query": {
+              "page": 1,
+              "limit": 20,
+              "api_key": "fake-b1-key"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "ListAttackDetails request contract rejected business status",
+      "operation": "attacks.details",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {
+        "page": 1,
+        "limit": 20,
+        "ip": "192.0.2.47",
+        "type": "ssh"
+      },
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/attack/detail",
+            "query": {
+              "page": 1,
+              "limit": 20,
+              "ip": "192.0.2.47",
+              "type": "ssh",
+              "api_key": "fake-b1-key"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "GetSystemInfo request contract rejected business status",
+      "operation": "system.info",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "now": "2026-10-07T12:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/hfish/sys_info",
+            "query": {
+              "api_key": "fake-b1-key"
+            },
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 99,
+              "verbose_msg": "fixture rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "missing optional attack discovery times remain null",
+      "dataset": "intel-attack-ip",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-b1-key"
+      },
+      "input": {},
+      "time": {
+        "earliest": "2026-10-07T11:00:00Z",
+        "latest": "2026-10-07T13:00:00Z"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/attack/ip",
+            "query": {
+              "page": 1,
+              "limit": 20,
+              "api_key": "fake-b1-key"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "verbose_msg": "OK",
+              "data": {
+                "attack_ip": [
+                  {
+                    "ip": "192.0.2.47",
+                    "attack_count": 5,
+                    "attack_types": [
+                      "ssh"
+                    ],
+                    "country": "ZZ",
+                    "province": "Fixture",
+                    "city": "Fixture",
+                    "group": "lab",
+                    "comment": "fixture",
+                    "attack_chain_count": 1,
+                    "port_count": 2,
+                    "related_info_count": 0
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.47",
+            "first_seen": null,
+            "last_seen": null,
+            "tags": [
+              "ssh"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

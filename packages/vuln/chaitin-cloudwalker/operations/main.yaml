@@ -1,0 +1,367 @@
+{
+  "operations": [
+    {
+      "id": "listclusters",
+      "title": {
+        "zh": "ListClusters",
+        "en": "ListClusters"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__cloudwalker#ListClusters",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "pageToken": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cluster/cluster_list",
+        "query": {
+          "page_size": "${input.pageSize}",
+          "offset": "${input.pageToken == '' ? null : input.pageToken}",
+          "name": "${has(input.name) ? input.name : null}",
+          "status": "${has(input.status) ? input.status : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.data.data"
+      },
+      "pagination": {
+        "type": "cursor",
+        "cursorParam": "pageToken",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 100,
+        "in": "body",
+        "nextCursor": "has(resp.body.next_page_token) ? resp.body.next_page_token : has(resp.body.nextPageToken) ? resp.body.nextPageToken : ''"
+      }
+    },
+    {
+      "id": "getclusterinfo",
+      "title": {
+        "zh": "GetClusterInfo",
+        "en": "GetClusterInfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__cloudwalker#GetClusterInfo",
+      "input": {
+        "type": "object",
+        "properties": {
+          "clusterId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clusterId"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cluster/cluster_info",
+        "query": {
+          "cluster_id": "${input.clusterId}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "listclustervulnevents",
+      "title": {
+        "zh": "ListClusterVulnEvents",
+        "en": "ListClusterVulnEvents"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__cloudwalker#ListClusterVulnEvents",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "pageToken": {
+            "type": "string"
+          },
+          "clusterId": {
+            "type": "string"
+          },
+          "cve": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nodeName": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "serviceType": {
+            "type": "string"
+          },
+          "orderBy": {
+            "type": "string"
+          },
+          "order": {
+            "type": "string"
+          },
+          "risk": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "state": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "characteristic": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cluster_vuln/vuln_event_list",
+        "query": {
+          "page_size": "${input.pageSize}",
+          "offset": "${input.pageToken == '' ? null : input.pageToken}",
+          "cluster_id": "${has(input.clusterId) ? input.clusterId : null}",
+          "node_name": "${has(input.nodeName) ? input.nodeName : null}",
+          "service_name": "${has(input.serviceName) ? input.serviceName : null}",
+          "service_type": "${has(input.serviceType) ? input.serviceType : null}",
+          "order_by": "${has(input.orderBy) ? input.orderBy : null}",
+          "order": "${has(input.order) ? input.order : null}",
+          "cve": "${has(input.cve) ? input.cve : null}",
+          "name": "${has(input.name) ? input.name : null}",
+          "risk": "${has(input.risk) ? input.risk : null}",
+          "state": "${has(input.state) ? input.state : null}",
+          "characteristic": "${has(input.characteristic) ? input.characteristic : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.data.data"
+      },
+      "pagination": {
+        "type": "cursor",
+        "cursorParam": "pageToken",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 100,
+        "in": "body",
+        "nextCursor": "has(resp.body.next_page_token) ? resp.body.next_page_token : has(resp.body.nextPageToken) ? resp.body.nextPageToken : ''"
+      }
+    },
+    {
+      "id": "getclustervulnevent",
+      "title": {
+        "zh": "GetClusterVulnEvent",
+        "en": "GetClusterVulnEvent"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__cloudwalker#GetClusterVulnEvent",
+      "input": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cluster_vuln/vuln_event_info",
+        "query": {
+          "id": "${input.eventId}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "listmicroservicevulnevents",
+      "title": {
+        "zh": "ListMicroserviceVulnEvents",
+        "en": "ListMicroserviceVulnEvents"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__cloudwalker#ListMicroserviceVulnEvents",
+      "input": {
+        "type": "object",
+        "properties": {
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "pageToken": {
+            "type": "string"
+          },
+          "clusterId": {
+            "type": "string"
+          },
+          "cve": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nodeName": {
+            "type": "string"
+          },
+          "serviceName": {
+            "type": "string"
+          },
+          "serviceType": {
+            "type": "string"
+          },
+          "orderBy": {
+            "type": "string"
+          },
+          "order": {
+            "type": "string"
+          },
+          "risk": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "state": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "characteristic": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cluster_microservice/vuln_event_list",
+        "query": {
+          "page_size": "${input.pageSize}",
+          "offset": "${input.pageToken == '' ? null : input.pageToken}",
+          "cluster_id": "${has(input.clusterId) ? input.clusterId : null}",
+          "node_name": "${has(input.nodeName) ? input.nodeName : null}",
+          "service_name": "${has(input.serviceName) ? input.serviceName : null}",
+          "service_type": "${has(input.serviceType) ? input.serviceType : null}",
+          "order_by": "${has(input.orderBy) ? input.orderBy : null}",
+          "order": "${has(input.order) ? input.order : null}",
+          "cve": "${has(input.cve) ? input.cve : null}",
+          "name": "${has(input.name) ? input.name : null}",
+          "risk": "${has(input.risk) ? input.risk : null}",
+          "state": "${has(input.state) ? input.state : null}",
+          "characteristic": "${has(input.characteristic) ? input.characteristic : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.data.data"
+      },
+      "pagination": {
+        "type": "cursor",
+        "cursorParam": "pageToken",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 100,
+        "in": "body",
+        "nextCursor": "has(resp.body.next_page_token) ? resp.body.next_page_token : has(resp.body.nextPageToken) ? resp.body.nextPageToken : ''"
+      }
+    },
+    {
+      "id": "getmicroservicevulnevent",
+      "title": {
+        "zh": "GetMicroserviceVulnEvent",
+        "en": "GetMicroserviceVulnEvent"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/chaitin__cloudwalker#GetMicroserviceVulnEvent",
+      "input": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventId"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cluster_microservice/vuln_event_info",
+        "query": {
+          "id": "${input.eventId}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

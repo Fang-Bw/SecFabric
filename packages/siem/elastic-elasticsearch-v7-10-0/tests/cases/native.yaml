@@ -1,0 +1,315 @@
+{
+  "cases": [
+    {
+      "name": "cluster.health request and response contract",
+      "operation": "cluster.health",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/_cluster/health",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "query": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "cluster_name": "fixture-search",
+              "status": "green",
+              "number_of_nodes": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"cluster_name\":\"fixture-search\",\"status\":\"green\",\"number_of_nodes\":1}"
+      }
+    },
+    {
+      "name": "indices.list request and response contract",
+      "operation": "indices.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/_cat/indices",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "query": {
+              "format": "json",
+              "h": "health,status,index,uuid,pri,rep,docs.count,docs.deleted,store.size,pri.store.size"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "health": "green",
+                "status": "open",
+                "index": "fixture-events",
+                "uuid": "index-52",
+                "pri": "1",
+                "rep": "0",
+                "docs.count": "2",
+                "docs.deleted": "0",
+                "store.size": "1kb",
+                "pri.store.size": "1kb"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == [{\"health\":\"green\",\"status\":\"open\",\"index\":\"fixture-events\",\"uuid\":\"index-52\",\"pri\":\"1\",\"rep\":\"0\",\"docs.count\":\"2\",\"docs.deleted\":\"0\",\"store.size\":\"1kb\",\"pri.store.size\":\"1kb\"}]"
+      }
+    },
+    {
+      "name": "index.get request and response contract",
+      "operation": "index.get",
+      "input": {
+        "index": "fixture-events"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/fixture-events",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "fixture-events": {
+                "aliases": {},
+                "mappings": {
+                  "properties": {}
+                },
+                "settings": {
+                  "index": {
+                    "number_of_shards": "1"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"fixture-events\":{\"aliases\":{},\"mappings\":{\"properties\":{}},\"settings\":{\"index\":{\"number_of_shards\":\"1\"}}}}"
+      }
+    },
+    {
+      "name": "documents.search request and response contract",
+      "operation": "documents.search",
+      "input": {
+        "index": "fixture-events",
+        "query": {
+          "match_all": {}
+        },
+        "from": 0,
+        "size": 10
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/fixture-events/_search",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "from": 0,
+              "size": 10,
+              "query": {
+                "match_all": {}
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "took": 2,
+              "hits": {
+                "total": {
+                  "value": 1,
+                  "relation": "eq"
+                },
+                "hits": [
+                  {
+                    "_index": "fixture-events",
+                    "_id": "doc-52",
+                    "_source": {
+                      "message": "synthetic event"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"took\":2,\"hits\":{\"total\":{\"value\":1,\"relation\":\"eq\"},\"hits\":[{\"_index\":\"fixture-events\",\"_id\":\"doc-52\",\"_source\":{\"message\":\"synthetic event\"}}]}}"
+      }
+    },
+    {
+      "name": "nodes.list request and response contract",
+      "operation": "nodes.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/_cat/nodes",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "query": {
+              "format": "json",
+              "h": "ip,name,heap.percent,ram.percent,cpu,load_1m,load_5m,load_15m,node.role,master"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "ip": "192.0.2.52",
+                "name": "fixture-node",
+                "heap.percent": "17",
+                "ram.percent": "21",
+                "cpu": "9",
+                "node.role": "dim",
+                "master": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == [{\"ip\":\"192.0.2.52\",\"name\":\"fixture-node\",\"heap.percent\":\"17\",\"ram.percent\":\"21\",\"cpu\":\"9\",\"node.role\":\"dim\",\"master\":\"*\"}]"
+      }
+    },
+    {
+      "name": "config-indices normalized fields",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-siem-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/_cat/indices",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXNpZW0tcGFzc3dvcmQ="
+            },
+            "query": {
+              "format": "json",
+              "h": "health,status,index,uuid,pri,rep,docs.count,docs.deleted,store.size,pri.store.size"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "health": "green",
+                "status": "open",
+                "index": "fixture-events",
+                "uuid": "index-52",
+                "pri": "1",
+                "rep": "0",
+                "docs.count": "2",
+                "docs.deleted": "0",
+                "store.size": "1kb",
+                "pri.store.size": "1kb"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "index-52",
+            "object_name": "fixture-events",
+            "attributes": {
+              "health": "green",
+              "status": "open",
+              "index": "fixture-events",
+              "uuid": "index-52",
+              "pri": "1",
+              "rep": "0",
+              "docs.count": "2",
+              "docs.deleted": "0",
+              "store.size": "1kb",
+              "pri.store.size": "1kb"
+            }
+          }
+        ]
+      },
+      "dataset": "config-indices",
+      "now": "2026-10-08T00:00:00Z"
+    }
+  ]
+}

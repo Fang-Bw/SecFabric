@@ -1,0 +1,996 @@
+{
+  "cases": [
+    {
+      "name": "hidden HealthCheck",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "healthcheck",
+      "input": {
+        "body": {}
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "hidden Login",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "login",
+      "input": {
+        "body": {}
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "RPC Logout",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "logout",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/logout",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetCurrentUser",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getcurrentuser",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/info",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "userName": "demo",
+              "role": "admin"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "hidden Request",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "request",
+      "input": {
+        "body": {},
+        "method": "POST",
+        "path": "/tar/echo"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "RPC GetDashboardOverview",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getdashboardoverview",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/dashboard/overview",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "posture": "stable"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetAlarmTotal",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getalarmtotal",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/dashboard/statistics/total",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": 7
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ListEventLogs",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "listeventlogs",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/eventLog/detailPage",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "records": [
+                {
+                  "eventName": "fixture-event",
+                  "pageNum": 1
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ListAssets",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "listassets",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/asset/page",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "records": [
+                {
+                  "assetName": "fixture-host"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetAssetById",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getassetbyid",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/asset/getAssetById",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": "fake-asset",
+              "assetName": "fixture-host"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetPcapDetail",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getpcapdetail",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/pcap/detail",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "pcapName": "fixture.pcap"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC TrackPcapFlow",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "trackpcapflow",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/pcap/trackFlow",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "stream": "fixture-flow"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "D32 asset row",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "dataset": "assets",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/asset/page",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "records": [
+                {
+                  "assetName": "fixture-host"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "host",
+            "host_name": "fixture-host",
+            "raw": {
+              "assetName": "fixture-host"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty assets",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "dataset": "assets",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/asset/page",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "records": [],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": []
+      }
+    },
+    {
+      "name": "alarm count capability",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "check_code": "fake-code"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "capability": "x-venus.alarms.total.read",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tar/user/checkCode"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "codeKey": "fake-key",
+              "codeValue": "ZmFrZS1jb2Rl"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/user/login",
+            "bodyJSON": {
+              "logonName": "demo",
+              "pwd": "fake-venus-password",
+              "formState": "1",
+              "checkCode": "fake-code",
+              "codeKey": "fake-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "satoken=fake-cookie; Path=/"
+            },
+            "body": {
+              "tokenValue": "fake-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/tar/dashboard/statistics/total",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Cookie": "satoken=fake-cookie"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": 7
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.count == 7"
+      }
+    }
+  ]
+}

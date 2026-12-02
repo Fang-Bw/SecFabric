@@ -1,0 +1,105 @@
+{
+  "cases": [
+    {
+      "dataset": "alert-attack-aggregate",
+      "expect": {
+        "rows": [
+          {
+            "alert_name": "sqli",
+            "data_type": "other",
+            "description": "Rejected suspicious query",
+            "dst_ip": "10.20.0.10",
+            "dst_port": 443,
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "10.20.0.10",
+            "src_ip": "203.0.113.66",
+            "vendor_type": "sqli"
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-test-token"
+            },
+            "method": "GET",
+            "path": "/api/DetectLogAggregateView"
+          },
+          "respond": {
+            "body": [
+              {
+                "attack_type": "sqli",
+                "count": "12",
+                "dst_ip": "10.20.0.10",
+                "dst_port": "443",
+                "event_id": "sf-story-1",
+                "reason": "Rejected suspicious query",
+                "src_ip": "203.0.113.66",
+                "timestamp": "2026-10-07T00:00:00Z"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ],
+      "name": "R28b alert-attack-aggregate missing severity stays unmapped",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "api_token": "fake-test-token"
+      }
+    },
+    {
+      "dataset": "alert-attack-aggregate",
+      "expect": {
+        "rows": [
+          {
+            "alert_name": "sqli",
+            "data_type": "other",
+            "description": "Rejected suspicious query",
+            "dst_ip": "10.20.0.10",
+            "dst_port": 443,
+            "event_time": "2026-10-07T00:00:00Z",
+            "host_ip": "10.20.0.10",
+            "src_ip": "203.0.113.66",
+            "vendor_type": "sqli"
+          }
+        ],
+        "success": true
+      },
+      "mock": [
+        {
+          "match": {
+            "headers": {
+              "API-TOKEN": "fake-test-token"
+            },
+            "method": "GET",
+            "path": "/api/DetectLogAggregateView"
+          },
+          "respond": {
+            "body": [
+              {
+                "attack_type": "sqli",
+                "count": "12",
+                "dst_ip": "10.20.0.10",
+                "dst_port": "443",
+                "event_id": "sf-story-1",
+                "reason": "Rejected suspicious query",
+                "src_ip": "203.0.113.66",
+                "timestamp": "2026-10-07T00:00:00Z",
+                "severity": "unrecognized-test-extension"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ],
+      "name": "R28b alert-attack-aggregate unproven-extension severity stays unmapped",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "api_token": "fake-test-token"
+      }
+    }
+  ]
+}

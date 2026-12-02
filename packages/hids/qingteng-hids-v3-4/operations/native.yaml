@@ -1,0 +1,2356 @@
+{
+  "operations": [
+    {
+      "id": "session.login",
+      "title": {
+        "zh": "认证检查",
+        "en": "Login"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v3-4#Login",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/v1/api/auth",
+        "body": {
+          "username": "${config.username}",
+          "password": "${secret.password}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success == true",
+        "data": "{'httpStatus':resp.status,'rawBody':''}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "hosts.query",
+      "title": {
+        "zh": "主机资产",
+        "en": "hosts.query"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/host/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/host/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.process",
+      "title": {
+        "zh": "资产 process",
+        "en": "assets.process"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/process/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/process/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.port",
+      "title": {
+        "zh": "资产 port",
+        "en": "assets.port"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/port/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/port/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.account",
+      "title": {
+        "zh": "资产 account",
+        "en": "assets.account"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/account/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/account/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.accountgroup",
+      "title": {
+        "zh": "资产 accountgroup",
+        "en": "assets.accountgroup"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/accountgroup/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/accountgroup/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.pkg",
+      "title": {
+        "zh": "资产 pkg",
+        "en": "assets.pkg"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/pkg/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/pkg/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.app",
+      "title": {
+        "zh": "资产 app",
+        "en": "assets.app"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/app/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/app/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.service",
+      "title": {
+        "zh": "资产 service",
+        "en": "assets.service"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/service/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/service/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.task",
+      "title": {
+        "zh": "资产 task",
+        "en": "assets.task"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/task/linux",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/task/linux",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.webapp",
+      "title": {
+        "zh": "资产 webapp",
+        "en": "assets.webapp"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/webapp/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/webapp/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.website",
+      "title": {
+        "zh": "资产 website",
+        "en": "assets.website"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/website/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/website/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.webframe",
+      "title": {
+        "zh": "资产 webframe",
+        "en": "assets.webframe"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/webframe/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/webframe/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.dbinfo",
+      "title": {
+        "zh": "资产 dbinfo",
+        "en": "assets.dbinfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/dbinfo/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/dbinfo/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.jar",
+      "title": {
+        "zh": "资产 jar",
+        "en": "assets.jar"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/jar_pkg/linux",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/jar_pkg/linux",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.kernel",
+      "title": {
+        "zh": "资产 kernel",
+        "en": "assets.kernel"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/kernelmodule/linux",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/kernelmodule/linux",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "assets.env",
+      "title": {
+        "zh": "资产 env",
+        "en": "assets.env"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/assets/env/linux",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/assets/env/linux",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "alerts.brutecrack",
+      "title": {
+        "zh": "入侵检测 brutecrack",
+        "en": "alerts.brutecrack"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/detect/brutecrack/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/detect/brutecrack/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "alerts.abnormallogin",
+      "title": {
+        "zh": "入侵检测 abnormallogin",
+        "en": "alerts.abnormallogin"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/detect/abnormallogin/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/detect/abnormallogin/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "alerts.webshell",
+      "title": {
+        "zh": "入侵检测 webshell",
+        "en": "alerts.webshell"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/websecurity/webshell/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/websecurity/webshell/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "alerts.bounceshell",
+      "title": {
+        "zh": "入侵检测 bounceshell",
+        "en": "alerts.bounceshell"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/detect/bounceshell/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/detect/bounceshell/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "alerts.localrights",
+      "title": {
+        "zh": "入侵检测 localrights",
+        "en": "alerts.localrights"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/detect/localrights/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/detect/localrights/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "alerts.backdoor",
+      "title": {
+        "zh": "入侵检测 backdoor",
+        "en": "alerts.backdoor"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/detect/backdoor/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/detect/backdoor/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "alerts.honeypot",
+      "title": {
+        "zh": "入侵检测 honeypot",
+        "en": "alerts.honeypot"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/detect/honeypot/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/detect/honeypot/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "risks.patch",
+      "title": {
+        "zh": "风险 patch",
+        "en": "risks.patch"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/vul/patch/${config.system_type}/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/vul/patch/${config.system_type}/list",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "risks.poc",
+      "title": {
+        "zh": "风险 poc",
+        "en": "risks.poc"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/vul/poc/${config.system_type}/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/vul/poc/${config.system_type}/list",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "risks.app",
+      "title": {
+        "zh": "风险 app",
+        "en": "risks.app"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/vul/app/${config.system_type}/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/vul/app/${config.system_type}/list",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "risks.system",
+      "title": {
+        "zh": "风险 system",
+        "en": "risks.system"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/vul/system/${config.system_type}/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/vul/system/${config.system_type}/list",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "risks.access",
+      "title": {
+        "zh": "风险 access",
+        "en": "risks.access"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/vul/access/${config.system_type}/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/vul/access/${config.system_type}/list",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "risks.account",
+      "title": {
+        "zh": "风险 account",
+        "en": "risks.account"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/vul/account/${config.system_type}/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/vul/account/${config.system_type}/list",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "risks.weakpwd",
+      "title": {
+        "zh": "风险 weakpwd",
+        "en": "risks.weakpwd"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/vul/weakpwd/${config.system_type}/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/vul/weakpwd/${config.system_type}/list",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "risks.weakfile",
+      "title": {
+        "zh": "敏感文件风险",
+        "en": "risks.weakfile"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/websecurity/weakfile/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/websecurity/weakfile/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "events.shelllog",
+      "title": {
+        "zh": "命令审计",
+        "en": "events.shelllog"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/detect/shelllog/linux",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/detect/shelllog/linux",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "agentId": "${default(input.agentId,null)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "baseline.jobs",
+      "title": {
+        "zh": "基线任务",
+        "en": "baseline.jobs"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/baseline/job/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/baseline/job/${config.system_type}",
+        "query": {
+          "osType": "${config.system_type == 'win' ? 2 : 1}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "type(resp.body) == list ? resp.body : resp.body.rows",
+        "total": "type(resp.body) == list ? size(resp.body) : size(resp.body.rows)"
+      }
+    },
+    {
+      "id": "baseline.results",
+      "title": {
+        "zh": "基线检查结果",
+        "en": "baseline.results"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/baseline/spec/checkResult/${config.system_type}",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "hostname": {
+            "type": "string"
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1,
+            "maximum": 500
+          },
+          "job_id": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/baseline/spec/checkResult/${config.system_type}",
+        "query": {
+          "page": "${int(input.offset / input.size)}",
+          "size": "${input.size}",
+          "ip": "${default(input.ip,null)}",
+          "hostname": "${default(input.hostname,null)}",
+          "jobId": "${default(input.job_id,config.baseline_job_id)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success == true)",
+        "data": "resp.body",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "isolation.create",
+      "title": {
+        "zh": "提交主机隔离",
+        "en": "CreateHostIsolation"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v3-4#CreateHostIsolation; qingteng-wanxiang-api@3.4.1.58:/external/api/ms-srv/api/segmentation/create",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "remark": {
+            "type": "string",
+            "default": "secfabric:managed"
+          },
+          "safe": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "default": true
+          },
+          "direction": {
+            "type": "string",
+            "default": "all",
+            "enum": [
+              "in",
+              "out",
+              "all"
+            ]
+          },
+          "ip_list": {
+            "type": "array",
+            "default": [],
+            "items": {
+              "type": "string"
+            }
+          },
+          "port_list": {
+            "type": "array",
+            "default": [],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "agent_ids"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/external/api/ms-srv/api/segmentation/create",
+        "body": {
+          "agentIds": "${input.agent_ids}",
+          "direction": "${input.direction}",
+          "remark": "${input.remark}",
+          "ipList": "${input.ip_list}",
+          "portList": "${input.port_list}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success == true",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "isolation.delete",
+      "title": {
+        "zh": "提交主机解除隔离",
+        "en": "DeleteHostIsolation"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v3-4#DeleteHostIsolation; qingteng-wanxiang-api@3.4.1.58:/external/api/ms-srv/api/segmentation/realDel",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "safe": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "default": true
+          }
+        },
+        "required": [
+          "agent_ids"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/external/api/ms-srv/api/segmentation/realDel",
+        "body": {
+          "agentIds": "${input.agent_ids}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success == true",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "isolation.list",
+      "title": {
+        "zh": "隔离状态",
+        "en": "Isolation state"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "qingteng-wanxiang-api@3.4.1.58:/external/api/ms-srv/api/segmentation/list",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 50
+          },
+          "safe": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "default": true
+          },
+          "expect_empty": {
+            "type": "boolean",
+            "default": false
+          },
+          "expected": {
+            "type": "object"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/external/api/ms-srv/api/segmentation/list",
+        "query": {
+          "ip": "${default(input.ip,null)}",
+          "page": "${int(input.offset/input.size)}",
+          "size": "${input.size}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!input.expect_empty || resp.body.total == 0) && (!has(input.expected) || (resp.body.total == 1 && resp.body.rows.exists(r, r.agentId == input.expected.agentId && r.status == 2 && r.direction == input.expected.direction && r.ipList == input.expected.ipList && r.portList == input.expected.portList && r.remark == input.expected.remark)))",
+        "items": "resp.body.rows == null && resp.body.total == 0 ? [] : resp.body.rows",
+        "data": "resp.body",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "size",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    }
+  ]
+}

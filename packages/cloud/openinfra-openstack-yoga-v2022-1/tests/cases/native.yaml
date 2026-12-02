@@ -1,0 +1,1016 @@
+{
+  "cases": [
+    {
+      "name": "projects.list request and response",
+      "operation": "projects.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/projects",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "projects": [
+                {
+                  "id": "project-71",
+                  "name": "lab",
+                  "domain_id": "default",
+                  "enabled": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"projects\":[{\"id\":\"project-71\",\"name\":\"lab\",\"domain_id\":\"default\",\"enabled\":true}]}"
+      }
+    },
+    {
+      "name": "servers.list request and response",
+      "operation": "servers.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v2/project-71/servers",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "servers": [
+                {
+                  "id": "server-71",
+                  "name": "worker",
+                  "status": "ACTIVE",
+                  "created": "2026-10-07T12:00:00Z",
+                  "updated": "2026-10-07T12:00:00Z",
+                  "tenant_id": "project-71",
+                  "flavor": {
+                    "id": "small"
+                  },
+                  "addresses": {}
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"servers\":[{\"id\":\"server-71\",\"name\":\"worker\",\"status\":\"ACTIVE\",\"created\":\"2026-10-07T12:00:00Z\",\"updated\":\"2026-10-07T12:00:00Z\",\"tenant_id\":\"project-71\",\"flavor\":{\"id\":\"small\"},\"addresses\":{}}]}"
+      }
+    },
+    {
+      "name": "server.get request and response",
+      "operation": "server.get",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {
+        "server_id": "server-71"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v2/project-71/servers/server-71",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "server": {
+                "id": "server-71",
+                "name": "worker",
+                "status": "ACTIVE",
+                "created": "2026-10-07T12:00:00Z",
+                "updated": "2026-10-07T12:00:00Z",
+                "tenant_id": "project-71",
+                "flavor": {
+                  "id": "small"
+                },
+                "addresses": {}
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"server\":{\"id\":\"server-71\",\"name\":\"worker\",\"status\":\"ACTIVE\",\"created\":\"2026-10-07T12:00:00Z\",\"updated\":\"2026-10-07T12:00:00Z\",\"tenant_id\":\"project-71\",\"flavor\":{\"id\":\"small\"},\"addresses\":{}}}"
+      }
+    },
+    {
+      "name": "networks.list request and response",
+      "operation": "networks.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v2.0/networks",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000",
+              "project_id": "project-71"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "networks": [
+                {
+                  "id": "net-71",
+                  "name": "lab-net",
+                  "status": "ACTIVE",
+                  "admin_state_up": true,
+                  "project_id": "project-71",
+                  "subnets": []
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"networks\":[{\"id\":\"net-71\",\"name\":\"lab-net\",\"status\":\"ACTIVE\",\"admin_state_up\":true,\"project_id\":\"project-71\",\"subnets\":[]}]}"
+      }
+    },
+    {
+      "name": "volumes.list request and response",
+      "operation": "volumes.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/project-71/volumes",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "volumes": [
+                {
+                  "id": "volume-71",
+                  "name": "data",
+                  "status": "available",
+                  "size": 8,
+                  "created_at": "2026-10-07T12:00:00Z"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"volumes\":[{\"id\":\"volume-71\",\"name\":\"data\",\"status\":\"available\",\"size\":8,\"created_at\":\"2026-10-07T12:00:00Z\"}]}"
+      }
+    },
+    {
+      "name": "flavors.list request and response",
+      "operation": "flavors.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v2/project-71/flavors",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "flavors": [
+                {
+                  "id": "small",
+                  "name": "small",
+                  "vcpus": 2,
+                  "ram": 2048,
+                  "disk": 16
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"flavors\":[{\"id\":\"small\",\"name\":\"small\",\"vcpus\":2,\"ram\":2048,\"disk\":16}]}"
+      }
+    },
+    {
+      "name": "forbidden response fails closed",
+      "operation": "projects.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/projects",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "error": "denied"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "reject unsupported object next link",
+      "operation": "projects.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/projects",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "projects": [
+                {
+                  "id": "project-71",
+                  "name": "lab",
+                  "domain_id": "default",
+                  "enabled": true
+                }
+              ],
+              "links": {
+                "next": "/v3/projects?marker=next"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "reject unsupported array next link",
+      "operation": "projects.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/projects",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "projects": [
+                {
+                  "id": "project-71",
+                  "name": "lab",
+                  "domain_id": "default",
+                  "enabled": true
+                }
+              ],
+              "links": [
+                {
+                  "rel": "next",
+                  "href": "/v3/projects?marker=next"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_ERROR"
+      }
+    },
+    {
+      "name": "reject nonempty service catalog",
+      "operation": "projects.list",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": [
+                  {
+                    "type": "compute",
+                    "endpoints": [
+                      {
+                        "interface": "public",
+                        "url": "https://compute.example/v2"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_AUTH"
+      }
+    },
+    {
+      "name": "device.health normalized output",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true,
+        "username": "demo",
+        "project_name": "lab",
+        "project_id": "project-71"
+      },
+      "secret": {
+        "password": "fake-observe-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v3/auth/tokens",
+            "bodyJSON": {
+              "auth": {
+                "identity": {
+                  "methods": [
+                    "password"
+                  ],
+                  "password": {
+                    "user": {
+                      "name": "demo",
+                      "password": "fake-observe-password",
+                      "domain": {
+                        "name": "Default"
+                      }
+                    }
+                  }
+                },
+                "scope": {
+                  "project": {
+                    "name": "lab",
+                    "domain": {
+                      "name": "Default"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "respond": {
+            "status": 201,
+            "headers": {
+              "X-Subject-Token": "fake-observe-session"
+            },
+            "body": {
+              "token": {
+                "project": {
+                  "id": "project-71"
+                },
+                "catalog": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/projects",
+            "headers": {
+              "X-Auth-Token": "fake-observe-session"
+            },
+            "query": {
+              "limit": "1000"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "projects": [
+                {
+                  "id": "project-71",
+                  "name": "lab",
+                  "domain_id": "default",
+                  "enabled": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == 'ok'"
+      },
+      "capability": "device.health"
+    }
+  ]
+}

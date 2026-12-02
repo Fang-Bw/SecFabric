@@ -1,0 +1,40 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "headers": {
+      "Authorization": "${\"bearer \"+secret.api_token}",
+      "x-menu-name": "31",
+      "x-request-path": "pedestal"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "api_token": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      }
+    },
+    "required": [
+      "base_url",
+      "api_token"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "none"
+  }
+}

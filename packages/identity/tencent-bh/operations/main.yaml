@@ -1,0 +1,358 @@
+{
+  "operations": [
+    {
+      "id": "listsessions",
+      "title": {
+        "zh": "ListSessions",
+        "en": "ListSessions"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/tencent__bh#ListSessions; SC-S16 https://cloud.tencent.com/document/product/1025/112711; SC-S17 https://cloud.tencent.com/document/api/1025/74416#SessionResult",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end_time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kind": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "id"
+            ]
+          },
+          {
+            "required": [
+              "start_time",
+              "kind"
+            ]
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "$expr": "has(input.id) ? {'Offset':input.offset,'Limit':input.limit,'Id':input.id} : (has(input.end_time) ? {'Offset':input.offset,'Limit':input.limit,'StartTime':input.start_time,'EndTime':input.end_time,'Kind':input.kind} : {'Offset':input.offset,'Limit':input.limit,'StartTime':input.start_time,'Kind':input.kind})"
+        },
+        "headers": {
+          "X-TC-Action": "SearchSession"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response",
+        "items": "resp.body.Response.SessionSet",
+        "total": "resp.body.Response.TotalCount"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "in": "body",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "listdevices",
+      "title": {
+        "zh": "ListDevices",
+        "en": "ListDevices"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/tencent__bh#ListDevices",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "Name",
+                "Values"
+              ],
+              "properties": {
+                "Name": {
+                  "type": "string"
+                },
+                "Values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "$expr": "has(input.filters) ? {'Offset':input.offset,'Limit':input.limit,'Filters':input.filters} : {'Offset':input.offset,'Limit':input.limit}"
+        },
+        "headers": {
+          "X-TC-Action": "DescribeDevices"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response",
+        "items": "resp.body.Response.DeviceSet",
+        "total": "resp.body.Response.TotalCount"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "in": "body",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "listusers",
+      "title": {
+        "zh": "ListUsers",
+        "en": "ListUsers"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/tencent__bh#ListUsers; SC-S17 https://cloud.tencent.com/document/api/1025/74416#User",
+      "input": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "Name",
+                "Values"
+              ],
+              "properties": {
+                "Name": {
+                  "type": "string"
+                },
+                "Values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "$expr": "has(input.filters) ? {'Offset':input.offset,'Limit':input.limit,'Filters':input.filters} : {'Offset':input.offset,'Limit':input.limit}"
+        },
+        "headers": {
+          "X-TC-Action": "DescribeUsers"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response",
+        "items": "resp.body.Response.UserSet",
+        "total": "resp.body.Response.TotalCount"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "in": "body",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "killsession",
+      "title": {
+        "zh": "KillSession",
+        "en": "KillSession"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__bh#KillSession",
+      "input": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "SessionId": "${input.session_id}"
+        },
+        "headers": {
+          "X-TC-Action": "KillSession"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response"
+      }
+    },
+    {
+      "id": "lockuser",
+      "title": {
+        "zh": "LockUser",
+        "en": "LockUser"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__bh#LockUser",
+      "input": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "IdSet": [
+            "${input.user_id}"
+          ]
+        },
+        "headers": {
+          "X-TC-Action": "LockUser"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response"
+      }
+    },
+    {
+      "id": "unlockuser",
+      "title": {
+        "zh": "UnlockUser",
+        "en": "UnlockUser"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__bh#UnlockUser",
+      "input": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "IdSet": [
+            "${input.user_id}"
+          ]
+        },
+        "headers": {
+          "X-TC-Action": "UnlockUser"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response"
+      }
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "operations": [
+    {
+      "id": "session.login",
+      "title": {
+        "en": "Login",
+        "zh": "Login"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/nsfocus__nips_v5-6-r11#Login",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/system/account/login/login",
+        "body": {
+          "username": "${config.username}",
+          "password": "${secret.password}",
+          "lang": "zh_CN"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "{}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "blacklist.list",
+      "title": {
+        "en": "ListBlacklist",
+        "zh": "ListBlacklist"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/nsfocus__nips_v5-6-r11#ListBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/policy/globalList/black/manual",
+        "query": {
+          "apikey": "${auth.apiKey}",
+          "time": "${string(unixMillis(now))}",
+          "sign": "${sha256Hex('security-key:' + auth.securityKey + ';api-key:' + auth.apiKey + ';time:' + string(unixMillis(now)) + ';rest-uri:/api/policy/globalList/black/manual')}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 2000",
+        "data": "resp.body",
+        "items": "resp.body.data.data"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "pageNo",
+        "limitParam": "pageSize",
+        "pageSize": 6000,
+        "startPage": 1,
+        "maxPages": 10
+      }
+    },
+    {
+      "id": "blacklist.add",
+      "title": {
+        "en": "BlockIP",
+        "zh": "BlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/nsfocus__nips_v5-6-r11#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "default": "1"
+          },
+          "threat_type": {
+            "type": "string",
+            "default": "9"
+          },
+          "start_time": {
+            "type": "string",
+            "default": ""
+          },
+          "end_time": {
+            "type": "string",
+            "default": ""
+          },
+          "abstract": {
+            "type": "string",
+            "default": "secfabric:managed"
+          },
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/policy/globalList/black/manual",
+        "body": {
+          "action": "insert",
+          "data": {
+            "name": "${input.ip}",
+            "direction": "${input.direction}",
+            "start_time": "${input.start_time}",
+            "end_time": "${input.end_time}",
+            "abstract": "${input.abstract}",
+            "threat_type": "${input.threat_type}"
+          }
+        },
+        "query": {
+          "apikey": "${auth.apiKey}",
+          "time": "${string(unixMillis(now))}",
+          "sign": "${sha256Hex('security-key:' + auth.securityKey + ';api-key:' + auth.apiKey + ';time:' + string(unixMillis(now)) + ';rest-uri:/api/policy/globalList/black/manual')}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 2000",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "en": "UnblockByIds",
+        "zh": "UnblockByIds"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/nsfocus__nips_v5-6-r11#UnblockByIds",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/policy/globalList/black/manual",
+        "body": {
+          "action": "delete",
+          "data": "${input.ids}"
+        },
+        "query": {
+          "apikey": "${auth.apiKey}",
+          "time": "${string(unixMillis(now))}",
+          "sign": "${sha256Hex('security-key:' + auth.securityKey + ';api-key:' + auth.apiKey + ';time:' + string(unixMillis(now)) + ';rest-uri:/api/policy/globalList/black/manual')}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 2000",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "config.apply",
+      "title": {
+        "en": "ApplyConfig",
+        "zh": "ApplyConfig"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/nsfocus__nips_v5-6-r11#ApplyConfig",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/index/applyconfig",
+        "body": {},
+        "query": {
+          "apikey": "${auth.apiKey}",
+          "time": "${string(unixMillis(now))}",
+          "sign": "${sha256Hex('security-key:' + auth.securityKey + ';api-key:' + auth.apiKey + ';time:' + string(unixMillis(now)) + ';rest-uri:/api/index/applyconfig')}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 2000",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

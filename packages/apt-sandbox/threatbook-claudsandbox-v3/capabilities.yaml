@@ -1,0 +1,90 @@
+{
+  "definitions": [
+    {
+      "id": "x-threatbook.claudsandbox_v3.file.report",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "GetFileReport",
+        "zh": "读取沙箱报告"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sandbox_type": {
+            "type": "string"
+          },
+          "query_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "x-threatbook.claudsandbox_v3.file.engines",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "GetMultiEnginesReport",
+        "zh": "读取多引擎报告"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "output": {}
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-threatbook.claudsandbox_v3.file.report",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "file.report",
+          "input": {
+            "$expr": "cap"
+          }
+        }
+      ],
+      "output": "${steps.read.data}"
+    },
+    {
+      "capability": "x-threatbook.claudsandbox_v3.file.engines",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "file.engines",
+          "input": {
+            "$expr": "cap"
+          }
+        }
+      ],
+      "output": "${steps.read.data}"
+    }
+  ]
+}

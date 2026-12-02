@@ -1,0 +1,372 @@
+{
+  "bindings": [
+    {
+      "capability": "identity.session.kickout",
+      "fieldSource": "vendor-docs",
+      "irreversible": {
+        "en": "Terminated login sessions cannot be restored",
+        "zh": "已结束的登录会话无法恢复"
+      },
+      "onVerifyFail": "alert",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "请先确认设备接口 / Confirm device interface compatibility"
+        }
+      ],
+      "snapshot": {
+        "input": {},
+        "operation": "online_user.list"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {},
+          "operation": "online_user.list"
+        },
+        {
+          "id": "change",
+          "input": {
+            "ids": "${steps.current.items.filter(r,r.id == cap.account || r.name == cap.account || r.userId == cap.account).map(r,r.id)}",
+            "safe": "${!steps.current.truncated && steps.current.items.filter(r,r.id == cap.account || r.name == cap.account || r.userId == cap.account).size() == 1}"
+          },
+          "operation": "session.kickout",
+          "skipIf": "!steps.current.items.exists(r,r.id == cap.account || r.name == cap.account || r.userId == cap.account)"
+        }
+      ],
+      "verify": {
+        "assert": "!result.truncated && !result.items.exists(r,r.id == cap.account || r.name == cap.account || r.userId == cap.account)",
+        "input": {},
+        "operation": "online_user.list"
+      }
+    },
+    {
+      "capability": "x-sangfor.device_details.read",
+      "fieldSource": "vendor-docs",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "externalId": "${cap.id}"
+          },
+          "operation": "endpoint.get"
+        }
+      ]
+    },
+    {
+      "capability": "x-sangfor.directory_details.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "id": "${cap.id}"
+          },
+          "operation": "user_directory.get"
+        }
+      ]
+    },
+    {
+      "capability": "x-sangfor.group_details.read",
+      "fieldSource": "vendor-docs",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "id": "${cap.id}",
+            "directoryDomain": "${default(cap.directoryDomain, default(config.directory_domain, 'local'))}"
+          },
+          "operation": "group.get"
+        }
+      ]
+    },
+    {
+      "capability": "x-sangfor.resource_details.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "id": "${cap.id}"
+          },
+          "operation": "resource.get"
+        }
+      ]
+    },
+    {
+      "capability": "x-sangfor.role_details.read",
+      "fieldSource": "vendor-docs",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "id": "${cap.id}",
+            "directoryDomain": "${default(cap.directoryDomain, default(config.directory_domain, 'local'))}"
+          },
+          "operation": "role.get"
+        }
+      ]
+    },
+    {
+      "capability": "x-sangfor.user_details.read",
+      "fieldSource": "vendor-docs",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "id": "${cap.id}",
+            "directoryDomain": "${default(cap.directoryDomain, default(config.directory_domain, 'local'))}"
+          },
+          "operation": "user.get"
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {
+      "id": "x-sangfor.device_details.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "External device ID",
+            "x-sf-title": {
+              "zh": "终端 externalId（来自终端列表）",
+              "en": "Device externalId from inventory"
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "Read device details",
+        "zh": "终端设备详情"
+      }
+    },
+    {
+      "id": "x-sangfor.directory_details.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "Read directory details",
+        "zh": "目录详情"
+      }
+    },
+    {
+      "id": "x-sangfor.group_details.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "directoryDomain": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Directory identifier",
+            "x-sf-title": {
+              "en": "Directory identifier override",
+              "zh": "目录唯一标识覆盖值"
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "Read group details",
+        "zh": "组详情"
+      }
+    },
+    {
+      "id": "x-sangfor.resource_details.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "Read resource details",
+        "zh": "资源详情"
+      }
+    },
+    {
+      "id": "x-sangfor.role_details.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "directoryDomain": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Directory identifier",
+            "x-sf-title": {
+              "en": "Directory identifier override",
+              "zh": "目录唯一标识覆盖值"
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "Read role details",
+        "zh": "角色详情"
+      }
+    },
+    {
+      "id": "x-sangfor.user_details.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "directoryDomain": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Directory identifier",
+            "x-sf-title": {
+              "en": "Directory identifier override",
+              "zh": "目录唯一标识覆盖值"
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "additionalProperties": false,
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "Read user details",
+        "zh": "用户详情"
+      }
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "operations": [
+    {
+      "id": "address.get",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "headers": {
+            "properties": {
+              "X-Trace": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "X-Trace"
+            ],
+            "type": "object"
+          },
+          "path": {
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          },
+          "query": {
+            "properties": {
+              "limit": {
+                "default": 10,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "headers",
+          "path"
+        ],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "properties": {
+          "enabled": {
+            "default": true,
+            "type": "boolean"
+          },
+          "ip": {
+            "example": "192.0.2.1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "type": "object"
+      },
+      "request": {
+        "headers": {
+          "X-Trace": "${input.headers[\"X-Trace\"]}"
+        },
+        "method": "GET",
+        "path": "/addresses/${input.path[\"id\"]}",
+        "query": {
+          "limit": "${has(input.query) \u0026\u0026 \"limit\" in input.query ? input.query[\"limit\"] : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status \u003e= 200 \u0026\u0026 resp.status \u003c 300"
+      },
+      "risk": "L0",
+      "sourceRef": "GET /addresses/{id}",
+      "title": {
+        "en": "address.get",
+        "zh": "address.get"
+      }
+    },
+    {
+      "id": "address.get.2",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "properties": {
+              "enabled": {
+                "default": true,
+                "type": "boolean"
+              },
+              "ip": {
+                "example": "192.0.2.1",
+                "type": "string"
+              }
+            },
+            "required": [
+              "ip"
+            ],
+            "type": "object"
+          },
+          "path": {
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "path",
+          "body"
+        ],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "output": {
+        "properties": {
+          "enabled": {
+            "default": true,
+            "type": "boolean"
+          },
+          "ip": {
+            "example": "192.0.2.1",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "type": "object"
+      },
+      "request": {
+        "body": "${input.body}",
+        "headers": {},
+        "method": "POST",
+        "path": "/addresses/${input.path[\"id\"]}",
+        "query": {}
+      },
+      "response": {
+        "success": "resp.status \u003e= 200 \u0026\u0026 resp.status \u003c 300"
+      },
+      "risk": "L2",
+      "sourceRef": "POST /addresses/{id}",
+      "title": {
+        "en": "address.get.2",
+        "zh": "address.get.2"
+      }
+    }
+  ]
+}

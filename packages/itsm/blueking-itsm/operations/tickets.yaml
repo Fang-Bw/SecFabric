@@ -1,0 +1,210 @@
+{
+  "operations": [
+    {
+      "id": "service.get",
+      "title": {
+        "en": "Inspect service form",
+        "zh": "检查服务表单"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/TencentBlueKing/bk-itsm/blob/develop/docs/itsm_bkapi/apidocs/zh_hans/get_service_detail.md",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "gateway",
+        "method": "GET",
+        "path": "/api/c/compapi/v2/itsm/get_service_detail/",
+        "query": {
+          "service_id": "${config.service_id}"
+        }
+      }
+    },
+    {
+      "id": "tickets.list",
+      "title": {
+        "en": "List service tickets",
+        "zh": "查询服务单据"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/TencentBlueKing/bk-itsm/blob/develop/docs/itsm_bkapi/apidocs/zh_hans/get_tickets.md",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "gateway",
+        "method": "POST",
+        "path": "/api/c/compapi/v2/itsm/get_tickets/",
+        "body": {
+          "page": "${default(input.page,1)}",
+          "page_size": "${default(input.page_size,100)}"
+        }
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "pageSize": 100,
+        "maxPages": 50,
+        "hasMore": "resp.body.data.page < resp.body.data.total_page"
+      },
+      "response": {
+        "items": "resp.body.data.items.filter(r, r.service_id == config.service_id).map(r, {'ticket_id':r.sn,'ticket_number':r.sn,'title':r.title,'status_raw':r.current_status,'data_type':r.service_type in ['event','request','change','question'] ? {'event':'incident','request':'service_request','change':'change','question':'problem'}[r.service_type] : '','created_time':r.create_at.replace(' ','T') + default(config.timezone_offset,'+08:00'),'updated_time':r.update_at.replace(' ','T') + default(config.timezone_offset,'+08:00'),'requester':r.creator,'url':default(r.ticket_url,''),'raw':r})",
+        "total": "resp.body.data.count"
+      }
+    },
+    {
+      "id": "ticket.get",
+      "title": {
+        "en": "Read service ticket",
+        "zh": "读取服务单据"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/TencentBlueKing/bk-itsm/blob/develop/docs/itsm_bkapi/apidocs/zh_hans/get_ticket_info.md",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sn": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        "required": [
+          "sn"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "gateway",
+        "method": "GET",
+        "path": "/api/c/compapi/v2/itsm/get_ticket_info/",
+        "query": {
+          "sn": "${input.sn}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.result == true && resp.body.code == 0 && resp.body.data.service_id == config.service_id"
+      }
+    },
+    {
+      "id": "ticket.create",
+      "title": {
+        "en": "Create service ticket",
+        "zh": "创建服务单据"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://github.com/TencentBlueKing/bk-itsm/blob/develop/docs/itsm_bkapi/apidocs/zh_hans/create_ticket.md",
+      "input": {
+        "type": "object",
+        "properties": {
+          "creator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "creator",
+          "fields",
+          "safe"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "gateway",
+        "method": "POST",
+        "path": "/api/c/compapi/v2/itsm/create_ticket/",
+        "body": {
+          "service_id": "${config.service_id}",
+          "creator": "${input.creator}",
+          "fields": "${input.fields}"
+        }
+      }
+    },
+    {
+      "id": "ticket.withdraw",
+      "title": {
+        "en": "Withdraw created ticket",
+        "zh": "撤销本次创建的单据"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://github.com/TencentBlueKing/bk-itsm/blob/develop/docs/itsm_bkapi/apidocs/zh_hans/operate_ticket.md",
+      "input": {
+        "type": "object",
+        "properties": {
+          "sn": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operator": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "sn",
+          "message",
+          "operator"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "gateway",
+        "method": "POST",
+        "path": "/api/c/compapi/v2/itsm/operate_ticket/",
+        "body": {
+          "sn": "${input.sn}",
+          "operator": "${input.operator}",
+          "action_type": "WITHDRAW",
+          "action_message": "${input.message}"
+        }
+      }
+    }
+  ]
+}

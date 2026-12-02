@@ -1,0 +1,264 @@
+{
+  "operations": [
+    {
+      "id": "dc.list",
+      "title": {
+        "zh": "数据中心资产",
+        "en": "Data center assets"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/allegro/ralph/blob/39d1d45f8cd3d987b9adbdfdf22dfe15da921fad/src/ralph/data_center/api/serializers.py",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hostname": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/data-center-assets/",
+        "query": {
+          "ordering": "id",
+          "hostname": "${default(input.hostname, '') != '' ? input.hostname : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "items": "resp.body.results",
+        "total": "resp.body.count",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'Ralph API request failed'"
+        }
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "vm.list",
+      "title": {
+        "zh": "虚拟机",
+        "en": "Virtual servers"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/allegro/ralph/blob/39d1d45f8cd3d987b9adbdfdf22dfe15da921fad/src/ralph/virtual/api.py",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hostname": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/virtual-servers/",
+        "query": {
+          "ordering": "id",
+          "hostname": "${default(input.hostname, '') != '' ? input.hostname : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "items": "resp.body.results",
+        "total": "resp.body.count",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'Ralph API request failed'"
+        }
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "cloud.list",
+      "title": {
+        "zh": "云主机",
+        "en": "Cloud hosts"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/allegro/ralph/blob/39d1d45f8cd3d987b9adbdfdf22dfe15da921fad/src/ralph/virtual/api.py",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hostname": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/cloud-hosts/",
+        "query": {
+          "ordering": "id",
+          "hostname": "${default(input.hostname, '') != '' ? input.hostname : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "items": "resp.body.results.map(r,{'id':default(r.id, null),'hostname':default(r.hostname, null),'ipaddresses':default(r.ipaddresses, []),'service_env':default(r.service_env, null),'business_owners':default(r.business_owners, []),'technical_owners':default(r.technical_owners, []),'created':default(r.created, null),'modified':default(r.modified, null),'custom_fields':default(r.custom_fields, {})})",
+        "total": "resp.body.count",
+        "data": "{'count':resp.body.count,'results':resp.body.results.map(r,{'id':default(r.id, null),'hostname':default(r.hostname, null),'ipaddresses':default(r.ipaddresses, []),'service_env':default(r.service_env, null),'business_owners':default(r.business_owners, []),'technical_owners':default(r.technical_owners, []),'created':default(r.created, null),'modified':default(r.modified, null),'custom_fields':default(r.custom_fields, {})})}",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'Ralph API request failed'"
+        }
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "services.list",
+      "title": {
+        "zh": "业务服务",
+        "en": "Services"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/allegro/ralph/blob/39d1d45f8cd3d987b9adbdfdf22dfe15da921fad/src/ralph/assets/api/serializers.py",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/services/",
+        "query": {
+          "ordering": "id"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "items": "resp.body.results",
+        "total": "resp.body.count",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'Ralph API request failed'"
+        }
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "environments.list",
+      "title": {
+        "zh": "服务环境",
+        "en": "Service environments"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/allegro/ralph/blob/39d1d45f8cd3d987b9adbdfdf22dfe15da921fad/src/ralph/assets/api/serializers.py",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/services-environments/",
+        "query": {
+          "ordering": "id"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "items": "resp.body.results",
+        "total": "resp.body.count",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'Ralph API request failed'"
+        }
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    },
+    {
+      "id": "ips.list",
+      "title": {
+        "zh": "IP 地址",
+        "en": "IP addresses"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://github.com/allegro/ralph/blob/39d1d45f8cd3d987b9adbdfdf22dfe15da921fad/src/ralph/networks/api.py",
+      "input": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/ipaddresses/",
+        "query": {
+          "ordering": "id",
+          "address": "${default(input.address, '') != '' ? input.address : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "items": "resp.body.results",
+        "total": "resp.body.count",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'Ralph API request failed'"
+        }
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 50
+      }
+    }
+  ]
+}

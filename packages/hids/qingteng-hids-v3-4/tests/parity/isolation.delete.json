@@ -1,0 +1,73 @@
+{
+  "name": "isolation.delete",
+  "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v3-4#DeleteHostIsolation",
+  "note": "Pinned reference overlap is retained; R13c synthetic upstream shapes follow the vendor manual. Differences remain explicit.",
+  "reference": {
+    "service": "qingteng__hids_v3-4",
+    "method": "QingTeng_HIDS_V34.QingTeng_HIDS_V34/DeleteHostIsolation",
+    "input": {
+      "agent_ids": [
+        "agent-neutral-01"
+      ]
+    },
+    "config": {
+      "host": "$upstream",
+      "username": "demo"
+    },
+    "secret": {
+      "password": "fake-qingteng-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "host": "url"
+    }
+  },
+  "sfp": {
+    "operation": "isolation.delete",
+    "input": {
+      "agent_ids": [
+        "agent-neutral-01"
+      ],
+      "safe": true
+    },
+    "config": {
+      "base_url": "http://mock.invalid",
+      "username": "demo",
+      "tls_verify": true,
+      "system_type": "linux",
+      "interface_verified": true
+    },
+    "secret": {
+      "password": "fake-qingteng-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/v1/api/auth",
+      "status": 200,
+      "body": {
+        "data": {
+          "comId": "fake-company-42",
+          "jwt": "fake-jwt-42",
+          "signKey": "fake-sign-key-42"
+        },
+        "success": true
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/external/api/ms-srv/api/segmentation/realDel",
+      "status": 200,
+      "body": {
+        "success": true,
+        "errorCode": 0,
+        "errorDesc": null
+      }
+    }
+  ],
+  "masks": []
+}

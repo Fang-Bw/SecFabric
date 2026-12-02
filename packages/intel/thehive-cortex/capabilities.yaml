@@ -1,0 +1,128 @@
+{
+  "definitions": [
+    {
+      "id": "x-thehive.analyzers.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "x-thehive.analyzers.read",
+        "zh": "x-thehive.analyzers.read"
+      },
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "x-thehive.observable.analyze",
+      "kind": "mutation",
+      "risk": "L2",
+      "title": {
+        "en": "x-thehive.observable.analyze",
+        "zh": "x-thehive.observable.analyze"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "analyzer_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "data": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-target": "opaque"
+          },
+          "data_type": {
+            "type": "string",
+            "enum": [
+              "ip",
+              "domain",
+              "url",
+              "hash"
+            ]
+          }
+        },
+        "required": [
+          "analyzer_id",
+          "data",
+          "data_type"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "boolean"
+          },
+          "raw": {}
+        },
+        "required": [
+          "applied",
+          "raw"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-thehive.analyzers.read",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "analyzers.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-thehive.observable.analyze",
+      "fieldSource": "octobus-request",
+      "irreversible": {
+        "en": "The pinned API has no compensating deletion; this creates a persistent upstream record.",
+        "zh": "参考接口没有补偿删除方法；执行会创建持久记录。"
+      },
+      "precheck": [
+        {
+          "expr": "true",
+          "message": "Inputs are validated by the capability schema."
+        }
+      ],
+      "steps": [
+        {
+          "id": "write",
+          "operation": "jobs.analyze",
+          "input": {
+            "analyzer_id": "${cap.analyzer_id}",
+            "observable": {
+              "data": "${cap.data}",
+              "dataType": "${cap.data_type}"
+            }
+          }
+        }
+      ],
+      "output": {
+        "applied": true,
+        "raw": "${steps.write.data}"
+      }
+    }
+  ]
+}

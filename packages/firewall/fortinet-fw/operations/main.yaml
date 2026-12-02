@@ -1,0 +1,445 @@
+{
+  "operations": [
+    {
+      "id": "address.create",
+      "title": {
+        "en": "CreateAddress",
+        "zh": "CreateAddress"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__fw#CreateAddress",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v2/cmdb/firewall/address",
+        "body": {
+          "name": "${input.ip}",
+          "subnet": "${input.ip+'/32'}"
+        },
+        "query": {
+          "vdom": "${config.vdom == '' ? null : config.vdom}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 'success' && resp.body.http_status == 200",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "address.get",
+      "title": {
+        "en": "GetAddress",
+        "zh": "GetAddress"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__fw#GetAddress",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/cmdb/firewall/address/${input.ip}",
+        "query": {
+          "vdom": "${config.vdom == '' ? null : config.vdom}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 'success' && resp.body.http_status == 200",
+        "data": "resp.body",
+        "items": "resp.body.results"
+      }
+    },
+    {
+      "id": "address.delete",
+      "title": {
+        "en": "DeleteAddress",
+        "zh": "DeleteAddress"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__fw#DeleteAddress",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v2/cmdb/firewall/address/${input.ip}",
+        "query": {
+          "vdom": "${config.vdom == '' ? null : config.vdom}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 'success' && resp.body.http_status == 200",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "group.create",
+      "title": {
+        "en": "CreateAddrGroup",
+        "zh": "CreateAddrGroup"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__fw#CreateAddrGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_.:-]+$"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "group",
+          "members"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v2/cmdb/firewall/addrgrp",
+        "body": {
+          "name": "${input.group}",
+          "member": "${input.members}"
+        },
+        "query": {
+          "vdom": "${config.vdom == '' ? null : config.vdom}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 'success' && resp.body.http_status == 200",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "group.get",
+      "title": {
+        "en": "GetAddrGroup",
+        "zh": "GetAddrGroup"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__fw#GetAddrGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "default": "secfabric-managed"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/cmdb/firewall/addrgrp/${input.group}",
+        "query": {
+          "vdom": "${config.vdom == '' ? null : config.vdom}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 'success' && resp.body.http_status == 200",
+        "data": "resp.body",
+        "items": "resp.body.results"
+      }
+    },
+    {
+      "id": "member.add",
+      "title": {
+        "en": "AddAddrGroupMember",
+        "zh": "AddAddrGroupMember"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__fw#AddAddrGroupMember",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "group",
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v2/cmdb/firewall/addrgrp/${input.group}/member",
+        "body": {
+          "name": "${input.ip}"
+        },
+        "query": {
+          "vdom": "${config.vdom == '' ? null : config.vdom}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 'success' && resp.body.http_status == 200",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "member.remove",
+      "title": {
+        "en": "RemoveAddrGroupMember",
+        "zh": "RemoveAddrGroupMember"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__fw#RemoveAddrGroupMember",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "group",
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v2/cmdb/firewall/addrgrp/${input.group}/member/${input.ip}",
+        "query": {
+          "vdom": "${config.vdom == '' ? null : config.vdom}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 'success' && resp.body.http_status == 200",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "group.delete",
+      "title": {
+        "en": "DeleteAddrGroup",
+        "zh": "DeleteAddrGroup"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__fw#DeleteAddrGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          }
+        },
+        "required": [
+          "group"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v2/cmdb/firewall/addrgrp/${input.group}",
+        "query": {
+          "vdom": "${config.vdom == '' ? null : config.vdom}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 'success' && resp.body.http_status == 200",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "group.attach",
+      "title": {
+        "en": "AttachSubGroupToPolicyAddrGroup",
+        "zh": "AttachSubGroupToPolicyAddrGroup"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__fw#AttachSubGroupToPolicyAddrGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_.:-]+$"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "group",
+          "members"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v2/cmdb/firewall/addrgrp/${input.group}",
+        "body": {
+          "name": "${input.group}",
+          "member": "${input.members}"
+        },
+        "query": {
+          "vdom": "${config.vdom == '' ? null : config.vdom}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 'success' && resp.body.http_status == 200",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "group.detach",
+      "title": {
+        "en": "DetachSubGroupFromPolicyAddrGroup",
+        "zh": "DetachSubGroupFromPolicyAddrGroup"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/fortinet__fw#DetachSubGroupFromPolicyAddrGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_.:-]+$"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "group",
+          "members"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v2/cmdb/firewall/addrgrp/${input.group}",
+        "body": {
+          "name": "${input.group}",
+          "member": "${input.members}"
+        },
+        "query": {
+          "vdom": "${config.vdom == '' ? null : config.vdom}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.status == 'success' && resp.body.http_status == 200",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,928 @@
+{
+  "operations": [
+    {
+      "id": "session.login",
+      "title": {
+        "en": "HealthCheck",
+        "zh": "HealthCheck"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#HealthCheck",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/mgr/login",
+        "body": {
+          "username": "${config.username}",
+          "password": "${sha256Hex(secret.password)}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "{'authenticated':true}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "access.options",
+      "title": {
+        "en": "ListAccessOptions",
+        "zh": "ListAccessOptions"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#ListAccessOptions",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/blacklist/add"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "address.create",
+      "title": {
+        "en": "CreateAddressObject",
+        "zh": "CreateAddressObject"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#CreateAddressObject",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "desc": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          }
+        },
+        "required": [
+          "name",
+          "desc",
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/addressobject/addAddrObj",
+        "body": {
+          "name": "${input.name}",
+          "desc": "${input.desc}",
+          "item": [
+            {
+              "type": 0,
+              "host": "${input.ip}",
+              "net": "",
+              "range1": "",
+              "range2": ""
+            }
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.list",
+      "title": {
+        "en": "ListBlacklists",
+        "zh": "ListBlacklists"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#ListBlacklists",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/blacklist"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body",
+        "items": "resp.body.data.blacklist"
+      }
+    },
+    {
+      "id": "blacklist.ip",
+      "title": {
+        "en": "BlockIP",
+        "zh": "BlockIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "if_in": {
+            "type": "string",
+            "minLength": 1
+          },
+          "src_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_servobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "log": {
+            "type": "integer"
+          },
+          "log_level": {
+            "type": "integer"
+          },
+          "enable": {
+            "type": "integer"
+          },
+          "week_day": {
+            "type": "string",
+            "minLength": 1
+          },
+          "day_enable_time": {
+            "type": "string",
+            "minLength": 1
+          },
+          "set_periodic": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "if_in",
+          "src_addrobj",
+          "dst_addrobj",
+          "dst_servobj",
+          "log",
+          "log_level",
+          "enable",
+          "week_day",
+          "day_enable_time",
+          "set_periodic"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/blacklist/add_submit",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.create",
+      "title": {
+        "en": "CreateBlacklist",
+        "zh": "CreateBlacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#CreateBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "if_in": {
+            "type": "string",
+            "minLength": 1
+          },
+          "src_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_servobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "log": {
+            "type": "integer"
+          },
+          "log_level": {
+            "type": "integer"
+          },
+          "enable": {
+            "type": "integer"
+          },
+          "week_day": {
+            "type": "string",
+            "minLength": 1
+          },
+          "day_enable_time": {
+            "type": "string",
+            "minLength": 1
+          },
+          "set_periodic": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "if_in",
+          "src_addrobj",
+          "dst_addrobj",
+          "dst_servobj",
+          "log",
+          "log_level",
+          "enable",
+          "week_day",
+          "day_enable_time",
+          "set_periodic"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/blacklist/add_submit",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.update",
+      "title": {
+        "en": "UpdateBlacklist",
+        "zh": "UpdateBlacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#UpdateBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "if_in": {
+            "type": "string",
+            "minLength": 1
+          },
+          "src_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_servobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "log": {
+            "type": "integer"
+          },
+          "log_level": {
+            "type": "integer"
+          },
+          "enable": {
+            "type": "integer"
+          },
+          "week_day": {
+            "type": "string",
+            "minLength": 1
+          },
+          "day_enable_time": {
+            "type": "string",
+            "minLength": 1
+          },
+          "set_periodic": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "if_in",
+          "src_addrobj",
+          "dst_addrobj",
+          "dst_servobj",
+          "log",
+          "log_level",
+          "enable",
+          "week_day",
+          "day_enable_time",
+          "set_periodic"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/blacklist/edit_submit",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.enable",
+      "title": {
+        "en": "SetBlacklistEnabled",
+        "zh": "SetBlacklistEnabled"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#SetBlacklistEnabled",
+      "input": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "integer",
+            "const": 2
+          },
+          "name": {
+            "type": "string"
+          },
+          "enable": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "name",
+          "enable"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/blacklist/enableItem",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "en": "DeleteBlacklist",
+        "zh": "DeleteBlacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#DeleteBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/blacklist/delete",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.delete_ip",
+      "title": {
+        "en": "DeleteBlockedIP",
+        "zh": "DeleteBlockedIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#DeleteBlockedIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/blacklist/delete",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.priority",
+      "title": {
+        "en": "SetBlacklistPriority",
+        "zh": "SetBlacklistPriority"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#SetBlacklistPriority",
+      "input": {
+        "type": "object",
+        "properties": {
+          "priority": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [
+          "priority"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/blacklist/setpriority",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "whitelist.list",
+      "title": {
+        "en": "ListWhitelists",
+        "zh": "ListWhitelists"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#ListWhitelists",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/whitelist"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body",
+        "items": "resp.body.data.blacklist"
+      }
+    },
+    {
+      "id": "whitelist.ip",
+      "title": {
+        "en": "AllowIP",
+        "zh": "AllowIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#AllowIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "if_in": {
+            "type": "string",
+            "minLength": 1
+          },
+          "src_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_servobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "log": {
+            "type": "integer"
+          },
+          "log_level": {
+            "type": "integer"
+          },
+          "enable": {
+            "type": "integer"
+          },
+          "week_day": {
+            "type": "string",
+            "minLength": 1
+          },
+          "day_enable_time": {
+            "type": "string",
+            "minLength": 1
+          },
+          "set_periodic": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "if_in",
+          "src_addrobj",
+          "dst_addrobj",
+          "dst_servobj",
+          "log",
+          "log_level",
+          "enable",
+          "week_day",
+          "day_enable_time",
+          "set_periodic"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/whitelist/add_submit",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "whitelist.create",
+      "title": {
+        "en": "CreateWhitelist",
+        "zh": "CreateWhitelist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#CreateWhitelist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "if_in": {
+            "type": "string",
+            "minLength": 1
+          },
+          "src_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_servobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "log": {
+            "type": "integer"
+          },
+          "log_level": {
+            "type": "integer"
+          },
+          "enable": {
+            "type": "integer"
+          },
+          "week_day": {
+            "type": "string",
+            "minLength": 1
+          },
+          "day_enable_time": {
+            "type": "string",
+            "minLength": 1
+          },
+          "set_periodic": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "if_in",
+          "src_addrobj",
+          "dst_addrobj",
+          "dst_servobj",
+          "log",
+          "log_level",
+          "enable",
+          "week_day",
+          "day_enable_time",
+          "set_periodic"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/whitelist/add_submit",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "whitelist.update",
+      "title": {
+        "en": "UpdateWhitelist",
+        "zh": "UpdateWhitelist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#UpdateWhitelist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "if_in": {
+            "type": "string",
+            "minLength": 1
+          },
+          "src_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_addrobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dst_servobj": {
+            "type": "string",
+            "minLength": 1
+          },
+          "log": {
+            "type": "integer"
+          },
+          "log_level": {
+            "type": "integer"
+          },
+          "enable": {
+            "type": "integer"
+          },
+          "week_day": {
+            "type": "string",
+            "minLength": 1
+          },
+          "day_enable_time": {
+            "type": "string",
+            "minLength": 1
+          },
+          "set_periodic": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "if_in",
+          "src_addrobj",
+          "dst_addrobj",
+          "dst_servobj",
+          "log",
+          "log_level",
+          "enable",
+          "week_day",
+          "day_enable_time",
+          "set_periodic"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/whitelist/edit_submit",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "whitelist.enable",
+      "title": {
+        "en": "SetWhitelistEnabled",
+        "zh": "SetWhitelistEnabled"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#SetWhitelistEnabled",
+      "input": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "integer",
+            "const": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "enable": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "name",
+          "enable"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/whitelist/enableItem",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "whitelist.delete",
+      "title": {
+        "en": "DeleteWhitelist",
+        "zh": "DeleteWhitelist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#DeleteWhitelist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/whitelist/delete",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "whitelist.delete_ip",
+      "title": {
+        "en": "DeleteAllowedIP",
+        "zh": "DeleteAllowedIP"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#DeleteAllowedIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/whitelist/delete",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "whitelist.priority",
+      "title": {
+        "en": "SetWhitelistPriority",
+        "zh": "SetWhitelistPriority"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__waf#SetWhitelistPriority",
+      "input": {
+        "type": "object",
+        "properties": {
+          "priority": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          }
+        },
+        "required": [
+          "priority"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/whitelist/setpriority",
+        "body": "${input}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

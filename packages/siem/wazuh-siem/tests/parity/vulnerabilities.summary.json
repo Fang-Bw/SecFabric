@@ -1,0 +1,62 @@
+{
+  "name": "vulnerabilities.summary",
+  "sourceRef": "octobus@fe5f59b:services/wazuh__siem#GetVulnerabilitySummary",
+  "sfp": {
+    "operation": "vulnerabilities.summary",
+    "input": {
+      "agent_id": "052"
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-siem-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/wazuh-vulnerabilities-*/_search",
+      "status": 200,
+      "body": {
+        "aggregations": {
+          "by_severity": {
+            "buckets": [
+              {
+                "key": "High",
+                "doc_count": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "note": "Native result preserves full upstream JSON; reference protobuf output wrappers may differ.",
+  "reference": {
+    "service": "wazuh__siem",
+    "method": "Wazuh_SIEM.Wazuh_SIEM/GetVulnerabilitySummary",
+    "input": {
+      "agent_id": "052"
+    },
+    "config": {
+      "endpoint": "$upstream",
+      "indexerEndpoint": "$upstream"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-siem-password",
+      "indexerUsername": "demo",
+      "indexerPassword": "fake-siem-password"
+    },
+    "endpointBindings": {
+      "endpoint": "url",
+      "indexerEndpoint": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  }
+}

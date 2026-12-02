@@ -1,0 +1,37 @@
+{
+  "datasets": [
+    {
+      "id": "alerts",
+      "kind": "alert",
+      "data_types": [
+        "other"
+      ],
+      "operation": "alerts.list",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "src_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 1000
+      },
+      "map": {
+        "event_time": "timestamp(r.start_at)",
+        "data_type": "'other'",
+        "alert_name": "r.scenario",
+        "description": "r.message",
+        "src_ip": "r.source.ip",
+        "vendor_type": "r.scenario"
+      },
+      "fieldSource": "octobus-impl"
+    }
+  ]
+}

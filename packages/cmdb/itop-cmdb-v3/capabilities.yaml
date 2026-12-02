@@ -1,0 +1,63 @@
+{
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "servers.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "asset.lookup",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "servers",
+          "operation": "servers.list",
+          "input": {
+            "ip": "${default(cap.ip, '')}",
+            "hostname": "${default(cap.hostname, '')}",
+            "ci_id": "${default(cap.ci_id, '')}"
+          }
+        },
+        {
+          "id": "vms",
+          "operation": "virtual_machines.list",
+          "input": {
+            "ip": "${default(cap.ip, '')}",
+            "hostname": "${default(cap.hostname, '')}",
+            "ci_id": "${default(cap.ci_id, '')}"
+          }
+        },
+        {
+          "id": "links",
+          "operation": "contact_links.list",
+          "skipIf": "(steps.servers.items + steps.vms.items).size() == 0",
+          "input": {
+            "ids": "${(steps.servers.items + steps.vms.items).map(r, r.id).join(',')}"
+          }
+        },
+        {
+          "id": "contacts",
+          "operation": "contacts.list",
+          "skipIf": "(has(steps.links) ? steps.links.items : []).size() == 0",
+          "input": {
+            "ids": "${steps.links.items.map(r, string(r.contact_id)).join(',')}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${(steps.servers.items + steps.vms.items).map(r, mergeObjects({'ci_id':r.id,'ci_class':r.finalclass,'name':r.name,'ips':default(r.managementip, '') != '' ? [r.managementip] : [],'owner':\"\",'owner_group':\"\",'department':\"\",'business_name':\"\",'environment':\"\",'contacts':(has(steps.contacts) ? steps.contacts.items : []).filter(c, (has(steps.links) ? steps.links.items : []).exists(l, string(l.functionalci_id) == r.id && string(l.contact_id) == c.id)).map(c, {'name':default(c.friendlyname, c.name),'type':c.finalclass,'email':default(c.email, '')}),'raw':r}, default(r.business_criticity, '') in ['high','medium','low'] ? {'criticality':r.business_criticity} : {}))}"
+      }
+    }
+  ]
+}

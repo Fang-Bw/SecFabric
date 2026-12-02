@@ -1,0 +1,85 @@
+{
+  "cases": [
+    {
+      "name": "M1 populated readonly inventory",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false,
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-b3-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/system/account/login/login",
+            "bodyJSON": {
+              "username": "fixture-user",
+              "password": "fake-b3-password",
+              "lang": "zh_CN"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-b3-nips; Path=/; HttpOnly"
+            },
+            "body": {
+              "code": 2000,
+              "data": {
+                "api_key": "fake-b3-api",
+                "security_key": "fake-b3-sign"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/policy/globalList/black/manual",
+            "headers": {
+              "Cookie": "sid=fake-b3-nips"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 2000,
+              "data": {
+                "data": [
+                  {
+                    "id": 1,
+                    "name": "198.51.100.201",
+                    "start_time": "",
+                    "end_time": "",
+                    "abstract": "operator-owned",
+                    "enabled": "1",
+                    "threat_type": "9"
+                  },
+                  {
+                    "id": 2,
+                    "name": "198.51.100.202",
+                    "start_time": "",
+                    "end_time": "",
+                    "abstract": "operator-owned",
+                    "enabled": "1",
+                    "threat_type": "9"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.items.size() == 2"
+      },
+      "capability": "blocklist.read"
+    }
+  ]
+}

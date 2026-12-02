@@ -1,0 +1,770 @@
+{
+  "cases": [
+    {
+      "name": "ListProducts request contract",
+      "operation": "listproducts",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/products/",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "Authorization": "Token fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ListEngagements request contract",
+      "operation": "listengagements",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/engagements/",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "Authorization": "Token fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ListFindings request contract",
+      "operation": "listfindings",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/findings/",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "Authorization": "Token fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetFinding request contract",
+      "operation": "getfinding",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "id": 43
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/findings/43/",
+            "headers": {
+              "Authorization": "Token fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 43,
+              "title": "Synthetic finding",
+              "severity": "High"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ImportScan hidden before transport",
+      "operation": "importscan",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {},
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "ReimportScan hidden before transport",
+      "operation": "reimportscan",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {},
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "vulnerability normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/findings/",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "Authorization": "Token fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 1,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "",
+            "vuln_name": "Synthetic finding",
+            "severity": 3
+          }
+        ]
+      },
+      "dataset": "vulnerability",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "listproducts traverses two pages",
+      "operation": "listproducts",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/products/",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "Authorization": "Token fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                },
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/products/",
+            "query": {
+              "limit": "20",
+              "offset": "20"
+            },
+            "headers": {
+              "Authorization": "Token fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 41,
+                  "name": "fixture-product"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    },
+    {
+      "name": "listengagements traverses two pages",
+      "operation": "listengagements",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/engagements/",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "Authorization": "Token fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                },
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/engagements/",
+            "query": {
+              "limit": "20",
+              "offset": "20"
+            },
+            "headers": {
+              "Authorization": "Token fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 42,
+                  "name": "fixture-engagement",
+                  "product": 41
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    },
+    {
+      "name": "listfindings traverses two pages",
+      "operation": "listfindings",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/findings/",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "Authorization": "Token fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                },
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v2/findings/",
+            "query": {
+              "limit": "20",
+              "offset": "20"
+            },
+            "headers": {
+              "Authorization": "Token fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "count": 21,
+              "next": null,
+              "previous": null,
+              "results": [
+                {
+                  "id": 43,
+                  "title": "Synthetic finding",
+                  "severity": "High"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    }
+  ]
+}

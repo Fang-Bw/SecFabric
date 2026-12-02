@@ -1,0 +1,74 @@
+{
+  "cases": [
+    {
+      "capability": "blocklist.read",
+      "config": {
+        "api_prefix": "",
+        "tls_verify": true
+      },
+      "expect": {
+        "success": true,
+        "assert": "output.items.size() == 2 && output.items[0].target == '192.0.2.91' && output.items[1].target == '192.0.2.92'"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "objectType": "ip",
+              "pageNo": 1,
+              "pageSize": 100
+            },
+            "method": "POST",
+            "path": "/v3/blacklist/inbound/list",
+            "query": {
+              "apikey": "fake-onesig-key",
+              "sign": {
+                "exists": true
+              },
+              "timestamp": "1791331200"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": [
+                  {
+                    "comments": "demo-story",
+                    "id": "sf-block-10",
+                    "lifeCycle": 3600,
+                    "object": "192.0.2.91",
+                    "objectType": "ip",
+                    "state": "enabled",
+                    "threatName": "c2"
+                  },
+                  {
+                    "comments": "demo-story",
+                    "id": "sf-block-11",
+                    "lifeCycle": 3600,
+                    "object": "192.0.2.92",
+                    "objectType": "ip",
+                    "state": "enabled",
+                    "threatName": "c2"
+                  }
+                ],
+                "pageNo": 1,
+                "pageSize": 100,
+                "total": 2
+              },
+              "responseCode": 0,
+              "verboseMsg": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "M2 inventory without incident target filter",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "api_key": "fake-onesig-key",
+        "api_secret": "fake-onesig-secret"
+      }
+    }
+  ]
+}

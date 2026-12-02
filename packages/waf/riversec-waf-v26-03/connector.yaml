@@ -1,0 +1,59 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "base_url",
+        "description": "Native base_url field. / 原生 base_url 字段。",
+        "pattern": "^https?://(\\[[0-9A-Fa-f:]+\\]|[A-Za-z0-9.-]+)(:[0-9]+)?/?$"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "tls_verify",
+        "description": "Native tls_verify field. / 原生 tls_verify 字段。"
+      },
+      "token_id": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "title": "token_id",
+        "description": "Native token_id field. / 原生 token_id 字段。"
+      },
+      "token_value": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "x-sf-secret": true,
+        "title": "token_value",
+        "description": "Native token_value field. / 原生 token_value 字段。"
+      }
+    },
+    "required": [
+      "base_url",
+      "token_id",
+      "token_value"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "none"
+  }
+}

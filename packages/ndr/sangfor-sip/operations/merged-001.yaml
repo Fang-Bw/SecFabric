@@ -1,0 +1,616 @@
+{
+  "operations": [
+    {
+      "id": "ipgroup.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "From time"
+            }
+          },
+          "max_count": {
+            "default": 10000,
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "参数 max_count",
+              "en": "Max count"
+            }
+          },
+          "to_time": {
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "To time"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sangforinter/v1/data/ipgroup",
+        "query": {
+          "fromActionTime": "${input.from_time}",
+          "maxCount": "${input.max_count}",
+          "toActionTime": "${int(default(input.to_time, unixSeconds(now)))}",
+          "token": "${auth.token}"
+        }
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.data.items, [])",
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "total": "default(resp.body.data.count, size(default(resp.body.data.items, [])))"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/sangfor__sip#GetIPGroups",
+      "title": {
+        "zh": "列出IP 地址组",
+        "en": "List ipgroup"
+      }
+    },
+    {
+      "id": "plaintext_transfer.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "From time"
+            }
+          },
+          "max_count": {
+            "default": 10000,
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "参数 max_count",
+              "en": "Max count"
+            }
+          },
+          "to_time": {
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "To time"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sangforinter/v1/data/plaintexttransmission",
+        "query": {
+          "fromActionTime": "${input.from_time}",
+          "maxCount": "${input.max_count}",
+          "toActionTime": "${int(default(input.to_time, unixSeconds(now)))}",
+          "token": "${auth.token}"
+        }
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.data.items, [])",
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "total": "default(resp.body.data.count, size(default(resp.body.data.items, [])))"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/sangfor__sip#GetPlaintextTransmissions",
+      "title": {
+        "zh": "列出明文传输记录",
+        "en": "List plaintext transfer"
+      }
+    },
+    {
+      "id": "risky_service.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "From time"
+            }
+          },
+          "max_count": {
+            "default": 10000,
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "参数 max_count",
+              "en": "Max count"
+            }
+          },
+          "to_time": {
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "To time"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sangforinter/v1/data/riskbusiness",
+        "query": {
+          "fromActionTime": "${input.from_time}",
+          "maxCount": "${input.max_count}",
+          "toActionTime": "${int(default(input.to_time, unixSeconds(now)))}",
+          "token": "${auth.token}"
+        }
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.data.items, [])",
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "total": "default(resp.body.data.count, size(default(resp.body.data.items, [])))"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/sangfor__sip#GetRiskBusiness",
+      "title": {
+        "zh": "列出风险业务",
+        "en": "List risky service"
+      }
+    },
+    {
+      "id": "risky_endpoint.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "From time"
+            }
+          },
+          "max_count": {
+            "default": 10000,
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "参数 max_count",
+              "en": "Max count"
+            }
+          },
+          "to_time": {
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "To time"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sangforinter/v1/data/riskterminal",
+        "query": {
+          "fromActionTime": "${input.from_time}",
+          "maxCount": "${input.max_count}",
+          "toActionTime": "${int(default(input.to_time, unixSeconds(now)))}",
+          "token": "${auth.token}"
+        }
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.data.items, [])",
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "total": "default(resp.body.data.count, size(default(resp.body.data.items, [])))"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/sangfor__sip#GetRiskTerminals",
+      "title": {
+        "zh": "列出风险终端",
+        "en": "List risky endpoint"
+      }
+    },
+    {
+      "id": "security_event.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "From time"
+            }
+          },
+          "max_count": {
+            "default": 10000,
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "参数 max_count",
+              "en": "Max count"
+            }
+          },
+          "to_time": {
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "To time"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sangforinter/v1/data/riskevent",
+        "query": {
+          "fromActionTime": "${input.from_time}",
+          "maxCount": "${input.max_count}",
+          "toActionTime": "${int(default(input.to_time, unixSeconds(now)))}",
+          "token": "${auth.token}"
+        }
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.data.items, [])",
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "total": "default(resp.body.data.count, size(default(resp.body.data.items, [])))"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/sangfor__sip#GetSecurityEvents",
+      "title": {
+        "zh": "列出安全事件",
+        "en": "List security event"
+      }
+    },
+    {
+      "id": "server.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "From time"
+            }
+          },
+          "max_count": {
+            "default": 10000,
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "参数 max_count",
+              "en": "Max count"
+            }
+          },
+          "to_time": {
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "To time"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sangforinter/v1/data/business",
+        "query": {
+          "fromActionTime": "${input.from_time}",
+          "maxCount": "${input.max_count}",
+          "toActionTime": "${int(default(input.to_time, unixSeconds(now)))}",
+          "token": "${auth.token}"
+        }
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.data.items, [])",
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "total": "default(resp.body.data.count, size(default(resp.body.data.items, [])))"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/sangfor__sip#GetServers",
+      "title": {
+        "zh": "列出服务器",
+        "en": "List server"
+      }
+    },
+    {
+      "id": "endpoint.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "From time"
+            }
+          },
+          "max_count": {
+            "default": 10000,
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "参数 max_count",
+              "en": "Max count"
+            }
+          },
+          "to_time": {
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "To time"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sangforinter/v1/data/terminal",
+        "query": {
+          "fromActionTime": "${input.from_time}",
+          "maxCount": "${input.max_count}",
+          "toActionTime": "${int(default(input.to_time, unixSeconds(now)))}",
+          "token": "${auth.token}"
+        }
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.data.items, [])",
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "total": "default(resp.body.data.count, size(default(resp.body.data.items, [])))"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/sangfor__sip#GetTerminals",
+      "title": {
+        "zh": "列出终端",
+        "en": "List endpoint"
+      }
+    },
+    {
+      "id": "vulnerability.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "From time"
+            }
+          },
+          "max_count": {
+            "default": 10000,
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "参数 max_count",
+              "en": "Max count"
+            }
+          },
+          "to_time": {
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "To time"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sangforinter/v1/data/hole",
+        "query": {
+          "fromActionTime": "${input.from_time}",
+          "maxCount": "${input.max_count}",
+          "toActionTime": "${int(default(input.to_time, unixSeconds(now)))}",
+          "token": "${auth.token}"
+        }
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.data.items, [])",
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "total": "default(resp.body.data.count, size(default(resp.body.data.items, [])))"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/sangfor__sip#GetVulnerabilities",
+      "title": {
+        "zh": "列出漏洞记录",
+        "en": "List vulnerability"
+      }
+    },
+    {
+      "id": "weak_password.list",
+      "idempotent": true,
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "开始时间",
+              "en": "From time"
+            }
+          },
+          "max_count": {
+            "default": 10000,
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "参数 max_count",
+              "en": "Max count"
+            }
+          },
+          "to_time": {
+            "minimum": 1,
+            "type": "integer",
+            "x-sf-title": {
+              "zh": "结束时间",
+              "en": "To time"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sangforinter/v1/data/weakpasswd",
+        "query": {
+          "fromActionTime": "${input.from_time}",
+          "maxCount": "${input.max_count}",
+          "toActionTime": "${int(default(input.to_time, unixSeconds(now)))}",
+          "token": "${auth.token}"
+        }
+      },
+      "response": {
+        "data": "resp.body.data",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.data.items, [])",
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "total": "default(resp.body.data.count, size(default(resp.body.data.items, [])))"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/sangfor__sip#GetWeakPasswords",
+      "title": {
+        "zh": "列出弱口令记录",
+        "en": "List weak password"
+      }
+    }
+  ]
+}

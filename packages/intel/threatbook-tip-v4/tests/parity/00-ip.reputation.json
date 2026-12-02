@@ -1,0 +1,58 @@
+{
+  "name": "QueryIPReputation request and result",
+  "sourceRef": "octobus@fe5f59b:services/threatbook__tip_v4#QueryIPReputation",
+  "reference": {
+    "service": "threatbook__tip_v4",
+    "method": "ThreatBook_TIP_V4.ThreatBook_TIP_V4/QueryIPReputation",
+    "config": {
+      "baseUrl": "http://mock"
+    },
+    "secret": {
+      "apiKey": "fake-b1-key"
+    },
+    "input": {
+      "ip": "192.0.2.47"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "ip.reputation",
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true
+    },
+    "secret": {
+      "api_key": "fake-b1-key"
+    },
+    "input": {
+      "resource": "192.0.2.47"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/tip_api/v4/ip",
+      "status": 200,
+      "body": {
+        "response_code": 0,
+        "verbose_msg": "OK",
+        "data": [
+          {
+            "resource": "192.0.2.47",
+            "intelligence": [
+              {
+                "severity": "malicious",
+                "judgments": [
+                  "fixture-indicator"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

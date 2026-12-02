@@ -1,0 +1,97 @@
+{
+  "operations": [
+    {
+      "id": "certificate.list",
+      "title": {
+        "en": "ListCertificates",
+        "zh": "ListCertificates"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huawei__ccm#ListCertificates; R18 SC-S19 https://support.huaweicloud.com/devg-apisign/api-sign-algorithm-001.html (gateway signing); R18 SC-S20 https://support.huaweicloud.com/intl/en-us/api-ccm/ListCertificates.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "enum": [
+              50
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "enum": [
+              0
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v3/scm/certificates",
+        "query": {
+          "limit": "${has(input.limit) ? input.limit : 50}",
+          "offset": "${has(input.offset) ? input.offset : 0}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.certificates",
+        "total": "int(resp.body.total_count)"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "certificate.get",
+      "title": {
+        "en": "GetCertificate",
+        "zh": "GetCertificate"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/huawei__ccm#GetCertificate; R18 SC-S19 https://support.huaweicloud.com/devg-apisign/api-sign-algorithm-001.html (gateway signing)",
+      "input": {
+        "type": "object",
+        "properties": {
+          "certificate_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "certificate_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/v3/scm/certificates/${input.certificate_id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "{'id': has(resp.body.id) ? resp.body.id : null, 'domain': has(resp.body.domain) ? resp.body.domain : null, 'common_name': has(resp.body.common_name) ? resp.body.common_name : null, 'type': has(resp.body.type) ? resp.body.type : null, 'certificate_type': has(resp.body.certificate_type) ? resp.body.certificate_type : null, 'status': has(resp.body.status) ? resp.body.status : null, 'create_time': has(resp.body.create_time) ? resp.body.create_time : null, 'create_time_stamp': has(resp.body.create_time_stamp) ? resp.body.create_time_stamp : null, 'expire_time': has(resp.body.expire_time) ? resp.body.expire_time : null, 'not_after': has(resp.body.not_after) ? resp.body.not_after : null, 'subject': has(resp.body.subject) ? resp.body.subject : null, 'subject_alternative_names': has(resp.body.subject_alternative_names) ? resp.body.subject_alternative_names : null, 'san': has(resp.body.san) ? resp.body.san : null}"
+      }
+    }
+  ]
+}

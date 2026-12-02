@@ -1,0 +1,62 @@
+{
+  "definitions": [
+    {
+      "id": "x-shodan.ip.lookup",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "zh": "ip.lookup",
+        "en": "ip.lookup"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "minLength": 1,
+            "anyOf": [
+              {
+                "format": "ipv4"
+              },
+              {
+                "format": "ipv6"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "raw": {}
+        },
+        "required": [
+          "raw"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-shodan.ip.lookup",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "ip.lookup",
+          "input": {
+            "ip": "${cap.ip}"
+          }
+        }
+      ],
+      "output": {
+        "raw": "${steps.read.data}"
+      }
+    }
+  ]
+}

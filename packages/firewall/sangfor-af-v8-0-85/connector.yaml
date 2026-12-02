@@ -1,0 +1,116 @@
+{
+  "auth": {
+    "session": {
+      "apply": {
+        "cookies": {
+          "token": "${auth.token}"
+        }
+      },
+      "login": {
+        "body": {
+          "name": "${default(config.username, default(secret.username, ''))}",
+          "password": "${secret.password}"
+        },
+        "extract": {
+          "token": "resp.body.data.loginResult.token"
+        },
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/login",
+        "success": "resp.status == 200 && resp.body.code == 0 && has(resp.body.data.loginResult.token) && type(resp.body.data.loginResult.token) == string && resp.body.data.loginResult.token.trim() != ''"
+      },
+      "logout": {
+        "method": "POST",
+        "path": "/api/v1/namespaces/public/logout"
+      },
+      "reloginWhen": "resp.status == 401 || (has(resp.body.code) && resp.body.code == 401)",
+      "ttl": "9m"
+    },
+    "type": "session"
+  },
+  "credentials": {
+    "additionalProperties": true,
+    "properties": {
+      "base_url": {
+        "format": "uri",
+        "title": "Device API origin",
+        "x-sf-title": {
+          "zh": "设备接口地址",
+          "en": "Device API origin"
+        },
+        "type": "string",
+        "x-sf-input": "url"
+      },
+      "username": {
+        "title": "API account",
+        "x-sf-title": {
+          "zh": "接口账户",
+          "en": "API account"
+        },
+        "type": "string"
+      },
+      "password": {
+        "title": "Account credential",
+        "x-sf-title": {
+          "zh": "账户凭据",
+          "en": "Account credential"
+        },
+        "type": "string",
+        "x-sf-input": "password",
+        "x-sf-secret": true
+      },
+      "tls_verify": {
+        "default": true,
+        "title": "Verify server certificate",
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Verify server certificate"
+        },
+        "type": "boolean"
+      },
+      "block_group_uuid": {
+        "minLength": 1,
+        "title": "Block group uuid",
+        "x-sf-title": {
+          "zh": "参数 block_group_uuid",
+          "en": "Block group uuid"
+        },
+        "type": "string"
+      },
+      "block_group_enforced": {
+        "default": false,
+        "title": "Block group enforced",
+        "x-sf-title": {
+          "zh": "参数 block_group_enforced",
+          "en": "Block group enforced"
+        },
+        "type": "boolean"
+      },
+      "interface_verified": {
+        "default": false,
+        "title": "Interface verified",
+        "x-sf-title": {
+          "zh": "参数 interface_verified",
+          "en": "Interface verified"
+        },
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "type": "object"
+  },
+  "http": {
+    "baseURL": "${config.base_url}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "maxConcurrency": 4,
+    "maxResponseBytes": "20MiB",
+    "timeout": "30s",
+    "tlsVerify": "${default(config.tls_verify, true)}"
+  },
+  "transport": "http"
+}

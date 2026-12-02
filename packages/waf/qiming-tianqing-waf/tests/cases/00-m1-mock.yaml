@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "name": "M1 health schema",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf",
+              "name": "demo",
+              "password_sha256": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok' && output.version == '' && output.raw == {'authenticated':true}"
+      },
+      "capability": "device.health"
+    }
+  ]
+}

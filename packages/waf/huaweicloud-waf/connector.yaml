@@ -1,0 +1,145 @@
+{
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "sdkDate": "utcFormat(now, '%Y%m%dT%H%M%SZ')",
+        "contentType": "request.bodyText == '' ? 'application/json' : 'application/json;charset=utf-8'",
+        "canonicalHeaders": "'content-type:' + vars.contentType + '\\nhost:' + request.host + '\\nx-sdk-date:' + vars.sdkDate + '\\n'",
+        "canonicalPath": "urlCanonicalPath(request.path)",
+        "canonical": "[request.method.upperAscii(), (vars.canonicalPath.endsWith('/') ? vars.canonicalPath : vars.canonicalPath + '/'), urlCanonicalQuery(request.query), vars.canonicalHeaders, 'content-type;host;x-sdk-date', sha256Hex(request.bodyText)].join('\\n')",
+        "stringToSign": "['SDK-HMAC-SHA256', vars.sdkDate, sha256Hex(vars.canonical)].join('\\n')"
+      },
+      "headers": {
+        "Content-Type": "${vars.contentType}",
+        "X-Sdk-Date": "${vars.sdkDate}",
+        "Authorization": "${'SDK-HMAC-SHA256 Access=' + secret.ak + ', SignedHeaders=content-type;host;x-sdk-date, Signature=' + hmacSHA256Hex(secret.sk, vars.stringToSign)}"
+      }
+    }
+  },
+  "credentials": {
+    "properties": {
+      "ak": {
+        "minLength": 1,
+        "title": "Access identity AK",
+        "type": "string",
+        "x-sf-input": "password",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "访问标识 AK",
+          "en": "Access identity AK"
+        }
+      },
+      "base_url": {
+        "format": "uri",
+        "title": "Appliance service URL",
+        "type": "string",
+        "x-sf-input": "url",
+        "x-sf-title": {
+          "zh": "设备服务入口",
+          "en": "Appliance service URL"
+        }
+      },
+      "enterprise_project_id": {
+        "default": "",
+        "title": "Enterprise project scope",
+        "type": "string",
+        "x-sf-input": "text",
+        "x-sf-title": {
+          "zh": "企业项目范围",
+          "en": "Enterprise project scope"
+        }
+      },
+      "project_id": {
+        "title": "Cloud project identifier",
+        "type": "string",
+        "x-sf-input": "text",
+        "minLength": 1,
+        "x-sf-title": {
+          "zh": "云项目标识",
+          "en": "Cloud project identifier"
+        }
+      },
+      "region": {
+        "default": "cn-north-4",
+        "title": "Cloud region code",
+        "type": "string",
+        "x-sf-input": "text",
+        "x-sf-title": {
+          "zh": "云服务区域代码",
+          "en": "Cloud region code"
+        }
+      },
+      "sk": {
+        "minLength": 1,
+        "title": "Signing secret SK",
+        "type": "string",
+        "x-sf-input": "password",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "签名密钥 SK",
+          "en": "Signing secret SK"
+        }
+      },
+      "tls_verify": {
+        "default": true,
+        "title": "Validate server certificate",
+        "type": "boolean",
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Validate server certificate"
+        }
+      },
+      "policy_id": {
+        "type": "string",
+        "minLength": 1,
+        "title": "Policy id parameter",
+        "x-sf-title": {
+          "zh": "参数 policy_id",
+          "en": "Policy id parameter"
+        }
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false,
+        "title": "Target interface reviewed",
+        "x-sf-title": {
+          "zh": "已核实目标设备接口",
+          "en": "Target interface reviewed"
+        }
+      },
+      "policy_enforced": {
+        "type": "boolean",
+        "default": false,
+        "title": "Policy enforced parameter",
+        "x-sf-title": {
+          "zh": "参数 policy_enforced",
+          "en": "Policy enforced parameter"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "project_id",
+      "policy_id",
+      "ak",
+      "sk"
+    ],
+    "type": "object"
+  },
+  "http": {
+    "baseURL": "${config.base_url}",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "maxConcurrency": 4,
+    "maxResponseBytes": "20MiB",
+    "rateLimit": {
+      "rps": 20,
+      "burst": 20
+    },
+    "timeout": "30s",
+    "tlsVerify": "${config.tls_verify}"
+  },
+  "transport": "http"
+}

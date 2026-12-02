@@ -1,0 +1,56 @@
+{
+  "datasets": [
+    {
+      "id": "incident-tickets",
+      "kind": "incident",
+      "data_types": [
+        "incident",
+        "change",
+        "problem"
+      ],
+      "operation": "table.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "updated_time": {
+          "ops": [
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ],
+          "input": {
+            "updated_at": "${utcFormat(timestamp(q.value), '%Y-%m-%d %H:%M:%S')}",
+            "updated_op": "${{'gt':'>','gte':'>=','lt':'<=','lte':'<='}[q.op]}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 10000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "r.sys_class_name == 'change_request' ? 'change' : r.sys_class_name",
+        "ticket_id": "r.sys_id",
+        "ticket_number": "r.number",
+        "title": "r.short_description",
+        "status": "r.sys_class_name == 'problem' && r.state == '107' && default(r.resolution_code, '') == 'canceled' ? 'canceled' : r.sys_class_name == 'incident' ? (r.state in ['1','2','3','6','7','8'] ? {'1':'new','2':'in_progress','3':'pending','6':'resolved','7':'closed','8':'canceled'}[r.state] : '') : r.sys_class_name == 'change_request' ? (r.state in ['-5','-4','-3','-2','-1','0','3','4'] ? {'-5':'new','-4':'pending','-3':'pending','-2':'assigned','-1':'in_progress','0':'resolved','3':'closed','4':'canceled'}[r.state] : '') : (r.state in ['101','102','103','104','106','107'] ? {'101':'new','102':'assigned','103':'in_progress','104':'in_progress','106':'resolved','107':'closed'}[r.state] : '')",
+        "status_raw": "r.state",
+        "priority": "r.priority in ['1','2','3','4','5'] ? {'1':'p1','2':'p2','3':'p3','4':'p4','5':'p4'}[r.priority] : ''",
+        "priority_raw": "r.priority",
+        "assignee": "default(r.assigned_to, '')",
+        "assignment_group": "default(r.assignment_group, '')",
+        "requester": "r.sys_class_name == 'incident' ? default(r.caller_id, '') : r.sys_class_name == 'change_request' ? default(r.requested_by, '') : default(r.opened_by, '')",
+        "category": "default(r.category, '')",
+        "related_assets": "has(r.cmdb_ci) && r.cmdb_ci != '' ? [r.cmdb_ci] : []",
+        "created_time": "timestamp(r.sys_created_on.replace(' ', 'T') + 'Z')",
+        "updated_time": "timestamp(r.sys_updated_on.replace(' ', 'T') + 'Z')",
+        "resolved_time": "has(r.resolved_at) && r.resolved_at != '' ? timestamp(r.resolved_at.replace(' ', 'T') + 'Z') : null",
+        "external_ref": "default(r.correlation_id, '')"
+      }
+    }
+  ]
+}

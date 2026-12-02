@@ -1,0 +1,62 @@
+{
+  "name": "decisions.list",
+  "sourceRef": "octobus@fe5f59b:services/crowdsec__security-engine#ListDecisions",
+  "reference": {
+    "service": "crowdsec__security-engine",
+    "method": "Crowdsec_SECURITY_ENGINE.Crowdsec_SECURITY_ENGINE/ListDecisions",
+    "input": {
+      "ip": "192.0.2.91"
+    },
+    "config": {
+      "endpoint": "$upstream"
+    },
+    "secret": {
+      "machineId": "fake-b1-machine",
+      "password": "fake-b1-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "decisions.list",
+    "input": {
+      "ip": "192.0.2.91"
+    },
+    "config": {
+      "base_url": "http://mock",
+      "machine_id": "fake-b1-machine"
+    },
+    "secret": {
+      "password": "fake-b1-password",
+      "api_key": "fake-b1-api-key"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/v1/watchers/login",
+      "status": 200,
+      "body": {
+        "token": "fake-b1-session"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/decisions",
+      "status": 200,
+      "body": [
+        {
+          "id": 91,
+          "origin": "cscli",
+          "type": "ban",
+          "scope": "Ip",
+          "value": "192.0.2.91",
+          "duration": "1h",
+          "scenario": "manual"
+        }
+      ]
+    }
+  ]
+}

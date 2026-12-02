@@ -1,0 +1,4528 @@
+{
+  "cases": [
+    {
+      "name": "session.login exact request",
+      "operation": "session.login",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output == {'success': true}"
+      }
+    },
+    {
+      "name": "session.login rejects HTTP failure",
+      "operation": "session.login",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "session.status exact request",
+      "operation": "session.status",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/login",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [],
+              "exception": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "session.status rejects HTTP failure",
+      "operation": "session.status",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/login",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "session.logout exact request",
+      "operation": "session.logout",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/rest/api/login",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": {
+              "username": "demo",
+              "protocol": "http"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [],
+              "exception": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "session.logout rejects HTTP failure",
+      "operation": "session.logout",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/rest/api/login",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": {
+              "username": "demo",
+              "protocol": "http"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "site.list exact request",
+      "operation": "site.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "site-17",
+                  "name": "documentation-site"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "site.list rejects HTTP failure",
+      "operation": "site.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "site.get exact request",
+      "operation": "site.get",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "site-17",
+                  "name": "documentation-site"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "site.get rejects HTTP failure",
+      "operation": "site.get",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "site.create exact request",
+      "operation": "site.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "website": {
+          "name": "new-site",
+          "domain": "new.example"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": [
+              {
+                "name": "new-site",
+                "domain": "new.example"
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "site-18",
+                  "name": "new-site"
+                }
+              ],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "site.create rejects HTTP failure",
+      "operation": "site.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "website": {
+          "name": "new-site",
+          "domain": "new.example"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": [
+              {
+                "name": "new-site",
+                "domain": "new.example"
+              }
+            ]
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "site.update exact request",
+      "operation": "site.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "website": {
+          "id": "site-17",
+          "name": "revised-site"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": {
+              "id": "site-17",
+              "name": "revised-site"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "site.update rejects HTTP failure",
+      "operation": "site.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "website": {
+          "id": "site-17",
+          "name": "revised-site"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": {
+              "id": "site-17",
+              "name": "revised-site"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "site.delete exact request",
+      "operation": "site.delete",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "website": {
+          "id": "site-17"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": {
+              "id": "site-17"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "site.delete rejects HTTP failure",
+      "operation": "site.delete",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "website": {
+          "id": "site-17"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": {
+              "id": "site-17"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "policy.list exact request",
+      "operation": "policy.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/wafpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "policy": "standard-policy"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.list rejects HTTP failure",
+      "operation": "policy.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/wafpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "policy.update exact request",
+      "operation": "policy.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "policy": {
+          "id": "policy-17"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/wafpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": {
+              "id": "policy-17"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.update rejects HTTP failure",
+      "operation": "policy.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "policy": {
+          "id": "policy-17"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/wafpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": {
+              "id": "policy-17"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "accesspolicy.list exact request",
+      "operation": "accesspolicy.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/wafacpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "policy": "standard-access-policy"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "accesspolicy.list rejects HTTP failure",
+      "operation": "accesspolicy.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/wafacpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "accesspolicy.update exact request",
+      "operation": "accesspolicy.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "policy": {
+          "id": "access-17"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/wafacpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": {
+              "id": "access-17"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "accesspolicy.update rejects HTTP failure",
+      "operation": "accesspolicy.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "policy": {
+          "id": "access-17"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/wafacpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": {
+              "id": "access-17"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "blocklist.list exact request",
+      "operation": "blocklist.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/blocklist",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "ip": "192.0.2.123"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blocklist.list rejects HTTP failure",
+      "operation": "blocklist.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/blocklist",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "allowlist.list exact request",
+      "operation": "allowlist.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/allowlist",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "allowlist.list rejects HTTP failure",
+      "operation": "allowlist.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/allowlist",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "exception.list exact request",
+      "operation": "exception.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/exceptionlist",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "exception.list rejects HTTP failure",
+      "operation": "exception.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/exceptionlist",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "system.info exact request",
+      "operation": "system.info",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/sysinfo",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "model": "WAF-fixture"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "system.info rejects HTTP failure",
+      "operation": "system.info",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/sysinfo",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "vsys.list exact request",
+      "operation": "vsys.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/vsys",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "0",
+                  "name": "root"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "vsys.list rejects HTTP failure",
+      "operation": "vsys.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/vsys",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "securitylog.list exact request",
+      "operation": "securitylog.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/websecuritylog",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "security-17"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1 && result.items[0].id == 'security-17'"
+      }
+    },
+    {
+      "name": "securitylog.list rejects HTTP failure",
+      "operation": "securitylog.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/websecuritylog",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "security log rejects shape 36",
+      "operation": "securitylog.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/websecuritylog",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {}
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "security log rejects shape 37",
+      "operation": "securitylog.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/websecuritylog",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "security log rejects shape 38",
+      "operation": "securitylog.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/websecuritylog",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": {
+                "id": "unexpected-object"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "security log rejects shape 39",
+      "operation": "securitylog.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/websecuritylog",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": "invalid-json-body"
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "security log rejects shape 40",
+      "operation": "securitylog.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/websecuritylog",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": false,
+              "result": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "security log rejects shape 41",
+      "operation": "securitylog.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/websecuritylog",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "exception": {
+                "code": "invalid"
+              },
+              "result": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "waf.site.read factual mapping",
+      "capability": "waf.site.read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "name": "documentation-site"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "site-17",
+                  "name": "documentation-site"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.items.size() == 1 && output.items[0].id == 'site-17' && output.items[0].name == 'documentation-site'"
+      }
+    },
+    {
+      "name": "blocklist.read factual mapping",
+      "capability": "blocklist.read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "target": "192.0.2.123"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/blocklist",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "ip": "192.0.2.123"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.items.size() == 1 && output.items[0].target == '192.0.2.123' && output.items[0].kind == 'ip'"
+      }
+    },
+    {
+      "name": "config-site normalized collection",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "site-17",
+                  "name": "documentation-site"
+                },
+                {
+                  "id": "site-18",
+                  "name": "inventory-site"
+                }
+              ],
+              "total": 2
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "waf_site",
+            "config_type": "waf_site",
+            "object_name": "documentation-site",
+            "object_id": "site-17",
+            "attributes": {
+              "id": "site-17",
+              "name": "documentation-site"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "waf_site",
+            "config_type": "waf_site",
+            "attributes": {
+              "id": "site-18",
+              "name": "inventory-site"
+            },
+            "object_name": "inventory-site",
+            "object_id": "site-18"
+          }
+        ]
+      },
+      "dataset": "config-site",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "config-policy normalized collection",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/wafpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "policy": "standard-policy"
+                },
+                {
+                  "policy": "inventory-policy"
+                }
+              ],
+              "total": 2
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_name": "standard-policy",
+            "object_id": "standard-policy",
+            "attributes": {
+              "policy": "standard-policy"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "attributes": {
+              "policy": "inventory-policy"
+            },
+            "object_name": "inventory-policy",
+            "object_id": "inventory-policy"
+          }
+        ]
+      },
+      "dataset": "config-policy",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "config-access-policy normalized collection",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/wafacpolicy",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "policy": "standard-access-policy"
+                },
+                {
+                  "policy": "inventory-access-policy"
+                }
+              ],
+              "total": 2
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_name": "standard-access-policy",
+            "object_id": "standard-access-policy",
+            "attributes": {
+              "policy": "standard-access-policy"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "attributes": {
+              "policy": "inventory-access-policy"
+            },
+            "object_name": "inventory-access-policy",
+            "object_id": "inventory-access-policy"
+          }
+        ]
+      },
+      "dataset": "config-access-policy",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "config-vsys normalized collection",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/vsys",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "0",
+                  "name": "root"
+                },
+                {
+                  "id": "1",
+                  "name": "inventory-vsys"
+                }
+              ],
+              "total": 2
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "root",
+            "object_id": "0",
+            "attributes": {
+              "id": "0",
+              "name": "root"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "attributes": {
+              "id": "1",
+              "name": "inventory-vsys"
+            },
+            "object_name": "inventory-vsys",
+            "object_id": "1"
+          }
+        ]
+      },
+      "dataset": "config-vsys",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "alert-web-security normalized collection",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/websecuritylog",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "security-17"
+                },
+                {
+                  "id": "security-18"
+                }
+              ],
+              "total": 2
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "other",
+            "raw": {
+              "id": "security-17"
+            }
+          },
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "other",
+            "raw": {
+              "id": "security-18"
+            }
+          }
+        ]
+      },
+      "dataset": "alert-web-security",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "login identity mismatch",
+      "operation": "site.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "auditor",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "login missing token",
+      "operation": "site.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "API token login and top-level session",
+      "operation": "site.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "",
+        "api_token": "fake-api-credential"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "api_token": "fake-api-credential"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "token": "fake-r13b-session",
+              "username": "demo",
+              "role": "admin",
+              "vsysId": "0",
+              "fromrootvsys": "true",
+              "success": true
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "site-17",
+                  "name": "documentation-site"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "session retry after unauthorized response",
+      "operation": "site.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 401,
+            "body": {}
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "site-17",
+                  "name": "documentation-site"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "omitted optional PHP session cookie",
+      "operation": "site.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "site-17",
+                  "name": "documentation-site"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "cookie values use encodeURIComponent punctuation",
+      "operation": "site.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo!'()*",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbyEnKCkq",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo!'()*",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo!'()*",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo!'()*; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "site-17",
+                  "name": "documentation-site"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "site.create preserves native batch",
+      "operation": "site.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {
+        "website": [
+          {
+            "name": "new-site",
+            "domain": "new.example"
+          },
+          {
+            "name": "second-site",
+            "domain": "second.example"
+          }
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/website",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            },
+            "bodyJSON": [
+              {
+                "name": "new-site",
+                "domain": "new.example"
+              },
+              {
+                "name": "second-site",
+                "domain": "second.example"
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "id": "site-18",
+                  "name": "new-site"
+                }
+              ],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "health has no invented firmware",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "lang": "zh_CN",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-r13b-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "lang": "zh_CN",
+              "username": "ZGVtbw==",
+              "password": "ZmFrZS1yMTNiLXBhc3N3b3Jk"
+            },
+            "headers": {
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-r13b-php; Path=/; HttpOnly"
+            },
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13b-session",
+                  "username": "demo",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ],
+              "total": 0
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/login",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Auth-Token": "fake-r13b-session",
+              "X-Auth-Username": "demo",
+              "X-Auth-Role": "admin",
+              "X-Auth-VsysId": "0",
+              "X-Auth-Fromrootvsys": "true",
+              "Cookie": "PHPSESSID=fake-r13b-php; username=demo; token=fake-r13b-session; vsysId=0; role=admin; fromrootvsys=true"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [],
+              "exception": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok' && output.version == ''"
+      },
+      "capability": "device.health"
+    }
+  ]
+}

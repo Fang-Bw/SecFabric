@@ -1,0 +1,367 @@
+{
+  "operations": [
+    {
+      "id": "indicators.search",
+      "title": {
+        "en": "indicators.search",
+        "zh": "indicators.search"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/filigran__opencti#SearchIndicators",
+      "input": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 20
+          },
+          "search": {
+            "type": "string",
+            "default": ""
+          },
+          "cursor": {
+            "type": "string",
+            "default": ""
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "query": "${'query { indicators(first: ' + string(input.first) + (input.search == '' ? '' : ', search: ' + jsonCompact(input.search)) + (input.cursor == '' ? '' : ', after: ' + jsonCompact(input.cursor)) + (size(input.types) == 0 ? '' : ', filters: [{key: \"indicator_types\", values: [' + input.types.map(v,jsonCompact(v)).join(', ') + ']}]') + ') { edges { node { id standard_id name pattern_type pattern valid_from valid_until indicator_types description x_opencti_score } } pageInfo { globalCount hasNextPage } } }'}",
+          "variables": {}
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.errors) || size(resp.body.errors) == 0)",
+        "data": "resp.body",
+        "items": "resp.body.data.indicators.edges.map(e,e.node)",
+        "total": "int(resp.body.data.indicators.pageInfo.globalCount)"
+      },
+      "pagination": {
+        "type": "cursor",
+        "in": "body",
+        "limitParam": "_sf_bound",
+        "cursorParam": "_sf_cursor",
+        "pageSize": 20,
+        "maxPages": 1,
+        "nextCursor": "resp.body.data.indicators.pageInfo.hasNextPage ? 'bounded-more-results' : ''"
+      }
+    },
+    {
+      "id": "observables.search",
+      "title": {
+        "en": "observables.search",
+        "zh": "observables.search"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/filigran__opencti#SearchObservables",
+      "input": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 20
+          },
+          "search": {
+            "type": "string",
+            "default": ""
+          },
+          "cursor": {
+            "type": "string",
+            "default": ""
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "query": "${'query { stixCyberObservables(first: ' + string(input.first) + (input.search == '' ? '' : ', search: ' + jsonCompact(input.search)) + (input.cursor == '' ? '' : ', after: ' + jsonCompact(input.cursor)) + (size(input.types) == 0 ? '' : ', filters: [{key: \"entity_type\", values: [' + input.types.map(v,jsonCompact(v)).join(', ') + ']}]') + ') { edges { node { id standard_id entity_type observable_value } } pageInfo { globalCount hasNextPage } } }'}",
+          "variables": {}
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.errors) || size(resp.body.errors) == 0) && (!resp.body.data.stixCyberObservables.pageInfo.hasNextPage || size(resp.body.data.stixCyberObservables.edges.filter(e,e.node.entity_type in ['IPv4-Addr','IPv6-Addr','Domain-Name','Url'])) > 0)",
+        "data": "resp.body",
+        "items": "resp.body.data.stixCyberObservables.edges.map(e,e.node).filter(r,r.entity_type in ['IPv4-Addr','IPv6-Addr','Domain-Name','Url'])",
+        "total": "int(resp.body.data.stixCyberObservables.pageInfo.globalCount)"
+      },
+      "pagination": {
+        "type": "cursor",
+        "in": "body",
+        "limitParam": "_sf_bound",
+        "cursorParam": "_sf_cursor",
+        "pageSize": 20,
+        "maxPages": 1,
+        "nextCursor": "resp.body.data.stixCyberObservables.pageInfo.hasNextPage ? 'bounded-more-results' : ''"
+      }
+    },
+    {
+      "id": "reports.search",
+      "title": {
+        "en": "reports.search",
+        "zh": "reports.search"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/filigran__opencti#SearchReports",
+      "input": {
+        "type": "object",
+        "properties": {
+          "first": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 20
+          },
+          "search": {
+            "type": "string",
+            "default": ""
+          },
+          "cursor": {
+            "type": "string",
+            "default": ""
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "query": "${'query { reports(first: ' + string(input.first) + (input.search == '' ? '' : ', search: ' + jsonCompact(input.search)) + (input.cursor == '' ? '' : ', after: ' + jsonCompact(input.cursor)) + (size(input.types) == 0 ? '' : ', filters: [{key: \"report_types\", values: [' + input.types.map(v,jsonCompact(v)).join(', ') + ']}]') + ') { edges { node { id standard_id name description published report_types } } pageInfo { globalCount hasNextPage } } }'}",
+          "variables": {}
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.errors) || size(resp.body.errors) == 0)",
+        "data": "resp.body",
+        "items": "resp.body.data.reports.edges.map(e,e.node)",
+        "total": "int(resp.body.data.reports.pageInfo.globalCount)"
+      },
+      "pagination": {
+        "type": "cursor",
+        "in": "body",
+        "limitParam": "_sf_bound",
+        "cursorParam": "_sf_cursor",
+        "pageSize": 20,
+        "maxPages": 1,
+        "nextCursor": "resp.body.data.reports.pageInfo.hasNextPage ? 'bounded-more-results' : ''"
+      }
+    },
+    {
+      "id": "indicators.create",
+      "title": {
+        "en": "indicators.create",
+        "zh": "indicators.create"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/filigran__opencti#CreateIndicator",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pattern_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pattern": {
+            "type": "string",
+            "minLength": 1
+          },
+          "indicator_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "valid_from": {
+            "type": "string",
+            "default": ""
+          },
+          "valid_until": {
+            "type": "string",
+            "default": ""
+          },
+          "description": {
+            "type": "string",
+            "default": ""
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "name",
+          "pattern_type",
+          "pattern",
+          "indicator_types"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "query": "${'mutation { indicatorAdd(input: {name: ' + jsonCompact(input.name) + ', pattern_type: ' + jsonCompact(input.pattern_type) + ', pattern: ' + jsonCompact(input.pattern) + (input.valid_from == '' ? '' : ', valid_from: ' + jsonCompact(input.valid_from)) + (input.valid_until == '' ? '' : ', valid_until: ' + jsonCompact(input.valid_until)) + (input.description == '' ? '' : ', description: ' + jsonCompact(input.description)) + (has(input.score) ? ', x_opencti_score: ' + string(input.score) : '') + ', indicator_types: [' + input.indicator_types.map(v,jsonCompact(v)).join(', ') + ']}) { id standard_id name pattern_type pattern valid_from valid_until indicator_types description x_opencti_score } }'}",
+          "variables": {}
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.errors) || size(resp.body.errors) == 0)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "observables.create",
+      "title": {
+        "en": "observables.create",
+        "zh": "observables.create"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/filigran__opencti#CreateObservable",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "IPv4-Addr",
+              "IPv6-Addr",
+              "Domain-Name",
+              "Url",
+              "Email-Addr",
+              "File"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "query": "${'mutation { stixCyberObservableAdd(type: ' + jsonCompact(input.type) + ', ' + {'IPv4-Addr':'IPv4Addr','IPv6-Addr':'IPv6Addr','Domain-Name':'DomainName','Url':'Url','Email-Addr':'EmailAddress','File':'File'}[input.type] + ': ' + (input.type == 'File' && input.value.matches('^[0-9a-fA-F]{32}$') ? '{ hashes: { MD5: ' + jsonCompact(input.value) + ' } }' : input.type == 'File' && input.value.matches('^[0-9a-fA-F]{40}$') ? '{ hashes: { SHA1: ' + jsonCompact(input.value) + ' } }' : input.type == 'File' && input.value.matches('^[0-9a-fA-F]{64}$') ? '{ hashes: { SHA256: ' + jsonCompact(input.value) + ' } }' : '{ value: ' + jsonCompact(input.value) + ' }') + ') { id standard_id entity_type observable_value } }'}",
+          "variables": {}
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.errors) || size(resp.body.errors) == 0)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "reports.create",
+      "title": {
+        "en": "reports.create",
+        "zh": "reports.create"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/filigran__opencti#CreateReport",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "published": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "default": ""
+          },
+          "report_types": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "required": [
+          "name",
+          "published"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/graphql",
+        "body": {
+          "query": "${'mutation { reportAdd(input: {name: ' + jsonCompact(input.name) + ', published: ' + jsonCompact(input.published) + (input.description == '' ? '' : ', description: ' + jsonCompact(input.description)) + (size(input.report_types) == 0 ? '' : ', report_types: [' + input.report_types.map(v,jsonCompact(v)).join(', ') + ']') + '}) { id standard_id name description published report_types } }'}",
+          "variables": {}
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.errors) || size(resp.body.errors) == 0)",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

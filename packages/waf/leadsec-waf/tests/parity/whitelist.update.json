@@ -1,0 +1,81 @@
+{
+  "name": "whitelist.update",
+  "sourceRef": "octobus@fe5f59b:services/leadsec__waf#UpdateWhitelist",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "leadsec__waf",
+    "method": "Venus_WAF.Venus_WAF/UpdateWhitelist",
+    "input": {
+      "name": "secfabric-fixture",
+      "if_in": "any",
+      "src_addrobj": "secfabric-fixture",
+      "dst_addrobj": "any",
+      "dst_servobj": "any",
+      "log": 1,
+      "log_level": 6,
+      "enable": 1,
+      "week_day": "7,",
+      "day_enable_time": "0-24",
+      "set_periodic": 1
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-b2-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1"
+    }
+  },
+  "sfp": {
+    "operation": "whitelist.update",
+    "input": {
+      "name": "secfabric-fixture",
+      "if_in": "any",
+      "src_addrobj": "secfabric-fixture",
+      "dst_addrobj": "any",
+      "dst_servobj": "any",
+      "log": 1,
+      "log_level": 6,
+      "enable": 1,
+      "week_day": "7,",
+      "day_enable_time": "0-24",
+      "set_periodic": 1
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/mgr/login",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "authorization": "fake-b2-session"
+        }
+      },
+      "headers": {
+        "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/whitelist/edit_submit",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "msg": "ok"
+      }
+    }
+  ],
+  "masks": []
+}

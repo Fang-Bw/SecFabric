@@ -1,0 +1,95 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify,true)}",
+    "timeout": "8s",
+    "maxResponseBytes": "4MiB",
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "required": [
+      "base_url",
+      "username",
+      "password",
+      "check_code"
+    ],
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false
+      },
+      "check_code": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/tar/user/login",
+        "body": {
+          "logonName": "${config.username}",
+          "pwd": "${secret.password}",
+          "formState": "1",
+          "checkCode": "${config.check_code}",
+          "codeKey": "${auth.code_key}"
+        },
+        "success": "resp.status == 200 && has(resp.body.tokenValue)",
+        "extract": {
+          "token": "resp.body.tokenValue",
+          "cookie": "resp.headers['Set-Cookie'].split(';')[0]"
+        }
+      },
+      "apply": {
+        "headers": {
+          "Authorization": "Bearer ${auth.token}",
+          "Cookie": "${auth.cookie}"
+        }
+      },
+      "ttl": "20m",
+      "reloginWhen": "resp.status == 401 || resp.status == 403",
+      "before": [
+        {
+          "method": "GET",
+          "path": "/tar/user/checkCode",
+          "success": "resp.status == 200 && has(resp.body.codeKey)",
+          "extract": {
+            "code_key": "resp.body.codeKey"
+          }
+        }
+      ]
+    }
+  },
+  "templates": {
+    "json": {
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body"
+      }
+    }
+  }
+}

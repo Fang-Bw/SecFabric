@@ -1,0 +1,205 @@
+{
+  "operations": [
+    {
+      "id": "listassets",
+      "title": {
+        "zh": "ListAssets",
+        "en": "ListAssets"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/jumpserver__bastionhost_v4-10-16#ListAssets",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "search": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/assets/assets",
+        "query": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset > 0 ? input.offset : null}",
+          "search": "${has(input.search) ? input.search : null}",
+          "platform": "${has(input.platform) ? input.platform : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "in": "query",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "getasset",
+      "title": {
+        "zh": "GetAsset",
+        "en": "GetAsset"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/jumpserver__bastionhost_v4-10-16#GetAsset",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/assets/assets/${input.id}/"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "listusers",
+      "title": {
+        "zh": "ListUsers",
+        "en": "ListUsers"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/jumpserver__bastionhost_v4-10-16#ListUsers",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "search": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/users/users",
+        "query": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset > 0 ? input.offset : null}",
+          "search": "${has(input.search) ? input.search : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "in": "query",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "listonlinesessions",
+      "title": {
+        "zh": "ListOnlineSessions",
+        "en": "ListOnlineSessions"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/jumpserver__bastionhost_v4-10-16#ListOnlineSessions",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "search": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/terminal/sessions/",
+        "query": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset > 0 ? input.offset : null}",
+          "search": "${has(input.search) ? input.search : null}",
+          "is_finished": "false"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "in": "query",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    }
+  ]
+}

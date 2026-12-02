@@ -1,0 +1,139 @@
+{
+  "name": "group.create",
+  "sourceRef": "octobus@fe5f59b:services/imperva__waf-gateway_v13-6-90#BlockIP",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "imperva__waf-gateway_v13-6-90",
+    "method": "Imperva_WAF_Gateway_v13_6_90.Imperva_WAF_Gateway_v13_6_90/BlockIP",
+    "input": {
+      "ip": "192.0.2.71"
+    },
+    "config": {
+      "host": "$upstream",
+      "username": "demo",
+      "ipGroupName": "secfabric-managed",
+      "policyName": "secfabric-policy"
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "group.create",
+    "input": {},
+    "config": {
+      "username": "demo",
+      "tls_verify": true,
+      "group_name": "secfabric-managed",
+      "policy_name": "secfabric-policy"
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/SecureSphere/api/v1/auth/session",
+      "status": 200,
+      "body": {
+        "session-id": "JSESSIONID=fake-b2-session"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/SecureSphere/api/v1/conf/ipGroups/secfabric-managed",
+      "status": 200,
+      "body": {
+        "entries": []
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/SecureSphere/api/v1/conf/sites",
+      "status": 200,
+      "body": {
+        "sites": [
+          "fixture-site"
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/SecureSphere/api/v1/conf/serverGroups/fixture-site",
+      "status": 200,
+      "body": {
+        "server-groups": [
+          "fixture-group"
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/SecureSphere/api/v1/conf/webServices/fixture-site/fixture-group",
+      "status": 200,
+      "body": {
+        "web-services": [
+          "fixture-web"
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/SecureSphere/api/v1/conf/webServiceCustomPolicies/secfabric-policy",
+      "status": 200,
+      "body": {
+        "enabled": true,
+        "severity": "high",
+        "action": "block",
+        "displayResponsePage": true,
+        "oneAlertPerSession": false,
+        "applyTo": [
+          {
+            "siteName": "fixture-site",
+            "serverGroupName": "fixture-group",
+            "webServiceName": "fixture-web"
+          }
+        ],
+        "matchCriteria": [
+          {
+            "type": "sourceIpAddresses",
+            "operation": "atLeastOne",
+            "ipGroups": [
+              "secfabric-managed"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/SecureSphere/api/v1/conf/ipGroups/secfabric-managed",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "method": "POST",
+      "path": "/SecureSphere/api/v1/conf/ipGroups/secfabric-managed",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "method": "POST",
+      "path": "/SecureSphere/api/v1/conf/webServiceCustomPolicies/secfabric-policy",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "method": "PUT",
+      "path": "/SecureSphere/api/v1/conf/webServiceCustomPolicies/secfabric-policy",
+      "status": 200,
+      "body": {}
+    }
+  ],
+  "masks": []
+}

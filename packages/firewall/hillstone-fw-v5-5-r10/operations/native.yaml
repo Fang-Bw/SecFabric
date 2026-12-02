@@ -1,0 +1,354 @@
+{
+  "operations": [
+    {
+      "id": "session.login",
+      "title": {
+        "zh": "认证检查",
+        "en": "Session login"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/hillstone__fw_v5-5-r10#Login",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rest/api/login",
+        "body": {
+          "userName": "${config.username}",
+          "password": "${secret.password}",
+          "lang": "zh_CN",
+          "encodeUserName": "0",
+          "encodePassword": "0"
+        },
+        "headers": {
+          "Content-Type": "text/plain;charset=UTF-8"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success",
+        "data": "{'httpStatus':resp.status}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "address.create",
+      "title": {
+        "zh": "创建地址组",
+        "en": "Address create"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/hillstone__fw_v5-5-r10#AddAddressGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ip": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ip_addr": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "netmask": {
+                        "type": "string",
+                        "default": "32"
+                      },
+                      "flag": {
+                        "type": "integer",
+                        "default": 0
+                      }
+                    },
+                    "required": [
+                      "ip_addr"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "range": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "string"
+                      },
+                      "max": {
+                        "type": "string"
+                      },
+                      "flag": {
+                        "type": "integer",
+                        "default": 0
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "entry": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "host": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "dns_name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "dns_name"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "ip"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rest/api/addrbook",
+        "body": "${input.groups}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "address.update",
+      "title": {
+        "zh": "更新地址组",
+        "en": "Address update"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/hillstone__fw_v5-5-r10#OverwriteAddressGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ip": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ip_addr": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "netmask": {
+                        "type": "string",
+                        "default": "32"
+                      },
+                      "flag": {
+                        "type": "integer",
+                        "default": 0
+                      }
+                    },
+                    "required": [
+                      "ip_addr"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "range": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "string"
+                      },
+                      "max": {
+                        "type": "string"
+                      },
+                      "flag": {
+                        "type": "integer",
+                        "default": 0
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "entry": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "host": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "dns_name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "dns_name"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "ip"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/rest/api/addrbook",
+        "body": "${input.groups}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "address.query",
+      "title": {
+        "zh": "查询地址组",
+        "en": "Address query"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/hillstone__fw_v5-5-r10#QueryAddressGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "default": "secfabric-deny"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50,
+            "minimum": 1
+          },
+          "start": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/addrbook",
+        "query": {
+          "query": "${jsonCompact({'conditions':[{'field':'name','value':input.name}],'start':input.start,'limit':input.limit,'page':input.page})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.success",
+        "data": "resp.body",
+        "items": "resp.body.result"
+      }
+    }
+  ]
+}

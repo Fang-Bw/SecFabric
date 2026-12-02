@@ -1,0 +1,244 @@
+{
+  "bindings": [
+    {
+      "capability": "ticket.read",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "ticket.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        }
+      ],
+      "output": {
+        "ticket_id": "${steps.read.data.id}",
+        "ticket_number": "${steps.read.data.ref}",
+        "title": "${steps.read.data.title}",
+        "status": "${steps.read.data.status in ['new','assigned','pending','resolved','closed','escalated_tto','escalated_ttr','waiting_for_approval','approved','rejected'] ? {'new':'new','assigned':'assigned','pending':'pending','resolved':'resolved','closed':'closed','escalated_tto':'new','escalated_ttr':'in_progress','waiting_for_approval':'pending','approved':'new','rejected':'canceled'}[steps.read.data.status] : ''}",
+        "status_raw": "${steps.read.data.status}",
+        "priority": "${string(steps.read.data.priority) in ['1','2','3','4'] ? {'1':'p1','2':'p2','3':'p3','4':'p4'}[string(steps.read.data.priority)] : ''}",
+        "priority_raw": "${string(steps.read.data.priority)}",
+        "assignee": "${string(default(steps.read.data.agent_id, '0')) == '0' ? '' : string(steps.read.data.agent_id)}",
+        "assignment_group": "${string(default(steps.read.data.team_id, '0')) == '0' ? '' : string(steps.read.data.team_id)}",
+        "requester": "${string(steps.read.data.caller_id)}",
+        "category": "${string(default(steps.read.data.servicesubcategory_id, '0')) == '0' ? '' : string(steps.read.data.servicesubcategory_id)}",
+        "related_assets": "${[]}",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "ticket.create",
+      "fieldSource": "vendor-docs",
+      "precheck": [
+        {
+          "expr": "!has(cap.assets) || size(cap.assets) == 0",
+          "message": "本版本不支持关联资产写入 / Asset link writes are not supported"
+        },
+        {
+          "expr": "!has(cap.external_ref) || cap.external_ref == ''",
+          "message": "未映射外部关联号 / External reference is not mapped"
+        },
+        {
+          "expr": "(!has(cap.assignment_group) && !has(cap.assignee)) || (has(cap.assignment_group) && has(cap.assignee) && cap.assignment_group.matches('^[1-9][0-9]*$') && cap.assignee.matches('^[1-9][0-9]*$'))",
+          "message": "指派必须同时提供团队和处理人数字 ID / Assignment requires team and agent IDs"
+        },
+        {
+          "expr": "cap.type == (config.ticket_class == 'Incident' ? 'incident' : 'service_request')",
+          "message": "工单类型须匹配连接类别 / Type must match ticket class"
+        },
+        {
+          "expr": "!has(cap.category) || cap.category == ''",
+          "message": "本版本不支持设置服务子类别 / Service subcategory writes are not supported"
+        },
+        {
+          "expr": "!has(cap.requester) || cap.requester.matches('^[1-9][0-9]*$')",
+          "message": "报告人必须是数字 ID / Requester must be a numeric ID"
+        }
+      ],
+      "steps": [
+        {
+          "id": "create",
+          "operation": "ticket.create",
+          "input": {
+            "fields": "${{'title':cap.title,'description':'<p>' + cap.description.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;').replace('\\n','<br>') + '</p>','org_id':config.organization_id,'caller_id':default(cap.requester,config.caller_id),'service_id':config.service_id,'impact':{'p1':'1','p2':'2','p3':'2','p4':'3'}[cap.priority],'urgency':{'p1':'1','p2':'2','p3':'3','p4':'4'}[cap.priority]}}",
+            "reason": "${cap.reason}"
+          }
+        },
+        {
+          "id": "assign",
+          "operation": "ticket.stimulus",
+          "input": {
+            "ticket_id": "${steps.create.data.id}",
+            "fields": "${{'team_id':cap.assignment_group,'agent_id':cap.assignee}}",
+            "reason": "${cap.reason}",
+            "safe": "${true}",
+            "stimulus": "${'ev_assign'}"
+          },
+          "skipIf": "!has(cap.assignee)"
+        }
+      ],
+      "output": {
+        "ticket_id": "${steps.create.data.id}",
+        "number": "${steps.create.data.ref}",
+        "url": ""
+      },
+      "verify": {
+        "operation": "ticket.get",
+        "input": {
+          "ticket_id": "${steps.create.data.id}"
+        },
+        "assert": "result.data.title == cap.title && result.data.priority == {'p1':'1','p2':'2','p3':'3','p4':'4'}[cap.priority] && (!has(cap.assignee) ? result.data.status == 'new' : result.data.status == 'assigned' && string(result.data.agent_id) == cap.assignee && string(result.data.team_id) == cap.assignment_group)"
+      },
+      "irreversible": {
+        "en": "No universal cancellation exists for both base ticket classes; created tickets remain for audit.",
+        "zh": "两种基础工单类别无统一取消流转，创建的工单保留用于审计。"
+      }
+    },
+    {
+      "capability": "ticket.update",
+      "fieldSource": "vendor-docs",
+      "precheck": [
+        {
+          "expr": "(!has(cap.assignment_group) && !has(cap.assignee)) || (has(cap.assignment_group) && has(cap.assignee) && cap.assignment_group.matches('^[1-9][0-9]*$') && cap.assignee.matches('^[1-9][0-9]*$'))",
+          "message": "指派必须同时提供团队和处理人数字 ID / Assignment requires team and agent IDs"
+        }
+      ],
+      "snapshot": {
+        "operation": "ticket.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "ticket.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        },
+        {
+          "id": "update",
+          "operation": "ticket.update",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'impact':has(cap.priority) ? {'p1':'1','p2':'2','p3':'2','p4':'3'}[cap.priority] : steps.current.data.impact,'urgency':has(cap.priority) ? {'p1':'1','p2':'2','p3':'3','p4':'4'}[cap.priority] : steps.current.data.urgency,'team_id':has(cap.assignment_group) ? cap.assignment_group : steps.current.data.team_id,'agent_id':has(cap.assignee) ? cap.assignee : steps.current.data.agent_id}}",
+            "reason": "${cap.reason}",
+            "safe": "${steps.current.data.status in ['new','assigned'] && (!has(cap.assignee) || steps.current.data.status == 'assigned')}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "verify": {
+        "operation": "ticket.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        },
+        "assert": "result.data.status == steps.current.data.status && result.data.impact == (has(cap.priority) ? {'p1':'1','p2':'2','p3':'2','p4':'3'}[cap.priority] : steps.current.data.impact) && result.data.urgency == (has(cap.priority) ? {'p1':'1','p2':'2','p3':'3','p4':'4'}[cap.priority] : steps.current.data.urgency) && string(result.data.agent_id) == (has(cap.assignee) ? cap.assignee : string(steps.current.data.agent_id)) && string(result.data.team_id) == (has(cap.assignment_group) ? cap.assignment_group : string(steps.current.data.team_id))"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "ticket.update",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'impact':steps.current.data.impact,'urgency':steps.current.data.urgency,'team_id':steps.current.data.team_id,'agent_id':steps.current.data.agent_id}}",
+            "reason": "${cap.reason}",
+            "safe": "${true}"
+          }
+        }
+      ]
+    },
+    {
+      "capability": "ticket.comment",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "before",
+          "operation": "ticket.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        },
+        {
+          "id": "append",
+          "operation": "ticket.update",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{(cap.visibility == 'internal' ? 'private_log' : 'public_log'):{'add_item':{'message':cap.body,'format':'text'}}}}",
+            "reason": "${cap.reason}",
+            "safe": "${true}"
+          }
+        }
+      ],
+      "output": {
+        "comment_id": ""
+      },
+      "verify": {
+        "operation": "ticket.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        },
+        "assert": "result.data[(cap.visibility == 'internal' ? 'private_log' : 'public_log')] != steps.before.data[(cap.visibility == 'internal' ? 'private_log' : 'public_log')] && result.data[(cap.visibility == 'internal' ? 'private_log' : 'public_log')] == steps.append.data[(cap.visibility == 'internal' ? 'private_log' : 'public_log')]"
+      },
+      "irreversible": {
+        "en": "Case log entries append permanently and cannot be undone.",
+        "zh": "案例日志追加后不可撤销。"
+      }
+    },
+    {
+      "capability": "ticket.close",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "current",
+          "operation": "ticket.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        },
+        {
+          "id": "resolve",
+          "operation": "ticket.stimulus",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "stimulus": "${'ev_resolve'}",
+            "fields": "${{'solution':'<p>' + cap.resolution.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;').replace('\\n','<br>') + '</p>','resolution_code':'assistance','service_id':config.service_id}}",
+            "reason": "${cap.reason}",
+            "safe": "${steps.current.data.status in ['assigned','resolved']}"
+          },
+          "skipIf": "steps.current.data.status == 'resolved'"
+        },
+        {
+          "id": "close",
+          "operation": "ticket.stimulus",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "stimulus": "${'ev_close'}",
+            "fields": "${{}}",
+            "reason": "${cap.reason}",
+            "safe": "${steps.current.data.status in ['assigned','resolved']}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "verify": {
+        "operation": "ticket.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        },
+        "assert": "result.data.status == 'closed'"
+      },
+      "irreversible": {
+        "en": "Closed is final in the supported base lifecycle; ev_reopen applies before final closure.",
+        "zh": "基础流程最终关闭后不可重开；ev_reopen 仅适用于最终关闭前。"
+      }
+    }
+  ]
+}

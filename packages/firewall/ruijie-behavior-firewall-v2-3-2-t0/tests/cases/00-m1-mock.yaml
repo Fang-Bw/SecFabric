@@ -1,0 +1,43 @@
+{
+  "cases": [
+    {
+      "name": "M1 health schema",
+      "config": {
+        "app_id": "fake-b2-app-id",
+        "tls_verify": true
+      },
+      "secret": {
+        "signing_secret": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/inter/Inter",
+            "bodyJSON": {},
+            "query": {
+              "opt": "getlistsafepolicy"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "rows": [],
+                "total": 0
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok' && output.version == '' && has(output.raw)"
+      },
+      "capability": "device.health"
+    }
+  ]
+}

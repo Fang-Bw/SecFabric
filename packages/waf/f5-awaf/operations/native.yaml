@@ -1,0 +1,371 @@
+{
+  "operations": [
+    {
+      "id": "policy.list",
+      "title": {
+        "zh": "读取防护策略",
+        "en": "List protection policies"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/f5__awaf#ListPolicies",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/mgmt/tm/asm/policies",
+        "query": {
+          "$select": "id,name,enforcementMode,active"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.nextLink)",
+        "data": "resp.body",
+        "items": "resp.body.items"
+      }
+    },
+    {
+      "id": "exception.list",
+      "title": {
+        "zh": "读取 IP 例外",
+        "en": "List IP exceptions"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/f5__awaf#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/mgmt/tm/asm/policies/${config.policy_id}/whitelist-ips",
+        "query": {
+          "$select": "id,ipAddress,blockRequests"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && !has(resp.body.nextLink)",
+        "data": "resp.body",
+        "items": "resp.body.items"
+      }
+    },
+    {
+      "id": "exception.block",
+      "title": {
+        "zh": "创建封禁 IP 例外",
+        "en": "Create blocking IP exception"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/f5__awaf#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "default": "secfabric:managed"
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/mgmt/tm/asm/policies/${config.policy_id}/whitelist-ips",
+        "body": {
+          "ipAddress": "${input.ip}",
+          "blockRequests": "always",
+          "description": "${input.description}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "exception.allow",
+      "title": {
+        "zh": "创建放行 IP 例外",
+        "en": "Create allowing IP exception"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/f5__awaf#AllowIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "default": "secfabric:managed"
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/mgmt/tm/asm/policies/${config.policy_id}/whitelist-ips",
+        "body": {
+          "ipAddress": "${input.ip}",
+          "blockRequests": "never",
+          "description": "${input.description}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "exception.update",
+      "title": {
+        "zh": "修改 IP 例外动作",
+        "en": "Update IP exception action"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/f5__awaf#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "always",
+              "never"
+            ]
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [
+          "id",
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PATCH",
+        "path": "/mgmt/tm/asm/policies/${config.policy_id}/whitelist-ips/${input.id}",
+        "body": {
+          "blockRequests": "${input.mode}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "exception.delete",
+      "title": {
+        "zh": "删除 IP 例外",
+        "en": "Delete IP exception"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/f5__awaf#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/mgmt/tm/asm/policies/${config.policy_id}/whitelist-ips/${input.id}"
+      },
+      "response": {
+        "success": "resp.status in [200,204]",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "policy.apply",
+      "title": {
+        "zh": "应用防护策略",
+        "en": "Apply protection policy"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/f5__awaf#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/mgmt/tm/asm/tasks/apply-policy",
+        "body": {
+          "policyReference": {
+            "link": "${'https://localhost/mgmt/tm/asm/policies/'+config.policy_id}"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "policy.mode",
+      "title": {
+        "zh": "修改防护执行模式",
+        "en": "Change enforcement mode"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/f5__awaf#SetEnforcementMode",
+      "input": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "blocking",
+              "transparent"
+            ]
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PATCH",
+        "path": "/mgmt/tm/asm/policies/${config.policy_id}",
+        "body": {
+          "enforcementMode": "${input.mode}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "session.login",
+      "title": {
+        "zh": "验证登录",
+        "en": "Verify login"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/f5__awaf#Login",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/mgmt/shared/authn/login",
+        "body": {
+          "username": "${config.username}",
+          "password": "${secret.password}",
+          "loginProviderName": "tmos"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.token.token)",
+        "data": "{'authenticated':true}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "session.logout",
+      "title": {
+        "zh": "结束登录会话",
+        "en": "End login session"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/f5__awaf#Logout",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/mgmt/shared/authz/tokens/${auth.token}"
+      },
+      "response": {
+        "success": "resp.status in [200,204,404]",
+        "data": "{'loggedOut':true}"
+      }
+    }
+  ]
+}

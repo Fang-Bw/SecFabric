@@ -1,0 +1,571 @@
+{
+  "operations": [
+    {
+      "id": "native.list",
+      "title": {
+        "en": "DescribeDefenseResources",
+        "zh": "原生 DescribeDefenseResources"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#DescribeResources",
+      "input": {
+        "type": "object",
+        "properties": {
+          "PageNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "PageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "query": {
+          "$expr": "[mergeObjects(mergeObjects(mergeObjects(input, \"PageNumber\" in input ? {\"PageNumber\": string(int(double(input[\"PageNumber\"])))} : {}), \"PageSize\" in input ? {\"PageSize\": string(int(double(input[\"PageSize\"])))} : {}), {\"Action\":\"DescribeDefenseResources\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"GET&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"Format\", \"InstanceId\", \"PageNumber\", \"PageSize\", \"RegionId\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "rules.list",
+      "title": {
+        "en": "DescribeDefenseRules",
+        "zh": "原生 DescribeDefenseRules"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#DescribeRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "PageNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "PageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "Query": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "Query"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "query": {
+          "$expr": "[mergeObjects(mergeObjects(mergeObjects(input, \"PageNumber\" in input ? {\"PageNumber\": string(int(double(input[\"PageNumber\"])))} : {}), \"PageSize\" in input ? {\"PageSize\": string(int(double(input[\"PageSize\"])))} : {}), {\"Action\":\"DescribeDefenseRules\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"GET&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"Format\", \"InstanceId\", \"PageNumber\", \"PageSize\", \"Query\", \"RegionId\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.list",
+      "title": {
+        "en": "DescribeDefenseRules",
+        "zh": "原生 DescribeDefenseRules"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#DescribeIPBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "PageNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "PageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "Query": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "Query"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "query": {
+          "$expr": "[mergeObjects(mergeObjects(mergeObjects(input, \"PageNumber\" in input ? {\"PageNumber\": string(int(double(input[\"PageNumber\"])))} : {}), \"PageSize\" in input ? {\"PageSize\": string(int(double(input[\"PageSize\"])))} : {}), {\"Action\":\"DescribeDefenseRules\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"GET&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"Format\", \"InstanceId\", \"PageNumber\", \"PageSize\", \"Query\", \"RegionId\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "rule.get",
+      "title": {
+        "en": "DescribeDefenseRule",
+        "zh": "原生 DescribeDefenseRule"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#DescribeRule",
+      "input": {
+        "type": "object",
+        "properties": {
+          "TemplateId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "RuleId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "TemplateId",
+          "RuleId"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "query": {
+          "$expr": "[mergeObjects(input, {\"Action\":\"DescribeDefenseRule\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"GET&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"Format\", \"InstanceId\", \"RegionId\", \"RuleId\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"TemplateId\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "unblock.read",
+      "title": {
+        "en": "DescribeDefenseRule",
+        "zh": "原生 DescribeDefenseRule"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "TemplateId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "RuleId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "TemplateId",
+          "RuleId"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "query": {
+          "$expr": "[mergeObjects(input, {\"Action\":\"DescribeDefenseRule\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"GET&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"Format\", \"InstanceId\", \"RegionId\", \"RuleId\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"TemplateId\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "block_ip.create",
+      "title": {
+        "en": "CreateDefenseRule",
+        "zh": "原生 CreateDefenseRule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "TemplateId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Rules": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 65536
+          }
+        },
+        "required": [
+          "TemplateId",
+          "Rules"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "$expr": "[mergeObjects(input, {\"Action\":\"CreateDefenseRule\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id,\"DefenseScene\":\"ip_blacklist\"})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"POST&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"DefenseScene\", \"Format\", \"InstanceId\", \"RegionId\", \"Rules\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"TemplateId\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "whitelist.create",
+      "title": {
+        "en": "CreateDefenseRule",
+        "zh": "原生 CreateDefenseRule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#AddIPWhitelist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "TemplateId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Rules": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 65536
+          }
+        },
+        "required": [
+          "TemplateId",
+          "Rules"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "$expr": "[mergeObjects(input, {\"Action\":\"CreateDefenseRule\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id,\"DefenseScene\":\"whitelist\"})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"POST&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"DefenseScene\", \"Format\", \"InstanceId\", \"RegionId\", \"Rules\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"TemplateId\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "acl.create",
+      "title": {
+        "en": "CreateDefenseRule",
+        "zh": "原生 CreateDefenseRule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#CreateACLRule",
+      "input": {
+        "type": "object",
+        "properties": {
+          "TemplateId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Rules": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 65536
+          }
+        },
+        "required": [
+          "TemplateId",
+          "Rules"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "$expr": "[mergeObjects(input, {\"Action\":\"CreateDefenseRule\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id,\"DefenseScene\":\"custom_acl\"})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"POST&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"DefenseScene\", \"Format\", \"InstanceId\", \"RegionId\", \"Rules\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"TemplateId\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "unblock.modify",
+      "title": {
+        "en": "ModifyDefenseRule",
+        "zh": "原生 ModifyDefenseRule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "TemplateId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "Rules": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 65536
+          }
+        },
+        "required": [
+          "TemplateId",
+          "Rules"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "$expr": "[mergeObjects(input, {\"Action\":\"ModifyDefenseRule\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id,\"DefenseScene\":\"ip_blacklist\"})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"POST&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"DefenseScene\", \"Format\", \"InstanceId\", \"RegionId\", \"Rules\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"TemplateId\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "rule.delete",
+      "title": {
+        "en": "DeleteDefenseRule",
+        "zh": "原生 DeleteDefenseRule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#DeleteRule",
+      "input": {
+        "type": "object",
+        "properties": {
+          "TemplateId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "RuleIds": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "TemplateId",
+          "RuleIds"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "$expr": "[mergeObjects(input, {\"Action\":\"DeleteDefenseRule\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"POST&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"Format\", \"InstanceId\", \"RegionId\", \"RuleIds\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"TemplateId\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "unblock.delete",
+      "title": {
+        "en": "DeleteDefenseRule",
+        "zh": "原生 DeleteDefenseRule"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "TemplateId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "RuleIds": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "TemplateId",
+          "RuleIds"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "$expr": "[mergeObjects(input, {\"Action\":\"DeleteDefenseRule\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"POST&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"Format\", \"InstanceId\", \"RegionId\", \"RuleIds\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"TemplateId\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        },
+        "encoding": "form"
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "metrics.top",
+      "title": {
+        "en": "DescribeSecurityEventTopNMetric",
+        "zh": "原生 DescribeSecurityEventTopNMetric"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#DescribeSecurityTopNMetric",
+      "input": {
+        "type": "object",
+        "properties": {
+          "StartTime": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "EndTime": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "Metric": {
+            "type": "string",
+            "default": "real_client_ip"
+          },
+          "Limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5
+          },
+          "Filter": {
+            "type": "string",
+            "minLength": 2
+          }
+        },
+        "required": [
+          "StartTime",
+          "EndTime",
+          "Filter"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "query": {
+          "$expr": "[mergeObjects(mergeObjects(mergeObjects(mergeObjects(input, \"StartTime\" in input ? {\"StartTime\": string(int(double(input[\"StartTime\"])))} : {}), \"EndTime\" in input ? {\"EndTime\": string(int(double(input[\"EndTime\"])))} : {}), \"Limit\" in input ? {\"Limit\": string(int(double(input[\"Limit\"])))} : {}), {\"Action\":\"DescribeSecurityEventTopNMetric\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"GET&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"EndTime\", \"Filter\", \"Format\", \"InstanceId\", \"Limit\", \"Metric\", \"RegionId\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"StartTime\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "templates.list",
+      "title": {
+        "en": "DescribeDefenseTemplates",
+        "zh": "原生 DescribeDefenseTemplates"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "PageNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "PageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "DefenseScene": {
+            "type": "string",
+            "enum": [
+              "ip_blacklist",
+              "whitelist",
+              "custom_acl"
+            ]
+          }
+        },
+        "required": [
+          "DefenseScene"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/",
+        "query": {
+          "$expr": "[mergeObjects(mergeObjects(mergeObjects(input, \"PageNumber\" in input ? {\"PageNumber\": string(int(double(input[\"PageNumber\"])))} : {}), \"PageSize\" in input ? {\"PageSize\": string(int(double(input[\"PageSize\"])))} : {}), {\"Action\":\"DescribeDefenseTemplates\",\"Version\":\"2021-10-01\",\"Format\":\"JSON\",\"AccessKeyId\":config.access_key_id,\"SignatureMethod\":\"HMAC-SHA1\",\"SignatureVersion\":\"1.0\",\"Timestamp\":rfc3339(now),\"SignatureNonce\":uuid(),\"RegionId\":config.region_id,\"InstanceId\":config.instance_id})].map(p, mergeObjects(p, {\"Signature\": hmacSHA1Base64(secret.access_key_secret + \"&\", \"GET&%2F&\" + urlQueryEscape([\"AccessKeyId\", \"Action\", \"DefenseScene\", \"Format\", \"InstanceId\", \"PageNumber\", \"PageSize\", \"RegionId\", \"SignatureMethod\", \"SignatureNonce\", \"SignatureVersion\", \"Timestamp\", \"Version\"].filter(k, k in p).map(k, urlQueryEscape(k).replace(\"+\", \"%20\") + \"=\" + urlQueryEscape(string(p[k])).replace(\"+\", \"%20\")).join(\"&\")).replace(\"+\", \"%20\"))}))[0]"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.Code) || resp.body.Code == \"\")",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

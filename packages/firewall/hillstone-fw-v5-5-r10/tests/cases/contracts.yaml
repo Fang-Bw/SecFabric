@@ -1,0 +1,2195 @@
+{
+  "cases": [
+    {
+      "name": "session.login request contract",
+      "operation": "session.login",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "session.login rejects HTTP failure",
+      "operation": "session.login",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "address.create request contract",
+      "operation": "address.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "groups": [
+          {
+            "name": "secfabric-deny",
+            "ip": [
+              {
+                "ip_addr": "192.0.2.123",
+                "netmask": "32",
+                "flag": 0
+              }
+            ]
+          }
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": [
+                  {
+                    "ip_addr": "192.0.2.123",
+                    "netmask": "32",
+                    "flag": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "address.create rejects HTTP failure",
+      "operation": "address.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "groups": [
+          {
+            "name": "secfabric-deny",
+            "ip": [
+              {
+                "ip_addr": "192.0.2.123",
+                "netmask": "32",
+                "flag": 0
+              }
+            ]
+          }
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": [
+                  {
+                    "ip_addr": "192.0.2.123",
+                    "netmask": "32",
+                    "flag": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "address.update request contract",
+      "operation": "address.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "groups": [
+          {
+            "name": "secfabric-deny",
+            "ip": [
+              {
+                "ip_addr": "192.0.2.123",
+                "netmask": "32",
+                "flag": 0
+              }
+            ]
+          }
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": [
+                  {
+                    "ip_addr": "192.0.2.123",
+                    "netmask": "32",
+                    "flag": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "address.update rejects HTTP failure",
+      "operation": "address.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "groups": [
+          {
+            "name": "secfabric-deny",
+            "ip": [
+              {
+                "ip_addr": "192.0.2.123",
+                "netmask": "32",
+                "flag": 0
+              }
+            ]
+          }
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": [
+                  {
+                    "ip_addr": "192.0.2.123",
+                    "netmask": "32",
+                    "flag": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "address.query request contract",
+      "operation": "address.query",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "address.query rejects HTTP failure",
+      "operation": "address.query",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "config-address-group golden row",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "address_group",
+            "config_type": "address_group",
+            "object_name": "secfabric-deny",
+            "attributes": {
+              "name": "secfabric-deny",
+              "ip": [
+                {
+                  "ip_addr": "192.0.2.123",
+                  "netmask": "32",
+                  "flag": 0
+                }
+              ]
+            },
+            "object_id": "secfabric-deny",
+            "members": [
+              "192.0.2.123/32"
+            ]
+          }
+        ]
+      },
+      "dataset": "config-address-group",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "network.block_ip apply verify rollback",
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": []
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": []
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": [
+                  {
+                    "ip_addr": "192.0.2.123",
+                    "netmask": "32",
+                    "flag": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": []
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "network.block_ip requires explicit compatibility confirmation",
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": false,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "network.unblock_ip apply verify rollback",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": []
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": []
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": []
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": [
+                  {
+                    "ip_addr": "192.0.2.123",
+                    "netmask": "32",
+                    "flag": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "network.unblock_ip requires explicit compatibility confirmation",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": false,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "network.address_group.add_member apply verify rollback",
+      "capability": "network.address_group.add_member",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "member": "192.0.2.123",
+        "group": "secfabric-deny",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": []
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": []
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": [
+                  {
+                    "ip_addr": "192.0.2.123",
+                    "netmask": "32",
+                    "flag": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": []
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "network.address_group.add_member requires explicit compatibility confirmation",
+      "capability": "network.address_group.add_member",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": false,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "member": "192.0.2.123",
+        "group": "secfabric-deny",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "network.address_group.remove_member apply verify rollback",
+      "capability": "network.address_group.remove_member",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "member": "192.0.2.123",
+        "group": "secfabric-deny",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": []
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": []
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": []
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "bodyJSON": [
+              {
+                "name": "secfabric-deny",
+                "ip": [
+                  {
+                    "ip_addr": "192.0.2.123",
+                    "netmask": "32",
+                    "flag": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": []
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "network.address_group.remove_member requires explicit compatibility confirmation",
+      "capability": "network.address_group.remove_member",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": false,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "member": "192.0.2.123",
+        "group": "secfabric-deny",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "network.address_group.read mapped read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1"
+      },
+      "capability": "network.address_group.read"
+    },
+    {
+      "name": "blocklist.read mapped read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1"
+      },
+      "capability": "blocklist.read"
+    },
+    {
+      "name": "network.unblock_ip rejects unknown group field",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ],
+                  "unrecognizedConfiguration": {
+                    "keep": "operator-owned"
+                  }
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ],
+                  "unrecognizedConfiguration": {
+                    "keep": "operator-owned"
+                  }
+                }
+              ]
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "network.unblock_ip rejects non-host member",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "24",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "24",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "network.unblock_ip rejects different group",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rest/api/login",
+            "bodyJSON": {
+              "userName": "demo",
+              "password": "fake-r13a-password",
+              "lang": "zh_CN",
+              "encodeUserName": "0",
+              "encodePassword": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "token": "fake-r13a-session",
+                  "role": "admin",
+                  "vsysId": "0",
+                  "fromrootvsys": "true"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "other-object",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/rest/api/addrbook",
+            "headers": {
+              "Cookie": "fromrootvsys=true; role=admin; vsysId=0; token=fake-r13a-session; username=demo; lang=zh_CN"
+            },
+            "query": {
+              "query": "{\"conditions\":[{\"field\":\"name\",\"value\":\"secfabric-deny\"}],\"limit\":50,\"page\":1,\"start\":0}"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "result": [
+                {
+                  "name": "other-object",
+                  "ip": [
+                    {
+                      "ip_addr": "192.0.2.123",
+                      "netmask": "32",
+                      "flag": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    }
+  ]
+}

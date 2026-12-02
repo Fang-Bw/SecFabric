@@ -1,0 +1,89 @@
+{
+  "datasets": [
+    {
+      "id": "hosts",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "hosts.list",
+      "fieldSource": "vendor-docs",
+      "requiresConfig": [
+        "bk_biz_id"
+      ],
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "ci_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ci_id": "${q.value}"
+          }
+        }
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "ci_id": "string(r.bk_host_id)",
+        "ci_class": "'host'",
+        "host_name": "default(r.bk_host_name,'')",
+        "host_ip": "default(r.bk_host_innerip, '') != '' ? dyn(r.bk_host_innerip.split(',')[0]) : null",
+        "os_type": "default(r.bk_os_name,'')",
+        "owner": "default(r.operator,'')",
+        "contacts": "[default(r.operator,''),default(r.bk_bak_operator,'')].filter(c,c != '')",
+        "raw": "r"
+      }
+    },
+    {
+      "id": "businesses",
+      "kind": "asset",
+      "data_types": [
+        "business"
+      ],
+      "operation": "businesses.list",
+      "fieldSource": "vendor-docs",
+      "requiresConfig": [
+        "bk_biz_id"
+      ],
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'business'",
+        "ci_id": "string(r.bk_biz_id)",
+        "ci_class": "'business'",
+        "business_id": "string(r.bk_biz_id)",
+        "business_name": "default(r.bk_biz_name,'')",
+        "owner": "default(r.bk_biz_maintainer,'')",
+        "contacts": "[default(r.bk_biz_maintainer,''),default(r.bk_biz_developer,''),default(r.bk_biz_productor,''),default(r.bk_biz_tester,'')].filter(c,c != '')",
+        "raw": "r"
+      }
+    }
+  ]
+}

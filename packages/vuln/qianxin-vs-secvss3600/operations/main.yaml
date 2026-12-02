@@ -1,0 +1,317 @@
+{
+  "operations": [
+    {
+      "id": "getdevicestatus",
+      "title": {
+        "zh": "GetDeviceStatus",
+        "en": "GetDeviceStatus"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__vs-secvss3600#GetDeviceStatus",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/async/device/status/",
+        "body": {}
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "listtasks",
+      "title": {
+        "zh": "ListTasks",
+        "en": "ListTasks"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__vs-secvss3600#ListTasks",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/async/tasklist/query/",
+        "body": {
+          "page": "${input.page}",
+          "iDisplayLength": "${input.page_size}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body",
+        "items": "resp.body.aaData",
+        "total": "resp.body.iTotalRecords"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "in": "body",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "gettaskstatus",
+      "title": {
+        "zh": "GetTaskStatus",
+        "en": "GetTaskStatus"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__vs-secvss3600#GetTaskStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/async/status/",
+        "body": {
+          "taskallid": "${input.task_id}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "submitscantask",
+      "title": {
+        "zh": "SubmitScanTask",
+        "en": "SubmitScanTask"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__vs-secvss3600#SubmitScanTask",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/async/newtask/add/",
+        "body": {
+          "$expr": "has(input.name) ? {'target':input.target,'name':input.name} : {'target':input.target}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "controltask",
+      "title": {
+        "zh": "ControlTask",
+        "en": "ControlTask"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__vs-secvss3600#ControlTask",
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "start",
+              "stop",
+              "pause",
+              "continue",
+              "enable",
+              "disable",
+              "delete"
+            ]
+          }
+        },
+        "required": [
+          "task_id",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/async/control/",
+        "body": {
+          "taskallid": "${input.task_id}",
+          "controltype": "${input.action}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "querysysscanresult",
+      "title": {
+        "zh": "QuerySysScanResult",
+        "en": "QuerySysScanResult"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__vs-secvss3600#QuerySysScanResult",
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/async/sysscan/query/",
+        "body": {
+          "$expr": "has(input.target) ? {'taskid':input.task_id,'target':input.target} : {'taskid':input.task_id}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "querywebscanresult",
+      "title": {
+        "zh": "QueryWebScanResult",
+        "en": "QueryWebScanResult"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__vs-secvss3600#QueryWebScanResult",
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/async/webscan/query/",
+        "body": {
+          "$expr": "has(input.target) ? {'taskid':input.task_id,'target':input.target} : {'taskid':input.task_id}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "queryweakpassresult",
+      "title": {
+        "zh": "QueryWeakPassResult",
+        "en": "QueryWeakPassResult"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__vs-secvss3600#QueryWeakPassResult",
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/async/crack/query/",
+        "body": {
+          "$expr": "has(input.target) ? {'taskid':input.task_id,'target':input.target} : {'taskid':input.task_id}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

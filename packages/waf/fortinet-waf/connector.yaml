@@ -1,0 +1,111 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json",
+      "Content-Type": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Device URL",
+        "x-sf-title": {
+          "en": "Device URL",
+          "zh": "设备地址"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS certificate",
+        "x-sf-title": {
+          "en": "Verify TLS certificate",
+          "zh": "验证 TLS 证书"
+        }
+      },
+      "username": {
+        "type": "string",
+        "default": "demo",
+        "title": "Username",
+        "x-sf-title": {
+          "en": "Username",
+          "zh": "用户名"
+        }
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true,
+        "title": "Password",
+        "x-sf-title": {
+          "en": "Password",
+          "zh": "密码"
+        }
+      },
+      "book_name": {
+        "type": "string",
+        "minLength": 1,
+        "default": "secfabric-blocks",
+        "title": "IP list name",
+        "x-sf-title": {
+          "en": "IP list name",
+          "zh": "IP 列表名称"
+        }
+      },
+      "managed_book": {
+        "type": "boolean",
+        "default": false,
+        "title": "Dedicated managed list",
+        "x-sf-title": {
+          "en": "Dedicated managed list",
+          "zh": "专用托管列表"
+        }
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false,
+        "title": "API compatibility confirmed",
+        "x-sf-title": {
+          "en": "API compatibility confirmed",
+          "zh": "已确认接口兼容"
+        }
+      },
+      "book_enforced": {
+        "type": "boolean",
+        "default": false,
+        "description": "Dedicated list is attached to an enforced deny policy / 专用列表已挂载生效拒绝策略",
+        "title": "Deny policy enforced",
+        "x-sf-title": {
+          "en": "Deny policy enforced",
+          "zh": "拒绝策略已生效"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": {
+      "in": "header",
+      "name": "Authorization",
+      "value": "${base64Encode(config.username + ':' + secret.password)}"
+    }
+  }
+}

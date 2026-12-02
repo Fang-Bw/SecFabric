@@ -1,0 +1,887 @@
+{
+  "cases": [
+    {
+      "name": "login redacted",
+      "operation": "session.login",
+      "input": {},
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {'authenticated':true}"
+      }
+    },
+    {
+      "name": "version.read",
+      "operation": "version.read",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/SecureSphere/api/v1/administration/version",
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "serverVersion": "13.6.90"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "group.read",
+      "operation": "group.read",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/SecureSphere/api/v1/conf/ipGroups/secfabric-managed",
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "entries": [
+                {
+                  "type": "single",
+                  "ipAddressFrom": "192.0.2.71",
+                  "ipAddressTo": "192.0.2.71",
+                  "networkAddress": null,
+                  "cidrMask": null
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "group.create",
+      "operation": "group.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/conf/ipGroups/secfabric-managed",
+            "bodyJSON": {
+              "entries": []
+            },
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "member.add",
+      "operation": "member.add",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "ip": "192.0.2.71"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/SecureSphere/api/v1/conf/ipGroups/secfabric-managed",
+            "bodyJSON": {
+              "entries": [
+                {
+                  "type": "single",
+                  "ipAddressFrom": "192.0.2.71",
+                  "ipAddressTo": "192.0.2.71",
+                  "networkAddress": null,
+                  "cidrMask": null,
+                  "operation": "add"
+                }
+              ]
+            },
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "member.remove",
+      "operation": "member.remove",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "ip": "192.0.2.71"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/SecureSphere/api/v1/conf/ipGroups/secfabric-managed",
+            "bodyJSON": {
+              "entries": [
+                {
+                  "type": "single",
+                  "ipAddressFrom": "192.0.2.71",
+                  "ipAddressTo": "192.0.2.71",
+                  "networkAddress": null,
+                  "cidrMask": null,
+                  "operation": "remove"
+                }
+              ]
+            },
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "sites.read",
+      "operation": "sites.read",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/SecureSphere/api/v1/conf/sites",
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "sites": [
+                "fixture-site"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "server_groups.read",
+      "operation": "server_groups.read",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "site": "fixture-site"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/SecureSphere/api/v1/conf/serverGroups/fixture-site",
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "server-groups": [
+                "fixture-group"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "web_services.read",
+      "operation": "web_services.read",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "site": "fixture-site",
+        "group": "fixture-group"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/SecureSphere/api/v1/conf/webServices/fixture-site/fixture-group",
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "web-services": [
+                "fixture-web"
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.read",
+      "operation": "policy.read",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/SecureSphere/api/v1/conf/webServiceCustomPolicies/secfabric-policy",
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "enabled": true,
+              "severity": "high",
+              "action": "block",
+              "displayResponsePage": true,
+              "oneAlertPerSession": false,
+              "applyTo": [
+                {
+                  "siteName": "fixture-site",
+                  "serverGroupName": "fixture-group",
+                  "webServiceName": "fixture-web"
+                }
+              ],
+              "matchCriteria": [
+                {
+                  "type": "sourceIpAddresses",
+                  "operation": "atLeastOne",
+                  "ipGroups": [
+                    "secfabric-managed"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.create",
+      "operation": "policy.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "payload": {
+          "enabled": true,
+          "severity": "high",
+          "action": "block",
+          "displayResponsePage": true,
+          "oneAlertPerSession": false,
+          "applyTo": [
+            {
+              "siteName": "fixture-site",
+              "serverGroupName": "fixture-group",
+              "webServiceName": "fixture-web"
+            }
+          ],
+          "matchCriteria": [
+            {
+              "type": "sourceIpAddresses",
+              "operation": "atLeastOne",
+              "ipGroups": [
+                "secfabric-managed"
+              ]
+            }
+          ]
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/conf/webServiceCustomPolicies/secfabric-policy",
+            "bodyJSON": {
+              "enabled": true,
+              "severity": "high",
+              "action": "block",
+              "displayResponsePage": true,
+              "oneAlertPerSession": false,
+              "applyTo": [
+                {
+                  "siteName": "fixture-site",
+                  "serverGroupName": "fixture-group",
+                  "webServiceName": "fixture-web"
+                }
+              ],
+              "matchCriteria": [
+                {
+                  "type": "sourceIpAddresses",
+                  "operation": "atLeastOne",
+                  "ipGroups": [
+                    "secfabric-managed"
+                  ]
+                }
+              ]
+            },
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.update",
+      "operation": "policy.update",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "payload": {
+          "enabled": true,
+          "severity": "high",
+          "action": "block",
+          "displayResponsePage": true,
+          "oneAlertPerSession": false,
+          "applyTo": [
+            {
+              "siteName": "fixture-site",
+              "serverGroupName": "fixture-group",
+              "webServiceName": "fixture-web"
+            }
+          ],
+          "matchCriteria": [
+            {
+              "type": "sourceIpAddresses",
+              "operation": "atLeastOne",
+              "ipGroups": [
+                "secfabric-managed"
+              ]
+            }
+          ]
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/SecureSphere/api/v1/conf/webServiceCustomPolicies/secfabric-policy",
+            "bodyJSON": {
+              "enabled": true,
+              "severity": "high",
+              "action": "block",
+              "displayResponsePage": true,
+              "oneAlertPerSession": false,
+              "applyTo": [
+                {
+                  "siteName": "fixture-site",
+                  "serverGroupName": "fixture-group",
+                  "webServiceName": "fixture-web"
+                }
+              ],
+              "matchCriteria": [
+                {
+                  "type": "sourceIpAddresses",
+                  "operation": "atLeastOne",
+                  "ipGroups": [
+                    "secfabric-managed"
+                  ]
+                }
+              ]
+            },
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "IP group is collected configuration",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/SecureSphere/api/v1/conf/ipGroups/secfabric-managed",
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "entries": [
+                {
+                  "type": "single",
+                  "ipAddressFrom": "192.0.2.71",
+                  "ipAddressTo": "192.0.2.71",
+                  "networkAddress": null,
+                  "cidrMask": null
+                },
+                {
+                  "type": "single",
+                  "ipAddressFrom": "198.51.100.242",
+                  "ipAddressTo": "198.51.100.242",
+                  "networkAddress": null,
+                  "cidrMask": null
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "address_group",
+            "config_type": "address_group",
+            "attributes": {
+              "entries": [
+                {
+                  "type": "single",
+                  "ipAddressFrom": "192.0.2.71",
+                  "ipAddressTo": "192.0.2.71",
+                  "networkAddress": null,
+                  "cidrMask": null
+                },
+                {
+                  "type": "single",
+                  "ipAddressFrom": "198.51.100.242",
+                  "ipAddressTo": "198.51.100.242",
+                  "networkAddress": null,
+                  "cidrMask": null
+                }
+              ]
+            },
+            "members": [
+              "192.0.2.71",
+              "198.51.100.242"
+            ]
+          }
+        ]
+      },
+      "dataset": "config-ip-group",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "device.health preserves safe raw evidence",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "group_name": "secfabric-managed",
+        "policy_name": "secfabric-policy"
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/SecureSphere/api/v1/auth/session",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "session-id": "JSESSIONID=fake-b2-session"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/SecureSphere/api/v1/administration/version",
+            "headers": {
+              "Cookie": "JSESSIONID=fake-b2-session"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "serverVersion": "13.6.90"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok' && output.raw == {'serverVersion':'13.6.90'}"
+      },
+      "capability": "device.health"
+    }
+  ]
+}

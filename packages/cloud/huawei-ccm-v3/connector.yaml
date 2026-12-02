@@ -1,0 +1,69 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify,true)}",
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "rateLimit": {
+      "rps": 50,
+      "burst": 50
+    },
+    "maxConcurrency": 4,
+    "headers": {
+      "Accept": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Endpoint URL"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS"
+      },
+      "ak": {
+        "type": "string",
+        "minLength": 1,
+        "title": "ak",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "sk": {
+        "type": "string",
+        "minLength": 1,
+        "title": "sk",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      }
+    },
+    "required": [
+      "base_url",
+      "ak",
+      "sk"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "date": "utcFormat(now, '%Y%m%dT%H%M%SZ')",
+        "signedHeaders": "'host;x-sdk-date'",
+        "canonicalHeaders": "'host:' + request.host + '\\nx-sdk-date:' + vars.date + '\\n'",
+        "canonicalPath": "urlCanonicalPath(request.path)",
+        "canonical": "[request.method, (vars.canonicalPath.endsWith('/') ? vars.canonicalPath : vars.canonicalPath + '/'), urlCanonicalQuery(request.query), vars.canonicalHeaders, vars.signedHeaders, sha256Hex(request.bodyText)].join('\\n')",
+        "toSign": "['SDK-HMAC-SHA256',vars.date,sha256Hex(vars.canonical)].join('\\n')"
+      },
+      "headers": {
+        "X-Sdk-Date": "${vars.date}",
+        "Authorization": "${'SDK-HMAC-SHA256 Access=' + secret.ak + ', SignedHeaders=' + vars.signedHeaders + ', Signature=' + hmacSHA256Hex(secret.sk, vars.toSign)}"
+      }
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "name": "create_black_list",
+  "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#CreateBlackList",
+  "note": "Independent synthetic native fixture. The reference receives its own Login output through setup substitution; all login and business requests, correlation IDs and complete output differences remain compared.",
+  "sfp": {
+    "operation": "create_black_list",
+    "input": {
+      "agent_id": "probe-17",
+      "ips": [
+        "198.51.100.45"
+      ]
+    },
+    "config": {
+      "base_url": "http://mock.invalid",
+      "username": "demo",
+      "tls_verify": true,
+      "agent_id": "probe-17"
+    },
+    "secret": {
+      "password": "fake-chaitin-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/rpc",
+      "status": 200,
+      "headers": {
+        "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+      },
+      "body": {
+        "result": {
+          "code": 0,
+          "data": [
+            {
+              "id": "fixture-17"
+            }
+          ],
+          "total_count": 1
+        }
+      }
+    }
+  ],
+  "masks": [],
+  "reference": {
+    "service": "chaitin__answer-platform_v25-05-001",
+    "method": "Answer_Platform.Answer_Platform/CreateBlackList",
+    "input": {
+      "session_token": {
+        "$setup": "/0/sessionToken"
+      },
+      "agent_id": "probe-17",
+      "ips": [
+        "198.51.100.45"
+      ]
+    },
+    "config": {
+      "restBaseUrl": "$upstream"
+    },
+    "secret": {
+      "bindUser": "demo",
+      "bindPassword": "fake-chaitin-password"
+    },
+    "endpointBindings": {
+      "restBaseUrl": "url"
+    },
+    "setup": [
+      {
+        "method": "Answer_Platform.Answer_Platform/Login",
+        "input": {}
+      }
+    ],
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  }
+}

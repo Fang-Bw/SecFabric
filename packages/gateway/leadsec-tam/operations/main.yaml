@@ -1,0 +1,176 @@
+{
+  "operations": [
+    {
+      "id": "addblacklist",
+      "title": {
+        "zh": "AddBlacklist",
+        "en": "AddBlacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__tam#AddBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "remark": {
+            "type": "string",
+            "default": "secfabric"
+          }
+        },
+        "required": [
+          "ips"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/cnddos/v2.0/api/ip_bwlist/info",
+        "body": {
+          "ipadd": "${input.ips}",
+          "ipdirection": 1,
+          "ipstate": 100,
+          "remark": "${input.remark}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && string(resp.body.result) in ['0','-391201']",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "read100",
+      "title": {
+        "zh": "read100",
+        "en": "read100"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__tam#AddBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+        "query": {
+          "pagenum": 1,
+          "pagesize": 100,
+          "ordercolumn": "ipadd",
+          "ordermode": "asc",
+          "listtype": 100,
+          "condition": "${input.ip}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.message"
+      }
+    },
+    {
+      "id": "addwhitelist",
+      "title": {
+        "zh": "AddWhitelist",
+        "en": "AddWhitelist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__tam#AddWhitelist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "remark": {
+            "type": "string",
+            "default": "secfabric"
+          }
+        },
+        "required": [
+          "ips"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/cnddos/v2.0/api/ip_bwlist/info",
+        "body": {
+          "ipadd": "${input.ips}",
+          "ipdirection": 1,
+          "ipstate": 200,
+          "remark": "${input.remark}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && string(resp.body.result) in ['0','-391201']",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "read200",
+      "title": {
+        "zh": "read200",
+        "en": "read200"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/leadsec__tam#AddWhitelist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/cnddos/v2.0/api/ip_bwlist/page_list",
+        "query": {
+          "pagenum": 1,
+          "pagesize": 100,
+          "ordercolumn": "ipadd",
+          "ordermode": "asc",
+          "listtype": 200,
+          "condition": "${input.ip}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.message"
+      }
+    }
+  ]
+}

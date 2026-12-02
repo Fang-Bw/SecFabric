@@ -1,0 +1,86 @@
+{
+  "name": "groups.list.explicit-filters",
+  "sourceRef": "octobus@fe5f59b:services/prometheus__alertmanager_0-27-0#GetAlertGroups",
+  "note": "Explicit filters avoid reference protobuf false defaults. The separate omitted-input case remains and its request mismatch is not hidden.",
+  "reference": {
+    "service": "prometheus__alertmanager_0-27-0",
+    "method": "Prometheus_Alertmanager_0_27_0.Prometheus_Alertmanager_0_27_0/GetAlertGroups",
+    "input": {
+      "silenced": true,
+      "inhibited": true,
+      "active": true
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "bearerToken": "fake-observe-token"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "groups.list",
+    "input": {
+      "silenced": true,
+      "inhibited": true,
+      "active": true
+    },
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true
+    },
+    "secret": {
+      "token": "fake-observe-token"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v2/alerts/groups",
+      "status": 200,
+      "body": [
+        {
+          "labels": {
+            "job": "batch"
+          },
+          "receiver": {
+            "name": "ops"
+          },
+          "alerts": [
+            {
+              "fingerprint": "af-71",
+              "startsAt": "2026-10-07T12:00:00Z",
+              "endsAt": "2026-10-07T13:00:00Z",
+              "updatedAt": "2026-10-07T12:00:00Z",
+              "labels": {
+                "alertname": "QueueDelay",
+                "severity": "warning"
+              },
+              "annotations": {
+                "summary": "Queue delay above budget"
+              },
+              "status": {
+                "state": "active",
+                "silencedBy": [],
+                "inhibitedBy": []
+              },
+              "receivers": [
+                {
+                  "name": "ops"
+                }
+              ],
+              "generatorURL": "https://metrics.example/query"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "masks": []
+}

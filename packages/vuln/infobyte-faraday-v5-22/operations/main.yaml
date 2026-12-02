@@ -1,0 +1,244 @@
+{
+  "operations": [
+    {
+      "id": "listworkspaces",
+      "title": {
+        "zh": "ListWorkspaces",
+        "en": "ListWorkspaces"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/infobyte__faraday_v5-22#ListWorkspaces",
+      "input": {
+        "type": "object",
+        "properties": {
+          "histogram": {
+            "type": "boolean"
+          },
+          "histogram_days": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/_api/v3/ws",
+        "query": {
+          "histogram": "${has(input.histogram) ? input.histogram : null}",
+          "histogram_days": "${has(input.histogram_days) ? input.histogram_days : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "type(resp.body) == list ? resp.body : has(resp.body.rows) ? resp.body.rows : has(resp.body.items) ? resp.body.items : has(resp.body.vulnerabilities) ? resp.body.vulnerabilities : resp.body.results"
+      }
+    },
+    {
+      "id": "listhosts",
+      "title": {
+        "zh": "ListHosts",
+        "en": "ListHosts"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/infobyte__faraday_v5-22#ListHosts",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspace_name": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/_api/v3/ws/${default(input.workspace_name, config.workspace)}/hosts"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "type(resp.body) == list ? resp.body : has(resp.body.rows) ? resp.body.rows : has(resp.body.items) ? resp.body.items : has(resp.body.vulnerabilities) ? resp.body.vulnerabilities : resp.body.results"
+      }
+    },
+    {
+      "id": "listvulnerabilities",
+      "title": {
+        "zh": "ListVulnerabilities",
+        "en": "ListVulnerabilities"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/infobyte__faraday_v5-22#ListVulnerabilities",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspace_name": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/_api/v3/ws/${default(input.workspace_name, config.workspace)}/vulns"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "type(resp.body) == list ? resp.body : has(resp.body.rows) ? resp.body.rows : has(resp.body.items) ? resp.body.items : has(resp.body.vulnerabilities) ? resp.body.vulnerabilities : resp.body.results"
+      }
+    },
+    {
+      "id": "getvulnerability",
+      "title": {
+        "zh": "GetVulnerability",
+        "en": "GetVulnerability"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/infobyte__faraday_v5-22#GetVulnerability",
+      "input": {
+        "type": "object",
+        "properties": {
+          "workspace_name": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/_api/v3/ws/${default(input.workspace_name, config.workspace)}/vulns/${input.id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "createworkspace",
+      "title": {
+        "zh": "CreateWorkspace",
+        "en": "CreateWorkspace"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/infobyte__faraday_v5-22#CreateWorkspace",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/_api/v3/ws",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "createhost",
+      "title": {
+        "zh": "CreateHost",
+        "en": "CreateHost"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/infobyte__faraday_v5-22#CreateHost",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "workspace_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "workspace_name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/_api/v3/ws/${input.workspace_name}/hosts",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "createvulnerability",
+      "title": {
+        "zh": "CreateVulnerability",
+        "en": "CreateVulnerability"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/infobyte__faraday_v5-22#CreateVulnerability",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "workspace_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "workspace_name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/_api/v3/ws/${input.workspace_name}/vulns",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "name": "sites.delete",
+  "sourceRef": "octobus@fe5f59b:services/venus__maf#DeleteSite",
+  "note": "Explicit native primitive. Manual authorization; reference automatic login, lookup and verification remain additional requests. Login output deliberately suppresses credentials.",
+  "reference": {
+    "service": "venus__maf",
+    "method": "Venus_MAF.Venus_MAF/DeleteSite",
+    "input": {
+      "id": 7,
+      "name": " test-site "
+    },
+    "config": {
+      "baseUrl": "$upstream",
+      "deviceType": "api",
+      "authToken": "CMCC_NFV"
+    },
+    "secret": {
+      "password": "fake-vr-password",
+      "username": "demo"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1"
+    }
+  },
+  "sfp": {
+    "operation": "sites.delete",
+    "input": {
+      "id": 7,
+      "name": " test-site "
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true,
+      "device_type": "api",
+      "auth_token": "CMCC_NFV"
+    },
+    "secret": {
+      "password": "fake-vr-password",
+      "authorization": "fake-vr-password-session"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/api/v3/login",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "authorization": "fake-new-issued-auth"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v3/protect/vs/delete",
+      "status": 200,
+      "body": {
+        "code": 0
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v3/protect/vs/find",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "list": [],
+          "total": 0,
+          "page": 1,
+          "pageSize": 10
+        }
+      }
+    }
+  ],
+  "masks": []
+}

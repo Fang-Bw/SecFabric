@@ -1,0 +1,718 @@
+{
+  "cases": [
+    {
+      "name": "ListProjects request contract",
+      "operation": "listprojects",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/project",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "X-Api-Key": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "CreateProject request contract",
+      "operation": "createproject",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "project": {
+          "name": "fixture-created"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/api/v1/project",
+            "bodyJSON": {
+              "name": "fixture-created"
+            },
+            "headers": {
+              "X-Api-Key": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "uuid": "project-42",
+              "name": "fixture-created"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetProjectMetrics request contract",
+      "operation": "getprojectmetrics",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "projectUuid": "project-41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/metrics/project/project-41/current",
+            "headers": {
+              "X-Api-Key": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "critical": 0,
+              "high": 3
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "UploadBom request contract",
+      "operation": "uploadbom",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "bom": "PHhtbC8+",
+        "projectUuid": "project-41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/api/v1/bom",
+            "bodyJSON": {
+              "bom": "PHhtbC8+",
+              "project": "project-41",
+              "autoCreate": false
+            },
+            "headers": {
+              "X-Api-Key": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token": "fixture-import-id"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ListFindings request contract",
+      "operation": "listfindings",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "project_uuid": "project-41"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "projectUuid": "project-41",
+        "limit": 20,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/finding/project/project-41",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "X-Api-Key": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "results": [
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "asset-software normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/project",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "X-Api-Key": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "software",
+            "software_name": "fixture-app",
+            "software_version": "2.3"
+          }
+        ]
+      },
+      "dataset": "asset-software",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "vulnerability normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "project_uuid": "project-41"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/finding/project/project-41",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "X-Api-Key": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "results": [
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "",
+            "cve_id": "CVE-2099-0041",
+            "software_name": "fixture-lib"
+          }
+        ]
+      },
+      "dataset": "vulnerability",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "listprojects traverses two pages",
+      "operation": "listprojects",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "limit": 20,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/project",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "X-Api-Key": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              },
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              }
+            ]
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/project",
+            "query": {
+              "limit": "20",
+              "offset": "20"
+            },
+            "headers": {
+              "X-Api-Key": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "uuid": "project-41",
+                "name": "fixture-app",
+                "version": "2.3"
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    },
+    {
+      "name": "listfindings traverses two pages",
+      "operation": "listfindings",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "project_uuid": "project-41"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "projectUuid": "project-41",
+        "limit": 20,
+        "offset": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/finding/project/project-41",
+            "query": {
+              "limit": "20",
+              "offset": "0"
+            },
+            "headers": {
+              "X-Api-Key": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "results": [
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                },
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/finding/project/project-41",
+            "query": {
+              "limit": "20",
+              "offset": "20"
+            },
+            "headers": {
+              "X-Api-Key": "fake-b4-credential"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "results": [
+                {
+                  "component": {
+                    "name": "fixture-lib"
+                  },
+                  "vulnerability": {
+                    "vulnId": "CVE-2099-0041"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 21 && !result.truncated"
+      }
+    }
+  ]
+}

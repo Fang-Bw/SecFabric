@@ -1,0 +1,530 @@
+{
+  "cases": [
+    {
+      "name": "alarms.list request and response contract",
+      "operation": "alarms.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-siem-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openapi/v2.0/merge-alarms",
+            "headers": {
+              "apiKey": "fake-siem-key"
+            },
+            "query": {
+              "$page": "1",
+              "$size": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "$page": 1,
+              "$size": 20,
+              "total": 1,
+              "data": [
+                {
+                  "baasAlarmUuid": "alarm-52",
+                  "aggCondition": "aggregate-52",
+                  "windowId": "window-52",
+                  "alarmName": [
+                    "Synthetic alarm"
+                  ],
+                  "threatSeverity": "Medium",
+                  "alarmStatus": "unprocessed",
+                  "srcAddress": [
+                    "192.0.2.52"
+                  ],
+                  "destAddress": [
+                    "198.51.100.52"
+                  ],
+                  "canDisposalTheAlarm": true
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"$page\":1,\"$size\":20,\"total\":1,\"data\":[{\"baasAlarmUuid\":\"alarm-52\",\"aggCondition\":\"aggregate-52\",\"windowId\":\"window-52\",\"alarmName\":[\"Synthetic alarm\"],\"threatSeverity\":\"Medium\",\"alarmStatus\":\"unprocessed\",\"srcAddress\":[\"192.0.2.52\"],\"destAddress\":[\"198.51.100.52\"],\"canDisposalTheAlarm\":true}]}"
+      }
+    },
+    {
+      "name": "alarm.detail request and response contract",
+      "operation": "alarm.detail",
+      "input": {
+        "agg_condition": "aggregate-52",
+        "window_id": "window-52"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-siem-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openapi/v1.0/merge-alarm/detail",
+            "headers": {
+              "apiKey": "fake-siem-key"
+            },
+            "query": {
+              "aggCondition": "aggregate-52",
+              "windowId": "window-52"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "baasAlarmUuid": "alarm-52",
+              "aggCondition": "aggregate-52",
+              "windowId": "window-52",
+              "alarmName": [
+                "Synthetic alarm"
+              ],
+              "threatSeverity": "Medium",
+              "alarmStatus": "unprocessed",
+              "srcAddress": [
+                "192.0.2.52"
+              ],
+              "destAddress": [
+                "198.51.100.52"
+              ],
+              "canDisposalTheAlarm": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"baasAlarmUuid\":\"alarm-52\",\"aggCondition\":\"aggregate-52\",\"windowId\":\"window-52\",\"alarmName\":[\"Synthetic alarm\"],\"threatSeverity\":\"Medium\",\"alarmStatus\":\"unprocessed\",\"srcAddress\":[\"192.0.2.52\"],\"destAddress\":[\"198.51.100.52\"],\"canDisposalTheAlarm\":true}"
+      }
+    },
+    {
+      "name": "alarm.status.update request and response contract",
+      "operation": "alarm.status.update",
+      "input": {
+        "alarm_status": "processed",
+        "condition": "fixture-only"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-siem-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/openapi/v2.0/merge-alarms/status",
+            "headers": {
+              "apiKey": "fake-siem-key"
+            },
+            "bodyJSON": {
+              "alarmStatus": "processed",
+              "condition": "fixture-only"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": "updated"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"data\":\"updated\"}"
+      }
+    },
+    {
+      "name": "strategies.list request and response contract",
+      "operation": "strategies.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-siem-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openapi/v1.0/linkage-strategies",
+            "headers": {
+              "apiKey": "fake-siem-key"
+            },
+            "query": {
+              "$page": "1",
+              "$size": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "$page": 1,
+              "$size": 20,
+              "total": 1,
+              "data": [
+                {
+                  "id": "strategy-52",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"$page\":1,\"$size\":20,\"total\":1,\"data\":[{\"id\":\"strategy-52\",\"blockIp\":\"192.0.2.52\",\"status\":\"blocked\",\"linkDevice\":\"fixture-device\"}]}"
+      }
+    },
+    {
+      "name": "ip.block request and response contract",
+      "operation": "ip.block",
+      "input": {
+        "ids": [
+          "strategy-52"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-siem-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/openapi/v1.0/linkage-strategies/strategy-52/accessIp",
+            "headers": {
+              "apiKey": "fake-siem-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": "queued"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"data\":\"queued\"}"
+      }
+    },
+    {
+      "name": "ip.unblock request and response contract",
+      "operation": "ip.unblock",
+      "input": {
+        "ids": [
+          "strategy-52"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-siem-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/openapi/v1.0/linkage-strategies/strategy-52/blockIp",
+            "headers": {
+              "apiKey": "fake-siem-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": "queued"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"data\":\"queued\"}"
+      }
+    },
+    {
+      "name": "config-linkage-strategies normalized current state",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true,
+        "agent_id": "052"
+      },
+      "secret": {
+        "api_key": "fake-siem-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openapi/v1.0/linkage-strategies",
+            "headers": {
+              "apiKey": "fake-siem-key"
+            },
+            "query": {
+              "$page": "1",
+              "$size": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "$page": 1,
+              "$size": 20,
+              "total": 1,
+              "data": [
+                {
+                  "id": "strategy-52",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_id": "strategy-52",
+            "object_name": "192.0.2.52",
+            "attributes": {
+              "id": "strategy-52",
+              "blockIp": "192.0.2.52",
+              "status": "blocked",
+              "linkDevice": "fixture-device"
+            }
+          }
+        ]
+      },
+      "dataset": "config-linkage-strategies",
+      "now": "2026-10-08T00:00:00Z"
+    },
+    {
+      "name": "strategies traverse all pages",
+      "operation": "strategies.list",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-siem-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openapi/v1.0/linkage-strategies",
+            "headers": {
+              "apiKey": "fake-siem-key"
+            },
+            "query": {
+              "$page": "1",
+              "$size": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "$page": 1,
+              "$size": 20,
+              "total": 21,
+              "data": [
+                {
+                  "id": "strategy-0",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-1",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-2",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-3",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-4",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-5",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-6",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-7",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-8",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-9",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-10",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-11",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-12",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-13",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-14",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-15",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-16",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-17",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-18",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                },
+                {
+                  "id": "strategy-19",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openapi/v1.0/linkage-strategies",
+            "headers": {
+              "apiKey": "fake-siem-key"
+            },
+            "query": {
+              "$page": "2",
+              "$size": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "$page": 1,
+              "$size": 20,
+              "total": 21,
+              "data": [
+                {
+                  "id": "strategy-tail",
+                  "blockIp": "192.0.2.52",
+                  "status": "blocked",
+                  "linkDevice": "fixture-device"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 21 && result.items[20].id == \"strategy-tail\""
+      }
+    }
+  ]
+}

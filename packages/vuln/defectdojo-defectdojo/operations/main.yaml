@@ -1,0 +1,271 @@
+{
+  "operations": [
+    {
+      "id": "listproducts",
+      "title": {
+        "zh": "ListProducts",
+        "en": "ListProducts"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/defectdojo__defectdojo#ListProducts",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "name__icontains": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/products/",
+        "query": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset}",
+          "name": "${has(input.name) ? input.name : null}",
+          "name__icontains": "${has(input.name__icontains) ? input.name__icontains : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "in": "query",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "listengagements",
+      "title": {
+        "zh": "ListEngagements",
+        "en": "ListEngagements"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/defectdojo__defectdojo#ListEngagements",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "name": {
+            "type": "string"
+          },
+          "name__icontains": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/engagements/",
+        "query": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset}",
+          "name": "${has(input.name) ? input.name : null}",
+          "name__icontains": "${has(input.name__icontains) ? input.name__icontains : null}",
+          "status": "${has(input.status) ? input.status : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "in": "query",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "listfindings",
+      "title": {
+        "zh": "ListFindings",
+        "en": "ListFindings"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/defectdojo__defectdojo#ListFindings",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "severity": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "title__icontains": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/findings/",
+        "query": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset}",
+          "severity": "${has(input.severity) ? input.severity : null}",
+          "title": "${has(input.title) ? input.title : null}",
+          "title__icontains": "${has(input.title__icontains) ? input.title__icontains : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.results",
+        "total": "resp.body.count"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "in": "query",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "getfinding",
+      "title": {
+        "zh": "GetFinding",
+        "en": "GetFinding"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/defectdojo__defectdojo#GetFinding",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/findings/${input.id}/"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "importscan",
+      "title": {
+        "zh": "ImportScan",
+        "en": "ImportScan"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/defectdojo__defectdojo#ImportScan",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v2/import-scan/"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "reimportscan",
+      "title": {
+        "zh": "ReimportScan",
+        "en": "ReimportScan"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/defectdojo__defectdojo#ReimportScan",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v2/reimport-scan/"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

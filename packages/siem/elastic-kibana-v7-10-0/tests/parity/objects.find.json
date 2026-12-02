@@ -1,0 +1,66 @@
+{
+  "name": "objects.find",
+  "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-10-0#FindSavedObjects",
+  "reference": {
+    "service": "elastic__kibana_7-10-0",
+    "method": "Elastic_Kibana_7_10_0.Elastic_Kibana_7_10_0/FindSavedObjects",
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-siem-password"
+    },
+    "input": {
+      "type": "dashboard",
+      "page": 1,
+      "per_page": 20
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "objects.find",
+    "input": {
+      "type": "dashboard",
+      "page": 1,
+      "per_page": 20
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-siem-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/saved_objects/_find",
+      "status": 200,
+      "body": {
+        "saved_objects": [
+          {
+            "id": "dashboard-52",
+            "type": "dashboard",
+            "attributes": {
+              "title": "Synthetic dashboard"
+            },
+            "updated_at": "2026-10-07T00:00:00Z",
+            "references": []
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "per_page": 20
+      }
+    }
+  ],
+  "note": "Explicit positive pagination on both sides. Pinned proto3 zero defaults otherwise cause the reference to send page=0/per_page=0; native defaults to 1/20 and rejects zero. Output keeps full upstream JSON."
+}

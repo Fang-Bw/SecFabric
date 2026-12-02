@@ -1,0 +1,33 @@
+{
+  "datasets": [
+    {
+      "id": "vulnerability-score",
+      "kind": "vulnerability",
+      "operation": "scores.get",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "cve_id": "r.cve",
+        "updated_time": "has(r.date) && r.date != '' ? timestamp(r.date + 'T00:00:00Z') : null"
+      },
+      "fieldSource": "octobus-impl",
+      "pushdown": {
+        "cve_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "cve_ids": "${[q.value]}"
+          }
+        }
+      }
+    }
+  ]
+}

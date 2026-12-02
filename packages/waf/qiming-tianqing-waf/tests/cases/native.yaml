@@ -1,0 +1,344 @@
+{
+  "cases": [
+    {
+      "name": "session.login safe projection",
+      "operation": "session.login",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf",
+              "name": "demo",
+              "password_sha256": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {'authenticated':true}"
+      }
+    },
+    {
+      "name": "address.create",
+      "operation": "address.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "name": "secfabric-fixture",
+        "addrObjName": "secfabric-fixture",
+        "type": "ip",
+        "addrObjType": "ip",
+        "content": "192.0.2.71",
+        "addrObjContent": "192.0.2.71",
+        "description": "fixture",
+        "remark": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf",
+              "name": "demo",
+              "password_sha256": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/addressobject/addAddrObj",
+            "bodyJSON": {
+              "name": "secfabric-fixture",
+              "addrObjName": "secfabric-fixture",
+              "type": "ip",
+              "addrObjType": "ip",
+              "content": "192.0.2.71",
+              "addrObjContent": "192.0.2.71",
+              "description": "fixture",
+              "remark": "fixture"
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.add",
+      "operation": "blacklist.add",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "action": "block",
+        "ip": "192.0.2.71",
+        "list": [
+          {
+            "ip": "192.0.2.71",
+            "description": "fixture",
+            "remark": "fixture"
+          }
+        ],
+        "name": "secfabric-fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf",
+              "name": "demo",
+              "password_sha256": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/blacklist/add_submit",
+            "bodyJSON": {
+              "action": "block",
+              "ip": "192.0.2.71",
+              "list": [
+                {
+                  "ip": "192.0.2.71",
+                  "description": "fixture",
+                  "remark": "fixture"
+                }
+              ],
+              "name": "secfabric-fixture"
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.delete",
+      "operation": "blacklist.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "action": "unblock",
+        "ip": "192.0.2.71",
+        "list": [
+          {
+            "ip": "192.0.2.71"
+          }
+        ],
+        "name": "secfabric-fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf",
+              "name": "demo",
+              "password_sha256": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/blacklist/delete",
+            "bodyJSON": {
+              "action": "unblock",
+              "ip": "192.0.2.71",
+              "list": [
+                {
+                  "ip": "192.0.2.71"
+                }
+              ],
+              "name": "secfabric-fixture"
+            },
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "session.logout",
+      "operation": "session.logout",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/mgr/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf",
+              "name": "demo",
+              "password_sha256": "770580bd449c340bf6b8a16f5786faa890fc624a335aaedb01d3503daff308cf"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-b2-session"
+              }
+            },
+            "headers": {
+              "Set-Cookie": "SID=fake-b2-sid; Path=/; HttpOnly"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/login/logout",
+            "bodyJSON": {},
+            "headers": {
+              "Authorization": "fake-b2-session",
+              "Cookie": "SID=fake-b2-sid"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    }
+  ]
+}

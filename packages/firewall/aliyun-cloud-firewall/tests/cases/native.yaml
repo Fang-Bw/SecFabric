@@ -1,0 +1,1324 @@
+{
+  "cases": [
+    {
+      "name": "native.list",
+      "operation": "native.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DescribeAssetList",
+              "x-acs-version": "2017-12-07"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "Assets": [
+                {
+                  "ResourceInstanceId": "fake-b2-ecs",
+                  "InternetAddress": "192.0.2.41",
+                  "ProtectStatus": "opened"
+                }
+              ],
+              "TotalCount": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "address_books.list",
+      "operation": "address_books.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DescribeAddressBook",
+              "x-acs-version": "2017-12-07"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "Acls": [
+                {
+                  "GroupUuid": "fake-b2-group",
+                  "GroupName": "fixture",
+                  "AddressList": [
+                    "192.0.2.41/32"
+                  ]
+                }
+              ],
+              "TotalCount": "1"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "address_book.create",
+      "operation": "address_book.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AddressList": "192.0.2.41/32,2001:db8::41/128",
+        "GroupName": "演示 space+slash/测试",
+        "GroupType": "ip",
+        "Description": "演示 space+slash/测试",
+        "AckNamespaces.1": "fake-namespace",
+        "AckLabels.1.Key": "role",
+        "AckLabels.1.Value": "edge",
+        "TagList.1.TagKey": "purpose",
+        "TagList.1.TagValue": "test"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "AddAddressBook",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AddressList": "192.0.2.41/32,2001:db8::41/128",
+              "GroupName": "演示 space+slash/测试",
+              "GroupType": "ip",
+              "Description": "演示 space+slash/测试",
+              "AckNamespaces.1": "fake-namespace",
+              "AckLabels.1.Key": "role",
+              "AckLabels.1.Value": "edge",
+              "TagList.1.TagKey": "purpose",
+              "TagList.1.TagValue": "test"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "GroupUuid": "fake-b2-group"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "address_book.delete",
+      "operation": "address_book.delete",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "GroupUuid": "fake-b2-group"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DeleteAddressBook",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "GroupUuid": "fake-b2-group"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "internet.list",
+      "operation": "internet.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DescribeControlPolicy",
+              "x-acs-version": "2017-12-07"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "TotalCount": "0",
+              "Policys": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "internet.create",
+      "operation": "internet.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 1,
+        "Direction": "in"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "AddControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "1",
+              "Direction": "in"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "internet.update",
+      "operation": "internet.update",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 1,
+        "AclUuid": "fake-b2-acl",
+        "Direction": "in"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "ModifyControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "1",
+              "AclUuid": "fake-b2-acl",
+              "Direction": "in"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "internet.delete",
+      "operation": "internet.delete",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclUuid": "fake-b2-acl",
+        "Direction": "in"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DeleteControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclUuid": "fake-b2-acl",
+              "Direction": "in"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "vpcs.list",
+      "operation": "vpcs.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DescribeVpcFirewallList",
+              "x-acs-version": "2017-12-07"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "TotalCount": 0,
+              "VpcFirewalls": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "vpc.list",
+      "operation": "vpc.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DescribeVpcFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "TotalCount": "0",
+              "Policys": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "vpc.create",
+      "operation": "vpc.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 1,
+        "VpcFirewallId": "fake-b2-vpc"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "CreateVpcFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "1",
+              "VpcFirewallId": "fake-b2-vpc"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "vpc.update",
+      "operation": "vpc.update",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 1,
+        "AclUuid": "fake-b2-acl",
+        "VpcFirewallId": "fake-b2-vpc"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "ModifyVpcFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "1",
+              "AclUuid": "fake-b2-acl",
+              "VpcFirewallId": "fake-b2-vpc"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "vpc.delete",
+      "operation": "vpc.delete",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclUuid": "fake-b2-acl",
+        "VpcFirewallId": "fake-b2-vpc"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DeleteVpcFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclUuid": "fake-b2-acl",
+              "VpcFirewallId": "fake-b2-vpc"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "nat.list",
+      "operation": "nat.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DescribeNatFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request",
+              "TotalCount": "0",
+              "Policys": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "nat.create",
+      "operation": "nat.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 1,
+        "NatGatewayId": "fake-b2-nat",
+        "Direction": "in"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "CreateNatFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "1",
+              "NatGatewayId": "fake-b2-nat",
+              "Direction": "in"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "nat.update",
+      "operation": "nat.update",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 1,
+        "AclUuid": "fake-b2-acl",
+        "NatGatewayId": "fake-b2-nat",
+        "Direction": "in"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "ModifyNatFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "1",
+              "AclUuid": "fake-b2-acl",
+              "NatGatewayId": "fake-b2-nat",
+              "Direction": "in"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "nat.delete",
+      "operation": "nat.delete",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclUuid": "fake-b2-acl",
+        "NatGatewayId": "fake-b2-nat",
+        "Direction": "in"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DeleteNatFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclUuid": "fake-b2-acl",
+              "NatGatewayId": "fake-b2-nat",
+              "Direction": "in"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "native business error",
+      "operation": "native.list",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "DescribeAssetList",
+              "x-acs-version": "2017-12-07"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Code": "Forbidden",
+              "Message": "synthetic rejection"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "internet.create monthly decimal integers",
+      "operation": "internet.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 31,
+        "Direction": "in",
+        "RepeatType": "Monthly",
+        "StartTime": 1700000000,
+        "EndTime": 9007199254740991
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "AddControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "31",
+              "Direction": "in",
+              "RepeatType": "Monthly",
+              "StartTime": "1700000000",
+              "EndTime": "9007199254740991"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "internet.update monthly decimal integers",
+      "operation": "internet.update",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 31,
+        "AclUuid": "fake-b2-acl",
+        "Direction": "in",
+        "RepeatType": "Monthly",
+        "StartTime": 1700000000,
+        "EndTime": 9007199254740991
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "ModifyControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "31",
+              "AclUuid": "fake-b2-acl",
+              "Direction": "in",
+              "RepeatType": "Monthly",
+              "StartTime": "1700000000",
+              "EndTime": "9007199254740991"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "vpc.create monthly decimal integers",
+      "operation": "vpc.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 31,
+        "VpcFirewallId": "fake-b2-vpc",
+        "RepeatType": "Monthly",
+        "StartTime": 1700000000,
+        "EndTime": 9007199254740991
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "CreateVpcFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "31",
+              "VpcFirewallId": "fake-b2-vpc",
+              "RepeatType": "Monthly",
+              "StartTime": "1700000000",
+              "EndTime": "9007199254740991"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "vpc.update monthly decimal integers",
+      "operation": "vpc.update",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 31,
+        "AclUuid": "fake-b2-acl",
+        "VpcFirewallId": "fake-b2-vpc",
+        "RepeatType": "Monthly",
+        "StartTime": 1700000000,
+        "EndTime": 9007199254740991
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "ModifyVpcFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "31",
+              "AclUuid": "fake-b2-acl",
+              "VpcFirewallId": "fake-b2-vpc",
+              "RepeatType": "Monthly",
+              "StartTime": "1700000000",
+              "EndTime": "9007199254740991"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "nat.create monthly decimal integers",
+      "operation": "nat.create",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 31,
+        "NatGatewayId": "fake-b2-nat",
+        "Direction": "in",
+        "RepeatType": "Monthly",
+        "StartTime": 1700000000,
+        "EndTime": 9007199254740991
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "CreateNatFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "31",
+              "NatGatewayId": "fake-b2-nat",
+              "Direction": "in",
+              "RepeatType": "Monthly",
+              "StartTime": "1700000000",
+              "EndTime": "9007199254740991"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    },
+    {
+      "name": "nat.update monthly decimal integers",
+      "operation": "nat.update",
+      "config": {
+        "tls_verify": false,
+        "access_key_id": "fake-b2-access-id",
+        "region_id": "cn-hangzhou",
+        "instance_id": "fake-b2-instance"
+      },
+      "secret": {
+        "access_key_secret": "fake-b2-secret"
+      },
+      "input": {
+        "AclAction": "drop",
+        "Description": "演示 space+slash/测试",
+        "Source": "192.0.2.41/32",
+        "SourceType": "net",
+        "Destination": "198.51.100.1/32",
+        "DestinationType": "net",
+        "Proto": "TCP",
+        "DestPort": "443",
+        "DestPortType": "port",
+        "ApplicationNameList.1": "HTTPS",
+        "RepeatDays.1": 31,
+        "AclUuid": "fake-b2-acl",
+        "NatGatewayId": "fake-b2-nat",
+        "Direction": "in",
+        "RepeatType": "Monthly",
+        "StartTime": 1700000000,
+        "EndTime": 9007199254740991
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "x-acs-action": "ModifyNatFirewallControlPolicy",
+              "x-acs-version": "2017-12-07"
+            },
+            "query": {
+              "AclAction": "drop",
+              "Description": "演示 space+slash/测试",
+              "Source": "192.0.2.41/32",
+              "SourceType": "net",
+              "Destination": "198.51.100.1/32",
+              "DestinationType": "net",
+              "Proto": "TCP",
+              "DestPort": "443",
+              "DestPortType": "port",
+              "ApplicationNameList.1": "HTTPS",
+              "RepeatDays.1": "31",
+              "AclUuid": "fake-b2-acl",
+              "NatGatewayId": "fake-b2-nat",
+              "Direction": "in",
+              "RepeatType": "Monthly",
+              "StartTime": "1700000000",
+              "EndTime": "9007199254740991"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "RequestId": "fake-b2-request"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.RequestId == \"fake-b2-request\""
+      }
+    }
+  ]
+}

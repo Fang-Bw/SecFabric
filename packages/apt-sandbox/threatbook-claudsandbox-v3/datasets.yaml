@@ -1,0 +1,38 @@
+{
+  "datasets": [
+    {
+      "id": "intel-file-report",
+      "kind": "intel",
+      "data_types": [
+        "hash"
+      ],
+      "operation": "file.report",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "resource": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'hash'",
+        "ioc_value": "r.sample_sha256",
+        "reputation": "r.threat_level",
+        "vendor_type": "r.malware_type",
+        "description": "r.malware_family"
+      },
+      "fieldSource": "vendor-docs"
+    }
+  ]
+}

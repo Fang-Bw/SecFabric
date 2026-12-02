@@ -1,0 +1,33 @@
+openapi: 3.0.3
+info: {title: Fictional firewall, version: 1.0.0}
+security: [{token: []}]
+components:
+  securitySchemes:
+    token: {type: http, scheme: bearer}
+    oauth: {type: oauth2, flows: {clientCredentials: {tokenUrl: 'https://example.invalid/token', scopes: {}}}}
+  schemas:
+    Address:
+      type: object
+      required: [ip]
+      properties:
+        ip: {type: string, example: 192.0.2.1}
+        enabled: {type: boolean, default: true}
+paths:
+  /addresses/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+    get:
+      operationId: address.get
+      parameters:
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, default: 10}}
+        - {name: X-Trace, in: header, required: true, schema: {type: string}}
+      responses: {'200': {description: address, content: {application/json: {schema: {$ref: '#/components/schemas/Address'}}}}}
+    post:
+      operationId: address.get
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Address'}}}
+      responses: {'201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/Address'}}}}}
+  /unsupported:
+    post:
+      security: [{oauth: []}]
+      responses: {'200': {description: response}}

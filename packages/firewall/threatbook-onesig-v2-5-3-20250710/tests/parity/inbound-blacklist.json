@@ -1,0 +1,70 @@
+{
+  "name": "inbound-blacklist",
+  "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig#ListInboundBlacklistEntries",
+  "note": "Unversioned signed API is added alongside unchanged dated session APIs. Firmware version acceptance remains unverified.",
+  "reference": {
+    "service": "threatbook__onesig",
+    "method": "ThreatBook_OneSIG.ThreatBook_OneSIG/ListInboundBlacklistEntries",
+    "input": {
+      "page_no": "1",
+      "page_size": "100"
+    },
+    "config": {
+      "base_url": "$upstream",
+      "allow_http": true
+    },
+    "secret": {
+      "api_key": "fake-onesig-key",
+      "secret": "fake-onesig-secret"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "inbound_blacklist.list",
+    "input": {},
+    "config": {
+      "api_prefix": "",
+      "tls_verify": true
+    },
+    "secret": {
+      "api_key": "fake-onesig-key",
+      "api_secret": "fake-onesig-secret"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/v3/blacklist/inbound/list",
+      "status": 200,
+      "body": {
+        "responseCode": 0,
+        "verboseMsg": "ok",
+        "data": {
+          "list": [
+            {
+              "id": "sf-block-10",
+              "object": "203.0.113.66",
+              "objectType": "ip",
+              "lifeCycle": 3600,
+              "state": "enabled",
+              "comments": "demo-story",
+              "threatName": "c2"
+            }
+          ],
+          "pageNo": 1,
+          "pageSize": 100,
+          "total": 1
+        }
+      }
+    }
+  ],
+  "masks": [
+    {
+      "path": "/requests/*/query/timestamp/0",
+      "reason": "Separate runtimes sign their current second; authentication uses the same HMAC-SHA1 algorithm and key and is independently checked by the signed mock."
+    }
+  ]
+}

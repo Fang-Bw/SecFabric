@@ -1,0 +1,237 @@
+{
+  "GET /api/v1/query": {
+    "status": "success",
+    "data": {
+      "resultType": "vector",
+      "result": [
+        {
+          "metric": {
+            "__name__": "up",
+            "job": "batch"
+          },
+          "value": [
+            1791374400,
+            "1"
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "latency",
+            "job": "batch"
+          },
+          "histogram": [
+            1791374400.125,
+            {
+              "count": "2",
+              "sum": "3",
+              "buckets": [
+                [
+                  3,
+                  "0",
+                  "2",
+                  "2"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "GET /api/v1/query_range": {
+    "status": "success",
+    "data": {
+      "resultType": "matrix",
+      "result": [
+        {
+          "metric": {
+            "__name__": "up"
+          },
+          "values": [
+            [
+              1791374400,
+              "1"
+            ],
+            [
+              1791374460,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "latency"
+          },
+          "histograms": [
+            [
+              1791374400.125,
+              {
+                "count": "2",
+                "sum": "3",
+                "buckets": [
+                  [
+                    3,
+                    "0",
+                    "2",
+                    "2"
+                  ]
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "GET /api/v1/targets": {
+    "status": "success",
+    "data": {
+      "activeTargets": [
+        {
+          "scrapePool": "batch",
+          "scrapeUrl": "https://metrics.example/metrics",
+          "health": "up",
+          "labels": {
+            "job": "batch"
+          },
+          "lastScrape": "2026-10-07T12:00:00Z",
+          "lastError": ""
+        },
+        {
+          "scrapePool": "fake-other",
+          "scrapeUrl": "https://other.example/metrics",
+          "health": "up",
+          "labels": {
+            "job": "fake-other"
+          }
+        }
+      ],
+      "droppedTargets": []
+    }
+  },
+  "GET /api/v1/rules": {
+    "status": "success",
+    "data": {
+      "groups": [
+        {
+          "name": "queue",
+          "file": "rules.yml",
+          "interval": 60,
+          "rules": [
+            {
+              "name": "QueueDelay",
+              "query": "queue_delay > 2",
+              "type": "alerting",
+              "health": "ok"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "GET /api/v1/alerts": {
+    "status": "success",
+    "data": {
+      "alerts": [
+        {
+          "state": "firing",
+          "activeAt": "2026-10-07T12:00:00Z",
+          "value": "1",
+          "labels": {
+            "alertname": "QueueDelay",
+            "severity": "warning"
+          },
+          "annotations": {
+            "summary": "Queue delay above budget"
+          }
+        }
+      ]
+    }
+  },
+  "GET /api/v1/series": {
+    "status": "success",
+    "data": [
+      {
+        "__name__": "up",
+        "job": "batch"
+      }
+    ]
+  },
+  "GET /api/v1/status/config": {
+    "status": "success",
+    "data": {
+      "yaml": "global:\n  scrape_interval: 60s\n"
+    }
+  },
+  "GET /api/v1/labels": {
+    "status": "success",
+    "data": [
+      "__name__",
+      "job"
+    ]
+  },
+  "GET /api/v1/label/job/values": {
+    "status": "success",
+    "data": [
+      "batch"
+    ]
+  },
+  "GET /api/v1/status/buildinfo": {
+    "status": "success",
+    "data": {
+      "version": "3.0.1",
+      "revision": "fixture-revision",
+      "branch": "main",
+      "goVersion": "go1.23"
+    }
+  },
+  "GET /api/v1/status/flags": {
+    "status": "success",
+    "data": {
+      "storage.tsdb.retention.time": "15d"
+    }
+  },
+  "GET /api/v1/alertmanagers": {
+    "status": "success",
+    "data": {
+      "activeAlertmanagers": [
+        {
+          "url": "https://alerts.example/api/v2/alerts"
+        }
+      ],
+      "droppedAlertmanagers": []
+    }
+  },
+  "GET /api/v1/scrape_pools": {
+    "status": "success",
+    "data": [
+      "batch"
+    ]
+  },
+  "GET /api/v1/targets/metadata": {
+    "status": "success",
+    "data": [
+      {
+        "target": {
+          "job": "batch"
+        },
+        "metric": "up",
+        "type": "gauge",
+        "help": "Target reachability",
+        "unit": ""
+      }
+    ]
+  },
+  "GET /api/v1/metadata": {
+    "status": "success",
+    "data": {
+      "up": [
+        {
+          "type": "gauge",
+          "help": "Target reachability",
+          "unit": ""
+        }
+      ]
+    }
+  }
+}

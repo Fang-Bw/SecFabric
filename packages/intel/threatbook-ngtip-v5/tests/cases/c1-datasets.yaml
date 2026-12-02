@@ -1,0 +1,198 @@
+{
+  "cases": [
+    {
+      "dataset": "vulnerability-catalog",
+      "now": "2026-10-08T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-c1-ngtip-key"
+      },
+      "input": {
+        "limit": 20
+      },
+      "time": {
+        "earliest": "2026-10-08T11:00:00Z",
+        "latest": "2026-10-08T13:00:00Z"
+      },
+      "name": "协议验收 probe / c1-datasets / 1",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/vuln",
+            "query": {
+              "apikey": "fake-c1-ngtip-key",
+              "limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "data": {
+                "total_records": 2,
+                "items": [
+                  {
+                    "basic_info": {
+                      "vuln_id": "CVE-2026-54321"
+                    }
+                  },
+                  {
+                    "basic_info": {
+                      "vuln_id": "CNVD-2026-65432"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T12:00:00Z",
+            "cve_id": "CVE-2026-54321",
+            "raw": {
+              "basic_info": {
+                "vuln_id": "CVE-2026-54321"
+              }
+            },
+            "data_type": ""
+          },
+          {
+            "event_time": "2026-10-08T12:00:00Z",
+            "cve_id": null,
+            "raw": {
+              "basic_info": {
+                "vuln_id": "CNVD-2026-65432"
+              }
+            },
+            "data_type": ""
+          }
+        ]
+      }
+    },
+    {
+      "dataset": "vulnerability-catalog",
+      "now": "2026-10-08T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-c1-ngtip-key"
+      },
+      "input": {
+        "limit": 20
+      },
+      "time": {
+        "earliest": "2026-10-08T11:00:00Z",
+        "latest": "2026-10-08T13:00:00Z"
+      },
+      "name": "协议验收 probe / c1-datasets / 2",
+      "filter": {
+        "field": "cve_id",
+        "op": "eq",
+        "value": "CVE-2026-54321"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/vuln",
+            "query": {
+              "apikey": "fake-c1-ngtip-key",
+              "limit": 20,
+              "vuln_id": "CVE-2026-54321"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "data": {
+                "total_records": 1,
+                "items": [
+                  {
+                    "basic_info": {
+                      "vuln_id": "CVE-2026-54321"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T12:00:00Z",
+            "cve_id": "CVE-2026-54321",
+            "raw": {
+              "basic_info": {
+                "vuln_id": "CVE-2026-54321"
+              }
+            },
+            "data_type": ""
+          }
+        ],
+        "input": {
+          "limit": 20,
+          "vuln_id": "CVE-2026-54321"
+        }
+      }
+    },
+    {
+      "dataset": "vulnerability-catalog",
+      "now": "2026-10-08T12:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_key": "fake-c1-ngtip-key"
+      },
+      "input": {
+        "limit": 20
+      },
+      "time": {
+        "earliest": "2026-10-08T11:00:00Z",
+        "latest": "2026-10-08T13:00:00Z"
+      },
+      "name": "协议验收 probe / c1-datasets / 3",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/tip_api/v5/vuln",
+            "query": {
+              "apikey": "fake-c1-ngtip-key",
+              "limit": 20
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "response_code": 0,
+              "data": {
+                "total_records": 0,
+                "items": []
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": []
+      }
+    }
+  ]
+}

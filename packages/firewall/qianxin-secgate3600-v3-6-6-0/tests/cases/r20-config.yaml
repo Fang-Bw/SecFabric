@@ -1,0 +1,127 @@
+{
+  "cases": [
+    {
+      "config": {
+        "tls_verify": true
+      },
+      "dataset": "config-policy",
+      "expect": {
+        "input": {
+          "names": [
+            "protect-shared-host"
+          ]
+        },
+        "rows": [
+          {
+            "attributes": {
+              "action": "deny",
+              "dst_zone": "internal",
+              "name": "protect-shared-host",
+              "src_zone": "external",
+              "state": "enable"
+            },
+            "config_type": "policy",
+            "data_type": "policy",
+            "enabled": true,
+            "event_time": "2026-10-07T00:00:00Z",
+            "object_id": "protect-shared-host",
+            "object_name": "protect-shared-host",
+            "rule_action": "deny",
+            "src_zones": [
+              "external"
+            ],
+            "dst_zones": [
+              "internal"
+            ]
+          }
+        ],
+        "success": true
+      },
+      "filter": {
+        "field": "object_name",
+        "op": "eq",
+        "value": "protect-shared-host"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "password": "fake-secgate-password",
+              "username": "demo"
+            },
+            "method": "POST",
+            "path": "/v1.0/login"
+          },
+          "respond": {
+            "body": {
+              "result": {
+                "error_code": "success",
+                "token": "fake-session"
+              },
+              "success": true
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": [
+              {
+                "body": {
+                  "sec_policy": [
+                    {
+                      "is_detail": true,
+                      "name": "protect-shared-host"
+                    }
+                  ]
+                },
+                "head": {
+                  "function": "get_sec_policy",
+                  "language": "CN",
+                  "module": "sec_policy",
+                  "page_index": 1,
+                  "page_size": 20
+                }
+              }
+            ],
+            "cookies": {
+              "token": "fake-session"
+            },
+            "method": "POST",
+            "path": "/v1.0/rest/"
+          },
+          "respond": {
+            "body": {
+              "data": [
+                {
+                  "action": "deny",
+                  "dst_zone": "internal",
+                  "name": "protect-shared-host",
+                  "src_zone": "external",
+                  "state": "enable"
+                }
+              ],
+              "head": {
+                "error_code": 0,
+                "error_string": "ok",
+                "function": "get_sec_policy",
+                "module": "sec_policy",
+                "page_index": 1,
+                "page_size": 20,
+                "total": 1
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "R20 config-policy standard configuration fields",
+      "now": "2026-10-07T00:00:00Z",
+      "secret": {
+        "password": "fake-secgate-password",
+        "username": "demo"
+      }
+    }
+  ]
+}

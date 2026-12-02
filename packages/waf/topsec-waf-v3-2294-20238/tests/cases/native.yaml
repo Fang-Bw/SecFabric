@@ -1,0 +1,410 @@
+{
+  "cases": [
+    {
+      "name": "blacklist.add",
+      "operation": "blacklist.add",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass"
+      },
+      "input": {
+        "name": "test-group",
+        "ip_addresses": [
+          "192.0.2.51"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/get_miks"
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-waf-sid; Path=/"
+            },
+            "body": "ZmFrZS1rZXktMTZieXRlcw=="
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/login"
+          },
+          "respond": {
+            "status": 200,
+            "body": "ok?fake-reusable-token"
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/ip_group_add"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "success",
+              "rows": [],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.delete",
+      "operation": "blacklist.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass"
+      },
+      "input": {
+        "name": "test-group"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/get_miks"
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-waf-sid; Path=/"
+            },
+            "body": "ZmFrZS1rZXktMTZieXRlcw=="
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/login"
+          },
+          "respond": {
+            "status": 200,
+            "body": "ok?fake-reusable-token"
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/ip_group_delete"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "success",
+              "rows": [],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.list",
+      "operation": "blacklist.list",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/get_miks"
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-waf-sid; Path=/"
+            },
+            "body": "ZmFrZS1rZXktMTZieXRlcw=="
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/login"
+          },
+          "respond": {
+            "status": 200,
+            "body": "ok?fake-reusable-token"
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/ip_group_show"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "success",
+              "rows": [],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "url.delete",
+      "operation": "url.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass"
+      },
+      "input": {
+        "security_policy": "test-policy",
+        "name": "test-url"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/get_miks"
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-waf-sid; Path=/"
+            },
+            "body": "ZmFrZS1rZXktMTZieXRlcw=="
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/login"
+          },
+          "respond": {
+            "status": 200,
+            "body": "ok?fake-reusable-token"
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/user_policy_delete"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "success",
+              "rows": [],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "url.status",
+      "operation": "url.status",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass"
+      },
+      "input": {
+        "security_policy": "test-policy",
+        "name": "test-url",
+        "enable": "off"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/get_miks"
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-waf-sid; Path=/"
+            },
+            "body": "ZmFrZS1rZXktMTZieXRlcw=="
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/login"
+          },
+          "respond": {
+            "status": 200,
+            "body": "ok?fake-reusable-token"
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/user_policy_modify"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "success",
+              "rows": [],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "url.list",
+      "operation": "url.list",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass"
+      },
+      "input": {
+        "security_policy": "test-policy"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/get_miks"
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-waf-sid; Path=/"
+            },
+            "body": "ZmFrZS1rZXktMTZieXRlcw=="
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/login"
+          },
+          "respond": {
+            "status": 200,
+            "body": "ok?fake-reusable-token"
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/user_policy_show"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "success",
+              "rows": [],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "url.add",
+      "operation": "url.add",
+      "config": {
+        "username": "demo",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-topsec-pass"
+      },
+      "input": {
+        "security_policy": "test-policy",
+        "name": "test-url",
+        "url": "/private",
+        "log_message": "secfabric"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/get_miks"
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "PHPSESSID=fake-waf-sid; Path=/"
+            },
+            "body": "ZmFrZS1rZXktMTZieXRlcw=="
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/login"
+          },
+          "respond": {
+            "status": 200,
+            "body": "ok?fake-reusable-token"
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/user_policy_add"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "success",
+              "rows": [],
+              "total": 0
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    }
+  ]
+}

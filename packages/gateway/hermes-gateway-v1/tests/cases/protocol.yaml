@@ -1,0 +1,139 @@
+{
+  "cases": [
+    {
+      "name": "health.check protocol",
+      "operation": "health.check",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true,
+        "health_path": "/health",
+        "webhook_path": "/webhook"
+      },
+      "secret": {
+        "api_key": "fake-gateway-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/health"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ok": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "webhook.send protocol",
+      "operation": "webhook.send",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true,
+        "health_path": "/health",
+        "webhook_path": "/webhook"
+      },
+      "secret": {
+        "api_key": "fake-gateway-secret"
+      },
+      "input": {
+        "body": {
+          "event": "sample-notification"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webhook",
+            "bodyJSON": {
+              "event": "sample-notification"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "accepted": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data != null"
+      }
+    },
+    {
+      "name": "device health read capability",
+      "capability": "device.health",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true,
+        "health_path": "/health",
+        "webhook_path": "/webhook"
+      },
+      "secret": {
+        "api_key": "fake-gateway-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/health"
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ok": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == 'ok'"
+      }
+    },
+    {
+      "name": "upstream access denied is an error",
+      "operation": "health.check",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true,
+        "health_path": "/health",
+        "webhook_path": "/webhook"
+      },
+      "secret": {
+        "api_key": "fake-gateway-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/health"
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "message": "denied"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_FORBIDDEN"
+      }
+    }
+  ]
+}

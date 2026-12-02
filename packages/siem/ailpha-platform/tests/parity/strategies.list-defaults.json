@@ -1,0 +1,53 @@
+{
+  "name": "strategies.list-defaults",
+  "sourceRef": "octobus@fe5f59b:services/ailpha__platform#ListLinkageStrategies",
+  "reference": {
+    "service": "ailpha__platform",
+    "method": "AiLPHA_Platform.AiLPHA_Platform/ListLinkageStrategies",
+    "config": {
+      "endpoint": "$upstream"
+    },
+    "secret": {
+      "apiKey": "fake-siem-key"
+    },
+    "input": {},
+    "endpointBindings": {
+      "endpoint": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "strategies.list",
+    "input": {},
+    "config": {
+      "tls_verify": true
+    },
+    "secret": {
+      "api_key": "fake-siem-key"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/openapi/v1.0/linkage-strategies",
+      "status": 200,
+      "body": {
+        "$page": 1,
+        "$size": 20,
+        "total": 1,
+        "data": [
+          {
+            "id": "strategy-52",
+            "blockIp": "192.0.2.52",
+            "status": "blocked",
+            "linkDevice": "fixture-device"
+          }
+        ]
+      }
+    }
+  ],
+  "note": "Intentional default divergence retained as failing evidence: native collection starts at page 1 with size 20. The pinned reference emits zero pagination defaults (Kibana) or omits optional pagination (AiLPHA). Explicit-positive companion case compares matching request inputs."
+}

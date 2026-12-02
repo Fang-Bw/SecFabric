@@ -1,0 +1,195 @@
+{
+  "operations": [
+    {
+      "id": "query.ioc",
+      "title": {
+        "en": "QueryIOC",
+        "zh": "QueryIOC"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/tencent__tix-saas#QueryIOC",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "default": "ip"
+          },
+          "option": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "default": "zh"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v3/ti",
+        "body": {
+          "c_version": "3.0",
+          "c_appkey": "${secret.api_key}",
+          "c_action": "TiInfo",
+          "key": "${input.key}",
+          "type": "${input.type}",
+          "option": "${input.option}",
+          "c_lang": "${input.lang}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.return_code in [0,1,1000]",
+        "data": "resp.body",
+        "error": {
+          "code": "'VENDOR_REJECTED'",
+          "message": "'The upstream rejected this operation'"
+        }
+      }
+    },
+    {
+      "id": "get.ipingress.info",
+      "title": {
+        "en": "GetIPIngressInfo",
+        "zh": "GetIPIngressInfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/tencent__tix-saas#GetIPIngressInfo",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "default": "ip",
+            "const": "ip"
+          },
+          "option": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "default": "zh"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v3/ti",
+        "body": {
+          "c_version": "3.0",
+          "c_appkey": "${secret.api_key}",
+          "c_action": "IpIngressInfo",
+          "key": "${input.key}",
+          "type": "${input.type}",
+          "option": "${input.option}",
+          "c_lang": "${input.lang}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.return_code in [0,1,1000]",
+        "data": "resp.body",
+        "error": {
+          "code": "'VENDOR_REJECTED'",
+          "message": "'The upstream rejected this operation'"
+        }
+      }
+    },
+    {
+      "id": "get.file.info",
+      "title": {
+        "en": "GetFileInfo",
+        "zh": "GetFileInfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/tencent__tix-saas#GetFileInfo",
+      "input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "default": "md5",
+            "enum": [
+              "md5",
+              "sha1",
+              "sha256"
+            ]
+          },
+          "option": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "default": "zh"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v3/ti",
+        "body": {
+          "c_version": "3.0",
+          "c_appkey": "${secret.api_key}",
+          "c_action": "FileInfo",
+          "key": "${input.key}",
+          "type": "${input.type}",
+          "option": "${input.option}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.return_code in [0,1,1000]",
+        "data": "resp.body",
+        "error": {
+          "code": "'VENDOR_REJECTED'",
+          "message": "'The upstream rejected this operation'"
+        }
+      }
+    }
+  ]
+}

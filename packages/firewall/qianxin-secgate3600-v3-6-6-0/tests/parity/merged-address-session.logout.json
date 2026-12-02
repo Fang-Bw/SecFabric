@@ -1,0 +1,67 @@
+{
+  "name": "session.logout",
+  "sourceRef": "octobus@fe5f59b:services/qianxin__fw-secgate3600#Logout",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "qianxin__fw-secgate3600",
+    "method": "QIANXIN_FW_SecGate3600.QIANXIN_FW_SecGate3600/Logout",
+    "input": {
+      "host": "$upstream"
+    },
+    "config": {
+      "host": "$upstream",
+      "username": "demo"
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    },
+    "setup": [
+      {
+        "method": "QIANXIN_FW_SecGate3600.QIANXIN_FW_SecGate3600/Login",
+        "input": {
+          "host": "$upstream",
+          "username": "demo",
+          "password": "fake-b2-password"
+        }
+      }
+    ],
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "session.logout",
+    "input": {},
+    "config": {
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-b2-password",
+      "username": "demo"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/v1.0/login",
+      "status": 200,
+      "body": {
+        "success": true,
+        "result": {
+          "error_code": "success",
+          "token": "fake-b2-session"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v1.0/out",
+      "status": 200,
+      "body": {
+        "success": true
+      }
+    }
+  ],
+  "masks": []
+}

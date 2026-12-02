@@ -1,0 +1,70 @@
+{
+  "name": "blacklist.list",
+  "sourceRef": "octobus@fe5f59b:services/dptech__umc-ads_v5-3-29#QueryBlacklist",
+  "sfp": {
+    "operation": "blacklist.list",
+    "input": {},
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": false,
+      "username": "fixture-user",
+      "interface_verified": true
+    },
+    "secret": {
+      "password": "fake-b3-password"
+    }
+  },
+  "masks": [],
+  "reference": {
+    "service": "dptech__umc-ads_v5-3-29",
+    "method": "DPtech_UMC_ADS_v5329.DPtech_UMC_ADS_v5329/QueryBlacklist",
+    "input": {},
+    "config": {
+      "host": "$upstream",
+      "username": "fixture-user"
+    },
+    "secret": {
+      "password": "fake-b3-password"
+    },
+    "setup": [
+      {
+        "method": "DPtech_UMC_ADS_v5329.DPtech_UMC_ADS_v5329/Login",
+        "input": {}
+      }
+    ],
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/UMC/restful/token/getRestfulInterfaceToken",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "token": "fake-b3-token",
+        "expireTime": "2026-10-08T00:00:00Z"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/UMC/restful/api/getBlackAndWhiteListStrategy",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "details": [
+          {
+            "strategyName": "fixture-deny",
+            "ipSegments": [
+              "192.0.2.91"
+            ],
+            "action": 2,
+            "survivalTime": "permanent"
+          }
+        ]
+      }
+    }
+  ]
+}

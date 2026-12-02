@@ -1,0 +1,306 @@
+{
+  "operations": [
+    {
+      "id": "status.read",
+      "title": {
+        "en": "CheckStatus",
+        "zh": "CheckStatus"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-17-26#CheckStatus",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/status"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "objects.find",
+      "title": {
+        "en": "FindSavedObjects",
+        "zh": "FindSavedObjects"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-17-26#FindSavedObjects",
+      "input": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[A-Za-z0-9_-]*$",
+            "enum": [
+              "",
+              "default"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "enum": [
+              1
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "per_page": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 1000,
+            "enum": [
+              20
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "search": {
+            "type": "string",
+            "default": ""
+          },
+          "type": {
+            "type": "string",
+            "default": "dashboard"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/saved_objects/_find",
+        "query": {
+          "page": "${input.page}",
+          "per_page": "${input.per_page}",
+          "search": "${input.search == \"\" ? null : input.search}",
+          "type": "${input.type}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.saved_objects",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "per_page",
+        "pageSize": 20,
+        "maxPages": 100,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "dashboards.list",
+      "title": {
+        "en": "ListDashboards",
+        "zh": "ListDashboards"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-17-26#ListDashboards",
+      "input": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[A-Za-z0-9_-]*$",
+            "enum": [
+              "",
+              "default"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "enum": [
+              1
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "per_page": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 1000,
+            "enum": [
+              20
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "search": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/saved_objects/_find",
+        "query": {
+          "page": "${input.page}",
+          "per_page": "${input.per_page}",
+          "search": "${input.search == \"\" ? null : input.search}",
+          "type": "dashboard"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.saved_objects",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "per_page",
+        "pageSize": 20,
+        "maxPages": 100,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "rules.find",
+      "title": {
+        "en": "FindRules",
+        "zh": "FindRules"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-17-26#FindRules",
+      "input": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "default": "",
+            "pattern": "^[A-Za-z0-9_-]*$",
+            "enum": [
+              "",
+              "default"
+            ]
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 1,
+            "enum": [
+              1
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "per_page": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 1,
+            "maximum": 1000,
+            "enum": [
+              20
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "search": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/alerting/rules/_find",
+        "query": {
+          "page": "${input.page}",
+          "per_page": "${input.per_page}",
+          "search": "${input.search == \"\" ? null : input.search}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.data",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "per_page",
+        "pageSize": 20,
+        "maxPages": 100,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "api.call",
+      "title": {
+        "en": "CallKibanaAPI",
+        "zh": "CallKibanaAPI"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/elastic__kibana_7-17-26#CallKibanaAPI",
+      "input": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "default": "/api/status",
+            "pattern": "^/api/"
+          },
+          "method": {
+            "type": "string",
+            "default": "GET",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE",
+              "HEAD"
+            ]
+          },
+          "query": {
+            "type": "object",
+            "default": {}
+          },
+          "body": {
+            "type": "object",
+            "default": {}
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "${input.method}",
+        "path": "${input.path}",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "cases": [
+    {
+      "name": "M3 health keeps unknown firmware empty",
+      "config": {
+        "base_url": "http://mock",
+        "region": "ap-test",
+        "version": "2022-11-21"
+      },
+      "secret": {
+        "secret_id": "fake-mock-ak",
+        "secret_key": "fake-csip-key",
+        "token": "fake-temporary-token"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "capability": "device.health",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/",
+            "headers": {
+              "Content-Type": "application/json; charset=utf-8",
+              "X-TC-Action": "DescribeCSIPRiskStatistics",
+              "X-TC-Version": "2022-11-21",
+              "X-TC-Region": "ap-test",
+              "X-TC-Token": "fake-temporary-token",
+              "X-TC-Timestamp": "1791331200"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "Response": {
+                "RequestId": "fake-request",
+                "Data": {
+                  "CFGHighLevel": 0,
+                  "CFGTotal": 0,
+                  "HostBaseLineRiskHighLevel": 0,
+                  "HostBaseLineRiskTotal": 0,
+                  "PodBaseLineRiskHighLevel": 0,
+                  "PodBaseLineRiskTotal": 0,
+                  "PortHighLevel": 0,
+                  "PortTotal": 0,
+                  "ServerHighLevel": 0,
+                  "ServerTotal": 0,
+                  "VULHighLevel": 1,
+                  "VULTotal": 3,
+                  "WeakPasswordHighLevel": 0,
+                  "WeakPasswordTotal": 0,
+                  "WebsiteHighLevel": 0,
+                  "WebsiteTotal": 0,
+                  "LastScanTime": ""
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.status == 'ok' && output.version == '' && output.raw.Data.VULTotal == 3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "operations": [
+    {
+      "id": "whitelist.import",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "title": "设备请求数据",
+            "x-sf-title": {
+              "zh": "设备请求数据",
+              "en": "Appliance request data"
+            }
+          },
+          "query": {
+            "default": {},
+            "properties": {
+              "lang": {
+                "default": "zh",
+                "title": "响应语言",
+                "x-sf-title": {
+                  "zh": "响应语言",
+                  "en": "Lang"
+                }
+              }
+            },
+            "type": "object",
+            "title": "设备查询条件",
+            "x-sf-title": {
+              "zh": "设备查询条件",
+              "en": "Appliance query fields"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "POST",
+        "path": "/v3/globalWhitelist/import",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/onesig_v2_5_3_D20250710/onesig_v2_5_3_D20250710_strategy.yaml#onesig_v2_5_3_D20250710_strategy.whitelist_import",
+      "title": {
+        "en": "Import whitelist",
+        "zh": "导入白名单"
+      }
+    },
+    {
+      "auth": "none",
+      "id": "whitelist.list",
+      "idempotent": true,
+      "input": {
+        "properties": {
+          "body": {
+            "title": "设备请求数据",
+            "x-sf-title": {
+              "zh": "设备请求数据",
+              "en": "Appliance request data"
+            }
+          },
+          "query": {
+            "default": {},
+            "type": "object",
+            "title": "设备查询条件",
+            "x-sf-title": {
+              "zh": "设备查询条件",
+              "en": "Appliance query fields"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "request": {
+        "body": "${has(input.body) && input.body != null && input.body != {} ? input.body : input.query}",
+        "method": "POST",
+        "path": "/api/v3/globalWhitelist/list",
+        "query": {
+          "$expr": "mergeObjects(input.query, {'apikey': secret.api_key, 'timestamp': string(unixSeconds(now)), 'sign': hmacSHA1Base64(secret.api_secret,secret.api_key + string(unixSeconds(now)))})"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status == 200 && resp.body.responseCode == 0"
+      },
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59bf46f12ee24e945864a37cf91c757b4aa6:services/threatbook__onesig-policy-api#ListGlobalWhitelist",
+      "title": {
+        "en": "List whitelist",
+        "zh": "列出白名单"
+      }
+    },
+    {
+      "id": "whitelist_batch.remove",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "title": "设备请求数据",
+            "x-sf-title": {
+              "zh": "设备请求数据",
+              "en": "Appliance request data"
+            }
+          },
+          "query": {
+            "default": {},
+            "properties": {
+              "lang": {
+                "default": "zh",
+                "title": "响应语言",
+                "x-sf-title": {
+                  "zh": "响应语言",
+                  "en": "Lang"
+                }
+              }
+            },
+            "type": "object",
+            "title": "设备查询条件",
+            "x-sf-title": {
+              "zh": "设备查询条件",
+              "en": "Appliance query fields"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "DELETE",
+        "path": "/v3/globalWhitelist/remove",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/onesig_v2_5_3_D20250710/onesig_v2_5_3_D20250710_strategy.yaml#onesig_v2_5_3_D20250710_strategy.whitelist_remove_batch",
+      "title": {
+        "en": "Remove whitelist batch",
+        "zh": "移除白名单批量"
+      }
+    },
+    {
+      "id": "whitelist.update",
+      "idempotent": false,
+      "input": {
+        "properties": {
+          "body": {
+            "title": "设备请求数据",
+            "x-sf-title": {
+              "zh": "设备请求数据",
+              "en": "Appliance request data"
+            }
+          },
+          "query": {
+            "default": {},
+            "properties": {
+              "lang": {
+                "default": "zh",
+                "title": "响应语言",
+                "x-sf-title": {
+                  "zh": "响应语言",
+                  "en": "Lang"
+                }
+              }
+            },
+            "type": "object",
+            "title": "设备查询条件",
+            "x-sf-title": {
+              "zh": "设备查询条件",
+              "en": "Appliance query fields"
+            }
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "mutation",
+      "request": {
+        "body": "${has(input.body) ? input.body : null}",
+        "method": "PUT",
+        "path": "/v3/globalWhitelist",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "data": "resp.body",
+        "success": "resp.status >= 200 && resp.status < 300"
+      },
+      "risk": "L2",
+      "sourceRef": "flocks@dde8faafd00fa7ea580701751c697b9094a4bcb8:.flocks/flockshub/plugins/tools/device/onesig_v2_5_3_D20250710/onesig_v2_5_3_D20250710_strategy.yaml#onesig_v2_5_3_D20250710_strategy.whitelist_update",
+      "title": {
+        "en": "Update whitelist",
+        "zh": "更新白名单"
+      }
+    }
+  ]
+}

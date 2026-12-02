@@ -1,0 +1,4401 @@
+{
+  "operations": [
+    {
+      "id": "asset.list",
+      "title": {
+        "zh": "列出资产",
+        "en": "List asset"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListAssets",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          },
+          "keyword": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 keyword",
+              "en": "Keyword"
+            }
+          },
+          "branchIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 branchIds",
+              "en": "Branchids"
+            }
+          },
+          "groupIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 groupIds",
+              "en": "Groupids"
+            }
+          },
+          "ipList": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 ipList",
+              "en": "Iplist"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/assets",
+        "query": {
+          "_method": "GET",
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}",
+          "keyword": "${input.keyword != '' ? input.keyword : null}",
+          "branchIds": "${input.branchIds.size() > 0 ? dyn(input.branchIds.join(',')) : null}",
+          "groupIds": "${input.groupIds.size() > 0 ? dyn(input.groupIds.join(',')) : null}",
+          "ipList": "${input.ipList.size() > 0 ? dyn(input.ipList.join(',')) : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "asset.get",
+      "title": {
+        "zh": "读取资产",
+        "en": "Read asset"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetAsset",
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 assetId",
+              "en": "Assetid"
+            }
+          }
+        },
+        "required": [
+          "assetId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/assets/${urlQueryEscape(input.assetId).replace('+','%20')}",
+        "query": {
+          "_method": "GET"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "asset.update",
+      "title": {
+        "zh": "更新资产",
+        "en": "Update asset"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#UpdateAsset",
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 assetId",
+              "en": "Assetid"
+            }
+          },
+          "name": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "对象名称",
+              "en": "Name"
+            }
+          },
+          "description": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "说明",
+              "en": "Description"
+            }
+          },
+          "groupId": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 groupId",
+              "en": "Groupid"
+            }
+          },
+          "responsiblePerson": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 responsiblePerson",
+              "en": "Responsibleperson"
+            }
+          }
+        },
+        "required": [
+          "assetId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/apps/asset/api/v2/asset/assets/${urlQueryEscape(input.assetId).replace('+','%20')}",
+        "query": {
+          "_method": "PATCH"
+        },
+        "body": {
+          "name": "${input.name}",
+          "description": "${input.description}",
+          "groupId": "${input.groupId}",
+          "responsiblePerson": "${input.responsiblePerson}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "branch.list",
+      "title": {
+        "zh": "列出分支",
+        "en": "List branch"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListBranches",
+      "input": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 groupId",
+              "en": "Groupid"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/branch/get_branch",
+        "query": {
+          "groupId": "${input.groupId != '' ? input.groupId : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "group.list",
+      "title": {
+        "zh": "列出用户组",
+        "en": "List group"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListGroups",
+      "input": {
+        "type": "object",
+        "properties": {
+          "groupType": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 groupType",
+              "en": "Grouptype"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/group/get_group",
+        "query": {
+          "groupType": "${input.groupType != '' ? input.groupType : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "asset_stats.get",
+      "title": {
+        "zh": "读取资产统计",
+        "en": "Read asset stats"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetAssetStats",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/on_asset_statistics",
+        "query": {
+          "_method": "GET"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "asset_card.get",
+      "title": {
+        "zh": "读取资产卡片",
+        "en": "Read asset card"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetAssetCard",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/get_asset_card"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "exposure.get",
+      "title": {
+        "zh": "读取暴露面",
+        "en": "Read exposure"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetExposure",
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 assetId",
+              "en": "Assetid"
+            }
+          }
+        },
+        "required": [
+          "assetId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/get_exposure",
+        "query": {
+          "assetId": "${input.assetId}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "device.list",
+      "title": {
+        "zh": "列出设备",
+        "en": "List device"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListDevices",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          },
+          "keyword": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 keyword",
+              "en": "Keyword"
+            }
+          },
+          "branchId": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 branchId",
+              "en": "Branchid"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/device/branch/dev",
+        "query": {
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}",
+          "keyword": "${input.keyword != '' ? input.keyword : null}",
+          "branchId": "${input.branchId != '' ? input.branchId : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "device_stats.get",
+      "title": {
+        "zh": "读取设备统计",
+        "en": "Read device stats"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetDeviceStats",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/device/branch/devstats"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "open_service_count.get",
+      "title": {
+        "zh": "读取开放服务数量",
+        "en": "Read open service count"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetOpenServiceCount",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/get_open_service_count"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "os_stats.get",
+      "title": {
+        "zh": "读取操作系统统计",
+        "en": "Read os stats"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetOsStats",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/get_os_total_by_group"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "new_asset_count.get",
+      "title": {
+        "zh": "读取新增资产数量",
+        "en": "Read new asset count"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetNewAssetCount",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/get_inc_asset_count"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "active_asset.get",
+      "title": {
+        "zh": "读取活跃资产",
+        "en": "Read active asset"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetActiveAssets",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/get_active_asset"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, [])",
+        "total": "default(resp.body.total, size(default(resp.body.items,[])))"
+      }
+    },
+    {
+      "id": "device_class_count.get",
+      "title": {
+        "zh": "读取设备类别数量",
+        "en": "Read device class count"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetDeviceClassCount",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/get_device_class_count"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "asset_attribute.get",
+      "title": {
+        "zh": "读取资产属性",
+        "en": "Read asset attribute"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetAssetAttributes",
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 assetIds",
+              "en": "Assetids"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/get_asset_attributes",
+        "query": {
+          "assetIds": "${input.assetIds.size() > 0 ? dyn(input.assetIds.join(',')) : ''}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "asset_v1.list",
+      "title": {
+        "zh": "列出资产v1",
+        "en": "List asset v1"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListAssetsV1",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          },
+          "keyword": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 keyword",
+              "en": "Keyword"
+            }
+          },
+          "branchId": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 branchId",
+              "en": "Branchid"
+            }
+          },
+          "groupType": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 groupType",
+              "en": "Grouptype"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/assets",
+        "query": {
+          "_method": "GET",
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}",
+          "keyword": "${input.keyword != '' ? input.keyword : null}",
+          "branchId": "${input.branchId != '' ? input.branchId : null}",
+          "groupType": "${input.groupType != '' ? input.groupType : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "asset_v1.get",
+      "title": {
+        "zh": "读取资产v1",
+        "en": "Read asset v1"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetAssetV1",
+      "input": {
+        "type": "object",
+        "properties": {
+          "aid": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 aid",
+              "en": "Aid"
+            }
+          }
+        },
+        "required": [
+          "aid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/assets/${urlQueryEscape(input.aid).replace('+','%20')}",
+        "query": {
+          "_method": "GET"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "asset_by_origin.get",
+      "title": {
+        "zh": "读取资产按来源",
+        "en": "Read asset by origin"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetAssetByOrigin",
+      "input": {
+        "type": "object",
+        "properties": {
+          "originDeviceId": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 originDeviceId",
+              "en": "Origindeviceid"
+            }
+          },
+          "productName": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 productName",
+              "en": "Productname"
+            }
+          },
+          "ip": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "目标 IP",
+              "en": "Ip"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/apps/asset/api/v2/asset/get_adapter_by_ip",
+        "query": {
+          "originDeviceId": "${input.originDeviceId != '' ? input.originDeviceId : null}",
+          "productName": "${input.productName != '' ? input.productName : null}",
+          "ip": "${input.ip != '' ? input.ip : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "asset_saas.list",
+      "title": {
+        "zh": "列出资产SaaS",
+        "en": "List asset saas"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListAssetsSaaS",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          },
+          "keyword": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 keyword",
+              "en": "Keyword"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v2/asset/assets",
+        "query": {
+          "_method": "GET",
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}",
+          "keyword": "${input.keyword != '' ? input.keyword : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "asset_saas.get",
+      "title": {
+        "zh": "读取资产SaaS",
+        "en": "Read asset saas"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetAssetSaaS",
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 assetId",
+              "en": "Assetid"
+            }
+          }
+        },
+        "required": [
+          "assetId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v2/asset/assets/${urlQueryEscape(input.assetId).replace('+','%20')}",
+        "query": {
+          "_method": "GET"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "incident.list",
+      "title": {
+        "zh": "列出事件",
+        "en": "List incident"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListIncidents",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          },
+          "startTime": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 startTime",
+              "en": "Starttime"
+            }
+          },
+          "endTime": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 endTime",
+              "en": "Endtime"
+            }
+          },
+          "severity": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 severity",
+              "en": "Severity"
+            }
+          },
+          "status": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "对象状态",
+              "en": "Status"
+            }
+          },
+          "keyword": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 keyword",
+              "en": "Keyword"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incident/incidents",
+        "query": {
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}",
+          "startTime": "${input.startTime != '' ? input.startTime : null}",
+          "endTime": "${input.endTime != '' ? input.endTime : null}",
+          "severity": "${input.severity != '' ? input.severity : null}",
+          "status": "${input.status != '' ? input.status : null}",
+          "keyword": "${input.keyword != '' ? input.keyword : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "alert.list",
+      "title": {
+        "zh": "列出告警",
+        "en": "List alert"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListAlerts",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          },
+          "startTime": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 startTime",
+              "en": "Starttime"
+            }
+          },
+          "endTime": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 endTime",
+              "en": "Endtime"
+            }
+          },
+          "severity": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 severity",
+              "en": "Severity"
+            }
+          },
+          "status": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "对象状态",
+              "en": "Status"
+            }
+          },
+          "assetId": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 assetId",
+              "en": "Assetid"
+            }
+          },
+          "keyword": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 keyword",
+              "en": "Keyword"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incident/alerts",
+        "query": {
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}",
+          "startTime": "${input.startTime != '' ? input.startTime : null}",
+          "endTime": "${input.endTime != '' ? input.endTime : null}",
+          "severity": "${input.severity != '' ? input.severity : null}",
+          "status": "${input.status != '' ? input.status : null}",
+          "assetId": "${input.assetId != '' ? input.assetId : null}",
+          "keyword": "${input.keyword != '' ? input.keyword : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "analysis_field.get",
+      "title": {
+        "zh": "读取分析字段",
+        "en": "Read analysis field"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetAnalysisField",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incident/analysis/analysisField/${urlQueryEscape(input.uuid).replace('+','%20')}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "log_detail.get",
+      "title": {
+        "zh": "读取日志详情",
+        "en": "Read log detail"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetLogDetail",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incident/analysis/analysisDetail",
+        "query": {
+          "uuid": "${input.uuid}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "eside_log_detail.get",
+      "title": {
+        "zh": "读取终端侧日志详情",
+        "en": "Read eside log detail"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetESideLogDetail",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incident/analysis/eSide/analysisDetail",
+        "query": {
+          "uuid": "${input.uuid}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "alert_log.get",
+      "title": {
+        "zh": "读取告警日志",
+        "en": "Read alert log"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetAlertLogs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "alertId": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 alertId",
+              "en": "Alertid"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          }
+        },
+        "required": [
+          "alertId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incident/analysis/getAnalysisListByAlertId",
+        "query": {
+          "alertId": "${input.alertId}",
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "disposal_stats.get",
+      "title": {
+        "zh": "读取处置统计",
+        "en": "Read disposal stats"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetDisposalStats",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incident/${urlQueryEscape(input.uuid).replace('+','%20')}/disposalStatistics"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "disposal_tab.get",
+      "title": {
+        "zh": "读取处置面板",
+        "en": "Read disposal tab"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetDisposalTabs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          },
+          "entityType": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 entityType",
+              "en": "Entitytype"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incident/${urlQueryEscape(input.uuid).replace('+','%20')}/disposalTabs",
+        "query": {
+          "entityType": "${input.entityType != '' ? input.entityType : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "disposal_advice.get",
+      "title": {
+        "zh": "读取处置建议",
+        "en": "Read disposal advice"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetDisposalAdvices",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incident/${urlQueryEscape(input.uuid).replace('+','%20')}/disposalAdvices"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "incident_trend.get",
+      "title": {
+        "zh": "读取事件趋势",
+        "en": "Read incident trend"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetIncidentTrend",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/report/incident/analysis"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "ip.block",
+      "title": {
+        "zh": "阻断IP 地址",
+        "en": "Block ip"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#BanIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "目标 IP",
+              "en": "Ip"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "操作原因",
+              "en": "Reason"
+            }
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "参数 durationMinutes",
+              "en": "Durationminutes"
+            }
+          },
+          "deviceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 deviceIds",
+              "en": "Deviceids"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/linkage/action/banip",
+        "body": {
+          "ip": "${input.ip}",
+          "reason": "${input.reason}",
+          "durationMinutes": "${input.durationMinutes}",
+          "deviceIds": "${input.deviceIds}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "host.isolate",
+      "title": {
+        "zh": "隔离主机",
+        "en": "Isolate host"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#IsolateHost",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hostIp": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 hostIp",
+              "en": "Hostip"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "操作原因",
+              "en": "Reason"
+            }
+          },
+          "deviceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 deviceIds",
+              "en": "Deviceids"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/linkage/action/isolatehost",
+        "body": {
+          "hostIp": "${input.hostIp}",
+          "reason": "${input.reason}",
+          "deviceIds": "${input.deviceIds}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "file.dispose",
+      "title": {
+        "zh": "处置文件",
+        "en": "Dispose file"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#DisposeFile",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileHash": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 fileHash",
+              "en": "Filehash"
+            }
+          },
+          "filePath": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 filePath",
+              "en": "Filepath"
+            }
+          },
+          "action": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 action",
+              "en": "Action"
+            }
+          },
+          "deviceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 deviceIds",
+              "en": "Deviceids"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/linkage/action/disposefile",
+        "body": {
+          "fileHash": "${input.fileHash}",
+          "filePath": "${input.filePath}",
+          "action": "${input.action}",
+          "deviceIds": "${input.deviceIds}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "file.untrust",
+      "title": {
+        "zh": "取消信任文件",
+        "en": "Untrust file"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#UntrustFile",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileHashes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 fileHashes",
+              "en": "Filehashes"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "操作原因",
+              "en": "Reason"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/linkage/action/untrustfile",
+        "body": {
+          "fileHashes": "${input.fileHashes}",
+          "reason": "${input.reason}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "script.dispatch",
+      "title": {
+        "zh": "下发脚本",
+        "en": "Dispatch script"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#DispatchScript",
+      "input": {
+        "type": "object",
+        "properties": {
+          "scriptContent": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 scriptContent",
+              "en": "Scriptcontent"
+            }
+          },
+          "deviceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 deviceIds",
+              "en": "Deviceids"
+            }
+          },
+          "scriptType": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 scriptType",
+              "en": "Scripttype"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/linkage/action/task",
+        "body": {
+          "scriptContent": "${input.scriptContent}",
+          "deviceIds": "${input.deviceIds}",
+          "scriptType": "${input.scriptType}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "task_status.get",
+      "title": {
+        "zh": "读取任务状态",
+        "en": "Read task status"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetTaskStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          },
+          "taskId": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 taskId",
+              "en": "Taskid"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/linkage/action/task/status",
+        "query": {
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}",
+          "taskId": "${input.taskId != '' ? input.taskId : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "task_result.get",
+      "title": {
+        "zh": "读取任务结果",
+        "en": "Read task result"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetTaskResult",
+      "input": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 taskId",
+              "en": "Taskid"
+            }
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/linkage/action/${urlQueryEscape(input.taskId).replace('+','%20')}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "dispose_file_status.get",
+      "title": {
+        "zh": "读取处置文件状态",
+        "en": "Read dispose file status"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetDisposeFileStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileHashes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 fileHashes",
+              "en": "Filehashes"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/linkage/disposefile/status",
+        "query": {
+          "fileHashes": "${input.fileHashes.size() > 0 ? dyn(input.fileHashes.join(',')) : ''}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "ip.unblock",
+      "title": {
+        "zh": "解除阻断IP 地址",
+        "en": "Unblock ip"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#UnblockIPs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 ips",
+              "en": "Ips"
+            }
+          },
+          "deviceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 deviceIds",
+              "en": "Deviceids"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/linkage/action/unblockips",
+        "body": {
+          "ips": "${input.ips}",
+          "deviceIds": "${input.deviceIds}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "host.unisolate",
+      "title": {
+        "zh": "解除隔离主机",
+        "en": "Unisolate host"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#UnisolateHost",
+      "input": {
+        "type": "object",
+        "properties": {
+          "hostIp": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 hostIp",
+              "en": "Hostip"
+            }
+          },
+          "deviceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 deviceIds",
+              "en": "Deviceids"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/linkage/action/unisolatehost",
+        "body": {
+          "hostIp": "${input.hostIp}",
+          "deviceIds": "${input.deviceIds}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "file.unisolate",
+      "title": {
+        "zh": "解除隔离文件",
+        "en": "Unisolate file"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#UnisolateFile",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fileHashes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 fileHashes",
+              "en": "Filehashes"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/linkage/action/unisolatefile",
+        "body": {
+          "fileHashes": "${input.fileHashes}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "response_task.dispose",
+      "title": {
+        "zh": "处置响应任务",
+        "en": "Dispose response task"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#OneClickDisposeTask",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          },
+          "entityIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 entityIds",
+              "en": "Entityids"
+            }
+          },
+          "action": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 action",
+              "en": "Action"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/incidents/${urlQueryEscape(input.uuid).replace('+','%20')}/oneclickdispose/task",
+        "body": {
+          "entityIds": "${input.entityIds}",
+          "action": "${input.action}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "disposal_entity.get",
+      "title": {
+        "zh": "读取处置实体",
+        "en": "Read disposal entity"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetDisposeEntities",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incidents/${urlQueryEscape(input.uuid).replace('+','%20')}/oneclickdispose/entities"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "linkage_device.get",
+      "title": {
+        "zh": "读取联动设备",
+        "en": "Read linkage device"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetLinkageDevices",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incidents/${urlQueryEscape(input.uuid).replace('+','%20')}/incidentLinkageDevice"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "response_entity.unblock",
+      "title": {
+        "zh": "解除阻断响应对象",
+        "en": "Unblock response entity"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#UnblockEntity",
+      "input": {
+        "type": "object",
+        "properties": {
+          "entityIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 entityIds",
+              "en": "Entityids"
+            }
+          },
+          "entityType": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 entityType",
+              "en": "Entitytype"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/incidents/action/unblockEntity",
+        "body": {
+          "entityIds": "${input.entityIds}",
+          "entityType": "${input.entityType}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "task.poll",
+      "title": {
+        "zh": "轮询任务",
+        "en": "Poll task"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#PollTask",
+      "input": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 taskId",
+              "en": "Taskid"
+            }
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/incident/pollTask",
+        "query": {
+          "taskId": "${input.taskId}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "wechat_event.send",
+      "title": {
+        "zh": "发送微信事件通知",
+        "en": "Send wechat event"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#WechatPushEvent",
+      "input": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 eventId",
+              "en": "Eventid"
+            }
+          },
+          "content": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 content",
+              "en": "Content"
+            }
+          },
+          "recipients": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "x-sf-title": {
+              "zh": "参数 recipients",
+              "en": "Recipients"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/wechat/event",
+        "body": {
+          "eventId": "${input.eventId}",
+          "content": "${input.content}",
+          "recipients": "${input.recipients}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "weak_password.list",
+      "title": {
+        "zh": "列出弱口令记录",
+        "en": "List weak password"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListWeakPasswords",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          },
+          "severity": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 severity",
+              "en": "Severity"
+            }
+          },
+          "status": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "对象状态",
+              "en": "Status"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/asm/risk/sir/list",
+        "query": {
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}",
+          "severity": "${input.severity != '' ? input.severity : null}",
+          "status": "${input.status != '' ? input.status : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "weak_password_proof.get",
+      "title": {
+        "zh": "读取弱口令证据",
+        "en": "Read weak password proof"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetWeakPasswordProof",
+      "input": {
+        "type": "object",
+        "properties": {
+          "riskId": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 riskId",
+              "en": "Riskid"
+            }
+          }
+        },
+        "required": [
+          "riskId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/asm/risk/detail/proof",
+        "query": {
+          "riskId": "${input.riskId}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "weak_password_common.get",
+      "title": {
+        "zh": "读取弱口令公共信息",
+        "en": "Read weak password common"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetWeakPasswordCommon",
+      "input": {
+        "type": "object",
+        "properties": {
+          "riskId": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 riskId",
+              "en": "Riskid"
+            }
+          }
+        },
+        "required": [
+          "riskId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/asm/risk/detail/common",
+        "query": {
+          "riskId": "${input.riskId}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "weak_password_base.get",
+      "title": {
+        "zh": "读取弱口令基本信息",
+        "en": "Read weak password base"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetWeakPasswordBase",
+      "input": {
+        "type": "object",
+        "properties": {
+          "riskId": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 riskId",
+              "en": "Riskid"
+            }
+          }
+        },
+        "required": [
+          "riskId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/asm/risk/detail/base",
+        "query": {
+          "riskId": "${input.riskId}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "vulnerability.list",
+      "title": {
+        "zh": "列出漏洞记录",
+        "en": "List vulnerability"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListVulnerabilities",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          },
+          "severity": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 severity",
+              "en": "Severity"
+            }
+          },
+          "status": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "对象状态",
+              "en": "Status"
+            }
+          },
+          "assetId": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 assetId",
+              "en": "Assetid"
+            }
+          },
+          "keyword": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 keyword",
+              "en": "Keyword"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/order/v1/openapi/risk/list",
+        "query": {
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}",
+          "severity": "${input.severity != '' ? input.severity : null}",
+          "status": "${input.status != '' ? input.status : null}",
+          "assetId": "${input.assetId != '' ? input.assetId : null}",
+          "keyword": "${input.keyword != '' ? input.keyword : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "vuln_proof.get",
+      "title": {
+        "zh": "读取漏洞证据",
+        "en": "Read vuln proof"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetVulnProof",
+      "input": {
+        "type": "object",
+        "properties": {
+          "riskId": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 riskId",
+              "en": "Riskid"
+            }
+          }
+        },
+        "required": [
+          "riskId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/order/v1/openapi/risk/detail/proof",
+        "query": {
+          "riskId": "${input.riskId}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "vuln_common.get",
+      "title": {
+        "zh": "读取漏洞公共信息",
+        "en": "Read vuln common"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetVulnCommon",
+      "input": {
+        "type": "object",
+        "properties": {
+          "riskId": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 riskId",
+              "en": "Riskid"
+            }
+          }
+        },
+        "required": [
+          "riskId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/order/v1/openapi/risk/detail/common",
+        "query": {
+          "riskId": "${input.riskId}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "vuln_base.get",
+      "title": {
+        "zh": "读取漏洞基本信息",
+        "en": "Read vuln base"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetVulnBase",
+      "input": {
+        "type": "object",
+        "properties": {
+          "riskId": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 riskId",
+              "en": "Riskid"
+            }
+          }
+        },
+        "required": [
+          "riskId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/order/v1/openapi/risk/detail/base",
+        "query": {
+          "riskId": "${input.riskId}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "vuln.aggregate",
+      "title": {
+        "zh": "汇总漏洞",
+        "en": "Aggregate vuln"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#AggregateVulns",
+      "input": {
+        "type": "object",
+        "properties": {
+          "dimension": {
+            "type": "string",
+            "default": "severity",
+            "x-sf-title": {
+              "zh": "参数 dimension",
+              "en": "Dimension"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/order/v1/outer/risky_assets/aggregation",
+        "query": {
+          "dimension": "${input.dimension != '' ? input.dimension : null}",
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "risky_asset.list",
+      "title": {
+        "zh": "列出风险资产",
+        "en": "List risky asset"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListRiskyAssets",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          },
+          "severity": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 severity",
+              "en": "Severity"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/order/v1/outer/risky_assets",
+        "query": {
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}",
+          "severity": "${input.severity != '' ? input.severity : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "asset_vuln.list",
+      "title": {
+        "zh": "列出资产漏洞",
+        "en": "List asset vuln"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListAssetVulns",
+      "input": {
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 assetId",
+              "en": "Assetid"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          }
+        },
+        "required": [
+          "assetId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/order/v1/outer/risky_assets/loopholes",
+        "query": {
+          "assetId": "${input.assetId}",
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "vulns_by_person.get",
+      "title": {
+        "zh": "读取漏洞按责任人",
+        "en": "Read vulns by person"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetVulnsByPerson",
+      "input": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "参数 personId",
+              "en": "Personid"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          }
+        },
+        "required": [
+          "personId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/order/v1/openapi/risk/risk_by_person",
+        "query": {
+          "personId": "${input.personId}",
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "risk_overview.get",
+      "title": {
+        "zh": "读取风险概览",
+        "en": "Read risk overview"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetRiskOverview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/order/v1/outer/vul_manage/risk/overview"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "vuln_asset_overview.get",
+      "title": {
+        "zh": "读取漏洞资产概览",
+        "en": "Read vuln asset overview"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetVulnAssetOverview",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/order/v1/outer/vul_manage/vul_asset_overview"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "vuln_asset_top5.get",
+      "title": {
+        "zh": "读取漏洞资产前五项",
+        "en": "Read vuln asset top5"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetVulnAssetTop5",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/vulnerability/asset/top5"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "dictionary.get",
+      "title": {
+        "zh": "读取字典",
+        "en": "Read dictionary"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetDictionary",
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "对象类型",
+              "en": "Type"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/customized/soar/dictionary",
+        "query": {
+          "type": "${input.type != '' ? input.type : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "detail.get",
+      "title": {
+        "zh": "读取详情",
+        "en": "Read detail"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetDetail",
+      "input": {
+        "type": "object",
+        "properties": {
+          "detailType": {
+            "type": "string",
+            "default": "asset",
+            "x-sf-title": {
+              "zh": "参数 detailType",
+              "en": "Detailtype"
+            }
+          },
+          "id": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "记录标识",
+              "en": "Record identifier"
+            }
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/customized/soar/detail",
+        "query": {
+          "detailType": "${input.detailType != '' ? input.detailType : null}",
+          "id": "${input.id}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "auth.authorize",
+      "title": {
+        "zh": "授权客户端认证",
+        "en": "Authorize auth"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#Authorize",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "object",
+            "default": {},
+            "x-sf-title": {
+              "zh": "原生查询条件",
+              "en": "Query"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/oauth2/authorize",
+        "query": {
+          "$expr": "input.query"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "token.get",
+      "title": {
+        "zh": "读取令牌",
+        "en": "Read token"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetToken",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "default": {},
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/oauth2/token",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "profile.get",
+      "title": {
+        "zh": "读取配置",
+        "en": "Read profile"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetProfile",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/oauth2/profile"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "client.create",
+      "title": {
+        "zh": "创建客户端",
+        "en": "Create client"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#CreateClient",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "default": {},
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/oauth2/client",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "client.list",
+      "title": {
+        "zh": "列出客户端",
+        "en": "List client"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListClients",
+      "input": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "default": 1,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "页序号",
+              "en": "Page index"
+            }
+          },
+          "pageSize": {
+            "type": "integer",
+            "default": 20,
+            "minimum": 0,
+            "x-sf-title": {
+              "zh": "单页条数",
+              "en": "Page size"
+            }
+          },
+          "keyword": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 keyword",
+              "en": "Keyword"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/oauth2/client/list",
+        "query": {
+          "page": "${input.page}",
+          "pageSize": "${input.pageSize}",
+          "keyword": "${input.keyword != '' ? input.keyword : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        },
+        "items": "default(resp.body.items, default(resp.body.list, []))",
+        "total": "default(resp.body.total, 0)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "pageSize",
+        "pageSize": 20,
+        "maxPages": 500
+      }
+    },
+    {
+      "id": "client.get",
+      "title": {
+        "zh": "读取客户端",
+        "en": "Read client"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetClient",
+      "input": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 clientId",
+              "en": "Clientid"
+            }
+          }
+        },
+        "required": [
+          "clientId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/oauth2/client/${urlQueryEscape(input.clientId).replace('+','%20')}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "client_by_name.get",
+      "title": {
+        "zh": "读取客户端按名称",
+        "en": "Read client by name"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetClientByName",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "x-sf-title": {
+              "zh": "对象名称",
+              "en": "Name"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/oauth2/client",
+        "query": {
+          "name": "${input.name}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "client.update",
+      "title": {
+        "zh": "更新客户端",
+        "en": "Update client"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#UpdateClient",
+      "input": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 clientId",
+              "en": "Clientid"
+            }
+          },
+          "body": {
+            "type": "object",
+            "default": {},
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          }
+        },
+        "required": [
+          "clientId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/oauth2/client/${urlQueryEscape(input.clientId).replace('+','%20')}",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "client.delete",
+      "title": {
+        "zh": "删除客户端",
+        "en": "Delete client"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#DeleteClient",
+      "input": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 clientId",
+              "en": "Clientid"
+            }
+          }
+        },
+        "required": [
+          "clientId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/xdr/v1/oauth2/client/${urlQueryEscape(input.clientId).replace('+','%20')}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "secret.generate",
+      "title": {
+        "zh": "生成密钥",
+        "en": "Generate secret"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GenerateSecret",
+      "input": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 clientId",
+              "en": "Clientid"
+            }
+          }
+        },
+        "required": [
+          "clientId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/oauth2/client/secret/${urlQueryEscape(input.clientId).replace('+','%20')}",
+        "body": {}
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "secret.get",
+      "title": {
+        "zh": "读取密钥",
+        "en": "Read secret"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetSecret",
+      "input": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 clientId",
+              "en": "Clientid"
+            }
+          }
+        },
+        "required": [
+          "clientId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/oauth2/client/secret/${urlQueryEscape(input.clientId).replace('+','%20')}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "secret.delete",
+      "title": {
+        "zh": "删除密钥",
+        "en": "Delete secret"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#DeleteSecret",
+      "input": {
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "参数 clientId",
+              "en": "Clientid"
+            }
+          }
+        },
+        "required": [
+          "clientId"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/xdr/v1/oauth2/client/secret/${urlQueryEscape(input.clientId).replace('+','%20')}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "incident.push",
+      "title": {
+        "zh": "推送事件",
+        "en": "Push incident"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#PushIncident",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "default": {},
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/incident/xth",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "report.push",
+      "title": {
+        "zh": "推送研判报告",
+        "en": "Push report"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#PushReport",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "default": {},
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/incident/xthreport",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "incident.confirm",
+      "title": {
+        "zh": "确认事件",
+        "en": "Confirm incident"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ConfirmIncident",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "default": {},
+            "x-sf-title": {
+              "zh": "原生请求载荷",
+              "en": "Body"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/incident/xthconfirm",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "order_info.list",
+      "title": {
+        "zh": "列出工单信息",
+        "en": "List order info"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#ListOrderInfos",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/authsrv/orderinfos"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "product_info.get",
+      "title": {
+        "zh": "读取产品信息",
+        "en": "Read product info"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#GetProductInfo",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/xdr/v1/productinfo"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    },
+    {
+      "id": "dispose_icon.update",
+      "title": {
+        "zh": "更新处置图标",
+        "en": "Update dispose icon"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/sangfor__xdr#UpdateDisposeIcon",
+      "input": {
+        "type": "object",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "minLength": 1,
+            "x-sf-title": {
+              "zh": "对象标识",
+              "en": "Uuid"
+            }
+          },
+          "iconStatus": {
+            "type": "string",
+            "default": "",
+            "x-sf-title": {
+              "zh": "参数 iconStatus",
+              "en": "Iconstatus"
+            }
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/xdr/v1/incidents/${urlQueryEscape(input.uuid).replace('+','%20')}/oneclickdispose/iconChange",
+        "body": {
+          "iconStatus": "${input.iconStatus}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && (!has(resp.body.success) || resp.body.success != false) && (!has(resp.body.code) || resp.body.code in [0,'0','Success','success'])",
+        "data": "resp.body",
+        "error": {
+          "code": "'SANGFOR_REQUEST_FAILED'",
+          "message": "'Sangfor rejected the request'"
+        }
+      }
+    }
+  ]
+}

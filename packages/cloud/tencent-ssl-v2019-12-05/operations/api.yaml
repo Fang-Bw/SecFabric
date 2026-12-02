@@ -1,0 +1,112 @@
+{
+  "operations": [
+    {
+      "id": "certificate.list",
+      "title": {
+        "en": "ListCertificates",
+        "zh": "ListCertificates"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__ssl#ListCertificates",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "enum": [
+              20
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "enum": [
+              0
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "Limit": "${has(input.limit) ? input.limit : 20}",
+          "Offset": "${has(input.offset) ? input.offset : 0}"
+        },
+        "headers": {
+          "X-TC-Action": "DescribeCertificates",
+          "X-TC-Version": "2019-12-05",
+          "X-TC-Region": "${config.region}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "resp.body.Response",
+        "items": "resp.body.Response.Certificates",
+        "total": "int(resp.body.Response.TotalCount)"
+      },
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 20,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "certificate.get",
+      "title": {
+        "en": "GetCertificate",
+        "zh": "GetCertificate"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/tencent__ssl#GetCertificate",
+      "input": {
+        "type": "object",
+        "properties": {
+          "certificate_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,200}$"
+          }
+        },
+        "required": [
+          "certificate_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/",
+        "body": {
+          "CertificateId": "${input.certificate_id}"
+        },
+        "headers": {
+          "X-TC-Action": "DescribeCertificateDetail",
+          "X-TC-Version": "2019-12-05",
+          "X-TC-Region": "${config.region}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.Response) && !has(resp.body.Response.Error)",
+        "data": "{'RequestId': has(resp.body.Response.RequestId) ? resp.body.Response.RequestId : null, 'CertificateId': has(resp.body.Response.CertificateId) ? resp.body.Response.CertificateId : null, 'Domain': has(resp.body.Response.Domain) ? resp.body.Response.Domain : null, 'CertificateType': has(resp.body.Response.CertificateType) ? resp.body.Response.CertificateType : null, 'StatusName': has(resp.body.Response.StatusName) ? resp.body.Response.StatusName : null, 'Status': has(resp.body.Response.Status) ? resp.body.Response.Status : null, 'InsertTime': has(resp.body.Response.InsertTime) ? resp.body.Response.InsertTime : null, 'CertEndTime': has(resp.body.Response.CertEndTime) ? resp.body.Response.CertEndTime : null, 'Subject': has(resp.body.Response.Subject) ? resp.body.Response.Subject : null, 'SubjectAltName': has(resp.body.Response.SubjectAltName) ? resp.body.Response.SubjectAltName : null, 'SAN': has(resp.body.Response.SAN) ? resp.body.Response.SAN : null}"
+      }
+    }
+  ]
+}

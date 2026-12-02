@@ -1,0 +1,73 @@
+{
+  "interfaces": [
+    {
+      "class": "raw",
+      "fieldSource": "flocks",
+      "note": "The the request reference request defines POST /api/clnts/_info, absent from the reference implementation. Its response fields and distinction from _info2 are unverified; retain raw. Reference firmware is 2.0.19.3; this package retains its original 1.0 product identity, so compatibility is not device-verified.",
+      "operation": "host.details",
+      "status": "confirmed"
+    },
+    {
+      "class": "raw",
+      "fieldSource": "octobus-impl",
+      "note": "GetClientDetails requires explicit client IDs or MACs; hardware/software/assets/netconf are opaque Struct arrays, not enumerated field contracts. Keep targeted detail as a raw query; no global inventory scan or isolation flag is invented. Reference firmware is 2.0.19.3; this package retains its original 1.0 product identity, so compatibility is not device-verified.",
+      "operation": "host.extended_details",
+      "status": "confirmed"
+    },
+    {
+      "class": "dataset",
+      "fieldSource": "octobus-impl",
+      "note": "ListHighRiskClients provides host inventory ip_addr/hostname/os_type/osver/stat and counts, but no individual CVE or vulnerability identifier. Exposed as high-risk host assets; stat=2 means online, collection time is platform-generated. Reference firmware is 2.0.19.3; this package retains its original 1.0 product identity, so compatibility is not device-verified.",
+      "operation": "host.vulnerabilities",
+      "status": "confirmed",
+      "target": "asset-high-risk-host"
+    },
+    {
+      "class": "dataset",
+      "fieldSource": "octobus-impl",
+      "note": "ListClients data.list provides local_ip, computer_name, os_version, is_online; collection time is platform-generated. Limit/offset are body pagination; no IP filtering is claimed. Reference firmware is 2.0.19.3; this package retains its original 1.0 product identity, so compatibility is not device-verified.",
+      "operation": "host.list",
+      "status": "confirmed",
+      "target": "asset-host"
+    },
+    {
+      "class": "raw",
+      "fieldSource": "octobus-impl",
+      "note": "ListOnlineMacs only returns MAC records and total. MAC-only presence does not identify a standard host IP or isolation status; retain the raw lookup. Reference firmware is 2.0.19.3; this package retains its original 1.0 product identity, so compatibility is not device-verified.",
+      "operation": "host.online",
+      "status": "confirmed"
+    },
+    {
+      "class": "metric",
+      "fieldSource": "octobus-impl",
+      "note": "ListVirusEvents returns per-host count and result(success/fail/ignored/trusted), with begin_time/end_time filtering. Count is an aggregate virus-event measure, not individual security events. Collection time is platform-generated; the vendor does not echo bucket bounds. Reference firmware is 2.0.19.3; this package retains its original 1.0 product identity, so compatibility is not device-verified.",
+      "operation": "virus_event.count",
+      "status": "confirmed",
+      "target": "metric-virus-events"
+    },
+    {
+      "class": "config",
+      "fieldSource": "octobus-impl",
+      "note": "ListGroups returns group_id, parent_group, group_name. These are endpoint-management configuration objects, not identity accounts. Collection time is platform-generated. Reference firmware is 2.0.19.3; this package retains its original 1.0 product identity, so compatibility is not device-verified.",
+      "operation": "group.list",
+      "status": "confirmed",
+      "target": "config-group"
+    },
+    {
+      "class": "capability",
+      "fieldSource": "octobus-impl",
+      "note": "Returns the complete observed API envelope; no unsupported response fields are inferred.",
+      "operation": "host.lookup",
+      "status": "confirmed",
+      "target": "x-huorong.client_details.read"
+    },
+    {
+      "class": "capability",
+      "fieldSource": "octobus-impl",
+      "note": "Returns the complete observed API envelope; no unsupported response fields are inferred.",
+      "operation": "host.online_macs",
+      "status": "confirmed",
+      "target": "x-huorong.online_macs.read"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "datasets": [
+    {
+      "id": "intel-compromised-host",
+      "kind": "intel",
+      "data_types": [
+        "ip"
+      ],
+      "operation": "compromised_host.list",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "keyword": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'ip'",
+        "ioc_value": "r.machine",
+        "vendor_type": "r.threat.type",
+        "description": "r.threat.name"
+      },
+      "fieldSource": "octobus-request"
+    }
+  ]
+}

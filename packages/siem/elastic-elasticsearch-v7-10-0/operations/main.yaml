@@ -1,0 +1,212 @@
+{
+  "operations": [
+    {
+      "id": "cluster.health",
+      "title": {
+        "en": "ClusterHealth",
+        "zh": "ClusterHealth"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__elasticsearch_7-10-0#ClusterHealth",
+      "input": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "cluster",
+              "indices",
+              "shards"
+            ]
+          },
+          "timeout": {
+            "type": "string"
+          },
+          "wait_for_status": {
+            "type": "string",
+            "enum": [
+              "green",
+              "yellow",
+              "red"
+            ]
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/_cluster/health",
+        "query": {
+          "level": "${has(input.level) ? input.level : null}",
+          "timeout": "${has(input.timeout) ? input.timeout : null}",
+          "wait_for_status": "${has(input.wait_for_status) ? input.wait_for_status : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "indices.list",
+      "title": {
+        "en": "ListIndices",
+        "zh": "ListIndices"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__elasticsearch_7-10-0#ListIndices",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/_cat/indices",
+        "query": {
+          "format": "json",
+          "h": "health,status,index,uuid,pri,rep,docs.count,docs.deleted,store.size,pri.store.size"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    },
+    {
+      "id": "index.get",
+      "title": {
+        "en": "GetIndex",
+        "zh": "GetIndex"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__elasticsearch_7-10-0#GetIndex",
+      "input": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/${input.index}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "documents.search",
+      "title": {
+        "en": "SearchDocuments",
+        "zh": "SearchDocuments"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__elasticsearch_7-10-0#SearchDocuments",
+      "input": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+$"
+          },
+          "query": {
+            "type": "object",
+            "default": {
+              "match_all": {}
+            }
+          },
+          "from": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "index"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/${input.index}/_search",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "from": "${input.from}",
+          "size": "${input.size}",
+          "query": "${input.query}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.hits.hits"
+      }
+    },
+    {
+      "id": "nodes.list",
+      "title": {
+        "en": "ListNodes",
+        "zh": "ListNodes"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/elastic__elasticsearch_7-10-0#ListNodes",
+      "input": {
+        "type": "object",
+        "properties": {
+          "bytes": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/_cat/nodes",
+        "query": {
+          "format": "json",
+          "h": "ip,name,heap.percent,ram.percent,cpu,load_1m,load_5m,load_15m,node.role,master",
+          "bytes": "${input.bytes == \"\" ? null : input.bytes}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    }
+  ]
+}

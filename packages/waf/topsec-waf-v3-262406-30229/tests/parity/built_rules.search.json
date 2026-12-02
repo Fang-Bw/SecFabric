@@ -1,0 +1,85 @@
+{
+  "name": "built_rules.search",
+  "sourceRef": "octobus@fe5f59b:services/topsec__waf_v3-262406-30229#SearchBuiltRules",
+  "note": "Bounded native HTTP primitive. Reference wrapper owns login/session rotation; this package requires manually provisioned session credentials. Full output and request differences are retained.",
+  "reference": {
+    "service": "topsec__waf_v3-262406-30229",
+    "method": "waf.v1.WafRuleService/SearchBuiltRules",
+    "input": {
+      "securityPolicy": "test-security"
+    },
+    "config": {
+      "waf_base_url": "$upstream",
+      "tls_verify": false
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-topsec-pass"
+    },
+    "setup": [
+      {
+        "method": "waf.v1.WafAuthService/Login",
+        "input": {
+          "wafBaseUrl": "$upstream"
+        }
+      }
+    ],
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1"
+    },
+    "endpointBindings": {
+      "waf_base_url": "url",
+      "wafBaseUrl": "url"
+    }
+  },
+  "sfp": {
+    "operation": "built_rules.search",
+    "input": {
+      "securityPolicy": "test-security"
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true
+    },
+    "secret": {
+      "password": "fake-topsec-pass",
+      "aes_key": "fake-key-16bytes",
+      "aes_iv": "fake-iv--16bytes",
+      "session_token": "fake-token",
+      "session_secret": "fake-session-secret",
+      "cookie": "SESSID=fake-sid",
+      "user_mark": "fake-mark"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/home/restLogin/",
+      "status": 200,
+      "body": {
+        "result": true,
+        "data": {
+          "authid": "fake-mark"
+        },
+        "tokens": [
+          "fake-token"
+        ],
+        "secret": "fake-session-secret"
+      },
+      "headers": {
+        "Set-Cookie": "SESSID=fake-sid; Path=/"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/SE/builtRule/searchList/",
+      "status": 200,
+      "body": {
+        "result": true,
+        "rows": [],
+        "total": 0
+      }
+    }
+  ],
+  "masks": []
+}

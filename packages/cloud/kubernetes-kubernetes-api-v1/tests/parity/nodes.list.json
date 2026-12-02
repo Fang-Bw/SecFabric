@@ -1,0 +1,76 @@
+{
+  "name": "nodes.list",
+  "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#ListNodes",
+  "note": "Independent synthetic fixture; native output is retained, while the reference projects it through protobuf.",
+  "reference": {
+    "service": "kubernetes__kubernetes_api",
+    "method": "Kubernetes_API.Kubernetes_API/ListNodes",
+    "input": {
+      "limit": 1000
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "bearerToken": "fake-observe-token"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "nodes.list",
+    "input": {
+      "limit": 1000
+    },
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true
+    },
+    "secret": {
+      "token": "fake-observe-token"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v1/nodes",
+      "status": 200,
+      "body": {
+        "apiVersion": "v1",
+        "metadata": {
+          "resourceVersion": "71",
+          "continue": ""
+        },
+        "items": [
+          {
+            "metadata": {
+              "name": "node-a",
+              "namespace": "lab",
+              "uid": "uid-71",
+              "creationTimestamp": "2026-10-07T12:00:00Z",
+              "labels": {
+                "app": "sample"
+              },
+              "resourceVersion": "71"
+            },
+            "status": {
+              "nodeInfo": {
+                "kubeletVersion": "v1.31.0"
+              },
+              "capacity": {
+                "cpu": "2",
+                "memory": "4Gi"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "masks": []
+}

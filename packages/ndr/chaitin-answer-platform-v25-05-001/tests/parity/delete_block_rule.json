@@ -1,0 +1,89 @@
+{
+  "name": "delete_block_rule",
+  "sourceRef": "octobus@fe5f59b:services/chaitin__answer-platform_v25-05-001#DeleteBlockRule",
+  "note": "Independent synthetic native fixture. The reference receives its own Login output through setup substitution; all login and business requests, correlation IDs and complete output differences remain compared.",
+  "sfp": {
+    "operation": "delete_block_rule",
+    "input": {
+      "agent_id": "probe-17",
+      "id": 17,
+      "agent_ids": [
+        "probe-17"
+      ],
+      "status": 3,
+      "Expire": 1791331200,
+      "action": "block",
+      "block_time_type": 1,
+      "block_time_value": 0,
+      "block_time_duration": 3600,
+      "Ips": [
+        "198.51.100.45"
+      ],
+      "name": "secfabric-fixture"
+    },
+    "config": {
+      "base_url": "http://mock.invalid",
+      "username": "demo",
+      "tls_verify": true,
+      "agent_id": "probe-17"
+    },
+    "secret": {
+      "password": "fake-chaitin-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/rpc",
+      "status": 200,
+      "headers": {
+        "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+      },
+      "body": {
+        "result": {
+          "code": 0,
+          "data": [
+            {
+              "id": 17,
+              "ips": "198.51.100.45",
+              "name": "secfabric-fixture"
+            }
+          ],
+          "total_count": 1
+        }
+      }
+    }
+  ],
+  "masks": [],
+  "reference": {
+    "service": "chaitin__answer-platform_v25-05-001",
+    "method": "Answer_Platform.Answer_Platform/DeleteBlockRule",
+    "input": {
+      "session_token": {
+        "$setup": "/0/sessionToken"
+      },
+      "agent_id": "probe-17",
+      "rule_id": "17"
+    },
+    "config": {
+      "restBaseUrl": "$upstream"
+    },
+    "secret": {
+      "bindUser": "demo",
+      "bindPassword": "fake-chaitin-password"
+    },
+    "endpointBindings": {
+      "restBaseUrl": "url"
+    },
+    "setup": [
+      {
+        "method": "Answer_Platform.Answer_Platform/Login",
+        "input": {}
+      }
+    ],
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  }
+}

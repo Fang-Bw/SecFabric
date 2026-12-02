@@ -1,0 +1,84 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "15s",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    "maxResponseBytes": "4MiB",
+    "maxConcurrency": 2
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "x-sf-title": {
+          "zh": "设备接口地址",
+          "en": "Device API origin"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Verify server certificate"
+        }
+      },
+      "access_key": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-title": {
+          "zh": "签名账户标识",
+          "en": "Signing account ID"
+        }
+      },
+      "secret_key": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "请求签名密钥",
+          "en": "Request signing key"
+        }
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false,
+        "x-sf-title": {
+          "zh": "参数 interface_verified",
+          "en": "Interface verified"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "access_key",
+      "secret_key"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "date": "utcFormat(now, '%Y%m%dT%H%M%SZ')",
+        "names": "'accept;content-type;sdk-content-type;sdk-host;sign-date'",
+        "payload": "request.bodyText.split('').filter(c, !c.matches('\\\\s')).sort().join('')",
+        "canonical": "request.method + '\\n' + request.path + (request.path.endsWith('/') ? '' : '/') + '\\n' + request.query.replace('+','%20') + '\\n' + 'accept:application/json\\n' + 'content-type:application/json\\nsdk-content-type:application/json\\nsdk-host:' + request.host + '\\nsign-date:' + vars.date + '\\n' + vars.names + '\\n' + sha256Hex(vars.payload).upperAscii()",
+        "signature": "hmacSHA256Hex(secret.secret_key, 'HMAC-SHA256\\n' + vars.date + '\\n' + sha256Hex(vars.canonical).upperAscii()).upperAscii()"
+      },
+      "headers": {
+        "sdk-content-type": "application/json",
+        "sdk-host": "${request.host}",
+        "sign-date": "${vars.date}",
+        "Authorization": "${'algorithm=HMAC-SHA256, Access=' + config.access_key + ', SignedHeaders=' + vars.names + ', Signature=' + vars.signature}"
+      }
+    }
+  }
+}

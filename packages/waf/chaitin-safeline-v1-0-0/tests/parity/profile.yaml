@@ -1,0 +1,120 @@
+{
+  "rules": [
+    {
+      "id": "list-id-int64",
+      "type": "int64-string",
+      "reason": "IPGroupRecord.id is proto int64; canonical protobuf JSON uses a decimal string.",
+      "operations": [
+        "ip_group_api.get"
+      ],
+      "path": "/output/data/items/*/id"
+    },
+    {
+      "id": "list-total-int64",
+      "type": "int64-string",
+      "reason": "ListIPGroupsData.total is proto int64; native JSON uses a number.",
+      "operations": [
+        "ip_group_api.get"
+      ],
+      "path": "/output/data/total"
+    },
+    {
+      "id": "member-data-envelope",
+      "type": "output-map",
+      "reason": "AddIPGroupItems returns data in a protobuf envelope; the SFP operation returns the data object. Unmapped envelope siblings remain compared.",
+      "operations": [
+        "address_group.add_member"
+      ],
+      "from": "/output/data",
+      "to": "/output"
+    },
+    {
+      "id": "member-id-int64",
+      "type": "int64-string",
+      "reason": "AddIPGroupItemsData.id is proto int64.",
+      "operations": [
+        "address_group.add_member"
+      ],
+      "path": "/output/id"
+    },
+    {
+      "id": "aggregate-event-id",
+      "type": "output-map",
+      "reason": "AggregateDetectLogBySrcIP defines event_id as a protobuf string field; canonical protobuf JSON renders that field as eventId, while the device response and SFP retain event_id.",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "from": "/output/records/*/eventId",
+      "to": "/output/records/*/event_id"
+    },
+    {
+      "id": "aggregate-src-ip",
+      "type": "output-map",
+      "reason": "AggregateDetectLogBySrcIP defines src_ip as a protobuf string field; canonical protobuf JSON renders that field as srcIp, while the device response and SFP retain src_ip.",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "from": "/output/records/*/srcIp",
+      "to": "/output/records/*/src_ip"
+    },
+    {
+      "id": "aggregate-dst-ip",
+      "type": "output-map",
+      "reason": "AggregateDetectLogBySrcIP defines dst_ip as a protobuf string field; canonical protobuf JSON renders that field as dstIp, while the device response and SFP retain dst_ip.",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "from": "/output/records/*/dstIp",
+      "to": "/output/records/*/dst_ip"
+    },
+    {
+      "id": "aggregate-dst-port",
+      "type": "output-map",
+      "reason": "AggregateDetectLogBySrcIP defines dst_port as a protobuf string field; canonical protobuf JSON renders that field as dstPort, while the device response and SFP retain dst_port.",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "from": "/output/records/*/dstPort",
+      "to": "/output/records/*/dst_port"
+    },
+    {
+      "id": "aggregate-attack-type",
+      "type": "output-map",
+      "reason": "AggregateDetectLogBySrcIP defines attack_type as a protobuf string field; canonical protobuf JSON renders that field as attackType, while the device response and SFP retain attack_type.",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "from": "/output/records/*/attackType",
+      "to": "/output/records/*/attack_type"
+    },
+    {
+      "id": "aggregate-records-envelope",
+      "type": "output-map",
+      "reason": "AggregateDetectLogBySrcIP returns a records list in its protobuf response; the SFP operation returns that ordered native list. The move retains any other response fields for comparison.",
+      "operations": [
+        "attack.aggregate"
+      ],
+      "from": "/output/records",
+      "to": "/output"
+    },
+    {
+      "id": "ipgroup-null-err",
+      "type": "absent-null",
+      "path": "/output/err",
+      "operations": [
+        "ip_group_api.get",
+        "detector.state"
+      ],
+      "reason": "The pinned ListIPGroups RPC omits this optional Value when the synthetic upstream returns JSON null; non-null values remain compared."
+    },
+    {
+      "id": "ipgroup-null-msg",
+      "type": "absent-null",
+      "path": "/output/msg",
+      "operations": [
+        "ip_group_api.get"
+      ],
+      "reason": "The pinned ListIPGroups RPC omits this optional Value when the synthetic upstream returns JSON null; non-null values remain compared."
+    }
+  ]
+}

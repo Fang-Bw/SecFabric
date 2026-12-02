@@ -1,0 +1,82 @@
+{
+  "cases": [
+    {
+      "name": "M2 isolation inventory preserves unisolated response host",
+      "now": "2026-10-07T00:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "tls_verify": true,
+        "system_type": "linux",
+        "baseline_job_id": "job-neutral-01",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v1/api/auth",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "fake-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "errorCode": null,
+              "errorDesc": null,
+              "data": {
+                "comId": "fake-company",
+                "jwt": "fake-jwt",
+                "signKey": "fake-sign-key"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/external/api/ms-srv/api/segmentation/list",
+            "query": {
+              "page": "0",
+              "size": "50",
+              "ip": "192.0.2.42"
+            },
+            "headers": {
+              "sign": {
+                "exists": true
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "rows": [
+                {
+                  "agentId": "agent-neutral-02",
+                  "displayIp": "192.0.2.42",
+                  "status": 2,
+                  "remark": "synthetic inventory"
+                }
+              ],
+              "total": 1
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.items.size() == 1 && output.items[0].isolated && output.items[0].host == '192.0.2.42'"
+      },
+      "capability": "host.isolation.read",
+      "input": {
+        "host": "192.0.2.42"
+      }
+    }
+  ]
+}

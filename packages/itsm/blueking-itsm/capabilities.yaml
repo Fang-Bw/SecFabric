@@ -1,0 +1,101 @@
+{
+  "bindings": [
+    {
+      "capability": "ticket.read",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "ticket.get",
+          "input": {
+            "sn": "${cap.ticket_id}"
+          }
+        }
+      ],
+      "output": {
+        "ticket_id": "${steps.read.data.sn}",
+        "ticket_number": "${steps.read.data.sn}",
+        "title": "${steps.read.data.title}",
+        "status_raw": "${steps.read.data.current_status}",
+        "status": "${steps.read.data.current_status in ['RUNNING','FINISHED','TERMINATED','SUSPENDED','REVOKED'] ? {'RUNNING':'in_progress','FINISHED':'closed','TERMINATED':'canceled','SUSPENDED':'pending','REVOKED':'canceled'}[steps.read.data.current_status] : ''}",
+        "priority_raw": "${size(steps.read.data.fields.filter(f, f.key == config.priority_key)) == 1 ? string(steps.read.data.fields.filter(f, f.key == config.priority_key)[0].value) : ''}",
+        "priority": "${(size(steps.read.data.fields.filter(f, f.key == config.priority_key)) == 1 ? string(steps.read.data.fields.filter(f, f.key == config.priority_key)[0].value) : '') in {default(config.priority_p1,'1'):'p1',default(config.priority_p2,'2'):'p2',default(config.priority_p3,'3'):'p3',default(config.priority_p4,'4'):'p4'} ? {default(config.priority_p1,'1'):'p1',default(config.priority_p2,'2'):'p2',default(config.priority_p3,'3'):'p3',default(config.priority_p4,'4'):'p4'}[(size(steps.read.data.fields.filter(f, f.key == config.priority_key)) == 1 ? string(steps.read.data.fields.filter(f, f.key == config.priority_key)[0].value) : '')] : \"\"}",
+        "requester": "${steps.read.data.creator}",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "ticket.create",
+      "fieldSource": "vendor-docs",
+      "precheck": [
+        {
+          "expr": "cap.type == default(config.ticket_type,'service_request')",
+          "message": "工单类型必须与连接服务匹配 / Ticket type must match configured service"
+        },
+        {
+          "expr": "!has(cap.assets) || size(cap.assets) == 0 || default(config.assets_key,'') != ''",
+          "message": "关联资产必须配置表单 key / Configure an asset form key"
+        },
+        {
+          "expr": "default(cap.assignee,'') == '' && default(cap.assignment_group,'') == '' && default(cap.category,'') == '' && default(cap.external_ref,'') == ''",
+          "message": "经典建单接口不支持此标准可选字段 / Unsupported optional standard fields"
+        },
+        {
+          "expr": "size(([default(config.title_key,'title'),config.description_key,config.priority_key] + (has(cap.assets) && size(cap.assets)>0 ? [config.assets_key] : []))) == size(([default(config.title_key,'title'),config.description_key,config.priority_key] + (has(cap.assets) && size(cap.assets)>0 ? [config.assets_key] : [])).filter(k, ([default(config.title_key,'title'),config.description_key,config.priority_key] + (has(cap.assets) && size(cap.assets)>0 ? [config.assets_key] : [])).filter(other, other == k).size() == 1))",
+          "message": "表单 key 必须唯一 / Form keys must be distinct"
+        },
+        {
+          "expr": "[default(config.priority_p1,'1'),default(config.priority_p2,'2'),default(config.priority_p3,'3'),default(config.priority_p4,'4')].all(v, [default(config.priority_p1,'1'),default(config.priority_p2,'2'),default(config.priority_p3,'3'),default(config.priority_p4,'4')].filter(other, other == v).size() == 1)",
+          "message": "优先级选项值必须互不相同 / Priority values must be distinct"
+        }
+      ],
+      "steps": [
+        {
+          "id": "service",
+          "operation": "service.get",
+          "input": {}
+        },
+        {
+          "id": "create",
+          "operation": "ticket.create",
+          "input": {
+            "creator": "${default(cap.requester,config.bk_username)}",
+            "fields": "${[{'key':default(config.title_key,'title'),'value':cap.title},{'key':config.description_key,'value':cap.description},{'key':config.priority_key,'value':{'p1':default(config.priority_p1,'1'),'p2':default(config.priority_p2,'2'),'p3':default(config.priority_p3,'3'),'p4':default(config.priority_p4,'4')}[cap.priority]}] + (has(cap.assets) && size(cap.assets)>0 ? [{'key':config.assets_key,'value':jsonCompact(cap.assets)}] : [])}",
+            "safe": "${steps.service.data.service_id == config.service_id && steps.service.data.service_type == {'incident':'event','service_request':'request','change':'change','problem':'question'}[cap.type] && ([default(config.title_key,'title'),config.description_key,config.priority_key] + (has(cap.assets) && size(cap.assets)>0 ? [config.assets_key] : [])).all(k, steps.service.data.fields.exists(f, f.key == k))}"
+          }
+        }
+      ],
+      "output": {
+        "ticket_id": "${steps.create.data.sn}",
+        "number": "${steps.create.data.sn}",
+        "url": "${steps.create.data.ticket_url}"
+      },
+      "verify": {
+        "operation": "ticket.get",
+        "input": {
+          "sn": "${steps.create.data.sn}"
+        },
+        "assert": "result.data.sn == steps.create.data.sn && result.data.title == cap.title && result.data.service_id == config.service_id && result.data.fields.exists(f, f.key == config.description_key && f.value == cap.description) && result.data.fields.exists(f, f.key == config.priority_key && f.value == {'p1':default(config.priority_p1,'1'),'p2':default(config.priority_p2,'2'),'p3':default(config.priority_p3,'3'),'p4':default(config.priority_p4,'4')}[cap.priority])"
+      },
+      "rollback": [
+        {
+          "id": "withdraw",
+          "operation": "ticket.withdraw",
+          "input": {
+            "sn": "${steps.create.data.sn}",
+            "operator": "${default(cap.requester,config.bk_username)}",
+            "message": "${cap.reason}"
+          },
+          "skipIf": "steps.current.data.current_status == 'REVOKED'"
+        },
+        {
+          "id": "current",
+          "operation": "ticket.get",
+          "input": {
+            "sn": "${steps.create.data.sn}"
+          }
+        }
+      ]
+    }
+  ]
+}

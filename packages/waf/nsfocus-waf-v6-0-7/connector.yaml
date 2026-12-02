@@ -1,0 +1,82 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "maxConcurrency": 1
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "username": {
+        "type": "string",
+        "default": "demo"
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/rest/v3/token",
+        "body": {
+          "accountId": "${config.username}",
+          "pwd": "${secret.password}"
+        },
+        "success": "resp.status == 200 && has(resp.body.token) && has(resp.body.seceret_key)",
+        "extract": {
+          "token": "resp.body.token",
+          "secretKey": "resp.body.seceret_key"
+        }
+      },
+      "apply": {
+        "sign": {
+          "vars": {
+            "nonce": "uuid().replace('-', '').substring(0,10)",
+            "ts": "string(unixSeconds(now))",
+            "pathHash": "md5Hex(request.path.substring(8))",
+            "bodyHash": "request.bodyText == '' ? '' : md5Hex(request.bodyText)",
+            "signature": "sha1Hex([auth.token,auth.secretKey,vars.nonce,vars.ts,vars.pathHash,'',vars.bodyHash].sort().join(''))"
+          },
+          "headers": {
+            "Nonce": "${vars.nonce}",
+            "Timestamp": "${vars.ts}",
+            "Signature": "${vars.signature}",
+            "Authorization": "${'Bearer '+auth.token}"
+          }
+        }
+      },
+      "ttl": "20m",
+      "reloginWhen": "resp.status == 401"
+    }
+  }
+}

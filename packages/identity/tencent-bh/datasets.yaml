@@ -1,0 +1,76 @@
+{
+  "datasets": [
+    {
+      "id": "asset-host",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "listdevices",
+      "fieldSource": "octobus-impl",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 2000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "host_ip": "r.PrivateIp",
+        "host_name": "r.Name",
+        "os_type": "r.OsName"
+      }
+    },
+    {
+      "id": "asset-account",
+      "kind": "asset",
+      "data_types": [
+        "account"
+      ],
+      "operation": "listusers",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 2000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'account'",
+        "account_id": "has(r.Id) && r.Id != null ? dyn(string(r.Id)) : null",
+        "account_name": "r.UserName"
+      }
+    },
+    {
+      "id": "event-login",
+      "kind": "event",
+      "data_types": [
+        "login"
+      ],
+      "operation": "listsessions",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "start_time": "${q.time.from}",
+          "end_time": "${q.time.to}",
+          "kind": 1
+        }
+      },
+      "limits": {
+        "maxRows": 2000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "r.StartTime",
+        "data_type": "'login'",
+        "login_user": "r.UserName",
+        "host_name": "r.DeviceName"
+      }
+    }
+  ]
+}

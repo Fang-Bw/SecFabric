@@ -1,0 +1,3 @@
+The independently authored fixtures cover all declared operations. Authenticated calls consume their own Login result through setup-output references. The session value is compared in memory and redacted from published observations.
+
+Inputs map the native SFP fields to the declared reference RPC fields. The delete-rule response includes the synthetic numeric rule ID that the reference searches before its update. Correlation IDs, the extra search request and full output differences remain visible. Exact dependencies are prepared with the shared tool before its offline, isolated run; `report.json` contains the actual verdicts.

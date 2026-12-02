@@ -1,0 +1,115 @@
+{
+  "auth": {
+    "sign": {
+      "headers": {
+        "X-Ca-Key": "${secret.app_id}",
+        "X-Ca-Nonce": "${vars.nonce}",
+        "X-Ca-Sign": "${hmacSHA256Hex('appId=' + secret.app_id + '&appSecret=' + secret.app_secret + '&timestamp=' + vars.ts + '&nonce=' + vars.nonce, request.path + (vars.parts.size() > 0 ? '?' + vars.parts.join('&') : ''))}",
+        "X-Ca-TimeStamp": "${vars.ts}"
+      },
+      "vars": {
+        "ts": "string(unixSeconds(now))",
+        "nonce": "uuid()",
+        "query": "has(input.query) ? (input.query.map(k,k).sort().map(k, type(input.query[k]) == list ? input.query[k].filter(v,v != null).map(v,k + '=' + string(v)).join('&') : (input.query[k] == null ? '' : k + '=' + string(input.query[k]))).filter(s,s != '').join('&')) : (request.method == 'POST' && request.query != '' ? 'lang=' + config.lang : request.query)",
+        "parts": "[vars.query, request.bodyText].filter(s,s != '')"
+      }
+    },
+    "type": "sign"
+  },
+  "credentials": {
+    "properties": {
+      "app_id": {
+        "title": "Application identity",
+        "type": "string",
+        "x-sf-input": "text",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "应用标识",
+          "en": "Application identity"
+        }
+      },
+      "app_secret": {
+        "title": "Application signing key",
+        "type": "string",
+        "x-sf-input": "password",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "zh": "应用签名密钥",
+          "en": "Application signing key"
+        }
+      },
+      "base_url": {
+        "description": "Device API origin. Supply a value accepted by this API; constraints and defaults are defined below.",
+        "title": "Device API origin",
+        "type": "string",
+        "x-sf-input": "url",
+        "x-sf-title": {
+          "zh": "设备接口地址",
+          "en": "Device API origin"
+        }
+      },
+      "lang": {
+        "default": "zh-CN",
+        "title": "Lang",
+        "type": "string",
+        "x-sf-input": "text",
+        "x-sf-title": {
+          "zh": "参数 lang",
+          "en": "Lang"
+        }
+      },
+      "tls_verify": {
+        "default": true,
+        "title": "Verify server certificate",
+        "type": "boolean",
+        "x-sf-title": {
+          "zh": "验证服务端证书",
+          "en": "Verify server certificate"
+        }
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false,
+        "title": "Interface verified",
+        "x-sf-title": {
+          "zh": "参数 interface_verified",
+          "en": "Interface verified"
+        }
+      },
+      "directory_domain": {
+        "type": "string",
+        "minLength": 1,
+        "default": "local",
+        "title": "Directory domain",
+        "description": "Directory identifier for user, group and role queries. local selects the built-in directory; use the external directory identifier to query that directory. / 用户、组织和角色查询的目录唯一标识；local 表示本地目录，外部目录请填写其唯一标识。",
+        "x-sf-title": {
+          "en": "Directory identifier (local by default)",
+          "zh": "目录唯一标识（默认 local）"
+        },
+        "x-sf-input": "text"
+      }
+    },
+    "required": [
+      "base_url",
+      "app_id",
+      "app_secret"
+    ],
+    "type": "object"
+  },
+  "http": {
+    "baseURL": "${config.base_url}",
+    "headers": {
+      "Accept": "application/json",
+      "Cookie": "${has(input.query) ? 'locale=zh-cn' : ''}"
+    },
+    "maxConcurrency": 4,
+    "maxResponseBytes": "20MiB",
+    "rateLimit": {
+      "burst": 10,
+      "rps": 5
+    },
+    "timeout": "30s",
+    "tlsVerify": "${config.tls_verify}"
+  },
+  "transport": "http"
+}

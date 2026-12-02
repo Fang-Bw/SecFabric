@@ -1,0 +1,131 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "rateLimit": {
+      "rps": 10,
+      "burst": 10
+    },
+    "maxConcurrency": 2,
+    "headers": {
+      "Accept": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Gateway origin"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "bk_app_code": {
+        "type": "string",
+        "minLength": 1
+      },
+      "bk_app_secret": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "bk_username": {
+        "type": "string",
+        "minLength": 1
+      },
+      "service_id": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "ticket_type": {
+        "type": "string",
+        "enum": [
+          "incident",
+          "service_request",
+          "change",
+          "problem"
+        ],
+        "default": "service_request"
+      },
+      "title_key": {
+        "type": "string",
+        "default": "title",
+        "minLength": 1
+      },
+      "description_key": {
+        "type": "string",
+        "minLength": 1
+      },
+      "priority_key": {
+        "type": "string",
+        "minLength": 1
+      },
+      "assets_key": {
+        "type": "string",
+        "default": ""
+      },
+      "timezone_offset": {
+        "type": "string",
+        "default": "+08:00",
+        "pattern": "^[+-](0[0-9]|1[0-4]):[0-5][0-9]$"
+      },
+      "priority_p1": {
+        "type": "string",
+        "default": "1",
+        "minLength": 1
+      },
+      "priority_p2": {
+        "type": "string",
+        "default": "2",
+        "minLength": 1
+      },
+      "priority_p3": {
+        "type": "string",
+        "default": "3",
+        "minLength": 1
+      },
+      "priority_p4": {
+        "type": "string",
+        "default": "4",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "base_url",
+      "bk_app_code",
+      "bk_app_secret",
+      "bk_username",
+      "service_id",
+      "description_key",
+      "priority_key"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": {
+      "in": "header",
+      "name": "X-Bkapi-Authorization",
+      "value": "${jsonCompact({'bk_app_code': config.bk_app_code, 'bk_app_secret': secret.bk_app_secret, 'bk_username': config.bk_username})}"
+    }
+  },
+  "templates": {
+    "gateway": {
+      "response": {
+        "success": "resp.status == 200 && resp.body.result == true && resp.body.code == 0",
+        "error": {
+          "code": "string(resp.body.code)",
+          "message": "'BlueKing request rejected'"
+        },
+        "data": "resp.body.data"
+      }
+    }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "operations": [
+    {
+      "id": "session.login",
+      "title": {
+        "en": "Login session",
+        "zh": "登录：设备会话"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__fw-secgate3600-http-x#Login",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/webui/login/auth",
+        "query": {
+          "user": "${config.username}",
+          "password": "${secret.password}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.uuid)",
+        "data": "{'authenticated':true}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "blacklist.add",
+      "title": {
+        "en": "Add blacklist",
+        "zh": "添加：blacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__fw-secgate3600-http-x#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4",
+            "title": "Ip parameter",
+            "x-sf-title": {
+              "zh": "参数 ip",
+              "en": "Ip parameter"
+            }
+          },
+          "mask": {
+            "type": "string",
+            "default": "255.255.255.255",
+            "enum": [
+              "255.255.255.255"
+            ],
+            "title": "Mask parameter",
+            "x-sf-title": {
+              "zh": "参数 mask",
+              "en": "Mask parameter"
+            }
+          },
+          "description": {
+            "type": "string",
+            "default": "secfabric:managed",
+            "title": "Description parameter",
+            "x-sf-title": {
+              "zh": "参数 description",
+              "en": "Description parameter"
+            }
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webui/blacklist/set",
+        "body": {
+          "ip": "${input.ip}",
+          "mask": "${input.mask}",
+          "desc": "${input.description}"
+        },
+        "query": {
+          "uuid": "${auth.token}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.remove",
+      "title": {
+        "en": "Remove blacklist",
+        "zh": "移除：blacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__fw-secgate3600-http-x#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4",
+            "title": "Ip parameter",
+            "x-sf-title": {
+              "zh": "参数 ip",
+              "en": "Ip parameter"
+            }
+          },
+          "mask": {
+            "type": "string",
+            "default": "255.255.255.255",
+            "enum": [
+              "255.255.255.255"
+            ],
+            "title": "Mask parameter",
+            "x-sf-title": {
+              "zh": "参数 mask",
+              "en": "Mask parameter"
+            }
+          },
+          "description": {
+            "type": "string",
+            "default": "secfabric:managed",
+            "title": "Description parameter",
+            "x-sf-title": {
+              "zh": "参数 description",
+              "en": "Description parameter"
+            }
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webui/blacklist/set",
+        "body": {
+          "ip": "${input.ip}",
+          "mask": "${input.mask}",
+          "desc": "${input.description}",
+          "undo": "1"
+        },
+        "query": {
+          "uuid": "${auth.token}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (!has(resp.body.success) || resp.body.success)",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

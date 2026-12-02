@@ -1,0 +1,98 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "15s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 10,
+      "burst": 10
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "4MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "x-sf-title": {
+          "en": "Base Url",
+          "zh": "实例地址"
+        }
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-title": {
+          "en": "Username",
+          "zh": "用户名"
+        }
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-title": {
+          "en": "Password",
+          "zh": "密码"
+        }
+      },
+      "table": {
+        "type": "string",
+        "enum": [
+          "incident",
+          "change_request",
+          "problem"
+        ],
+        "default": "incident",
+        "x-sf-title": {
+          "en": "Table",
+          "zh": "工单表"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "x-sf-title": {
+          "en": "Tls Verify",
+          "zh": "校验 TLS"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password",
+      "table"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "basic",
+    "basic": {
+      "username": "${config.username}",
+      "password": "${secret.password}"
+    }
+  },
+  "templates": {
+    "table": {
+      "method": "GET",
+      "query": {
+        "sysparm_display_value": "false",
+        "sysparm_exclude_reference_link": "true"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body.result",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'ServiceNow Table API request failed'"
+        }
+      }
+    }
+  }
+}

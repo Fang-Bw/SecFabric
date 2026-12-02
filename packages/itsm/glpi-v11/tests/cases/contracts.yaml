@@ -1,0 +1,1823 @@
+{
+  "cases": [
+    {
+      "name": "probe OAuth api scope and optional headers",
+      "operation": "tickets.list",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "query": {
+              "filter": "is_deleted==false",
+              "sort": "date_mod,id",
+              "start": "0",
+              "limit": "100"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 1,
+                "name": "Investigate alert",
+                "content": "Evidence",
+                "type": 1,
+                "status": {
+                  "id": 1,
+                  "name": "New"
+                },
+                "urgency": 4,
+                "impact": 4,
+                "priority": 4,
+                "category": {
+                  "id": 0,
+                  "name": ""
+                },
+                "external_id": "fake-alert",
+                "date_creation": "2026-10-01T00:00:00Z",
+                "date_mod": "2026-10-02T00:00:00Z",
+                "date_solve": null,
+                "is_deleted": false
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1"
+      }
+    },
+    {
+      "name": "read native ticket",
+      "capability": "ticket.read",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 1,
+                "name": "New"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.ticket_id == '1' && output.priority == 'p2' && output.status == 'new'"
+      }
+    },
+    {
+      "name": "preserve unknown state and priority",
+      "capability": "ticket.read",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 99,
+                "name": "Custom"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 9,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.priority == '' && output.priority_raw == '9' && output.status == '' && output.status_raw == '99'"
+      }
+    },
+    {
+      "name": "create verify and soft delete rollback",
+      "capability": "ticket.create",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "title": "Investigate alert",
+        "description": "Evidence",
+        "priority": "p2",
+        "type": "incident",
+        "external_ref": "fake-alert",
+        "reason": "security review"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v2/Assistance/Ticket",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "bodyJSON": {
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0
+              },
+              "external_id": "fake-alert"
+            }
+          },
+          "respond": {
+            "status": 201,
+            "body": {
+              "id": 1,
+              "href": "/api.php/v2/Assistance/Ticket/1"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 1,
+                "name": "New"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 204,
+            "body": null
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.ticket_id == '1' && output.number == '1'",
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "update priority verify and exact snapshot restore",
+      "capability": "ticket.update",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1",
+        "priority": "p1",
+        "reason": "escalate"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 1,
+                "name": "New"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 1,
+                "name": "New"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PATCH",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "bodyJSON": {
+              "urgency": 5,
+              "impact": 5,
+              "priority": 5
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 1,
+                "name": "New"
+              },
+              "urgency": 5,
+              "impact": 5,
+              "priority": 5,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 1,
+                "name": "New"
+              },
+              "urgency": 5,
+              "impact": 5,
+              "priority": 5,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PATCH",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "bodyJSON": {
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 1,
+                "name": "New"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.applied",
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "private followup verify by ID",
+      "capability": "ticket.comment",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1",
+        "body": "Finding <literal>",
+        "visibility": "internal",
+        "reason": "evidence"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v2/Assistance/Ticket/1/Timeline/Followup",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "bodyJSON": {
+              "content": "Finding &lt;literal&gt;",
+              "is_private": true
+            }
+          },
+          "respond": {
+            "status": 201,
+            "body": {
+              "id": 7,
+              "href": "/api.php/v2/Assistance/Ticket/1/Timeline/Followup/7"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket/1/Timeline/Followup/7",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 7,
+              "content": "Finding &lt;literal&gt;",
+              "is_private": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.comment_id == '7'",
+        "verify": true
+      }
+    },
+    {
+      "name": "solution then close verify",
+      "capability": "ticket.close",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1",
+        "resolution": "Fixed",
+        "reason": "finish"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 1,
+                "name": "New"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v2/Assistance/Ticket/1/Timeline/Solution",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "bodyJSON": {
+              "content": "Fixed"
+            }
+          },
+          "respond": {
+            "status": 201,
+            "body": {
+              "id": 8,
+              "href": "/api.php/v2/Assistance/Ticket/1/Timeline/Solution/8"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PATCH",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "bodyJSON": {
+              "status": {
+                "id": 6
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 6,
+                "name": "Closed"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": "2026-10-03T00:00:00Z",
+              "is_deleted": false
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 6,
+                "name": "Closed"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": "2026-10-03T00:00:00Z",
+              "is_deleted": false
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.applied",
+        "verify": true
+      }
+    },
+    {
+      "name": "raw create required native fields",
+      "operation": "tickets.create",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "fields": {
+          "name": "Investigate alert",
+          "content": "Evidence",
+          "type": 1,
+          "urgency": 4,
+          "impact": 4,
+          "priority": 4,
+          "category": {
+            "id": 0
+          },
+          "external_id": "fake-alert"
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v2/Assistance/Ticket",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "bodyJSON": {
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0
+              },
+              "external_id": "fake-alert"
+            }
+          },
+          "respond": {
+            "status": 201,
+            "body": {
+              "id": 1,
+              "href": "/api.php/v2/Assistance/Ticket/1"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.id == 1"
+      }
+    },
+    {
+      "name": "raw patch priority",
+      "operation": "tickets.patch",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1",
+        "fields": {
+          "priority": 3
+        }
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "PATCH",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "bodyJSON": {
+              "priority": 3
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 1,
+                "name": "New"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 3,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.priority == 3"
+      }
+    },
+    {
+      "name": "raw soft delete",
+      "operation": "tickets.delete",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 204,
+            "body": null
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 204"
+      }
+    },
+    {
+      "name": "raw public followup",
+      "operation": "followup.create",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1",
+        "content": "Public finding",
+        "is_private": false
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v2/Assistance/Ticket/1/Timeline/Followup",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "bodyJSON": {
+              "content": "Public finding",
+              "is_private": false
+            }
+          },
+          "respond": {
+            "status": 201,
+            "body": {
+              "id": 9,
+              "href": "/api.php/v2/Assistance/Ticket/1/Timeline/Followup/9"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.id == 9"
+      }
+    },
+    {
+      "name": "raw solution",
+      "operation": "solution.create",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1",
+        "content": "Fixed"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/v2/Assistance/Ticket/1/Timeline/Solution",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "bodyJSON": {
+              "content": "Fixed"
+            }
+          },
+          "respond": {
+            "status": 201,
+            "body": {
+              "id": 10,
+              "href": "/api.php/v2/Assistance/Ticket/1/Timeline/Solution/10"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.id == 10"
+      }
+    },
+    {
+      "name": "dataset RSQL updated bound and incident normalization",
+      "dataset": "incident-tickets",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "query": {
+              "filter": "is_deleted==false;date_mod=ge=\"2026-10-02T00:00:00Z\"",
+              "sort": "date_mod,id",
+              "start": "0",
+              "limit": "100"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 1,
+                "name": "Investigate alert",
+                "content": "Evidence",
+                "type": 1,
+                "status": {
+                  "id": 1,
+                  "name": "New"
+                },
+                "urgency": 4,
+                "impact": 4,
+                "priority": 4,
+                "category": {
+                  "id": 0,
+                  "name": ""
+                },
+                "external_id": "fake-alert",
+                "date_creation": "2026-10-01T00:00:00Z",
+                "date_mod": "2026-10-02T00:00:00Z",
+                "date_solve": null,
+                "is_deleted": false
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data[0].ticket_id == '1'",
+        "input": {
+          "updated_from": "2026-10-02T00:00:00Z"
+        },
+        "rows": [
+          {
+            "event_time": "2026-10-19T00:00:00Z",
+            "data_type": "incident",
+            "ticket_id": "1",
+            "ticket_number": "1",
+            "title": "Investigate alert",
+            "status": "new",
+            "status_raw": "1",
+            "priority": "p2",
+            "priority_raw": "4",
+            "category": "0",
+            "external_ref": "fake-alert",
+            "created_time": "2026-10-01T00:00:00Z",
+            "updated_time": "2026-10-02T00:00:00Z",
+            "resolved_time": null,
+            "raw": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 1,
+                "name": "New"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        ]
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "filter": {
+        "field": "updated_time",
+        "op": "gte",
+        "value": "2026-10-02T00:00:00Z"
+      }
+    },
+    {
+      "name": "reject unsupported team input before HTTP",
+      "capability": "ticket.update",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1",
+        "assignee": "7",
+        "priority": "p1",
+        "reason": "test unsupported"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "reject unsupported ticket type before HTTP",
+      "capability": "ticket.create",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "title": "Investigate alert",
+        "description": "Evidence",
+        "priority": "p2",
+        "type": "change",
+        "external_ref": "fake-alert",
+        "reason": "security review"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "reject assets before HTTP",
+      "capability": "ticket.create",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "title": "Investigate alert",
+        "description": "Evidence",
+        "priority": "p2",
+        "type": "incident",
+        "external_ref": "fake-alert",
+        "reason": "security review",
+        "assets": [
+          "fake-asset"
+        ]
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "permission failure has constant safe error",
+      "operation": "tickets.get",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket/1",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 403,
+            "body": {
+              "status": "ERROR_RIGHT_MISSING",
+              "title": "No permission",
+              "detail": null
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "dataset preserves unknown status without losing row",
+      "dataset": "incident-tickets",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "query": {
+              "filter": "is_deleted==false;date_mod=ge=\"2026-10-02T00:00:00Z\"",
+              "sort": "date_mod,id",
+              "start": "0",
+              "limit": "100"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 1,
+                "name": "Investigate alert",
+                "content": "Evidence",
+                "type": 1,
+                "status": {
+                  "id": 99,
+                  "name": "Future status"
+                },
+                "urgency": 4,
+                "impact": 4,
+                "priority": 4,
+                "category": {
+                  "id": 0,
+                  "name": ""
+                },
+                "external_id": "fake-alert",
+                "date_creation": "2026-10-01T00:00:00Z",
+                "date_mod": "2026-10-02T00:00:00Z",
+                "date_solve": null,
+                "is_deleted": false
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data[0].status == null && result.data[0].status_raw == '99'",
+        "input": {
+          "updated_from": "2026-10-02T00:00:00Z"
+        },
+        "rows": [
+          {
+            "event_time": "2026-10-19T00:00:00Z",
+            "data_type": "incident",
+            "ticket_id": "1",
+            "ticket_number": "1",
+            "title": "Investigate alert",
+            "status": null,
+            "status_raw": "99",
+            "priority": "p2",
+            "priority_raw": "4",
+            "category": "0",
+            "external_ref": "fake-alert",
+            "created_time": "2026-10-01T00:00:00Z",
+            "updated_time": "2026-10-02T00:00:00Z",
+            "resolved_time": null,
+            "raw": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 99,
+                "name": "Future status"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 4,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        ]
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "filter": {
+        "field": "updated_time",
+        "op": "gte",
+        "value": "2026-10-02T00:00:00Z"
+      }
+    },
+    {
+      "name": "dataset preserves unknown priority without losing row",
+      "dataset": "incident-tickets",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            },
+            "query": {
+              "filter": "is_deleted==false;date_mod=ge=\"2026-10-02T00:00:00Z\"",
+              "sort": "date_mod,id",
+              "start": "0",
+              "limit": "100"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 1,
+                "name": "Investigate alert",
+                "content": "Evidence",
+                "type": 1,
+                "status": {
+                  "id": 1,
+                  "name": "New"
+                },
+                "urgency": 4,
+                "impact": 4,
+                "priority": 6,
+                "category": {
+                  "id": 0,
+                  "name": ""
+                },
+                "external_id": "fake-alert",
+                "date_creation": "2026-10-01T00:00:00Z",
+                "date_mod": "2026-10-02T00:00:00Z",
+                "date_solve": null,
+                "is_deleted": false
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data[0].priority == null && result.data[0].priority_raw == '6'",
+        "input": {
+          "updated_from": "2026-10-02T00:00:00Z"
+        },
+        "rows": [
+          {
+            "event_time": "2026-10-19T00:00:00Z",
+            "data_type": "incident",
+            "ticket_id": "1",
+            "ticket_number": "1",
+            "title": "Investigate alert",
+            "status": "new",
+            "status_raw": "1",
+            "priority": null,
+            "priority_raw": "6",
+            "category": "0",
+            "external_ref": "fake-alert",
+            "created_time": "2026-10-01T00:00:00Z",
+            "updated_time": "2026-10-02T00:00:00Z",
+            "resolved_time": null,
+            "raw": {
+              "id": 1,
+              "name": "Investigate alert",
+              "content": "Evidence",
+              "type": 1,
+              "status": {
+                "id": 1,
+                "name": "New"
+              },
+              "urgency": 4,
+              "impact": 4,
+              "priority": 6,
+              "category": {
+                "id": 0,
+                "name": ""
+              },
+              "external_id": "fake-alert",
+              "date_creation": "2026-10-01T00:00:00Z",
+              "date_mod": "2026-10-02T00:00:00Z",
+              "date_solve": null,
+              "is_deleted": false
+            }
+          }
+        ]
+      },
+      "now": "2026-10-19T00:00:00Z",
+      "filter": {
+        "field": "updated_time",
+        "op": "gte",
+        "value": "2026-10-02T00:00:00Z"
+      }
+    },
+    {
+      "name": "discover followup identities without persisted live IDs",
+      "operation": "followups.list",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "client_id": "fake-glpi-client",
+        "entity": "0",
+        "profile": "4"
+      },
+      "secret": {
+        "password": "fake-glpi-secret",
+        "client_secret": "fake-glpi-secret"
+      },
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api.php/token",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "token_type": "Bearer",
+              "access_token": "fake-glpi-access",
+              "expires_in": 3600
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api.php/v2/Assistance/Ticket/1/Timeline/Followup",
+            "headers": {
+              "Authorization": "Bearer fake-glpi-access",
+              "GLPI-Entity": "0",
+              "GLPI-Profile": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "type": "ITILFollowup",
+                "item": {
+                  "id": 73,
+                  "content": "Synthetic followup",
+                  "is_private": false
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1 && result.items[0].id == '73'"
+      }
+    }
+  ]
+}

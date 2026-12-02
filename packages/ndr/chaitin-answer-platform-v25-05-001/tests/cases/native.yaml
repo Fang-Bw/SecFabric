@@ -1,0 +1,3827 @@
+{
+  "cases": [
+    {
+      "name": "login native request",
+      "operation": "login",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "login sanitized RPC error",
+      "operation": "login",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "logout native request",
+      "operation": "logout",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Logout",
+              "params": [
+                {}
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "logout sanitized RPC error",
+      "operation": "logout",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Logout",
+              "params": [
+                {}
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "search_alarms native request",
+      "operation": "search_alarms",
+      "input": {
+        "offset": 0,
+        "count": 200
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AlarmService.SearchAlarmList",
+              "params": [
+                {
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "search_alarms sanitized RPC error",
+      "operation": "search_alarms",
+      "input": {
+        "offset": 0,
+        "count": 200
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AlarmService.SearchAlarmList",
+              "params": [
+                {
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "get_alarm native request",
+      "operation": "get_alarm",
+      "input": {
+        "id": "alert-17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AlarmService.GetAlarm",
+              "params": [
+                {
+                  "id": "alert-17"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "get_alarm sanitized RPC error",
+      "operation": "get_alarm",
+      "input": {
+        "id": "alert-17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AlarmService.GetAlarm",
+              "params": [
+                {
+                  "id": "alert-17"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "search_block_rules native request",
+      "operation": "search_block_rules",
+      "input": {
+        "offset": 0,
+        "count": 200,
+        "agent_id": "probe-17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "offset": 0,
+                  "count": 200,
+                  "agent_id": "probe-17"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "search_block_rules sanitized RPC error",
+      "operation": "search_block_rules",
+      "input": {
+        "offset": 0,
+        "count": 200,
+        "agent_id": "probe-17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "offset": 0,
+                  "count": 200,
+                  "agent_id": "probe-17"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "create_block_rule native request",
+      "operation": "create_block_rule",
+      "input": {
+        "agent_ids": [
+          "probe-17"
+        ],
+        "Ips": [
+          "198.51.100.45"
+        ],
+        "name": "secfabric-fixture",
+        "description": "test action",
+        "dst_ip": "",
+        "protocol": "",
+        "action": "block",
+        "status": 2,
+        "block_time_type": 1,
+        "block_time_value": 3600,
+        "block_time_duration": 3600
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.CreateBlockRules",
+              "params": [
+                {
+                  "agent_ids": [
+                    "probe-17"
+                  ],
+                  "Ips": [
+                    "198.51.100.45"
+                  ],
+                  "name": "secfabric-fixture",
+                  "description": "test action",
+                  "dst_ip": "",
+                  "protocol": "",
+                  "action": "block",
+                  "status": 2,
+                  "block_time_type": 1,
+                  "block_time_value": 3600,
+                  "block_time_duration": 3600
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "create_block_rule sanitized RPC error",
+      "operation": "create_block_rule",
+      "input": {
+        "agent_ids": [
+          "probe-17"
+        ],
+        "Ips": [
+          "198.51.100.45"
+        ],
+        "name": "secfabric-fixture",
+        "description": "test action",
+        "dst_ip": "",
+        "protocol": "",
+        "action": "block",
+        "status": 2,
+        "block_time_type": 1,
+        "block_time_value": 3600,
+        "block_time_duration": 3600
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.CreateBlockRules",
+              "params": [
+                {
+                  "agent_ids": [
+                    "probe-17"
+                  ],
+                  "Ips": [
+                    "198.51.100.45"
+                  ],
+                  "name": "secfabric-fixture",
+                  "description": "test action",
+                  "dst_ip": "",
+                  "protocol": "",
+                  "action": "block",
+                  "status": 2,
+                  "block_time_type": 1,
+                  "block_time_value": 3600,
+                  "block_time_duration": 3600
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "update_block_rule_status native request",
+      "operation": "update_block_rule_status",
+      "input": {
+        "agent_id": "probe-17",
+        "id": 17,
+        "status": 3
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.UpdateBlockRulesStatus",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "id": 17,
+                  "status": 3
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "update_block_rule_status sanitized RPC error",
+      "operation": "update_block_rule_status",
+      "input": {
+        "agent_id": "probe-17",
+        "id": 17,
+        "status": 3
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.UpdateBlockRulesStatus",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "id": 17,
+                  "status": 3
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "delete_block_rule native request",
+      "operation": "delete_block_rule",
+      "input": {
+        "agent_id": "probe-17",
+        "id": 17,
+        "agent_ids": [
+          "probe-17"
+        ],
+        "status": 3,
+        "Expire": 1791331200,
+        "action": "block",
+        "block_time_type": 1,
+        "block_time_value": 0,
+        "block_time_duration": 3600,
+        "Ips": [
+          "198.51.100.45"
+        ],
+        "name": "secfabric-fixture"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.UpdateBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "id": 17,
+                  "agent_ids": [
+                    "probe-17"
+                  ],
+                  "status": 3,
+                  "Expire": 1791331200,
+                  "action": "block",
+                  "block_time_type": 1,
+                  "block_time_value": 0,
+                  "block_time_duration": 3600,
+                  "Ips": [
+                    "198.51.100.45"
+                  ],
+                  "name": "secfabric-fixture"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "delete_block_rule sanitized RPC error",
+      "operation": "delete_block_rule",
+      "input": {
+        "agent_id": "probe-17",
+        "id": 17,
+        "agent_ids": [
+          "probe-17"
+        ],
+        "status": 3,
+        "Expire": 1791331200,
+        "action": "block",
+        "block_time_type": 1,
+        "block_time_value": 0,
+        "block_time_duration": 3600,
+        "Ips": [
+          "198.51.100.45"
+        ],
+        "name": "secfabric-fixture"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.UpdateBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "id": 17,
+                  "agent_ids": [
+                    "probe-17"
+                  ],
+                  "status": 3,
+                  "Expire": 1791331200,
+                  "action": "block",
+                  "block_time_type": 1,
+                  "block_time_value": 0,
+                  "block_time_duration": 3600,
+                  "Ips": [
+                    "198.51.100.45"
+                  ],
+                  "name": "secfabric-fixture"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "list_firewalls native request",
+      "operation": "list_firewalls",
+      "input": {
+        "agent_id": "probe-17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "FirewallService.SearchFirewall",
+              "params": [
+                {
+                  "agent_id": "probe-17"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "list_firewalls sanitized RPC error",
+      "operation": "list_firewalls",
+      "input": {
+        "agent_id": "probe-17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "FirewallService.SearchFirewall",
+              "params": [
+                {
+                  "agent_id": "probe-17"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "create_black_list native request",
+      "operation": "create_black_list",
+      "input": {
+        "agent_id": "probe-17",
+        "ips": [
+          "198.51.100.45"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "FirewallService.BatchCreateBlackList",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "ips": [
+                    "198.51.100.45"
+                  ]
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "create_black_list sanitized RPC error",
+      "operation": "create_black_list",
+      "input": {
+        "agent_id": "probe-17",
+        "ips": [
+          "198.51.100.45"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "FirewallService.BatchCreateBlackList",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "ips": [
+                    "198.51.100.45"
+                  ]
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "delete_black_list native request",
+      "operation": "delete_black_list",
+      "input": {
+        "agent_id": "probe-17",
+        "ids": [
+          "entry-17"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "FirewallService.DeleteBlackList",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "ids": [
+                    "entry-17"
+                  ]
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "delete_black_list sanitized RPC error",
+      "operation": "delete_black_list",
+      "input": {
+        "agent_id": "probe-17",
+        "ids": [
+          "entry-17"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "FirewallService.DeleteBlackList",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "ids": [
+                    "entry-17"
+                  ]
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "search_black_list native request",
+      "operation": "search_black_list",
+      "input": {
+        "offset": 0,
+        "count": 200,
+        "agent_id": "probe-17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "FirewallService.SearchBlackList",
+              "params": [
+                {
+                  "offset": 0,
+                  "count": 200,
+                  "agent_id": "probe-17"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "search_black_list sanitized RPC error",
+      "operation": "search_black_list",
+      "input": {
+        "offset": 0,
+        "count": 200,
+        "agent_id": "probe-17"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "FirewallService.SearchBlackList",
+              "params": [
+                {
+                  "offset": 0,
+                  "count": 200,
+                  "agent_id": "probe-17"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "get_system_status native request",
+      "operation": "get_system_status",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "OpsService.GetBaseInfo",
+              "params": [
+                {}
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "get_system_status sanitized RPC error",
+      "operation": "get_system_status",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "OpsService.GetBaseInfo",
+              "params": [
+                {}
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "search_assets native request",
+      "operation": "search_assets",
+      "input": {
+        "page_num": 1,
+        "page_size": 200
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AssetService.GetAssetList",
+              "params": [
+                {
+                  "page_num": 1,
+                  "page_size": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "search_assets sanitized RPC error",
+      "operation": "search_assets",
+      "input": {
+        "page_num": 1,
+        "page_size": 200
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AssetService.GetAssetList",
+              "params": [
+                {
+                  "page_num": 1,
+                  "page_size": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "get_agent_groups native request",
+      "operation": "get_agent_groups",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AssetService.GetAgentGroups",
+              "params": [
+                {}
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.code == 0"
+      }
+    },
+    {
+      "name": "get_agent_groups sanitized RPC error",
+      "operation": "get_agent_groups",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AssetService.GetAgentGroups",
+              "params": [
+                {}
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "error": {
+                "code": 99,
+                "message": "fixture rejected"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "asset-inventory golden rows",
+      "input": {
+        "page_num": 1,
+        "page_size": 200
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AssetService.GetAssetList",
+              "params": [
+                {
+                  "page_num": 1,
+                  "page_size": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "host",
+            "raw": {
+              "id": "fixture-17"
+            }
+          }
+        ]
+      },
+      "dataset": "asset-inventory",
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2000-01-01T00:00:00Z",
+        "latest": "2000-01-02T00:00:00Z"
+      }
+    },
+    {
+      "name": "device health capability",
+      "input": {},
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AssetService.GetAssetList",
+              "params": [
+                {
+                  "page_num": 1,
+                  "page_size": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == 'ok' && result.data.version == ''"
+      },
+      "capability": "device.health"
+    },
+    {
+      "name": "managed block apply verify rollback",
+      "capability": "network.block_ip",
+      "input": {
+        "ip": "198.51.100.45",
+        "reason": "fixture incident",
+        "ttl": "1h"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [],
+                "total_count": 0
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [],
+                "total_count": 0
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.CreateBlockRules",
+              "params": [
+                {
+                  "agent_ids": [
+                    "probe-17"
+                  ],
+                  "Ips": [
+                    "198.51.100.45"
+                  ],
+                  "name": "secfabric-198.51.100.45",
+                  "description": "fixture incident",
+                  "dst_ip": "",
+                  "protocol": "",
+                  "action": "block",
+                  "status": 2,
+                  "block_time_type": 1,
+                  "block_time_value": 3600,
+                  "block_time_duration": 3600
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": {
+                  "id": 601
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": 601,
+                    "ips": "198.51.100.45:0",
+                    "name": "secfabric-198.51.100.45"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": 601,
+                    "ips": "198.51.100.45:0",
+                    "name": "secfabric-198.51.100.45"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": 601,
+                    "ips": "198.51.100.45:0",
+                    "name": "secfabric-198.51.100.45"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.UpdateBlockRulesStatus",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "id": 601,
+                  "status": 3
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "preserve preexisting administrator rule",
+      "capability": "network.block_ip",
+      "input": {
+        "ip": "198.51.100.45",
+        "reason": "fixture incident",
+        "ttl": "1h"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": 601,
+                    "ips": "198.51.100.45:0",
+                    "name": "administrator-rule"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": 601,
+                    "ips": "198.51.100.45:0",
+                    "name": "administrator-rule"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": 601,
+                    "ips": "198.51.100.45:0",
+                    "name": "administrator-rule"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "verification failure compensates owned rule",
+      "capability": "network.block_ip",
+      "input": {
+        "ip": "198.51.100.45",
+        "reason": "fixture incident",
+        "ttl": "1h"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [],
+                "total_count": 0
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [],
+                "total_count": 0
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.CreateBlockRules",
+              "params": [
+                {
+                  "agent_ids": [
+                    "probe-17"
+                  ],
+                  "Ips": [
+                    "198.51.100.45"
+                  ],
+                  "name": "secfabric-198.51.100.45",
+                  "description": "fixture incident",
+                  "dst_ip": "",
+                  "protocol": "",
+                  "action": "block",
+                  "status": 2,
+                  "block_time_type": 1,
+                  "block_time_value": 3600,
+                  "block_time_duration": 3600
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": {
+                  "id": 601
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [],
+                "total_count": 0
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": 601,
+                    "ips": "198.51.100.45:0",
+                    "name": "secfabric-198.51.100.45"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": 601,
+                    "ips": "198.51.100.45:0",
+                    "name": "secfabric-198.51.100.45"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.UpdateBlockRulesStatus",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "id": 601,
+                  "status": 3
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "verify": true,
+        "rollback": false
+      }
+    },
+    {
+      "name": "rollback refuses changed ownership",
+      "capability": "network.block_ip",
+      "input": {
+        "ip": "198.51.100.45",
+        "reason": "fixture incident",
+        "ttl": "1h"
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [],
+                "total_count": 0
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [],
+                "total_count": 0
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.CreateBlockRules",
+              "params": [
+                {
+                  "agent_ids": [
+                    "probe-17"
+                  ],
+                  "Ips": [
+                    "198.51.100.45"
+                  ],
+                  "name": "secfabric-198.51.100.45",
+                  "description": "fixture incident",
+                  "dst_ip": "",
+                  "protocol": "",
+                  "action": "block",
+                  "status": 2,
+                  "block_time_type": 1,
+                  "block_time_value": 3600,
+                  "block_time_duration": 3600
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": {
+                  "id": 601
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": 601,
+                    "ips": "198.51.100.45:0",
+                    "name": "secfabric-198.51.100.45"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "RulesService.SearchBlockRules",
+              "params": [
+                {
+                  "agent_id": "probe-17",
+                  "status": "2",
+                  "offset": 0,
+                  "count": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "data": [
+                  {
+                    "id": 601,
+                    "ips": "198.51.100.45:0",
+                    "name": "changed-owner"
+                  }
+                ],
+                "total_count": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "asset list envelope alternative",
+      "input": {
+        "page_num": 1,
+        "page_size": 200
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "agent_id": "probe-17"
+      },
+      "secret": {
+        "password": "fake-chaitin-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "HeraAccountNoAuthService.Login",
+              "params": [
+                {
+                  "username": "demo",
+                  "password": "fake-chaitin-password"
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "headers": {
+              "Set-Cookie": "sid=fake-chaitin-session; Path=/; HttpOnly"
+            },
+            "body": {
+              "result": {
+                "id": "operator-17"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/rpc",
+            "headers": {
+              "Content-Type": "application/json",
+              "Cookie": "sid=fake-chaitin-session"
+            },
+            "bodyJSON": {
+              "jsonrpc": "2.0",
+              "id": "secfabric",
+              "method": "AssetService.GetAssetList",
+              "params": [
+                {
+                  "page_num": 1,
+                  "page_size": 200
+                }
+              ]
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": {
+                "code": 0,
+                "total_count": 1,
+                "list": [
+                  {
+                    "id": "fixture-17"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "host",
+            "raw": {
+              "id": "fixture-17"
+            }
+          }
+        ]
+      },
+      "dataset": "asset-inventory",
+      "now": "2026-10-07T00:00:00Z",
+      "time": {
+        "earliest": "2000-01-01T00:00:00Z",
+        "latest": "2000-01-02T00:00:00Z"
+      }
+    }
+  ]
+}

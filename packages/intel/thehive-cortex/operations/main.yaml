@@ -1,0 +1,233 @@
+{
+  "operations": [
+    {
+      "id": "analyzers.list",
+      "title": {
+        "en": "analyzers.list",
+        "zh": "analyzers.list"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/thehive__cortex#ListAnalyzers",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/analyzer"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    },
+    {
+      "id": "jobs.analyze",
+      "title": {
+        "en": "jobs.analyze",
+        "zh": "jobs.analyze"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/thehive__cortex#AnalyzeObservable",
+      "input": {
+        "type": "object",
+        "properties": {
+          "analyzer_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observable": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "data",
+              "dataType"
+            ],
+            "properties": {
+              "data": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dataType": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "required": [
+          "analyzer_id",
+          "observable"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/api/analyzer/${input.analyzer_id}/run",
+        "body": "${input.observable}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "jobs.report",
+      "title": {
+        "en": "jobs.report",
+        "zh": "jobs.report"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/thehive__cortex#GetJobReport",
+      "input": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/job/${input.job_id}/report"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "jobs.list",
+      "title": {
+        "en": "jobs.list",
+        "zh": "jobs.list"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/thehive__cortex#ListJobs",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "default": ""
+          },
+          "data_type": {
+            "type": "string",
+            "default": ""
+          },
+          "analyzer": {
+            "type": "string",
+            "default": ""
+          },
+          "range": {
+            "type": "string",
+            "default": "all"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/job",
+        "query": {
+          "dataFilter": "${input.data == '' ? null : input.data}",
+          "dataTypeFilter": "${input.data_type == '' ? null : input.data_type}",
+          "analyzerFilter": "${input.analyzer == '' ? null : input.analyzer}",
+          "range": "${input.range}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.filter(r,r.dataType in ['ip','domain','url','hash'])"
+      }
+    },
+    {
+      "id": "jobs.status",
+      "title": {
+        "en": "jobs.status",
+        "zh": "jobs.status"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/thehive__cortex#GetJobStatus",
+      "input": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/job/${input.job_id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "analyzers.by_type",
+      "title": {
+        "en": "List analyzers for an observable type",
+        "zh": "\u6309\u89c2\u6d4b\u5bf9\u8c61\u7c7b\u578b\u5217\u51fa\u5206\u6790\u5668"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/thehive__cortex#ListAnalyzers",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data_type": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "data_type"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/analyzer/type/${input.data_type}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 50
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "credential": {
+        "type": "string",
+        "x-sf-secret": true
+      },
+      "access_key": {
+        "type": "string",
+        "x-sf-secret": true
+      }
+    },
+    "required": [
+      "base_url",
+      "credential",
+      "access_key"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "none"
+  }
+}

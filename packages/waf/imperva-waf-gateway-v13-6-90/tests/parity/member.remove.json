@@ -1,0 +1,75 @@
+{
+  "name": "member.remove",
+  "sourceRef": "octobus@fe5f59b:services/imperva__waf-gateway_v13-6-90#UnblockIP",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "imperva__waf-gateway_v13-6-90",
+    "method": "Imperva_WAF_Gateway_v13_6_90.Imperva_WAF_Gateway_v13_6_90/UnblockIP",
+    "input": {
+      "ip": "192.0.2.71"
+    },
+    "config": {
+      "host": "$upstream",
+      "username": "demo",
+      "ipGroupName": "secfabric-managed",
+      "policyName": "secfabric-policy"
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "member.remove",
+    "input": {
+      "ip": "192.0.2.71"
+    },
+    "config": {
+      "username": "demo",
+      "tls_verify": true,
+      "group_name": "secfabric-managed",
+      "policy_name": "secfabric-policy"
+    },
+    "secret": {
+      "password": "fake-b2-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/SecureSphere/api/v1/auth/session",
+      "status": 200,
+      "body": {
+        "session-id": "JSESSIONID=fake-b2-session"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/SecureSphere/api/v1/conf/ipGroups/secfabric-managed",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "method": "POST",
+      "path": "/SecureSphere/api/v1/conf/ipGroups/secfabric-managed",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "method": "POST",
+      "path": "/SecureSphere/api/v1/conf/webServiceCustomPolicies/secfabric-policy",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "method": "PUT",
+      "path": "/SecureSphere/api/v1/conf/webServiceCustomPolicies/secfabric-policy",
+      "status": 200,
+      "body": {}
+    }
+  ],
+  "masks": []
+}

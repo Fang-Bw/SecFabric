@@ -1,0 +1,75 @@
+{
+  "name": "flavors.list",
+  "sourceRef": "octobus@fe5f59b:services/openinfra__openstack-yoga_2022-1#ListFlavors",
+  "note": "Independent synthetic fixture; native output is retained, while the reference projects it through protobuf. OpenStack cases use the same-origin, empty-catalog profile.",
+  "reference": {
+    "service": "openinfra__openstack-yoga_2022-1",
+    "method": "OpenStack_Yoga_2022_1.OpenStack_Yoga_2022_1/ListFlavors",
+    "input": {},
+    "config": {
+      "auth_url": "$upstream",
+      "allowInsecureHttp": true,
+      "project_name": "lab"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-observe-password"
+    },
+    "endpointBindings": {
+      "auth_url": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "flavors.list",
+    "input": {},
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true,
+      "username": "demo",
+      "project_name": "lab",
+      "project_id": "project-71"
+    },
+    "secret": {
+      "password": "fake-observe-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/v3/auth/tokens",
+      "status": 201,
+      "headers": {
+        "X-Subject-Token": "fake-observe-session"
+      },
+      "body": {
+        "token": {
+          "project": {
+            "id": "project-71"
+          },
+          "catalog": []
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v2/project-71/flavors",
+      "status": 200,
+      "body": {
+        "flavors": [
+          {
+            "id": "small",
+            "name": "small",
+            "vcpus": 2,
+            "ram": 2048,
+            "disk": 16
+          }
+        ]
+      }
+    }
+  ],
+  "masks": []
+}

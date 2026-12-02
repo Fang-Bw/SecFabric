@@ -1,0 +1,1935 @@
+{
+  "cases": [
+    {
+      "name": "probe password native form",
+      "operation": "tickets.list",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "key": "1",
+                  "class": "UserRequest",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 1 && result.items[0].id == \"1\""
+      }
+    },
+    {
+      "name": "probe token native header",
+      "operation": "tickets.list",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "token",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "key": "1",
+                  "class": "UserRequest",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "empty inventory",
+      "operation": "tickets.list",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "size(result.items) == 0"
+      }
+    },
+    {
+      "name": "REST error envelope",
+      "operation": "tickets.list",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 1,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "key": "1",
+                  "class": "UserRequest",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "per-object error rejected",
+      "operation": "tickets.list",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 100,
+                  "key": "1",
+                  "class": "UserRequest",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "single object read",
+      "operation": "ticket.get",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "key": "1",
+                  "class": "UserRequest",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.ref == 'R-000001'"
+      }
+    },
+    {
+      "name": "missing ticket rejected",
+      "operation": "ticket.get",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {
+        "ticket_id": "9"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "normalize UserRequest",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "key": "1",
+                  "class": "UserRequest",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data[0].status == 'assigned' && result.data[0].priority == 'p2'",
+        "rows": [
+          {
+            "event_time": "2026-10-19T02:00:00Z",
+            "data_type": "service_request",
+            "ticket_id": "1",
+            "ticket_number": "R-000001",
+            "title": "Synthetic request",
+            "status": "assigned",
+            "status_raw": "assigned",
+            "priority": "p2",
+            "priority_raw": "2",
+            "assignee": "20",
+            "assignment_group": "10",
+            "requester": "1",
+            "category": "",
+            "related_assets": []
+          }
+        ]
+      },
+      "dataset": "incident-tickets",
+      "now": "2026-10-19T02:00:00Z"
+    },
+    {
+      "name": "normalize Incident",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "Incident",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "Incident::1": {
+                  "code": 0,
+                  "key": "1",
+                  "class": "Incident",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data[0].status == 'assigned' && result.data[0].priority == 'p2'",
+        "rows": [
+          {
+            "event_time": "2026-10-19T02:00:00Z",
+            "data_type": "incident",
+            "ticket_id": "1",
+            "ticket_number": "R-000001",
+            "title": "Synthetic request",
+            "status": "assigned",
+            "status_raw": "assigned",
+            "priority": "p2",
+            "priority_raw": "2",
+            "assignee": "20",
+            "assignment_group": "10",
+            "requester": "1",
+            "category": "",
+            "related_assets": []
+          }
+        ]
+      },
+      "dataset": "incident-tickets",
+      "now": "2026-10-19T02:00:00Z"
+    },
+    {
+      "name": "native ticket.create",
+      "operation": "ticket.create",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {
+        "fields": {
+          "title": "Synthetic request",
+          "description": "Review",
+          "org_id": "1",
+          "caller_id": "1",
+          "service_id": "1",
+          "impact": "2",
+          "urgency": "2"
+        },
+        "reason": "Synthetic review"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "key": "1",
+                  "class": "UserRequest",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "native ticket.update",
+      "operation": "ticket.update",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {
+        "ticket_id": "1",
+        "fields": {
+          "impact": "1",
+          "urgency": "1"
+        },
+        "reason": "Synthetic review",
+        "safe": true
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "key": "1",
+                  "class": "UserRequest",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "native ticket.stimulus",
+      "operation": "ticket.stimulus",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {
+        "ticket_id": "1",
+        "stimulus": "ev_assign",
+        "fields": {
+          "team_id": "10",
+          "agent_id": "20"
+        },
+        "reason": "Synthetic review",
+        "safe": true
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "key": "1",
+                  "class": "UserRequest",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "create service request and verify",
+      "capability": "ticket.create",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {
+        "title": "Synthetic request",
+        "description": "Synthetic description",
+        "type": "service_request",
+        "priority": "p2",
+        "reason": "Synthetic create"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "new",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "0",
+                    "agent_id": "0",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "new",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "0",
+                    "agent_id": "0",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true
+      }
+    },
+    {
+      "name": "update assigned ticket and restore snapshot",
+      "capability": "ticket.update",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {
+        "ticket_id": "1",
+        "priority": "p1",
+        "assignment_group": "11",
+        "assignee": "21",
+        "reason": "Synthetic update"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "1",
+                    "impact": "1",
+                    "urgency": "1",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "11",
+                    "agent_id": "21",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "1",
+                    "impact": "1",
+                    "urgency": "1",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "11",
+                    "agent_id": "21",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true
+      }
+    },
+    {
+      "name": "append internal log and verify",
+      "capability": "ticket.comment",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {
+        "ticket_id": "1",
+        "body": "Synthetic finding",
+        "visibility": "internal",
+        "reason": "Synthetic comment"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": [
+                        {
+                          "message": "Synthetic finding",
+                          "format": "text",
+                          "user_login": "demo",
+                          "date": "2026-10-19 02:00:00"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": [
+                        {
+                          "message": "Synthetic finding",
+                          "format": "text",
+                          "user_login": "demo",
+                          "date": "2026-10-19 02:00:00"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true
+      }
+    },
+    {
+      "name": "append public log and verify",
+      "capability": "ticket.comment",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {
+        "ticket_id": "1",
+        "body": "Synthetic finding",
+        "visibility": "public",
+        "reason": "Synthetic comment"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": [
+                        {
+                          "message": "Synthetic finding",
+                          "format": "text",
+                          "user_login": "demo",
+                          "date": "2026-10-19 02:00:00"
+                        }
+                      ]
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": [
+                        {
+                          "message": "Synthetic finding",
+                          "format": "text",
+                          "user_login": "demo",
+                          "date": "2026-10-19 02:00:00"
+                        }
+                      ]
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true
+      }
+    },
+    {
+      "name": "resolve before final closure and verify",
+      "capability": "ticket.close",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {
+        "ticket_id": "1",
+        "resolution": "Investigated and fixed",
+        "reason": "Synthetic close"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "resolved",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "2026-10-19 02:00:00",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "closed",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "2026-10-19 02:00:00",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "closed",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "2026-10-19 02:00:00",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true
+      }
+    },
+    {
+      "name": "read standard ticket fields",
+      "capability": "ticket.read",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {
+        "ticket_id": "1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "class": "UserRequest",
+                  "key": "1",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "assigned",
+                    "priority": "2",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true
+      }
+    },
+    {
+      "name": "unknown status and priority preserve raw",
+      "config": {
+        "base_url": "http://mock",
+        "auth_mode": "password",
+        "username": "demo",
+        "ticket_class": "UserRequest",
+        "organization_id": "1",
+        "caller_id": "1",
+        "service_id": "1"
+      },
+      "secret": {
+        "password": "fake-itop-password",
+        "token": "fake-itop-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/webservices/rest.php",
+            "query": {
+              "version": "1.3"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "objects": {
+                "UserRequest::1": {
+                  "code": 0,
+                  "key": "1",
+                  "class": "UserRequest",
+                  "fields": {
+                    "ref": "R-000001",
+                    "title": "Synthetic request",
+                    "status": "custom_vendor_status",
+                    "priority": "9",
+                    "impact": "2",
+                    "urgency": "2",
+                    "org_id": "1",
+                    "caller_id": "1",
+                    "team_id": "10",
+                    "agent_id": "20",
+                    "service_id": "1",
+                    "servicesubcategory_id": "0",
+                    "start_date": "2026-10-19 00:00:00",
+                    "last_update": "2026-10-19 01:00:00",
+                    "resolution_date": "",
+                    "public_log": {
+                      "entries": []
+                    },
+                    "private_log": {
+                      "entries": []
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data[0].status == null && result.data[0].priority == null && result.data[0].status_raw == 'custom_vendor_status'",
+        "rows": [
+          {
+            "event_time": "2026-10-19T02:00:00Z",
+            "data_type": "service_request",
+            "ticket_id": "1",
+            "ticket_number": "R-000001",
+            "title": "Synthetic request",
+            "status": null,
+            "status_raw": "custom_vendor_status",
+            "priority": null,
+            "priority_raw": "9",
+            "assignee": "20",
+            "assignment_group": "10",
+            "requester": "1",
+            "category": "",
+            "related_assets": []
+          }
+        ]
+      },
+      "dataset": "incident-tickets",
+      "now": "2026-10-19T02:00:00Z"
+    }
+  ]
+}

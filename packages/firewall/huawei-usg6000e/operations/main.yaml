@@ -1,0 +1,276 @@
+{
+  "operations": [
+    {
+      "id": "address_group.replace.empty",
+      "title": {
+        "en": "Replace address group: empty",
+        "zh": "替换地址组：empty"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/huawei__fw-usg6000e#UpdateAddressGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "device_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+(?: [A-Za-z0-9_.-]+)*$"
+          },
+          "book_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+(?: [A-Za-z0-9_.-]+)*$"
+          },
+          "desc": {
+            "type": "string",
+            "default": "API Block_IP"
+          },
+          "ipv4_list": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "items": {
+              "type": "string",
+              "format": "ipv4"
+            }
+          },
+          "ipv6_list": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "items": {
+              "type": "string",
+              "format": "ipv6"
+            }
+          }
+        },
+        "required": [
+          "device_name",
+          "book_name",
+          "ipv4_list",
+          "ipv6_list"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/restconf/data/huawei-address-set:address-set/addr-group=${input.device_name},${input.book_name}",
+        "encoding": "xml",
+        "headers": {
+          "Content-Type": "application/yang-data+xml"
+        },
+        "body": "<addr-group><desc>${input.desc.trim() == \"\" ? \"API Block_IP\" : input.desc.trim()}</desc></addr-group>"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "address_group.replace.ipv4",
+      "title": {
+        "en": "Replace address group: ipv4",
+        "zh": "替换地址组：ipv4"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/huawei__fw-usg6000e#UpdateAddressGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "device_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+(?: [A-Za-z0-9_.-]+)*$"
+          },
+          "book_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+(?: [A-Za-z0-9_.-]+)*$"
+          },
+          "desc": {
+            "type": "string",
+            "default": "API Block_IP"
+          },
+          "ipv4_list": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "string",
+              "format": "ipv4"
+            }
+          },
+          "ipv6_list": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "items": {
+              "type": "string",
+              "format": "ipv6"
+            }
+          }
+        },
+        "required": [
+          "device_name",
+          "book_name",
+          "ipv4_list",
+          "ipv6_list"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/restconf/data/huawei-address-set:address-set/addr-group=${input.device_name},${input.book_name}",
+        "encoding": "xml",
+        "headers": {
+          "Content-Type": "application/yang-data+xml"
+        },
+        "body": "<addr-group><desc>${input.desc.trim() == \"\" ? \"API Block_IP\" : input.desc.trim()}</desc><elements><elem-id>1</elem-id><address-ipv4>${input.ipv4_list[0]}/32</address-ipv4></elements></addr-group>"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "address_group.replace.ipv6",
+      "title": {
+        "en": "Replace address group: ipv6",
+        "zh": "替换地址组：ipv6"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/huawei__fw-usg6000e#UpdateAddressGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "device_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+(?: [A-Za-z0-9_.-]+)*$"
+          },
+          "book_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+(?: [A-Za-z0-9_.-]+)*$"
+          },
+          "desc": {
+            "type": "string",
+            "default": "API Block_IP"
+          },
+          "ipv4_list": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 0,
+            "items": {
+              "type": "string",
+              "format": "ipv4"
+            }
+          },
+          "ipv6_list": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "string",
+              "format": "ipv6"
+            }
+          }
+        },
+        "required": [
+          "device_name",
+          "book_name",
+          "ipv4_list",
+          "ipv6_list"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/restconf/data/huawei-address-set:address-set/addr-group=${input.device_name},${input.book_name}",
+        "encoding": "xml",
+        "headers": {
+          "Content-Type": "application/yang-data+xml"
+        },
+        "body": "<addr-group><desc>${input.desc.trim() == \"\" ? \"API Block_IP\" : input.desc.trim()}</desc><elements><elem-id>1</elem-id><address-ipv6>${input.ipv6_list[0]}/64</address-ipv6></elements></addr-group>"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "address_group.replace.dual",
+      "title": {
+        "en": "Replace address group: dual",
+        "zh": "替换地址组：dual"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/huawei__fw-usg6000e#UpdateAddressGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "device_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+(?: [A-Za-z0-9_.-]+)*$"
+          },
+          "book_name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.-]+(?: [A-Za-z0-9_.-]+)*$"
+          },
+          "desc": {
+            "type": "string",
+            "default": "API Block_IP"
+          },
+          "ipv4_list": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "string",
+              "format": "ipv4"
+            }
+          },
+          "ipv6_list": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "string",
+              "format": "ipv6"
+            }
+          }
+        },
+        "required": [
+          "device_name",
+          "book_name",
+          "ipv4_list",
+          "ipv6_list"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/restconf/data/huawei-address-set:address-set/addr-group=${input.device_name},${input.book_name}",
+        "encoding": "xml",
+        "headers": {
+          "Content-Type": "application/yang-data+xml"
+        },
+        "body": "<addr-group><desc>${input.desc.trim() == \"\" ? \"API Block_IP\" : input.desc.trim()}</desc><elements><elem-id>1</elem-id><address-ipv4>${input.ipv4_list[0]}/32</address-ipv4></elements><elements><elem-id>2</elem-id><address-ipv6>${input.ipv6_list[0]}/64</address-ipv6></elements></addr-group>"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

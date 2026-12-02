@@ -1,0 +1,202 @@
+{
+  "bindings": [
+    {
+      "fieldSource": "vendor-docs",
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified,false)",
+          "message": "请先确认接口兼容性 / Confirm interface compatibility"
+        },
+        {
+          "expr": "cap.mode == 'network'",
+          "message": "仅支持网络隔离 / Only network isolation is supported"
+        }
+      ],
+      "snapshot": {
+        "operation": "isolation.list",
+        "input": {
+          "ip": "${cap.host}"
+        }
+      },
+      "output": {
+        "applied": true
+      },
+      "onVerifyFail": "alert",
+      "capability": "host.isolate",
+      "steps": [
+        {
+          "id": "hosts",
+          "operation": "hosts.query",
+          "input": {
+            "ip": "${cap.host}"
+          }
+        },
+        {
+          "id": "current",
+          "operation": "isolation.list",
+          "input": {
+            "ip": "${cap.host}"
+          }
+        },
+        {
+          "id": "change",
+          "operation": "isolation.create",
+          "skipIf": "steps.current.items.size() == 1 && !steps.hosts.truncated && steps.hosts.total == size(steps.hosts.items) && steps.hosts.items.filter(r,r.displayIp == cap.host).size() == 1 && !steps.current.truncated && steps.current.total == size(steps.current.items) && steps.current.items.all(r,r.displayIp == cap.host) && steps.current.items.size() == 1 && steps.current.items[0].agentId == steps.hosts.items.filter(r,r.displayIp == cap.host)[0].agentId && steps.current.items[0].status == 2 && steps.current.items[0].remark.startsWith('secfabric:managed ') && has(steps.current.items[0].ipList) && has(steps.current.items[0].portList) && has(steps.current.items[0].direction) && has(steps.current.items[0].id) && steps.current.items[0].direction == 'all'",
+          "input": {
+            "agent_ids": "${steps.hosts.items.filter(r,r.displayIp == cap.host).map(r,r.agentId)}",
+            "remark": "${'secfabric:managed ' + cap.reason}",
+            "safe": "${!steps.hosts.truncated && steps.hosts.total == size(steps.hosts.items) && steps.hosts.items.filter(r,r.displayIp == cap.host).size() == 1 && !steps.current.truncated && steps.current.total == size(steps.current.items) && steps.current.items.all(r,r.displayIp == cap.host) && steps.current.items.size() == 0}"
+          }
+        },
+        {
+          "id": "applied",
+          "operation": "isolation.list",
+          "input": {
+            "ip": "${cap.host}"
+          }
+        }
+      ],
+      "verify": {
+        "operation": "isolation.list",
+        "input": {
+          "ip": "${cap.host}"
+        },
+        "assert": "!result.truncated && result.total == 1 && result.items.size() == 1 && result.items[0].displayIp == cap.host && result.items[0].agentId == steps.hosts.items.filter(r,r.displayIp == cap.host)[0].agentId && result.items[0].status == 2 && result.items[0].direction == 'all' && result.items[0].remark.startsWith('secfabric:managed ')"
+      },
+      "rollback": [
+        {
+          "id": "restored",
+          "operation": "isolation.list",
+          "skipIf": "!has(steps.change)",
+          "input": {
+            "ip": "${cap.host}",
+            "expect_empty": true
+          }
+        },
+        {
+          "id": "restore",
+          "operation": "isolation.delete",
+          "skipIf": "!has(steps.change)",
+          "input": {
+            "agent_ids": "${steps.hosts.items.filter(r,r.displayIp == cap.host).map(r,r.agentId)}",
+            "safe": "${has(steps.applied) && !steps.fresh.truncated && steps.fresh.total == 1 && steps.fresh.items == steps.applied.items && steps.fresh.items[0].status == 2 && steps.fresh.items[0].remark == 'secfabric:managed ' + cap.reason}"
+          }
+        },
+        {
+          "id": "fresh",
+          "operation": "isolation.list",
+          "input": {
+            "ip": "${cap.host}"
+          }
+        }
+      ]
+    },
+    {
+      "fieldSource": "vendor-docs",
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified,false)",
+          "message": "请先确认接口兼容性 / Confirm interface compatibility"
+        }
+      ],
+      "snapshot": {
+        "operation": "isolation.list",
+        "input": {
+          "ip": "${cap.host}"
+        }
+      },
+      "output": {
+        "applied": true
+      },
+      "onVerifyFail": "alert",
+      "capability": "host.release",
+      "steps": [
+        {
+          "id": "hosts",
+          "operation": "hosts.query",
+          "input": {
+            "ip": "${cap.host}"
+          }
+        },
+        {
+          "id": "current",
+          "operation": "isolation.list",
+          "input": {
+            "ip": "${cap.host}"
+          }
+        },
+        {
+          "id": "change",
+          "operation": "isolation.delete",
+          "skipIf": "steps.current.total == 0 && steps.current.items.size() == 0",
+          "input": {
+            "agent_ids": "${steps.hosts.items.filter(r,r.displayIp == cap.host).map(r,r.agentId)}",
+            "safe": "${!steps.hosts.truncated && steps.hosts.total == size(steps.hosts.items) && steps.hosts.items.filter(r,r.displayIp == cap.host).size() == 1 && !steps.current.truncated && steps.current.total == size(steps.current.items) && steps.current.items.all(r,r.displayIp == cap.host) && steps.current.items.size() == 1 && steps.current.items[0].agentId == steps.hosts.items.filter(r,r.displayIp == cap.host)[0].agentId && steps.current.items[0].status == 2 && steps.current.items[0].remark.startsWith('secfabric:managed ') && has(steps.current.items[0].ipList) && has(steps.current.items[0].portList) && has(steps.current.items[0].direction) && has(steps.current.items[0].id)}"
+          }
+        },
+        {
+          "id": "applied",
+          "operation": "isolation.list",
+          "input": {
+            "ip": "${cap.host}"
+          }
+        }
+      ],
+      "verify": {
+        "operation": "isolation.list",
+        "input": {
+          "ip": "${cap.host}",
+          "expect_empty": true
+        },
+        "assert": "!result.truncated && result.total == 0 && result.items.size() == 0"
+      },
+      "rollback": [
+        {
+          "id": "restored",
+          "operation": "isolation.list",
+          "skipIf": "!has(steps.change)",
+          "input": {
+            "ip": "${cap.host}",
+            "expected": "${steps.current.items[0]}"
+          }
+        },
+        {
+          "id": "restore",
+          "operation": "isolation.create",
+          "skipIf": "!has(steps.change)",
+          "input": {
+            "agent_ids": "${steps.hosts.items.filter(r,r.displayIp == cap.host).map(r,r.agentId)}",
+            "direction": "${steps.current.items[0].direction}",
+            "ip_list": "${steps.current.items[0].ipList}",
+            "port_list": "${steps.current.items[0].portList}",
+            "remark": "${steps.current.items[0].remark}",
+            "safe": "${!steps.fresh.truncated && steps.fresh.total == 0 && steps.fresh.items.size() == 0 && steps.current.items.size() == 1 && steps.current.items[0].agentId == steps.hosts.items.filter(r,r.displayIp == cap.host)[0].agentId && steps.current.items[0].status == 2 && steps.current.items[0].remark.startsWith('secfabric:managed ') && has(steps.current.items[0].ipList) && has(steps.current.items[0].portList) && has(steps.current.items[0].direction) && has(steps.current.items[0].id)}"
+          }
+        },
+        {
+          "id": "fresh",
+          "operation": "isolation.list",
+          "input": {
+            "ip": "${cap.host}"
+          }
+        }
+      ]
+    },
+    {
+      "capability": "host.isolation.read",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "list",
+          "operation": "isolation.list",
+          "input": {
+            "ip": "${default(cap.host,null)}"
+          }
+        }
+      ],
+      "output": {
+        "items": "${steps.list.items.map(r, r.status == 2 ? {'host':r.displayIp,'raw':r,'reason':default(r.remark,''),'isolated':true} : {'host':r.displayIp,'raw':r,'reason':default(r.remark,'')})}"
+      }
+    }
+  ]
+}

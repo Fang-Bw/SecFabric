@@ -1,0 +1,227 @@
+{
+  "cases": [
+    {
+      "config": {
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "result.items.size() == 21 && result.items[20].name == \"fixture-policy-20\"",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {
+              "password": "fake-secgate-password",
+              "username": "demo"
+            },
+            "method": "POST",
+            "path": "/v1.0/login"
+          },
+          "respond": {
+            "body": {
+              "result": {
+                "error_code": "success",
+                "token": "fake-session"
+              },
+              "success": true
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": [
+              {
+                "body": {
+                  "sec_policy": [
+                    {
+                      "is_detail": true,
+                      "name": ""
+                    }
+                  ]
+                },
+                "head": {
+                  "function": "get_sec_policy",
+                  "language": "CN",
+                  "module": "sec_policy",
+                  "page_index": 1,
+                  "page_size": 20
+                }
+              }
+            ],
+            "cookies": {
+              "token": "fake-session"
+            },
+            "method": "POST",
+            "path": "/v1.0/rest/"
+          },
+          "respond": {
+            "body": {
+              "head": {
+                "error_code": 0
+              },
+              "body": {
+                "sec_policy": [
+                  {
+                    "name": "fixture-policy-00",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-01",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-02",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-03",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-04",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-05",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-06",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-07",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-08",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-09",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-10",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-11",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-12",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-13",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-14",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-15",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-16",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-17",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-18",
+                    "state": "enable",
+                    "action": "deny"
+                  },
+                  {
+                    "name": "fixture-policy-19",
+                    "state": "enable",
+                    "action": "deny"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": [
+              {
+                "body": {
+                  "sec_policy": [
+                    {
+                      "is_detail": true,
+                      "name": ""
+                    }
+                  ]
+                },
+                "head": {
+                  "function": "get_sec_policy",
+                  "language": "CN",
+                  "module": "sec_policy",
+                  "page_index": 2,
+                  "page_size": 20
+                }
+              }
+            ],
+            "cookies": {
+              "token": "fake-session"
+            },
+            "method": "POST",
+            "path": "/v1.0/rest/"
+          },
+          "respond": {
+            "body": {
+              "head": {
+                "error_code": 0
+              },
+              "body": {
+                "sec_policy": [
+                  {
+                    "name": "fixture-policy-20",
+                    "state": "enable",
+                    "action": "deny"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "policy body envelope reads every page without a total",
+      "operation": "policy.list",
+      "secret": {
+        "password": "fake-secgate-password",
+        "username": "demo"
+      }
+    }
+  ]
+}

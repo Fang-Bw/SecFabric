@@ -1,0 +1,115 @@
+syntax = "v1"
+type (
+ CapabilitySupport {
+	Verification string `json:"verification,omitempty"`
+	DeviceVersions []string `json:"deviceVersions,omitempty"`
+ ID string `json:"id"`
+ Title map[string]string `json:"title"`
+ Kind string `json:"kind"`
+ Risk string `json:"risk"`
+ Reversible bool `json:"reversible"`
+ Verified bool `json:"verified"`
+ Irreversible map[string]string `json:"irreversible,omitempty"`
+ }
+ PackageSupport {
+	DeviceVersions []string `json:"deviceVersions,omitempty"`
+ Capabilities []CapabilitySupport `json:"capabilities"`
+ Datasets []map[string]interface{} `json:"datasets"`
+ Verification string `json:"verification"`
+ VerificationNote map[string]string `json:"verificationNote,omitempty"`
+ Limitations map[string]string `json:"limitations,omitempty"`
+ DeviceStatus bool `json:"deviceStatus"`
+ UnboundOperations []string `json:"unboundOperations"`
+ }
+
+ CatalogFilter {
+  Group string `form:"group,optional"`
+  Page int `form:"page,optional"`
+  PageSize int `form:"pageSize,optional"`
+  Category string `form:"category,optional"`
+  Vendor string `form:"vendor,optional"`
+  ProductVersion string `form:"productVersion,optional"`
+  Tier string `form:"tier,optional"`
+  Verification string `form:"verification,optional"`
+  HasDatasets string `form:"hasDatasets,optional"`
+  Keyword string `form:"keyword,optional"`
+ }
+ CatalogIDRequest { ID string `path:"id"` }
+ CatalogIdentity {
+  ID string `json:"id"`
+  Title map[string]string `json:"title"`
+ }
+ CatalogInstalledVersion {
+  Name string `json:"name"`
+  ID int64 `json:"id"`
+  Version string `json:"version"`
+  Status string `json:"status"`
+ }
+ CatalogClassification {
+  TotalReadonly int `json:"totalReadonly"`
+  Classified int `json:"classified"`
+  Confirmed int `json:"confirmed"`
+  Suggested int `json:"suggested"`
+  Coverage float64 `json:"coverage"`
+  ConfirmedCoverage float64 `json:"confirmedCoverage"`
+  Classes map[string]int `json:"classes"`
+ }
+ CatalogGroup {
+  ID string `json:"id"`
+  Title map[string]string `json:"title"`
+  Order int `json:"order"`
+ }
+ CatalogEntry {
+  Group CatalogGroup `json:"group"`
+  VendorRank int `json:"vendorRank"`
+  Status string `json:"status"`
+  Installable bool `json:"installable"`
+  DeferredReason map[string]string `json:"deferredReason,omitempty"`
+  SourceRefs []string `json:"sourceRefs,omitempty"`
+	DeviceVersions []string `json:"deviceVersions,omitempty"`
+  Support PackageSupport `json:"support"`
+  VerificationNote map[string]string `json:"verificationNote,omitempty"`
+  Limitations map[string]string `json:"limitations,omitempty"`
+  ID string `json:"id"`
+  Name string `json:"name"`
+  Version string `json:"version"`
+  DisplayName map[string]string `json:"displayName"`
+  ProductVersions string `json:"productVersions"`
+  Classification CatalogClassification `json:"classification"`
+  Category string `json:"category"`
+  Vendor CatalogIdentity `json:"vendor"`
+  Product CatalogIdentity `json:"product"`
+  Tier string `json:"tier"`
+  Sources []string `json:"sources"`
+  Verification string `json:"verification"`
+  Mock string `json:"mock,omitempty"`
+  Tags []string `json:"tags"`
+  TagTitles map[string]map[string]string `json:"tagTitles"`
+  OperationCount int `json:"operationCount"`
+  CapabilityCount int `json:"capabilityCount"`
+  DatasetCount int `json:"datasetCount"`
+  Capabilities []string `json:"capabilities"`
+  Datasets []map[string]interface{} `json:"datasets"`
+  AuthType string `json:"authType"`
+  Pagination []string `json:"pagination"`
+  Path string `json:"path"`
+  Readme string `json:"readme,omitempty"`
+  InstalledVersions []CatalogInstalledVersion `json:"installedVersions"`
+  Installed bool `json:"installed"`
+  CanUpgrade bool `json:"canUpgrade"`
+ }
+ CatalogResponse {
+  Items []CatalogEntry `json:"items"`
+  Total int `json:"total"`
+  Page int `json:"page"`
+  PageSize int `json:"pageSize"`
+ }
+ CatalogInstallResponse {
+  UnclassifiedCount int `json:"unclassifiedCount"`
+  Package map[string]interface{} `json:"package"`
+  Existing bool `json:"existing"`
+  Validation map[string]interface{} `json:"validation"`
+  Tests map[string]interface{} `json:"tests"`
+  TestsRun bool `json:"testsRun"`
+ }
+)

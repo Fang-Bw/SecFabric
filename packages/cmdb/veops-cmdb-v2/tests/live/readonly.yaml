@@ -1,0 +1,153 @@
+{
+  "live": [
+    {
+      "operation": "models.list",
+      "expect": {
+        "allowEmpty": false,
+        "fields": {
+          "name": "string"
+        }
+      }
+    },
+    {
+      "capability": "device.health",
+      "expect": {
+        "allowEmpty": false,
+        "fields": {
+          "status": "string"
+        }
+      }
+    },
+    {
+      "dataset": "servers",
+      "expect": {
+        "allowEmpty": false,
+        "fields": {
+          "ci_id": "string",
+          "ci_class": "string"
+        },
+        "optionalFields": {
+          "owner": "string",
+          "contacts": "array"
+        }
+      }
+    },
+    {
+      "dataset": "vms",
+      "expect": {
+        "allowEmpty": false,
+        "fields": {
+          "ci_id": "string",
+          "ci_class": "string"
+        },
+        "optionalFields": {
+          "owner": "string",
+          "contacts": "array"
+        }
+      }
+    },
+    {
+      "dataset": "businesses",
+      "expect": {
+        "allowEmpty": false,
+        "fields": {
+          "ci_id": "string",
+          "ci_class": "string"
+        },
+        "optionalFields": {
+          "owner": "string",
+          "contacts": "array"
+        }
+      }
+    },
+    {
+      "operation": "servers.list",
+      "input": {
+        "hostname": "secfabric-lab-server"
+      },
+      "expect": {
+        "allowEmpty": false,
+        "fields": {
+          "_id": "number",
+          "private_ip": "string",
+          "op_duty": "array"
+        }
+      }
+    },
+    {
+      "capability": "asset.lookup",
+      "inputFrom": {
+        "ip": {
+          "case": 5,
+          "field": "private_ip"
+        }
+      },
+      "expect": {
+        "allowEmpty": false,
+        "fields": {
+          "ci_id": "string",
+          "owner": "string",
+          "business_name": "string",
+          "department": "string",
+          "contacts": "array",
+          "raw": "object"
+        }
+      }
+    },
+    {
+      "capability": "asset.lookup",
+      "inputFrom": {
+        "hostname": {
+          "case": 5,
+          "field": "server_name"
+        }
+      },
+      "expect": {
+        "allowEmpty": false,
+        "fields": {
+          "ci_id": "string",
+          "owner": "string",
+          "business_name": "string",
+          "department": "string",
+          "contacts": "array",
+          "raw": "object"
+        }
+      }
+    },
+    {
+      "operation": "ancestors.list",
+      "inputFrom": {
+        "root_id": {
+          "case": 6,
+          "field": "ci_id"
+        }
+      },
+      "expect": {
+        "allowEmpty": false,
+        "fields": {
+          "ci_type": "string"
+        }
+      }
+    },
+    {
+      "capability": "asset.lookup",
+      "inputFrom": {
+        "ci_id": {
+          "case": 6,
+          "field": "ci_id"
+        }
+      },
+      "expect": {
+        "allowEmpty": false,
+        "fields": {
+          "ci_id": "string",
+          "owner": "string",
+          "business_name": "string",
+          "department": "string",
+          "contacts": "array",
+          "raw": "object"
+        }
+      }
+    }
+  ]
+}

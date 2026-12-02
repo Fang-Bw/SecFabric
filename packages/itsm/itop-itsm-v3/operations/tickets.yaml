@@ -1,0 +1,278 @@
+{
+  "operations": [
+    {
+      "id": "tickets.list",
+      "title": {
+        "en": "tickets.list",
+        "zh": "查询工单列表"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.itophub.io/wiki/page?id=3_2_0:advancedtopics:rest_json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webservices/rest.php",
+        "query": {
+          "version": "1.3"
+        },
+        "encoding": "form",
+        "optionalHeaders": [
+          "Auth-Token"
+        ],
+        "headers": {
+          "Auth-Token": "${config.auth_mode == 'token' ? secret.token : ''}"
+        },
+        "body": {
+          "auth_user": "${config.auth_mode == 'password' ? config.username : null}",
+          "auth_pwd": "${config.auth_mode == 'password' ? secret.password : null}",
+          "json_data": "${jsonCompact({'operation':'core/get','class':config.ticket_class,'output_fields':'ref,title,status,priority,impact,urgency,org_id,caller_id,team_id,agent_id,service_id,servicesubcategory_id,start_date,last_update,resolution_date,public_log,private_log','key':'SELECT ' + config.ticket_class + ' WHERE org_id = ' + config.organization_id})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0 && default(resp.body.objects, {}).all(k, resp.body.objects[k].code == 0)",
+        "items": "default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key),'finalclass':o.class}))",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "ticket.get",
+      "title": {
+        "en": "ticket.get",
+        "zh": "读取工单"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.itophub.io/wiki/page?id=3_2_0:advancedtopics:rest_json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webservices/rest.php",
+        "query": {
+          "version": "1.3"
+        },
+        "encoding": "form",
+        "optionalHeaders": [
+          "Auth-Token"
+        ],
+        "headers": {
+          "Auth-Token": "${config.auth_mode == 'token' ? secret.token : ''}"
+        },
+        "body": {
+          "auth_user": "${config.auth_mode == 'password' ? config.username : null}",
+          "auth_pwd": "${config.auth_mode == 'password' ? secret.password : null}",
+          "json_data": "${jsonCompact({'operation':'core/get','class':config.ticket_class,'output_fields':'ref,title,status,priority,impact,urgency,org_id,caller_id,team_id,agent_id,service_id,servicesubcategory_id,start_date,last_update,resolution_date,public_log,private_log','key':'SELECT ' + config.ticket_class + ' WHERE org_id = ' + config.organization_id + ' AND id = ' + input.ticket_id})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0 && default(resp.body.objects, {}).all(k, resp.body.objects[k].code == 0) && size(default(resp.body.objects, {})) == 1",
+        "items": "default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key),'finalclass':o.class}))",
+        "data": "(default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key),'finalclass':o.class})))[0]"
+      }
+    },
+    {
+      "id": "ticket.create",
+      "title": {
+        "en": "ticket.create",
+        "zh": "创建工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://www.itophub.io/wiki/page?id=3_2_0:advancedtopics:rest_json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "fields",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webservices/rest.php",
+        "query": {
+          "version": "1.3"
+        },
+        "encoding": "form",
+        "optionalHeaders": [
+          "Auth-Token"
+        ],
+        "headers": {
+          "Auth-Token": "${config.auth_mode == 'token' ? secret.token : ''}"
+        },
+        "body": {
+          "auth_user": "${config.auth_mode == 'password' ? config.username : null}",
+          "auth_pwd": "${config.auth_mode == 'password' ? secret.password : null}",
+          "json_data": "${jsonCompact({'operation':'core/create','class':config.ticket_class,'output_fields':'ref,title,status,priority,impact,urgency,org_id,caller_id,team_id,agent_id,service_id,servicesubcategory_id,start_date,last_update,resolution_date,public_log,private_log','fields':input.fields,'comment':input.reason})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0 && default(resp.body.objects, {}).all(k, resp.body.objects[k].code == 0) && size(default(resp.body.objects, {})) == 1",
+        "items": "default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key),'finalclass':o.class}))",
+        "data": "(default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key),'finalclass':o.class})))[0]"
+      }
+    },
+    {
+      "id": "ticket.update",
+      "title": {
+        "en": "ticket.update",
+        "zh": "修改工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://www.itophub.io/wiki/page?id=3_2_0:advancedtopics:rest_json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "fields": {
+            "type": "object"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ticket_id",
+          "fields",
+          "reason",
+          "safe"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webservices/rest.php",
+        "query": {
+          "version": "1.3"
+        },
+        "encoding": "form",
+        "optionalHeaders": [
+          "Auth-Token"
+        ],
+        "headers": {
+          "Auth-Token": "${config.auth_mode == 'token' ? secret.token : ''}"
+        },
+        "body": {
+          "auth_user": "${config.auth_mode == 'password' ? config.username : null}",
+          "auth_pwd": "${config.auth_mode == 'password' ? secret.password : null}",
+          "json_data": "${jsonCompact({'operation':'core/update','class':config.ticket_class,'output_fields':'ref,title,status,priority,impact,urgency,org_id,caller_id,team_id,agent_id,service_id,servicesubcategory_id,start_date,last_update,resolution_date,public_log,private_log','key':'SELECT ' + config.ticket_class + ' WHERE org_id = ' + config.organization_id + ' AND id = ' + input.ticket_id,'fields':input.fields,'comment':input.reason})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0 && default(resp.body.objects, {}).all(k, resp.body.objects[k].code == 0) && size(default(resp.body.objects, {})) == 1",
+        "items": "default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key),'finalclass':o.class}))",
+        "data": "(default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key),'finalclass':o.class})))[0]"
+      }
+    },
+    {
+      "id": "ticket.stimulus",
+      "title": {
+        "en": "ticket.stimulus",
+        "zh": "推进工单状态"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://www.itophub.io/wiki/page?id=3_2_0:advancedtopics:rest_json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "fields": {
+            "type": "object"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true
+          },
+          "stimulus": {
+            "type": "string",
+            "enum": [
+              "ev_assign",
+              "ev_resolve",
+              "ev_close"
+            ]
+          }
+        },
+        "required": [
+          "ticket_id",
+          "fields",
+          "reason",
+          "safe",
+          "stimulus"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/webservices/rest.php",
+        "query": {
+          "version": "1.3"
+        },
+        "encoding": "form",
+        "optionalHeaders": [
+          "Auth-Token"
+        ],
+        "headers": {
+          "Auth-Token": "${config.auth_mode == 'token' ? secret.token : ''}"
+        },
+        "body": {
+          "auth_user": "${config.auth_mode == 'password' ? config.username : null}",
+          "auth_pwd": "${config.auth_mode == 'password' ? secret.password : null}",
+          "json_data": "${jsonCompact({'operation':'core/apply_stimulus','class':config.ticket_class,'output_fields':'ref,title,status,priority,impact,urgency,org_id,caller_id,team_id,agent_id,service_id,servicesubcategory_id,start_date,last_update,resolution_date,public_log,private_log','key':'SELECT ' + config.ticket_class + ' WHERE org_id = ' + config.organization_id + ' AND id = ' + input.ticket_id,'fields':input.fields,'comment':input.reason,'stimulus':input.stimulus})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0 && default(resp.body.objects, {}).all(k, resp.body.objects[k].code == 0) && size(default(resp.body.objects, {})) == 1",
+        "items": "default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key),'finalclass':o.class}))",
+        "data": "(default(resp.body.objects, {}).map(k, resp.body.objects[k]).map(o, mergeObjects(o.fields, {'id':string(o.key),'finalclass':o.class})))[0]"
+      }
+    }
+  ]
+}

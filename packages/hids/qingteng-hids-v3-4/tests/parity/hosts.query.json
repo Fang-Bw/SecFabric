@@ -1,0 +1,74 @@
+{
+  "name": "hosts.query",
+  "sourceRef": "octobus@fe5f59b:services/qingteng__hids_v3-4#QueryHostAssets",
+  "note": "Pinned reference overlap is retained; R13c synthetic upstream shapes follow the vendor manual. Differences remain explicit.",
+  "reference": {
+    "service": "qingteng__hids_v3-4",
+    "method": "QingTeng_HIDS_V34.QingTeng_HIDS_V34/QueryHostAssets",
+    "input": {
+      "ip": "192.0.2.41",
+      "system_type": "linux"
+    },
+    "config": {
+      "host": "$upstream",
+      "username": "demo"
+    },
+    "secret": {
+      "password": "fake-qingteng-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "host": "url"
+    }
+  },
+  "sfp": {
+    "operation": "hosts.query",
+    "input": {
+      "ip": "192.0.2.41"
+    },
+    "config": {
+      "base_url": "http://mock.invalid",
+      "username": "demo",
+      "tls_verify": true,
+      "system_type": "linux",
+      "interface_verified": true
+    },
+    "secret": {
+      "password": "fake-qingteng-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/v1/api/auth",
+      "status": 200,
+      "body": {
+        "data": {
+          "comId": "fake-company-42",
+          "jwt": "fake-jwt-42",
+          "signKey": "fake-sign-key-42"
+        },
+        "success": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/external/api/assets/host/linux",
+      "status": 200,
+      "body": {
+        "total": 1,
+        "rows": [
+          {
+            "displayIp": "192.0.2.41",
+            "agentId": "agent-neutral-01",
+            "hostname": "lab-node-01"
+          }
+        ]
+      }
+    }
+  ],
+  "masks": []
+}

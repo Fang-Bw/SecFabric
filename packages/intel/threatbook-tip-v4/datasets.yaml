@@ -1,0 +1,36 @@
+{
+  "datasets": [
+    {
+      "id": "intel-ip",
+      "kind": "intel",
+      "data_types": [
+        "ip"
+      ],
+      "operation": "ip.reputation",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "ioc_value": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "resource": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "15s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'ip'",
+        "ioc_value": "r.resource",
+        "reputation": "has(r.intelligence) && size(r.intelligence) > 0 ? r.intelligence[0].severity : null"
+      },
+      "fieldSource": "octobus-request"
+    }
+  ]
+}

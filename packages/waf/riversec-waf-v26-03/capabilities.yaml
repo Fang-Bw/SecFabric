@@ -1,0 +1,54 @@
+{
+  "definitions": [
+    {
+      "id": "x-riversec.sites.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "Read protected sites",
+        "zh": "读取防护站点"
+      },
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "minItems": 0,
+            "title": "sites",
+            "description": "Native sites field. / 原生 sites 字段。"
+          }
+        },
+        "required": [
+          "sites"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-riversec.sites.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "sites.list",
+          "input": {}
+        }
+      ],
+      "output": {
+        "sites": "${steps.read.data.sites}"
+      }
+    }
+  ]
+}

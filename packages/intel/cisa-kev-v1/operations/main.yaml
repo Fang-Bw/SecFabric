@@ -1,0 +1,36 @@
+{
+  "operations": [
+    {
+      "id": "kev.check",
+      "title": {
+        "zh": "kev.check",
+        "en": "kev.check"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/cisa__kev#Check",
+      "input": {
+        "type": "object",
+        "properties": {
+          "cve_id": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+        "query": {}
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "resp.body",
+        "items": "default(resp.body.vulnerabilities, []).filter(r, input.cve_id == '' || r.cveID.upperAscii() == input.cve_id.upperAscii())"
+      }
+    }
+  ]
+}

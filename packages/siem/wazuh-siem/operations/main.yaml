@@ -1,0 +1,368 @@
+{
+  "operations": [
+    {
+      "id": "alerts.list",
+      "title": {
+        "en": "ListAlerts",
+        "zh": "ListAlerts"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/wazuh__siem#ListAlerts",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 0,
+            "maximum": 1000,
+            "enum": [
+              10
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "enum": [
+              0
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "query": {
+            "type": "string",
+            "default": ""
+          },
+          "search": {
+            "type": "string",
+            "default": ""
+          },
+          "sort": {
+            "type": "string",
+            "default": "-timestamp"
+          },
+          "start_time": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "end_time": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "severity_min": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wazuh-alerts-*/_search",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "${\"Basic \"+base64Encode(config.username+\":\"+secret.password)}"
+        },
+        "params": {
+          "manager": false
+        },
+        "body": {
+          "query": "${((has(input.start_time) ? [{\"range\":{\"timestamp\":{\"gte\":rfc3339(timestamp(int(input.start_time))).replace(\"Z\",\".000Z\")}}}] : []) + (has(input.end_time) ? [{\"range\":{\"timestamp\":{\"lte\":rfc3339(timestamp(int(input.end_time))).replace(\"Z\",\".000Z\")}}}] : []) + (has(input.severity_min) ? [{\"range\":{\"rule.level\":{\"gte\":input.severity_min}}}] : []) + (input.query != \"\" ? [{\"query_string\":{\"query\":input.query}}] : []) + (input.search != \"\" ? [{\"multi_match\":{\"query\":input.search,\"fields\":[\"rule.description\",\"full_log\",\"agent.name\",\"agent.ip\"]}}] : [])).size() == 0 ? {\"match_all\":{}} : {\"bool\":{\"must\":(has(input.start_time) ? [{\"range\":{\"timestamp\":{\"gte\":rfc3339(timestamp(int(input.start_time))).replace(\"Z\",\".000Z\")}}}] : []) + (has(input.end_time) ? [{\"range\":{\"timestamp\":{\"lte\":rfc3339(timestamp(int(input.end_time))).replace(\"Z\",\".000Z\")}}}] : []) + (has(input.severity_min) ? [{\"range\":{\"rule.level\":{\"gte\":input.severity_min}}}] : []) + (input.query != \"\" ? [{\"query_string\":{\"query\":input.query}}] : []) + (input.search != \"\" ? [{\"multi_match\":{\"query\":input.search,\"fields\":[\"rule.description\",\"full_log\",\"agent.name\",\"agent.ip\"]}}] : [])}}}",
+          "from": "${input.offset}",
+          "size": "${input.limit}",
+          "sort": "${[{(input.sort.startsWith(\"-\") ? input.sort.substring(1) : input.sort):{\"order\":input.sort.startsWith(\"-\") ? \"desc\" : \"asc\"}}]}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.hits.hits.map(h,mergeObjects(h._source,{\"_id\":h._id}))",
+        "total": "resp.body.hits.total.value"
+      },
+      "auth": "none",
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 10,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "alerts.summary",
+      "title": {
+        "en": "GetAlertSummary",
+        "zh": "GetAlertSummary"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/wazuh__siem#GetAlertSummary",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wazuh-alerts-*/_search",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "${\"Basic \"+base64Encode(config.username+\":\"+secret.password)}"
+        },
+        "params": {
+          "manager": false
+        },
+        "body": {
+          "size": 0,
+          "aggs": {
+            "by_level": {
+              "range": {
+                "field": "rule.level",
+                "ranges": [
+                  {
+                    "key": "level_12_plus",
+                    "from": 12
+                  },
+                  {
+                    "key": "level_8_11",
+                    "from": 8,
+                    "to": 12
+                  },
+                  {
+                    "key": "level_4_7",
+                    "from": 4,
+                    "to": 8
+                  },
+                  {
+                    "key": "level_0_3",
+                    "to": 4
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "vulnerabilities.list",
+      "title": {
+        "en": "ListVulnerabilities",
+        "zh": "ListVulnerabilities"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/wazuh__siem#ListVulnerabilities",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 0,
+            "maximum": 1000,
+            "enum": [
+              10
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0,
+            "enum": [
+              0
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "query": {
+            "type": "string",
+            "default": ""
+          },
+          "search": {
+            "type": "string",
+            "default": ""
+          },
+          "agent_id": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wazuh-vulnerabilities-*/_search",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "${\"Basic \"+base64Encode(config.username+\":\"+secret.password)}"
+        },
+        "params": {
+          "manager": false
+        },
+        "body": {
+          "query": {
+            "bool": {
+              "must": "${[{\"term\":{\"agent.id\":input.agent_id != \"\" ? input.agent_id : config.agent_id}}]+(input.query != \"\" ? [{\"query_string\":{\"query\":input.query}}] : [])+(input.search != \"\" ? [{\"multi_match\":{\"query\":input.search,\"fields\":[\"vulnerability.*\",\"package.*\",\"agent.*\"]}}] : [])}"
+            }
+          },
+          "from": "${input.offset}",
+          "size": "${input.limit}",
+          "sort": [
+            {
+              "vulnerability.severity": {
+                "order": "desc"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.hits.hits.map(h,mergeObjects(h._source,{\"_id\":h._id}))",
+        "total": "resp.body.hits.total.value"
+      },
+      "auth": "none",
+      "pagination": {
+        "type": "offset",
+        "in": "body",
+        "offsetParam": "offset",
+        "limitParam": "limit",
+        "pageSize": 10,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "vulnerabilities.summary",
+      "title": {
+        "en": "GetVulnerabilitySummary",
+        "zh": "GetVulnerabilitySummary"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/wazuh__siem#GetVulnerabilitySummary",
+      "input": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/wazuh-vulnerabilities-*/_search",
+        "headers": {
+          "Content-Type": "application/json",
+          "Authorization": "${\"Basic \"+base64Encode(config.username+\":\"+secret.password)}"
+        },
+        "params": {
+          "manager": false
+        },
+        "body": {
+          "size": 0,
+          "query": {
+            "term": {
+              "agent.id": "${input.agent_id != '' ? input.agent_id : config.agent_id}"
+            }
+          },
+          "aggs": {
+            "by_severity": {
+              "terms": {
+                "field": "vulnerability.severity",
+                "size": 10
+              }
+            }
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "agents.list",
+      "title": {
+        "en": "ListAgents",
+        "zh": "ListAgents"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/wazuh__siem#ListAgents",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0,
+            "minimum": 0
+          },
+          "query": {
+            "type": "string",
+            "default": ""
+          },
+          "search": {
+            "type": "string",
+            "default": ""
+          },
+          "status": {
+            "type": "string",
+            "default": "active"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/agents",
+        "params": {
+          "manager": true
+        },
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "query": {
+          "limit": "${input.limit}",
+          "offset": "${input.offset}",
+          "status": "${input.status == \"all\" ? null : input.status}",
+          "search": "${input.search == \"\" ? null : input.search}",
+          "q": "${input.query == \"\" ? null : input.query}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.data.affected_items"
+      }
+    }
+  ]
+}

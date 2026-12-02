@@ -1,0 +1,344 @@
+{
+  "operations": [
+    {
+      "id": "system.info",
+      "title": {
+        "en": "Read server information",
+        "zh": "读取服务信息"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "sourceRef": "https://developer.atlassian.com/server/jira/platform/rest/v10000/api-group-serverinfo/",
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/2/serverInfo"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300"
+      }
+    },
+    {
+      "id": "issue.get",
+      "title": {
+        "en": "Read issue",
+        "zh": "读取问题"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      },
+      "sourceRef": "https://developer.atlassian.com/server/jira/platform/rest/v10000/api-group-issue/#issue.get",
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/2/issue/${input.ticket_id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300"
+      }
+    },
+    {
+      "id": "issues.search",
+      "title": {
+        "en": "Search project issues",
+        "zh": "检索项目问题"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "updated_from": {
+            "type": "string",
+            "default": ""
+          },
+          "updated_to": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "sourceRef": "https://developer.atlassian.com/server/jira/platform/rest/v10000/api-group-search/",
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/2/search",
+        "query": {
+          "jql": "${'project = ' + config.project_key + (input.updated_from != '' ? ' AND updated >= ' + jsonCompact(utcFormat(timestamp(input.updated_from), '%Y-%m-%d %H:%M')) : '') + (input.updated_to != '' ? ' AND updated < ' + jsonCompact(utcFormat(timestamp(input.updated_to) + duration('60s'), '%Y-%m-%d %H:%M')) : '') + ' ORDER BY updated ASC, key ASC'}",
+          "fields": "summary,status,priority,assignee,reporter,created,updated,resolutiondate,${[config.assignment_group_field, config.category_field, config.external_ref_field].filter(f, f != '').join(',')}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "items": "resp.body.issues.map(r, {'ticket_id': r.key, 'ticket_number': r.key, 'title': r.fields.summary, 'status': (r.fields.status.name in {'Open':'new','To Do':'new','Assigned':'assigned','In Progress':'in_progress','Pending':'pending','Resolved':'resolved','Done':'closed','Closed':'closed','Canceled':'canceled','Cancelled':'canceled'} ? {'Open':'new','To Do':'new','Assigned':'assigned','In Progress':'in_progress','Pending':'pending','Resolved':'resolved','Done':'closed','Closed':'closed','Canceled':'canceled','Cancelled':'canceled'}[r.fields.status.name] : dyn(null)), 'status_raw': r.fields.status.name, 'priority': r.fields.priority != null && r.fields.priority.name == config.priority_p1 ? 'p1' : r.fields.priority != null && r.fields.priority.name == config.priority_p2 ? 'p2' : r.fields.priority != null && r.fields.priority.name == config.priority_p3 ? 'p3' : r.fields.priority != null && r.fields.priority.name == config.priority_p4 ? 'p4' : dyn(null), 'priority_raw': (r.fields.priority == null ? \"\" : default(r.fields.priority.name, \"\")), 'assignee': (r.fields.assignee == null ? \"\" : default(r.fields.assignee.name, \"\")), 'requester': (r.fields.reporter == null ? \"\" : default(r.fields.reporter.name, \"\")), 'assignment_group': (config.assignment_group_field in r.fields ? default(r.fields[config.assignment_group_field], \"\") : \"\"), 'category': (config.category_field in r.fields ? default(r.fields[config.category_field], \"\") : \"\"), 'external_ref': (config.external_ref_field in r.fields ? default(r.fields[config.external_ref_field], \"\") : \"\"), 'created_time': r.fields.created == null ? dyn(null) : (r.fields.created.matches('.*[+-][0-9]{4}$') ? r.fields.created.substring(0, r.fields.created.size()-2) + ':' + r.fields.created.substring(r.fields.created.size()-2) : r.fields.created), 'updated_time': r.fields.updated == null ? dyn(null) : (r.fields.updated.matches('.*[+-][0-9]{4}$') ? r.fields.updated.substring(0, r.fields.updated.size()-2) + ':' + r.fields.updated.substring(r.fields.updated.size()-2) : r.fields.updated), 'resolved_time': default(r.fields.resolutiondate, null) == null ? dyn(null) : (default(r.fields.resolutiondate, null).matches('.*[+-][0-9]{4}$') ? default(r.fields.resolutiondate, null).substring(0, default(r.fields.resolutiondate, null).size()-2) + ':' + default(r.fields.resolutiondate, null).substring(default(r.fields.resolutiondate, null).size()-2) : default(r.fields.resolutiondate, null)), 'url': r.self.substring(0, r.self.indexOf('/rest/api/')) + '/browse/' + r.key, 'raw': r})",
+        "total": "resp.body.total"
+      },
+      "pagination": {
+        "type": "offset",
+        "offsetParam": "startAt",
+        "limitParam": "maxResults",
+        "pageSize": 50,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "issue.create",
+      "title": {
+        "en": "Create issue",
+        "zh": "创建问题"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "sourceRef": "https://developer.atlassian.com/server/jira/platform/rest/v10000/api-group-issue/#issue.create",
+      "request": {
+        "method": "POST",
+        "path": "/rest/api/2/issue",
+        "body": {
+          "fields": "${input.fields}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300"
+      }
+    },
+    {
+      "id": "issue.update",
+      "title": {
+        "en": "Update issue fields",
+        "zh": "更新问题字段"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "sourceRef": "https://developer.atlassian.com/server/jira/platform/rest/v10000/api-group-issue/#issue.update",
+      "request": {
+        "method": "PUT",
+        "path": "/rest/api/2/issue/${input.ticket_id}",
+        "body": {
+          "fields": "${input.fields}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "{}"
+      }
+    },
+    {
+      "id": "transition.find",
+      "title": {
+        "en": "Resolve transition name",
+        "zh": "解析流转名称"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "ticket_id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "sourceRef": "https://developer.atlassian.com/server/jira/platform/rest/v10000/api-group-issue/#transition.find",
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/2/issue/${input.ticket_id}/transitions"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.transitions.filter(t, t.name == input.name).size() == 1",
+        "data": "resp.body.transitions.filter(t, t.name == input.name)[0]"
+      }
+    },
+    {
+      "id": "transition.apply",
+      "title": {
+        "en": "Apply workflow transition",
+        "zh": "执行工作流流转"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "transition_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fields": {
+            "type": "object",
+            "default": {}
+          },
+          "update": {
+            "type": "object",
+            "default": {}
+          }
+        },
+        "required": [
+          "ticket_id",
+          "transition_id"
+        ],
+        "additionalProperties": false
+      },
+      "sourceRef": "https://developer.atlassian.com/server/jira/platform/rest/v10000/api-group-issue/#transition.apply",
+      "request": {
+        "method": "POST",
+        "path": "/rest/api/2/issue/${input.ticket_id}/transitions",
+        "body": {
+          "transition": {
+            "id": "${input.transition_id}"
+          },
+          "fields": "${input.fields}",
+          "update": "${input.update}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "{}"
+      }
+    },
+    {
+      "id": "comment.add",
+      "title": {
+        "en": "Add issue comment",
+        "zh": "追加问题评论"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "comment": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "comment"
+        ],
+        "additionalProperties": false
+      },
+      "sourceRef": "https://developer.atlassian.com/server/jira/platform/rest/v10000/api-group-issue/#comment.add",
+      "request": {
+        "method": "POST",
+        "path": "/rest/api/2/issue/${input.ticket_id}/comment",
+        "body": "${input.comment}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300"
+      }
+    },
+    {
+      "id": "comment.get",
+      "title": {
+        "en": "Read issue comment",
+        "zh": "读取问题评论"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "comment_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "ticket_id",
+          "comment_id"
+        ],
+        "additionalProperties": false
+      },
+      "sourceRef": "https://developer.atlassian.com/server/jira/platform/rest/v10000/api-group-issue/#comment.get",
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/2/issue/${input.ticket_id}/comment/${input.comment_id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300"
+      }
+    }
+  ]
+}

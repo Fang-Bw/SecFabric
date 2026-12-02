@@ -1,0 +1,92 @@
+{
+  "definitions": [
+    {
+      "id": "x-threatbook.cloudapi_v3.ip.reputation",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "IpReputation",
+        "zh": "查询 IP 信誉"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lang": {
+            "type": "string",
+            "default": "zh"
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "output": {}
+    },
+    {
+      "id": "x-threatbook.cloudapi_v3.domain.query",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "DomainQuery",
+        "zh": "查询域名情报"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "resource": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lang": {
+            "type": "string",
+            "default": "zh"
+          },
+          "exclude": {
+            "type": "string",
+            "default": "cas"
+          }
+        },
+        "required": [
+          "resource"
+        ],
+        "additionalProperties": false
+      },
+      "output": {}
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "x-threatbook.cloudapi_v3.ip.reputation",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "ip.reputation",
+          "input": {
+            "$expr": "cap"
+          }
+        }
+      ],
+      "output": "${steps.read.data}"
+    },
+    {
+      "capability": "x-threatbook.cloudapi_v3.domain.query",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "domain.query",
+          "input": {
+            "$expr": "cap"
+          }
+        }
+      ],
+      "output": "${steps.read.data}"
+    }
+  ]
+}

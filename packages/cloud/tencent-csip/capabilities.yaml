@@ -1,0 +1,120 @@
+{
+  "definitions": [
+    {
+      "id": "x-tencent.risk.statistics.read",
+      "title": {
+        "en": "Read CSIP risk statistics",
+        "zh": "读取云安全中心风险统计"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "input": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "CFGHighLevel": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "CFGTotal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "HostBaseLineRiskHighLevel": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "HostBaseLineRiskTotal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "PodBaseLineRiskHighLevel": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "PodBaseLineRiskTotal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "PortHighLevel": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "PortTotal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ServerHighLevel": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ServerTotal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "VULHighLevel": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "VULTotal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "WeakPasswordHighLevel": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "WeakPasswordTotal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "WebsiteHighLevel": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "WebsiteTotal": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "LastScanTime": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "statistics",
+          "operation": "describecsipriskstatistics",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "raw": "${steps.statistics.data}",
+        "version": ""
+      }
+    },
+    {
+      "capability": "x-tencent.risk.statistics.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "statistics",
+          "operation": "describecsipriskstatistics",
+          "input": {}
+        }
+      ],
+      "output": "${steps.statistics.data.Data}"
+    }
+  ]
+}

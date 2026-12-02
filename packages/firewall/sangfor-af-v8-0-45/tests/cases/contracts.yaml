@@ -1,0 +1,553 @@
+{
+  "cases": [
+    {
+      "name": "session.login scenario 001",
+      "operation": "session.login",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "session.login scenario 002",
+      "operation": "session.login",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "blacklist.create scenario 003",
+      "operation": "blacklist.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "targets": [
+          "192.0.2.123"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/batch/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "bodyJSON": [
+              {
+                "url": "192.0.2.123",
+                "type": "BLACK",
+                "enable": true,
+                "description": "secfabric:managed"
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.create scenario 004",
+      "operation": "blacklist.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "targets": [
+          "192.0.2.123"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/batch/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "bodyJSON": [
+              {
+                "url": "192.0.2.123",
+                "type": "BLACK",
+                "enable": true,
+                "description": "secfabric:managed"
+              }
+            ]
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "blacklist.delete scenario 005",
+      "operation": "blacklist.delete",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "targets": [
+          "192.0.2.123"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/batch/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_method": "delete"
+            },
+            "bodyJSON": [
+              {
+                "url": "192.0.2.123",
+                "type": "BLACK"
+              }
+            ]
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": []
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.delete scenario 006",
+      "operation": "blacklist.delete",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "targets": [
+          "192.0.2.123"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/batch/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_method": "delete"
+            },
+            "bodyJSON": [
+              {
+                "url": "192.0.2.123",
+                "type": "BLACK"
+              }
+            ]
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "session.logout scenario 007",
+      "operation": "session.logout",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/logout",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "session.logout scenario 008",
+      "operation": "session.logout",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/logout",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "blacklist.create scenario 009",
+      "operation": "blacklist.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "targets": []
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_INPUT_INVALID"
+      }
+    },
+    {
+      "name": "blacklist.delete scenario 010",
+      "operation": "blacklist.delete",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "targets": []
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_INPUT_INVALID"
+      }
+    }
+  ]
+}

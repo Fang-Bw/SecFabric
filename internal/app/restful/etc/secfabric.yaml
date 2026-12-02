@@ -1,0 +1,35 @@
+Name: secfabric
+Host: 127.0.0.1
+Port: 8080
+DataDir: ./data
+Metadata:
+  Dialect: sqlite
+  DSN: ""
+  DisableMigrations: false
+  # PostgreSQL pool bounds (ignored for SQLite, which uses one connection).
+  MaxOpenConns: 20
+  MaxIdleConns: 10
+  ConnMaxLifetime: 30m
+Security:
+  SecretEnvPrefix: SF_DEVICE_SECRET_
+  SessionIdleTimeout: 2h
+  SessionAbsoluteTimeout: 12h
+  # Trust forwarding headers only from these reverse proxy CIDRs.
+  TrustedProxies: []
+  OAPIRatePerMinute: 600
+  # Explicit outbound proxy; set SF_EGRESS_PROXY for credentials instead of YAML.
+  EgressProxy: ""
+  EgressAllowlist: []
+  LoginMaxFailures: 10
+  LoginLockDuration: 15m
+  # Local HTTP quick start; enable with HTTPS in production.
+  CookieSecure: false
+DevServer:
+  Enabled: false
+Log:
+  Mode: console
+  Level: info
+
+# Install embedded demo packages once; optional vendor packages stay in the catalog.
+Catalog:
+  AutoInstallBuiltin: true

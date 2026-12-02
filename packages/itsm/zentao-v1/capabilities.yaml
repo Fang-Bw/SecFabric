@@ -1,0 +1,220 @@
+{
+  "bindings": [
+    {
+      "capability": "ticket.read",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "record.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        }
+      ],
+      "output": {
+        "ticket_id": "${string(steps.read.data.id)}",
+        "ticket_number": "${string(steps.read.data.id)}",
+        "title": "${steps.read.data.title}",
+        "status": "${(type(steps.read.data.status) == string ? steps.read.data.status : string(steps.read.data.status.code)) in ['active','resolved','closed','wait','doing','done'] ? {'active':'new','resolved':'resolved','closed':'closed','wait':'new','doing':'in_progress','done':'resolved'}[(type(steps.read.data.status) == string ? steps.read.data.status : string(steps.read.data.status.code))] : ''}",
+        "status_raw": "${(type(steps.read.data.status) == string ? steps.read.data.status : string(steps.read.data.status.code))}",
+        "priority": "${string(steps.read.data.pri) in ['1','2','3','4'] ? 'p' + string(steps.read.data.pri) : ''}",
+        "priority_raw": "${string(steps.read.data.pri)}",
+        "assignee": "${has(steps.read.data.assignedTo) && steps.read.data.assignedTo != null ? (type(steps.read.data.assignedTo) == string ? steps.read.data.assignedTo : default(steps.read.data.assignedTo.account,'')) : ''}",
+        "requester": "${has(steps.read.data.openedBy) && steps.read.data.openedBy != null ? (type(steps.read.data.openedBy) == string ? steps.read.data.openedBy : default(steps.read.data.openedBy.account,'')) : ''}",
+        "category": "${default(steps.read.data.type,'')}",
+        "created_time": "${steps.read.data.openedDate}",
+        "updated_time": "${default(steps.read.data.lastEditedDate,default(steps.read.data.editedDate,''))}",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "ticket.create",
+      "fieldSource": "vendor-docs",
+      "precheck": [
+        {
+          "expr": "(!has(cap.assignment_group) || cap.assignment_group == '') && (!has(cap.assignee) || cap.assignee == '')",
+          "message": "此 v1 绑定不支持指派字段 / Assignment fields are not documented for this v1 binding"
+        },
+        {
+          "expr": "cap.type == (config.resource == 'bugs' ? 'task' : 'incident')",
+          "message": "类型必须匹配承载模块 / Type must match the configured resource"
+        },
+        {
+          "expr": "(!has(cap.assets) || size(cap.assets)==0) && (!has(cap.external_ref) || cap.external_ref == '') && (!has(cap.requester) || cap.requester == '') && (!has(cap.category) || cap.category == '')",
+          "message": "v1 绑定不支持关联资产、外部引用、创建人或类别覆盖 / Unsupported v1 create fields"
+        }
+      ],
+      "steps": [
+        {
+          "id": "create_bug",
+          "operation": "bugs.create",
+          "input": {
+            "fields": "${{'title':cap.title,'steps':cap.description,'pri':int(cap.priority.substring(1)),'severity':config.severity,'type':config.issue_type,'module':config.module_id}}"
+          },
+          "skipIf": "config.resource != 'bugs'"
+        },
+        {
+          "id": "create_ticket",
+          "operation": "tickets.create",
+          "input": {
+            "fields": "${{'product':config.product_id,'title':cap.title,'type':config.issue_type,'module':config.module_id}}"
+          },
+          "skipIf": "config.resource != 'tickets'"
+        },
+        {
+          "id": "description",
+          "operation": "record.edit",
+          "input": {
+            "ticket_id": "${string((config.resource == 'bugs' ? steps.create_bug.data : steps.create_ticket.data).id)}",
+            "fields": "${{'desc':cap.description}}"
+          },
+          "skipIf": "config.resource != 'tickets'"
+        }
+      ],
+      "output": {
+        "ticket_id": "${string((config.resource == 'bugs' ? steps.create_bug.data : steps.create_ticket.data).id)}",
+        "number": "${string((config.resource == 'bugs' ? steps.create_bug.data : steps.create_ticket.data).id)}",
+        "url": ""
+      },
+      "verify": {
+        "operation": "record.get",
+        "input": {
+          "ticket_id": "${string((config.resource == 'bugs' ? steps.create_bug.data : steps.create_ticket.data).id)}"
+        },
+        "assert": "result.data.title == cap.title && (config.resource == 'bugs' ? int(result.data.pri) == int(cap.priority.substring(1)) && result.data.steps == cap.description : result.data.desc == cap.description)"
+      },
+      "rollback": [
+        {
+          "id": "delete_created",
+          "operation": "record.delete",
+          "input": {
+            "ticket_id": "${string((config.resource == 'bugs' ? steps.create_bug.data : steps.create_ticket.data).id)}"
+          }
+        }
+      ]
+    },
+    {
+      "capability": "ticket.update",
+      "fieldSource": "vendor-docs",
+      "precheck": [
+        {
+          "expr": "config.resource == 'bugs'",
+          "message": "v1 仅 Bug 模式公开优先级修改 / Priority updates require Bug mode"
+        },
+        {
+          "expr": "(!has(cap.assignment_group) || cap.assignment_group == '') && (!has(cap.assignee) || cap.assignee == '')",
+          "message": "此 v1 绑定不支持指派字段 / Assignment fields are not documented for this v1 binding"
+        }
+      ],
+      "snapshot": {
+        "operation": "record.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        }
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "record.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        },
+        {
+          "id": "update",
+          "operation": "record.edit",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'title':steps.current.data.title,'severity':int(steps.current.data.severity),'type':steps.current.data.type,'pri':has(cap.priority) ? int(cap.priority.substring(1)) : int(steps.current.data.pri)}}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "verify": {
+        "operation": "record.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        },
+        "assert": "int(result.data.pri) == (has(cap.priority) ? int(cap.priority.substring(1)) : int(steps.current.data.pri))"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "record.edit",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'title':steps.current.data.title,'severity':int(steps.current.data.severity),'type':steps.current.data.type,'pri':int(steps.current.data.pri)}}"
+          }
+        }
+      ]
+    },
+    {
+      "capability": "ticket.close",
+      "fieldSource": "vendor-docs",
+      "precheck": [
+        {
+          "expr": "config.resource == 'bugs'",
+          "message": "v1 仅 Bug 模式公开关闭流转 / Close requires Bug mode"
+        }
+      ],
+      "steps": [
+        {
+          "id": "current",
+          "operation": "record.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        },
+        {
+          "id": "resolve",
+          "operation": "bug.resolve",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'resolution':'fixed','resolvedBuild':config.resolved_build,'comment':cap.resolution}}",
+            "safe": "${(type(steps.current.data.status) == string ? steps.current.data.status : string(steps.current.data.status.code)) in ['active','resolved']}"
+          },
+          "skipIf": "(type(steps.current.data.status) == string ? steps.current.data.status : string(steps.current.data.status.code)) == 'resolved'"
+        },
+        {
+          "id": "close",
+          "operation": "bug.close",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'comment':cap.resolution}}",
+            "safe": "${(type(steps.current.data.status) == string ? steps.current.data.status : string(steps.current.data.status.code)) in ['active','resolved']}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "verify": {
+        "operation": "record.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        },
+        "assert": "(type(result.data.status) == string ? result.data.status : string(result.data.status.code)) == 'closed'"
+      },
+      "rollback": [
+        {
+          "id": "reopen",
+          "operation": "bug.active",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'comment':cap.reason,'openedBuild':steps.current.data.openedBuild}}"
+          },
+          "skipIf": "!has(steps.resolve) && !has(steps.close)"
+        }
+      ],
+      "snapshot": {
+        "operation": "bug.closeable",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,576 @@
+{
+  "operations": [
+    {
+      "id": "session.login",
+      "title": {
+        "zh": "创建会话",
+        "en": "Login"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#Login",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rest/api/login",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "$expr": "has(secret.api_token) && secret.api_token != '' ? {'api_token': secret.api_token} : {'lang': config.lang, 'username': base64Encode(config.username), 'password': base64Encode(secret.password)}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).token) && type((has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).token) == string && (has(resp.body.result) ? (type(resp.body.result) == list ? resp.body.result[0] : resp.body.result) : resp.body).token != ''",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "{'success': true}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "session.status",
+      "title": {
+        "zh": "读取会话状态",
+        "en": "GetLoginStatus"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#GetLoginStatus",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/login"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {})",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "{'success': true}"
+      }
+    },
+    {
+      "id": "session.logout",
+      "title": {
+        "zh": "退出会话",
+        "en": "Logout"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#Logout",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/rest/api/login",
+        "body": {
+          "username": "${config.username}",
+          "protocol": "${config.base_url.startsWith('https://') ? 'https' : 'http'}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {})",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "site.list",
+      "title": {
+        "zh": "读取站点",
+        "en": "ListWebsites"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#ListWebsites",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/website"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has(resp.body.result) && type(resp.body.result) == list",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "has(resp.body.total) ? resp.body.total : size(resp.body.result)"
+      }
+    },
+    {
+      "id": "site.get",
+      "title": {
+        "zh": "读取站点集合",
+        "en": "GetWebsite"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#GetWebsite",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/website"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has(resp.body.result) && type(resp.body.result) == list",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "has(resp.body.total) ? resp.body.total : size(resp.body.result)"
+      }
+    },
+    {
+      "id": "site.create",
+      "title": {
+        "zh": "创建站点",
+        "en": "CreateWebsite"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#CreateWebsite",
+      "input": {
+        "type": "object",
+        "properties": {
+          "website": {
+            "type": [
+              "object",
+              "array"
+            ],
+            "minProperties": 1,
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "minProperties": 1
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "website"
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/rest/api/website",
+        "body": {
+          "$expr": "type(input.website) == list ? input.website : [input.website]"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {})",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "site.update",
+      "title": {
+        "zh": "更新站点",
+        "en": "UpdateWebsite"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#UpdateWebsite",
+      "input": {
+        "type": "object",
+        "properties": {
+          "website": {
+            "type": "object",
+            "minProperties": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "website"
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/rest/api/website",
+        "body": "${input.website}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {})",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "site.delete",
+      "title": {
+        "zh": "删除站点",
+        "en": "DeleteWebsite"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#DeleteWebsite",
+      "input": {
+        "type": "object",
+        "properties": {
+          "website": {
+            "type": "object",
+            "minProperties": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "website"
+        ]
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/rest/api/website",
+        "body": "${input.website}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {})",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "policy.list",
+      "title": {
+        "zh": "读取 WAF 策略",
+        "en": "QueryWafPolicy"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#QueryWafPolicy",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/wafpolicy"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has(resp.body.result) && type(resp.body.result) == list",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "has(resp.body.total) ? resp.body.total : size(resp.body.result)"
+      }
+    },
+    {
+      "id": "policy.update",
+      "title": {
+        "zh": "更新 WAF 策略",
+        "en": "UpdateWafPolicy"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#UpdateWafPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "type": "object",
+            "minProperties": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "policy"
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/rest/api/wafpolicy",
+        "body": "${input.policy}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {})",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "accesspolicy.list",
+      "title": {
+        "zh": "读取访问控制策略",
+        "en": "QueryWafAcPolicy"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#QueryWafAcPolicy",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/wafacpolicy"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has(resp.body.result) && type(resp.body.result) == list",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "has(resp.body.total) ? resp.body.total : size(resp.body.result)"
+      }
+    },
+    {
+      "id": "accesspolicy.update",
+      "title": {
+        "zh": "更新访问控制策略",
+        "en": "UpdateWafAcPolicy"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#UpdateWafAcPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "policy": {
+            "type": "object",
+            "minProperties": 1
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "policy"
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/rest/api/wafacpolicy",
+        "body": "${input.policy}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {})",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blocklist.list",
+      "title": {
+        "zh": "读取黑名单",
+        "en": "ListBlocklist"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#ListBlocklist",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/blocklist"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has(resp.body.result) && type(resp.body.result) == list",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "has(resp.body.total) ? resp.body.total : size(resp.body.result)"
+      }
+    },
+    {
+      "id": "allowlist.list",
+      "title": {
+        "zh": "读取白名单",
+        "en": "ListAllowlist"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#ListAllowlist",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/allowlist"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has(resp.body.result) && type(resp.body.result) == list",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "has(resp.body.total) ? resp.body.total : size(resp.body.result)"
+      }
+    },
+    {
+      "id": "exception.list",
+      "title": {
+        "zh": "读取例外列表",
+        "en": "ListExceptionList"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#ListExceptionList",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/exceptionlist"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has(resp.body.result) && type(resp.body.result) == list",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "has(resp.body.total) ? resp.body.total : size(resp.body.result)"
+      }
+    },
+    {
+      "id": "system.info",
+      "title": {
+        "zh": "读取系统信息",
+        "en": "GetSysInfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#GetSysInfo",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/sysinfo"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has(resp.body.result) && type(resp.body.result) == list",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "has(resp.body.total) ? resp.body.total : size(resp.body.result)"
+      }
+    },
+    {
+      "id": "vsys.list",
+      "title": {
+        "zh": "读取虚拟系统",
+        "en": "ListVsys"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#ListVsys",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/vsys"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has(resp.body.result) && type(resp.body.result) == list",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "has(resp.body.total) ? resp.body.total : size(resp.body.result)"
+      }
+    },
+    {
+      "id": "securitylog.list",
+      "title": {
+        "zh": "读取 Web 安全日志",
+        "en": "GetWebSecurityLog"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "sourceRef": "octobus@fe5f59b:services/hillstone__waf_v5-5-r12#GetWebSecurityLog",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/rest/api/websecuritylog"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && type(resp.body) == map && (!has(resp.body.success) || resp.body.success == true) && (!has(resp.body.exception) || resp.body.exception == null || resp.body.exception == [] || resp.body.exception == {}) && has(resp.body.result) && type(resp.body.result) == list && resp.body.result.all(r, type(r) == map && has(r.id) && type(r.id) == string && r.id != '')",
+        "error": {
+          "code": "'HILLSTONE_REJECTED'",
+          "message": "'Hillstone WAF rejected the request'"
+        },
+        "data": "resp.body",
+        "items": "resp.body.result",
+        "total": "has(resp.body.total) ? resp.body.total : size(resp.body.result)"
+      }
+    }
+  ]
+}

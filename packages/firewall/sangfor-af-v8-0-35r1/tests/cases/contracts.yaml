@@ -1,0 +1,2060 @@
+{
+  "cases": [
+    {
+      "name": "deny_list.list scenario 001",
+      "operation": "deny_list.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "deny_list.list scenario 002",
+      "operation": "deny_list.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "blacklist.get scenario 003",
+      "operation": "blacklist.get",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "url": "192.0.2.123"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist/192.0.2.123",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "type": "BLACK"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "url": "192.0.2.123",
+                "type": "BLACK",
+                "enable": true,
+                "domain": 0,
+                "isDefault": false,
+                "description": "secfabric:managed",
+                "createTime": "2026-10-07 00:00:00"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.get scenario 004",
+      "operation": "blacklist.get",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "url": "192.0.2.123"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist/192.0.2.123",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "type": "BLACK"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "blacklist.create scenario 005",
+      "operation": "blacklist.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "url": "192.0.2.123",
+        "description": "secfabric:managed"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "bodyJSON": {
+              "url": "192.0.2.123",
+              "type": "BLACK",
+              "enable": true,
+              "description": "secfabric:managed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "url": "192.0.2.123",
+                "type": "BLACK",
+                "enable": true,
+                "domain": 0,
+                "isDefault": false,
+                "description": "secfabric:managed",
+                "createTime": "2026-10-07 00:00:00"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.create scenario 006",
+      "operation": "blacklist.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "url": "192.0.2.123",
+        "description": "secfabric:managed"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "bodyJSON": {
+              "url": "192.0.2.123",
+              "type": "BLACK",
+              "enable": true,
+              "description": "secfabric:managed"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "blacklist.delete scenario 007",
+      "operation": "blacklist.delete",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "url": "192.0.2.123"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api/v1/namespaces/public/whiteblacklist/192.0.2.123",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "type": "BLACK"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "url": "192.0.2.123",
+                "type": "BLACK",
+                "enable": true,
+                "domain": 0,
+                "isDefault": false,
+                "description": "secfabric:managed",
+                "createTime": "2026-10-07 00:00:00"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.delete scenario 008",
+      "operation": "blacklist.delete",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "url": "192.0.2.123"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api/v1/namespaces/public/whiteblacklist/192.0.2.123",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "type": "BLACK"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "config-blacklist scenario 009",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "192.0.2.123",
+            "attributes": {
+              "url": "192.0.2.123",
+              "type": "BLACK",
+              "enable": true,
+              "domain": 0,
+              "isDefault": false,
+              "description": "secfabric:managed",
+              "createTime": "2026-10-07 00:00:00"
+            },
+            "object_id": "192.0.2.123",
+            "enabled": true,
+            "summary": "secfabric:managed"
+          }
+        ]
+      },
+      "dataset": "config-blacklist",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "network.block_ip scenario 010",
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "WHITE",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "bodyJSON": {
+              "url": "192.0.2.123",
+              "type": "BLACK",
+              "enable": true,
+              "description": "secfabric:managed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "url": "192.0.2.123",
+                "type": "BLACK",
+                "enable": true,
+                "domain": 0,
+                "isDefault": false,
+                "description": "secfabric:managed",
+                "createTime": "2026-10-07 00:00:00"
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "WHITE",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api/v1/namespaces/public/whiteblacklist/192.0.2.123",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "type": "BLACK"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "url": "192.0.2.123",
+                "type": "BLACK",
+                "enable": true,
+                "domain": 0,
+                "isDefault": false,
+                "description": "secfabric:managed",
+                "createTime": "2026-10-07 00:00:00"
+              }
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "network.block_ip scenario 011",
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": false,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "network.unblock_ip scenario 012",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "WHITE",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api/v1/namespaces/public/whiteblacklist/192.0.2.123",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "type": "BLACK"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "url": "192.0.2.123",
+                "type": "BLACK",
+                "enable": true,
+                "domain": 0,
+                "isDefault": false,
+                "description": "secfabric:managed",
+                "createTime": "2026-10-07 00:00:00"
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "WHITE",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "bodyJSON": {
+              "url": "192.0.2.123",
+              "type": "BLACK",
+              "enable": true,
+              "description": "secfabric:managed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "url": "192.0.2.123",
+                "type": "BLACK",
+                "enable": true,
+                "domain": 0,
+                "isDefault": false,
+                "description": "secfabric:managed",
+                "createTime": "2026-10-07 00:00:00"
+              }
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "network.unblock_ip scenario 013",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": false,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "blocklist.read scenario 014",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1"
+      },
+      "capability": "blocklist.read"
+    },
+    {
+      "name": "allowlist.read scenario 015",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "WHITE"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "WHITE",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1"
+      },
+      "capability": "allowlist.read"
+    },
+    {
+      "name": "network.block_ip scenario 016",
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "WHITE",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "WHITE",
+                    "enable": true,
+                    "description": "allow traffic"
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "network.unblock_ip scenario 017",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "operator owned",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "operator owned",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 1,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "WHITE",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "network.unblock_ip scenario 018",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1/namespaces/public/login",
+            "bodyJSON": {
+              "name": "demo",
+              "password": "fake-r13a-password"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "name": "demo",
+                "loginResult": {
+                  "token": "fake-r13a-session"
+                }
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  },
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 2,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "BLACK",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  },
+                  {
+                    "url": "192.0.2.123",
+                    "type": "BLACK",
+                    "enable": true,
+                    "domain": 0,
+                    "isDefault": false,
+                    "description": "secfabric:managed",
+                    "createTime": "2026-10-07 00:00:00"
+                  }
+                ],
+                "totalItems": 2,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 1
+              }
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1/namespaces/public/whiteblacklist",
+            "cookies": {
+              "token": "fake-r13a-session"
+            },
+            "query": {
+              "_start": "0",
+              "_length": "50",
+              "type": "WHITE",
+              "url": "192.0.2.123"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "message": "ok",
+              "data": {
+                "items": [],
+                "totalItems": 0,
+                "totalPages": 1,
+                "pageNumber": 1,
+                "pageSize": 50,
+                "itemsOffset": 0,
+                "itemLength": 0
+              }
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    }
+  ]
+}

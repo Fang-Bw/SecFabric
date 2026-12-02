@@ -1,0 +1,56 @@
+{
+  "datasets": [
+    {
+      "data_types": [
+        "other"
+      ],
+      "fieldSource": "flocks",
+      "id": "advanced-incidents",
+      "kind": "alert",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "alert_name": "default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).incidentName,default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).name,null))",
+        "data_type": "'other'",
+        "description": "default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).incidentDesc,default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).description,null))",
+        "event_time": "timestamp(int(default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).foundTime, default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).lastFoundTime,null))) < 100000000000 ? int(default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).foundTime, default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).lastFoundTime,null))) : int(default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).foundTime, default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).lastFoundTime,null))) / 1000) + duration(string(int(default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).foundTime, default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).lastFoundTime,null))) < 100000000000 ? 0 : int(default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).foundTime, default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).lastFoundTime,null))) % 1000) + 'ms')",
+        "host_ip": "default((has(r.agentInfo) && type(r.agentInfo) == map ? r.agentInfo : r).agentIp, default((has(r.agentInfo) && type(r.agentInfo) == map ? r.agentInfo : r).hostIp,null))",
+        "host_name": "default((has(r.agentInfo) && type(r.agentInfo) == map ? r.agentInfo : r).agentName, default((has(r.agentInfo) && type(r.agentInfo) == map ? r.agentInfo : r).hostName,null))",
+        "severity": "default((has(r.incidentInfo) && type(r.incidentInfo) == map ? r.incidentInfo : r).threatLevel,null)"
+      },
+      "operation": "incident.list",
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "begin_time": "${unixMillis(timestamp(q.time.from))}",
+          "end_time": "${unixMillis(timestamp(q.time.to))}"
+        }
+      }
+    },
+    {
+      "data_types": [
+        "other"
+      ],
+      "fieldSource": "flocks",
+      "id": "advanced-warnings",
+      "kind": "alert",
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "alert_name": "default((has(r.warningLogs) && type(r.warningLogs) == map ? r.warningLogs : r).warningName,null)",
+        "data_type": "'other'",
+        "description": "default((has(r.warningLogs) && type(r.warningLogs) == map ? r.warningLogs : r).warningDesc,null)",
+        "event_time": "timestamp(int((has(r.warningLogs) && type(r.warningLogs) == map ? r.warningLogs : r).foundTime) < 100000000000 ? int((has(r.warningLogs) && type(r.warningLogs) == map ? r.warningLogs : r).foundTime) : int((has(r.warningLogs) && type(r.warningLogs) == map ? r.warningLogs : r).foundTime) / 1000) + duration(string(int((has(r.warningLogs) && type(r.warningLogs) == map ? r.warningLogs : r).foundTime) < 100000000000 ? 0 : int((has(r.warningLogs) && type(r.warningLogs) == map ? r.warningLogs : r).foundTime) % 1000) + 'ms')",
+        "host_ip": "default(r.agentIp, default(r.hostIp,null))",
+        "host_name": "default(r.agentName, default(r.hostName,null))",
+        "severity": "default((has(r.warningLogs) && type(r.warningLogs) == map ? r.warningLogs : r).threatLevel,null)"
+      },
+      "operation": "warning.list",
+      "time": {
+        "field": "event_time"
+      }
+    }
+  ]
+}

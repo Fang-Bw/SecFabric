@@ -1,0 +1,224 @@
+{
+  "operations": [
+    {
+      "id": "get.user.info",
+      "title": {
+        "en": "GetUserInfo",
+        "zh": "GetUserInfo"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__hunter_public#GetUserInfo",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/userInfo",
+        "query": {
+          "api-key": "${secret.api_key}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.code == 200",
+        "data": "resp.body",
+        "error": {
+          "code": "'VENDOR_REJECTED'",
+          "message": "'The upstream rejected this operation'"
+        }
+      }
+    },
+    {
+      "id": "search",
+      "title": {
+        "en": "Search",
+        "zh": "Search"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__hunter_public#Search",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "enum": [
+              10,
+              50,
+              100
+            ],
+            "default": 10
+          },
+          "is_web": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "status_code": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/search",
+        "query": {
+          "api-key": "${secret.api_key}",
+          "search": "${base64Encode(has(input.search) ? input.search : config.query).replace('+','-').replace('/','_').replace('=','')}",
+          "page": "${input.page}",
+          "page_size": "${input.page_size}",
+          "is_web": "${has(input.is_web) ? input.is_web : null}",
+          "start_time": "${has(input.start_time) ? input.start_time : null}",
+          "end_time": "${has(input.end_time) ? input.end_time : null}",
+          "status_code": "${has(input.status_code) ? input.status_code : null}",
+          "fields": "${has(input.fields) ? input.fields : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.code == 200",
+        "data": "resp.body",
+        "items": "resp.body.data.arr",
+        "error": {
+          "code": "'VENDOR_REJECTED'",
+          "message": "'The upstream rejected this operation'"
+        },
+        "total": "int(resp.body.data.total)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "pageSize": 10,
+        "maxPages": 10,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "batch.search",
+      "title": {
+        "en": "BatchSearch",
+        "zh": "BatchSearch"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__hunter_public#BatchSearch",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "end_time": {
+            "type": "string"
+          },
+          "is_web": {
+            "type": "string"
+          },
+          "status_code": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "string"
+          },
+          "search_type": {
+            "type": "string"
+          },
+          "assets_limit": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "search"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/search/batch",
+        "encoding": "form",
+        "query": {
+          "api-key": "${secret.api_key}"
+        },
+        "body": {
+          "search": "${base64Encode(input.search.trim()).replace('+','-').replace('/','_').replace('=','')}",
+          "end_time": "${has(input.end_time) && input.end_time.trim() != '' ? dyn(input.end_time.trim()) : null}",
+          "is_web": "${has(input.is_web) && input.is_web.trim() != '' ? dyn(input.is_web.trim()) : null}",
+          "status_code": "${has(input.status_code) && input.status_code.trim() != '' ? dyn(input.status_code.trim()) : null}",
+          "fields": "${has(input.fields) && input.fields.trim() != '' ? dyn(input.fields.trim()) : null}",
+          "search_type": "${has(input.search_type) && input.search_type.trim() != '' ? dyn(input.search_type.trim()) : null}",
+          "assets_limit": "${has(input.assets_limit) ? input.assets_limit : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.code == 200",
+        "data": "resp.body",
+        "error": {
+          "code": "'VENDOR_REJECTED'",
+          "message": "'The upstream rejected this operation'"
+        }
+      }
+    },
+    {
+      "id": "batch.upload",
+      "title": {
+        "en": "Batch file upload (unavailable)",
+        "zh": "\u6279\u91cf\u6587\u4ef6\u4e0a\u4f20\uff08\u4e0d\u53ef\u7528\uff09"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/qianxin__hunter_public#BatchSearch",
+      "input": {
+        "type": "object",
+        "properties": {
+          "transport_unavailable": {
+            "type": "boolean",
+            "const": false
+          }
+        },
+        "required": [
+          "transport_unavailable"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/search/batch"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && resp.body.code == 200",
+        "data": "resp.body",
+        "error": {
+          "code": "'VENDOR_REJECTED'",
+          "message": "'The upstream rejected this operation'"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "bindings": [
+    {
+      "capability": "x-sangfor.sip.get_ipgroups.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "from_time": "${cap.from_time}",
+            "max_count": "${cap.max_count}",
+            "to_time": "${default(cap.to_time, unixSeconds(now))}"
+          },
+          "operation": "ipgroup.list"
+        }
+      ]
+    },
+    {
+      "capability": "x-sangfor.sip.get_security_events.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "raw": "${steps.read.data}"
+      },
+      "steps": [
+        {
+          "id": "read",
+          "input": {
+            "from_time": "${cap.from_time}",
+            "max_count": "${cap.max_count}",
+            "to_time": "${default(cap.to_time, unixSeconds(now))}"
+          },
+          "operation": "security_event.list"
+        }
+      ]
+    }
+  ],
+  "definitions": [
+    {
+      "id": "x-sangfor.sip.get_ipgroups.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "max_count": {
+            "default": 10000,
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "to_time": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "GetIPGroups",
+        "zh": "GetIPGroups"
+      }
+    },
+    {
+      "id": "x-sangfor.sip.get_security_events.read",
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "from_time": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "max_count": {
+            "default": 10000,
+            "maximum": 10000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "to_time": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "kind": "readonly",
+      "output": {
+        "type": "object"
+      },
+      "risk": "L0",
+      "title": {
+        "en": "GetSecurityEvents",
+        "zh": "GetSecurityEvents"
+      }
+    }
+  ]
+}

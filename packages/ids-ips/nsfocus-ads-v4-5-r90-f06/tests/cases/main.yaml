@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "name": "blacklist.add protocol",
+      "operation": "blacklist.add",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false,
+        "interface_verified": true
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {
+        "ip": "192.0.2.92"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/facade/unifiedInterface.php",
+            "headers": {},
+            "query": {
+              "auth_key": "fake-b3-key",
+              "target": "blackList",
+              "action_type": "add",
+              "ip": "192.0.2.92"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.success"
+      }
+    },
+    {
+      "name": "blacklist.delete protocol",
+      "operation": "blacklist.delete",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false,
+        "interface_verified": true
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {
+        "ip": "192.0.2.92"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/facade/unifiedInterface.php",
+            "headers": {},
+            "query": {
+              "auth_key": "fake-b3-key",
+              "target": "blackList",
+              "action_type": "delete",
+              "ip": "192.0.2.92"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.success"
+      }
+    },
+    {
+      "name": "governed irreversible block acknowledgment",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false,
+        "interface_verified": true
+      },
+      "secret": {
+        "api_key": "fake-b3-key"
+      },
+      "input": {
+        "ip": "192.0.2.92",
+        "reason": "fixture containment"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/facade/unifiedInterface.php",
+            "headers": {},
+            "query": {
+              "auth_key": "fake-b3-key",
+              "target": "blackList",
+              "action_type": "add",
+              "ip": "192.0.2.92"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.applied"
+      },
+      "capability": "network.block_ip"
+    }
+  ]
+}

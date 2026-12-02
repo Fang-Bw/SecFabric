@@ -1,0 +1,1127 @@
+{
+  "cases": [
+    {
+      "config": {
+        "api_prefix": "",
+        "base_url": "http://mock.invalid",
+        "oaep_hash": "sha256",
+        "tls_verify": true,
+        "username": "sample"
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/captcha",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "enableCaptcha": false,
+                "enableTotp": false
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/pubkey",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2qgKnfn7/IrXN2LgxOeH\nAKjTbto9DPQRxdJx0U1nERbSFPaMKm/N38p3YGJqWSEJ0hjB/w96xfuNZiG5FfcG\nyaEohHLx8NvHSpDyHiJVAW4LRKwkQcnz55g7v7M/j8HNkh8bdh2J66Yt+lg9E+5g\n7vxp4+XMil9USDxmDudOWJZdJaPKRuHxDLcLgHG9cQcyajOi5N+3r7VEWZxGLrT9\nRQk+gHSS+HmyAvMmDyQ76lmNchsjLTzO9l0TUcBpqxvoYaZFRQYi125rUyAfm7SK\nWChPJxjNO2Mc+ErUda+RtbpKdUO14Abt7rD/UjlDaU0LJ66/0/Z3bQIN3kux85Xn\ndwIDAQAB\n-----END PUBLIC KEY-----\n"
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "username": "sample"
+            },
+            "method": "POST",
+            "path": "/v3/login",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "headers": {
+              "Set-Cookie": "SID=fake-session-token; Path=/; HttpOnly"
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "SID": "fake-session-token"
+            },
+            "headers": {},
+            "method": "PUT",
+            "path": "/v3/user"
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 user.update / merged-004 / 1",
+      "operation": "user.update",
+      "probe": false,
+      "secret": {
+        "password": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "api_prefix": "",
+        "base_url": "http://mock.invalid",
+        "oaep_hash": "sha256",
+        "tls_verify": true,
+        "username": "sample"
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/captcha",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "enableCaptcha": false,
+                "enableTotp": false
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/pubkey",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2qgKnfn7/IrXN2LgxOeH\nAKjTbto9DPQRxdJx0U1nERbSFPaMKm/N38p3YGJqWSEJ0hjB/w96xfuNZiG5FfcG\nyaEohHLx8NvHSpDyHiJVAW4LRKwkQcnz55g7v7M/j8HNkh8bdh2J66Yt+lg9E+5g\n7vxp4+XMil9USDxmDudOWJZdJaPKRuHxDLcLgHG9cQcyajOi5N+3r7VEWZxGLrT9\nRQk+gHSS+HmyAvMmDyQ76lmNchsjLTzO9l0TUcBpqxvoYaZFRQYi125rUyAfm7SK\nWChPJxjNO2Mc+ErUda+RtbpKdUO14Abt7rD/UjlDaU0LJ66/0/Z3bQIN3kux85Xn\ndwIDAQAB\n-----END PUBLIC KEY-----\n"
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "username": "sample"
+            },
+            "method": "POST",
+            "path": "/v3/login",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "headers": {
+              "Set-Cookie": "SID=fake-session-token; Path=/; HttpOnly"
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "SID": "fake-session-token"
+            },
+            "headers": {},
+            "method": "PUT",
+            "path": "/v3/webCustomColumn/set"
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 web_custom_column.set / merged-004 / 2",
+      "operation": "web_custom_column.set",
+      "probe": false,
+      "secret": {
+        "password": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "api_prefix": "",
+        "base_url": "http://mock.invalid",
+        "oaep_hash": "sha256",
+        "tls_verify": true,
+        "username": "sample"
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/captcha",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "enableCaptcha": false,
+                "enableTotp": false
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/pubkey",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2qgKnfn7/IrXN2LgxOeH\nAKjTbto9DPQRxdJx0U1nERbSFPaMKm/N38p3YGJqWSEJ0hjB/w96xfuNZiG5FfcG\nyaEohHLx8NvHSpDyHiJVAW4LRKwkQcnz55g7v7M/j8HNkh8bdh2J66Yt+lg9E+5g\n7vxp4+XMil9USDxmDudOWJZdJaPKRuHxDLcLgHG9cQcyajOi5N+3r7VEWZxGLrT9\nRQk+gHSS+HmyAvMmDyQ76lmNchsjLTzO9l0TUcBpqxvoYaZFRQYi125rUyAfm7SK\nWChPJxjNO2Mc+ErUda+RtbpKdUO14Abt7rD/UjlDaU0LJ66/0/Z3bQIN3kux85Xn\ndwIDAQAB\n-----END PUBLIC KEY-----\n"
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "username": "sample"
+            },
+            "method": "POST",
+            "path": "/v3/login",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "headers": {
+              "Set-Cookie": "SID=fake-session-token; Path=/; HttpOnly"
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "SID": "fake-session-token"
+            },
+            "headers": {},
+            "method": "POST",
+            "path": "/v3/globalWhitelist"
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 whitelist.add / merged-004 / 3",
+      "operation": "whitelist.add",
+      "probe": false,
+      "secret": {
+        "password": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "api_prefix": "",
+        "base_url": "http://mock.invalid",
+        "oaep_hash": "sha256",
+        "tls_verify": true,
+        "username": "sample"
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/captcha",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "enableCaptcha": false,
+                "enableTotp": false
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/pubkey",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2qgKnfn7/IrXN2LgxOeH\nAKjTbto9DPQRxdJx0U1nERbSFPaMKm/N38p3YGJqWSEJ0hjB/w96xfuNZiG5FfcG\nyaEohHLx8NvHSpDyHiJVAW4LRKwkQcnz55g7v7M/j8HNkh8bdh2J66Yt+lg9E+5g\n7vxp4+XMil9USDxmDudOWJZdJaPKRuHxDLcLgHG9cQcyajOi5N+3r7VEWZxGLrT9\nRQk+gHSS+HmyAvMmDyQ76lmNchsjLTzO9l0TUcBpqxvoYaZFRQYi125rUyAfm7SK\nWChPJxjNO2Mc+ErUda+RtbpKdUO14Abt7rD/UjlDaU0LJ66/0/Z3bQIN3kux85Xn\ndwIDAQAB\n-----END PUBLIC KEY-----\n"
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "username": "sample"
+            },
+            "method": "POST",
+            "path": "/v3/login",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "headers": {
+              "Set-Cookie": "SID=fake-session-token; Path=/; HttpOnly"
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "SID": "fake-session-token"
+            },
+            "headers": {},
+            "method": "DELETE",
+            "path": "/v3/globalWhitelist"
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 whitelist.delete / merged-004 / 4",
+      "operation": "whitelist.delete",
+      "probe": false,
+      "secret": {
+        "password": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "api_prefix": "",
+        "base_url": "http://mock.invalid",
+        "oaep_hash": "sha256",
+        "tls_verify": true,
+        "username": "sample"
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/captcha",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "enableCaptcha": false,
+                "enableTotp": false
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/pubkey",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2qgKnfn7/IrXN2LgxOeH\nAKjTbto9DPQRxdJx0U1nERbSFPaMKm/N38p3YGJqWSEJ0hjB/w96xfuNZiG5FfcG\nyaEohHLx8NvHSpDyHiJVAW4LRKwkQcnz55g7v7M/j8HNkh8bdh2J66Yt+lg9E+5g\n7vxp4+XMil9USDxmDudOWJZdJaPKRuHxDLcLgHG9cQcyajOi5N+3r7VEWZxGLrT9\nRQk+gHSS+HmyAvMmDyQ76lmNchsjLTzO9l0TUcBpqxvoYaZFRQYi125rUyAfm7SK\nWChPJxjNO2Mc+ErUda+RtbpKdUO14Abt7rD/UjlDaU0LJ66/0/Z3bQIN3kux85Xn\ndwIDAQAB\n-----END PUBLIC KEY-----\n"
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "username": "sample"
+            },
+            "method": "POST",
+            "path": "/v3/login",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "headers": {
+              "Set-Cookie": "SID=fake-session-token; Path=/; HttpOnly"
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "SID": "fake-session-token"
+            },
+            "headers": {},
+            "method": "POST",
+            "path": "/v3/globalWhitelist/import"
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 whitelist.import / merged-004 / 5",
+      "operation": "whitelist.import",
+      "probe": false,
+      "secret": {
+        "password": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "success": true
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "bodyJSON": {},
+            "method": "POST",
+            "path": "/api/v3/globalWhitelist/list",
+            "query": {
+              "apikey": "fake-key",
+              "sign": {
+                "exists": true
+              }
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "responseCode": 0,
+              "verboseMsg": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 whitelist.list / merged-004 / 6",
+      "operation": "whitelist.list",
+      "secret": {
+        "api_key": "fake-key",
+        "api_secret": "fake-secret"
+      }
+    },
+    {
+      "config": {
+        "api_prefix": "",
+        "base_url": "http://mock.invalid",
+        "oaep_hash": "sha256",
+        "tls_verify": true,
+        "username": "sample"
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/captcha",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "enableCaptcha": false,
+                "enableTotp": false
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/pubkey",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2qgKnfn7/IrXN2LgxOeH\nAKjTbto9DPQRxdJx0U1nERbSFPaMKm/N38p3YGJqWSEJ0hjB/w96xfuNZiG5FfcG\nyaEohHLx8NvHSpDyHiJVAW4LRKwkQcnz55g7v7M/j8HNkh8bdh2J66Yt+lg9E+5g\n7vxp4+XMil9USDxmDudOWJZdJaPKRuHxDLcLgHG9cQcyajOi5N+3r7VEWZxGLrT9\nRQk+gHSS+HmyAvMmDyQ76lmNchsjLTzO9l0TUcBpqxvoYaZFRQYi125rUyAfm7SK\nWChPJxjNO2Mc+ErUda+RtbpKdUO14Abt7rD/UjlDaU0LJ66/0/Z3bQIN3kux85Xn\ndwIDAQAB\n-----END PUBLIC KEY-----\n"
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "username": "sample"
+            },
+            "method": "POST",
+            "path": "/v3/login",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "headers": {
+              "Set-Cookie": "SID=fake-session-token; Path=/; HttpOnly"
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "SID": "fake-session-token"
+            },
+            "headers": {},
+            "method": "DELETE",
+            "path": "/v3/globalWhitelist/remove"
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 whitelist_batch.remove / merged-004 / 7",
+      "operation": "whitelist_batch.remove",
+      "probe": false,
+      "secret": {
+        "password": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "config": {
+        "api_prefix": "",
+        "base_url": "http://mock.invalid",
+        "oaep_hash": "sha256",
+        "tls_verify": true,
+        "username": "sample"
+      },
+      "expect": {
+        "assert": "result.status == 200",
+        "success": true,
+        "verify": false
+      },
+      "input": {
+        "body": {},
+        "query": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/captcha",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "enableCaptcha": false,
+                "enableTotp": false
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/v3/pubkey",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2qgKnfn7/IrXN2LgxOeH\nAKjTbto9DPQRxdJx0U1nERbSFPaMKm/N38p3YGJqWSEJ0hjB/w96xfuNZiG5FfcG\nyaEohHLx8NvHSpDyHiJVAW4LRKwkQcnz55g7v7M/j8HNkh8bdh2J66Yt+lg9E+5g\n7vxp4+XMil9USDxmDudOWJZdJaPKRuHxDLcLgHG9cQcyajOi5N+3r7VEWZxGLrT9\nRQk+gHSS+HmyAvMmDyQ76lmNchsjLTzO9l0TUcBpqxvoYaZFRQYi125rUyAfm7SK\nWChPJxjNO2Mc+ErUda+RtbpKdUO14Abt7rD/UjlDaU0LJ66/0/Z3bQIN3kux85Xn\ndwIDAQAB\n-----END PUBLIC KEY-----\n"
+              },
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "bodyJSON": {
+              "username": "sample"
+            },
+            "method": "POST",
+            "path": "/v3/login",
+            "query": {
+              "lang": "zh"
+            }
+          },
+          "respond": {
+            "body": {
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "headers": {
+              "Set-Cookie": "SID=fake-session-token; Path=/; HttpOnly"
+            },
+            "status": 200
+          }
+        },
+        {
+          "match": {
+            "cookies": {
+              "SID": "fake-session-token"
+            },
+            "headers": {},
+            "method": "PUT",
+            "path": "/v3/globalWhitelist"
+          },
+          "respond": {
+            "body": {
+              "data": {},
+              "responseCode": 0
+            },
+            "delayMs": 0,
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 whitelist.update / merged-004 / 8",
+      "operation": "whitelist.update",
+      "probe": false,
+      "secret": {
+        "password": "fake-conversion-secret"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "capability": "x-threatbook.asset_groups.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/asset/group"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": []
+              },
+              "responseCode": 0,
+              "verboseMsg": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 probe / merged-004 / 9",
+      "secret": {
+        "api_key": "fake-api-key",
+        "api_secret": "fake-api-secret"
+      }
+    },
+    {
+      "capability": "x-threatbook.asset_groups.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_UNAVAILABLE",
+        "success": false
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/asset/group"
+          },
+          "respond": {
+            "body": {},
+            "status": 503
+          },
+          "times": 3
+        }
+      ],
+      "name": "协议验收 probe / merged-004 / 10",
+      "secret": {
+        "api_key": "fake-api-key",
+        "api_secret": "fake-api-secret"
+      }
+    },
+    {
+      "capability": "x-threatbook.assets.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/asset/list"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": []
+              },
+              "responseCode": 0,
+              "verboseMsg": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 probe / merged-004 / 11",
+      "secret": {
+        "api_key": "fake-api-key",
+        "api_secret": "fake-api-secret"
+      }
+    },
+    {
+      "capability": "x-threatbook.assets.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_UNAVAILABLE",
+        "success": false
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/asset/list"
+          },
+          "respond": {
+            "body": {},
+            "status": 503
+          },
+          "times": 3
+        }
+      ],
+      "name": "协议验收 probe / merged-004 / 12",
+      "secret": {
+        "api_key": "fake-api-key",
+        "api_secret": "fake-api-secret"
+      }
+    },
+    {
+      "capability": "x-threatbook.global_blacklist.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/globalBlacklist/list"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": []
+              },
+              "responseCode": 0,
+              "verboseMsg": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 probe / merged-004 / 13",
+      "secret": {
+        "api_key": "fake-api-key",
+        "api_secret": "fake-api-secret"
+      }
+    },
+    {
+      "capability": "x-threatbook.global_blacklist.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_UNAVAILABLE",
+        "success": false
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/globalBlacklist/list"
+          },
+          "respond": {
+            "body": {},
+            "status": 503
+          },
+          "times": 3
+        }
+      ],
+      "name": "协议验收 probe / merged-004 / 14",
+      "secret": {
+        "api_key": "fake-api-key",
+        "api_secret": "fake-api-secret"
+      }
+    },
+    {
+      "capability": "x-threatbook.global_whitelist.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/globalWhitelist/list"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": []
+              },
+              "responseCode": 0,
+              "verboseMsg": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 probe / merged-004 / 15",
+      "secret": {
+        "api_key": "fake-api-key",
+        "api_secret": "fake-api-secret"
+      }
+    },
+    {
+      "capability": "x-threatbook.global_whitelist.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_UNAVAILABLE",
+        "success": false
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/globalWhitelist/list"
+          },
+          "respond": {
+            "body": {},
+            "status": 503
+          },
+          "times": 3
+        }
+      ],
+      "name": "协议验收 probe / merged-004 / 16",
+      "secret": {
+        "api_key": "fake-api-key",
+        "api_secret": "fake-api-secret"
+      }
+    },
+    {
+      "capability": "x-threatbook.http_blacklist.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "assert": "has(result.data.raw)",
+        "success": true
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/httpBlacklist/list"
+          },
+          "respond": {
+            "body": {
+              "data": {
+                "list": []
+              },
+              "responseCode": 0,
+              "verboseMsg": "ok"
+            },
+            "status": 200
+          }
+        }
+      ],
+      "name": "协议验收 probe / merged-004 / 17",
+      "secret": {
+        "api_key": "fake-api-key",
+        "api_secret": "fake-api-secret"
+      }
+    },
+    {
+      "capability": "x-threatbook.http_blacklist.read",
+      "config": {
+        "base_url": "http://offline.invalid",
+        "tls_verify": true
+      },
+      "expect": {
+        "code": "SF_UPSTREAM_UNAVAILABLE",
+        "success": false
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/httpBlacklist/list"
+          },
+          "respond": {
+            "body": {},
+            "status": 503
+          },
+          "times": 3
+        }
+      ],
+      "name": "协议验收 probe / merged-004 / 18",
+      "secret": {
+        "api_key": "fake-api-key",
+        "api_secret": "fake-api-secret"
+      }
+    }
+  ]
+}

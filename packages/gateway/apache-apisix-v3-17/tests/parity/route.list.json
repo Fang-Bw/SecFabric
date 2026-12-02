@@ -1,0 +1,62 @@
+{
+  "name": "route.list",
+  "sourceRef": "octobus@fe5f59b:services/apache__apisix_3-17#ListRoutes",
+  "note": "Independently authored wire fixture; output projection differences remain explicit.",
+  "reference": {
+    "service": "apache__apisix_3-17",
+    "method": "Apache_APISIX.Apache_APISIX/ListRoutes",
+    "input": {
+      "page": 1,
+      "page_size": 100
+    },
+    "config": {
+      "baseUrl": "$upstream",
+      "allowedIdPrefix": "secfabric-"
+    },
+    "secret": {
+      "adminApiKey": "fake-gateway-secret"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    }
+  },
+  "sfp": {
+    "operation": "route.list",
+    "input": {
+      "page": 1,
+      "page_size": 100
+    },
+    "config": {
+      "base_url": "http://mock.invalid",
+      "tls_verify": true
+    },
+    "secret": {
+      "api_key": "fake-gateway-secret"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/apisix/admin/routes",
+      "status": 200,
+      "body": {
+        "list": [
+          {
+            "key": "/apisix/admin/routes/route-41",
+            "value": {
+              "id": "route-41",
+              "name": "Sample route",
+              "uri": "/inventory/*"
+            }
+          }
+        ],
+        "total": 1
+      }
+    }
+  ],
+  "masks": []
+}

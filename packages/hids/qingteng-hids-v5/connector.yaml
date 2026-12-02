@@ -1,0 +1,56 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "25s",
+    "maxResponseBytes": "4MiB",
+    "maxConcurrency": 4,
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "token": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "baseline_task_id": {
+        "type": "string",
+        "default": ""
+      },
+      "baseline_id": {
+        "type": "string",
+        "default": ""
+      },
+      "asset_account_name": {
+        "type": "string",
+        "default": "",
+        "title": "Account definition from assets.definitions"
+      }
+    },
+    "required": [
+      "base_url",
+      "token"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": {
+      "token": "${secret.token}"
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "definitions": [
+    {
+      "id": "x-venus.alarms.total.read",
+      "kind": "readonly",
+      "risk": "L0",
+      "title": {
+        "en": "Read alarm total",
+        "zh": "读取告警总量"
+      },
+      "input": {
+        "type": "object"
+      },
+      "output": {
+        "type": "object",
+        "required": [
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "user",
+          "operation": "getcurrentuser",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "raw": "${steps.user.data}",
+        "version": ""
+      }
+    },
+    {
+      "capability": "x-venus.alarms.total.read",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "count",
+          "operation": "getalarmtotal",
+          "input": {}
+        }
+      ],
+      "output": {
+        "count": "${steps.count.data}"
+      }
+    }
+  ]
+}

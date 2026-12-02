@@ -1,0 +1,272 @@
+{
+  "bindings": [
+    {
+      "capability": "ticket.read",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "table.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        }
+      ],
+      "output": {
+        "ticket_id": "${steps.read.data.sys_id}",
+        "ticket_number": "${steps.read.data.number}",
+        "title": "${steps.read.data.short_description}",
+        "status": "${steps.read.data.sys_class_name == 'problem' && steps.read.data.state == '107' && default(steps.read.data.resolution_code, '') == 'canceled' ? 'canceled' : steps.read.data.sys_class_name == 'incident' ? (steps.read.data.state in ['1','2','3','6','7','8'] ? {'1':'new','2':'in_progress','3':'pending','6':'resolved','7':'closed','8':'canceled'}[steps.read.data.state] : '') : steps.read.data.sys_class_name == 'change_request' ? (steps.read.data.state in ['-5','-4','-3','-2','-1','0','3','4'] ? {'-5':'new','-4':'pending','-3':'pending','-2':'assigned','-1':'in_progress','0':'resolved','3':'closed','4':'canceled'}[steps.read.data.state] : '') : (steps.read.data.state in ['101','102','103','104','106','107'] ? {'101':'new','102':'assigned','103':'in_progress','104':'in_progress','106':'resolved','107':'closed'}[steps.read.data.state] : '')}",
+        "status_raw": "${steps.read.data.state}",
+        "priority": "${steps.read.data.priority in ['1','2','3','4','5'] ? {'1':'p1','2':'p2','3':'p3','4':'p4','5':'p4'}[steps.read.data.priority] : ''}",
+        "priority_raw": "${steps.read.data.priority}",
+        "assignee": "${default(steps.read.data.assigned_to, '')}",
+        "assignment_group": "${default(steps.read.data.assignment_group, '')}",
+        "requester": "${steps.read.data.sys_class_name == 'incident' ? default(steps.read.data.caller_id, '') : steps.read.data.sys_class_name == 'change_request' ? default(steps.read.data.requested_by, '') : default(steps.read.data.opened_by, '')}",
+        "category": "${default(steps.read.data.category, '')}",
+        "related_assets": "${has(steps.read.data.cmdb_ci) && steps.read.data.cmdb_ci != '' ? [steps.read.data.cmdb_ci] : []}",
+        "created_time": "${steps.read.data.sys_created_on.replace(' ', 'T') + 'Z'}",
+        "updated_time": "${steps.read.data.sys_updated_on.replace(' ', 'T') + 'Z'}",
+        "resolved_time": "${has(steps.read.data.resolved_at) && steps.read.data.resolved_at != '' ? steps.read.data.resolved_at.replace(' ', 'T') + 'Z' : ''}",
+        "external_ref": "${default(steps.read.data.correlation_id, '')}",
+        "url": "${config.base_url + '/' + config.table + '.do?sys_id=' + steps.read.data.sys_id}",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "ticket.create",
+      "fieldSource": "vendor-docs",
+      "precheck": [
+        {
+          "expr": "cap.type == (config.table == 'change_request' ? 'change' : config.table)",
+          "message": "工单类型须匹配连接表 / Ticket type must match the configured table"
+        },
+        {
+          "expr": "!has(cap.assets) || size(cap.assets) <= 1",
+          "message": "最多关联一个 CI / At most one primary CI is supported"
+        },
+        {
+          "expr": "config.table != 'problem' || (has(cap.assignee) && cap.assignee != '')",
+          "message": "问题单需处理人以支持取消 / Problem requires assignee for cancellation"
+        }
+      ],
+      "steps": [
+        {
+          "id": "resolve_assignment_group",
+          "operation": "reference.lookup",
+          "input": {
+            "table": "sys_user_group",
+            "name": "${cap.assignment_group}"
+          },
+          "skipIf": "!has(cap.assignment_group) || cap.assignment_group == '' || cap.assignment_group.matches('^[0-9a-f]{32}$')"
+        },
+        {
+          "id": "resolve_assignee",
+          "operation": "reference.lookup",
+          "input": {
+            "table": "sys_user",
+            "name": "${cap.assignee}"
+          },
+          "skipIf": "!has(cap.assignee) || cap.assignee == '' || cap.assignee.matches('^[0-9a-f]{32}$')"
+        },
+        {
+          "id": "create",
+          "operation": "table.create",
+          "input": {
+            "fields": "${{'short_description':cap.title,'description':cap.description,'impact':{'p1':'1','p2':'1','p3':'2','p4':'2'}[cap.priority],'urgency':{'p1':'1','p2':'2','p3':'2','p4':'3'}[cap.priority],'assignment_group':(has(cap.assignment_group) ? (has(steps.resolve_assignment_group) ? steps.resolve_assignment_group.data.sys_id : cap.assignment_group) : ''),'assigned_to':(has(cap.assignee) ? (has(steps.resolve_assignee) ? steps.resolve_assignee.data.sys_id : cap.assignee) : ''),'category':default(cap.category,''),'correlation_id':default(cap.external_ref,''),'cmdb_ci':has(cap.assets) && size(cap.assets)>0 ? cap.assets[0] : '',(config.table == 'incident' ? 'caller_id' : config.table == 'change_request' ? 'requested_by' : 'opened_by'):default(cap.requester,''),'work_notes':cap.reason}}"
+          }
+        }
+      ],
+      "output": {
+        "ticket_id": "${steps.create.data.sys_id}",
+        "number": "${steps.create.data.number}",
+        "url": "${config.base_url + '/' + config.table + '.do?sys_id=' + steps.create.data.sys_id}"
+      },
+      "verify": {
+        "operation": "table.get",
+        "input": {
+          "ticket_id": "${steps.create.data.sys_id}"
+        },
+        "assert": "result.data.sys_id == steps.create.data.sys_id && result.data.short_description == cap.title && (!has(cap.assignment_group) || result.data.assignment_group == (has(steps.resolve_assignment_group) ? steps.resolve_assignment_group.data.sys_id : cap.assignment_group)) && (!has(cap.assignee) || result.data.assigned_to == (has(steps.resolve_assignee) ? steps.resolve_assignee.data.sys_id : cap.assignee))"
+      },
+      "rollback": [
+        {
+          "id": "cancel",
+          "operation": "table.cancel",
+          "input": {
+            "ticket_id": "${steps.create.data.sys_id}",
+            "fields": "${config.table == 'problem' ? {'state':'Closed','resolution_code':'Canceled','work_notes':cap.reason} : {'state':'Canceled','work_notes':cap.reason}}"
+          }
+        },
+        {
+          "id": "assess_problem",
+          "operation": "table.patch",
+          "input": {
+            "ticket_id": "${steps.create.data.sys_id}",
+            "fields": "${{'state':'102'}}",
+            "safe": "${steps.current_created.data.state == '101'}"
+          },
+          "skipIf": "config.table != 'problem' || steps.current_created.data.state != '101'"
+        },
+        {
+          "id": "current_created",
+          "operation": "table.get",
+          "input": {
+            "ticket_id": "${steps.create.data.sys_id}"
+          }
+        }
+      ]
+    },
+    {
+      "capability": "ticket.update",
+      "fieldSource": "vendor-docs",
+      "snapshot": {
+        "operation": "table.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        }
+      },
+      "steps": [
+        {
+          "id": "resolve_assignment_group",
+          "operation": "reference.lookup",
+          "input": {
+            "table": "sys_user_group",
+            "name": "${cap.assignment_group}"
+          },
+          "skipIf": "!has(cap.assignment_group) || cap.assignment_group == '' || cap.assignment_group.matches('^[0-9a-f]{32}$')"
+        },
+        {
+          "id": "resolve_assignee",
+          "operation": "reference.lookup",
+          "input": {
+            "table": "sys_user",
+            "name": "${cap.assignee}"
+          },
+          "skipIf": "!has(cap.assignee) || cap.assignee == '' || cap.assignee.matches('^[0-9a-f]{32}$')"
+        },
+        {
+          "id": "current",
+          "operation": "table.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        },
+        {
+          "id": "update",
+          "operation": "table.patch",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'impact':has(cap.priority) ? {'p1':'1','p2':'1','p3':'2','p4':'2'}[cap.priority] : steps.current.data.impact,'urgency':has(cap.priority) ? {'p1':'1','p2':'2','p3':'2','p4':'3'}[cap.priority] : steps.current.data.urgency,'assignment_group':has(cap.assignment_group) ? (has(steps.resolve_assignment_group) ? steps.resolve_assignment_group.data.sys_id : cap.assignment_group) : steps.current.data.assignment_group,'assigned_to':has(cap.assignee) ? (has(steps.resolve_assignee) ? steps.resolve_assignee.data.sys_id : cap.assignee) : steps.current.data.assigned_to}}",
+            "safe": "${true}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "verify": {
+        "operation": "table.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        },
+        "assert": "result.data.impact == (has(cap.priority) ? {'p1':'1','p2':'1','p3':'2','p4':'2'}[cap.priority] : steps.current.data.impact) && result.data.urgency == (has(cap.priority) ? {'p1':'1','p2':'2','p3':'2','p4':'3'}[cap.priority] : steps.current.data.urgency) && result.data.assigned_to == (has(cap.assignee) ? (has(steps.resolve_assignee) ? steps.resolve_assignee.data.sys_id : cap.assignee) : steps.current.data.assigned_to) && result.data.assignment_group == (has(cap.assignment_group) ? (has(steps.resolve_assignment_group) ? steps.resolve_assignment_group.data.sys_id : cap.assignment_group) : steps.current.data.assignment_group)"
+      },
+      "rollback": [
+        {
+          "id": "restore",
+          "operation": "table.patch",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'impact':steps.current.data.impact,'urgency':steps.current.data.urgency,'assignment_group':steps.current.data.assignment_group,'assigned_to':steps.current.data.assigned_to}}",
+            "safe": "${true}"
+          }
+        }
+      ]
+    },
+    {
+      "capability": "ticket.comment",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "append",
+          "operation": "table.patch",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{(cap.visibility == 'internal' ? 'work_notes' : 'comments'):cap.body}}",
+            "safe": "${true}"
+          }
+        },
+        {
+          "id": "journal",
+          "operation": "journal.list",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "element": "${cap.visibility == 'internal' ? 'work_notes' : 'comments'}"
+          }
+        }
+      ],
+      "output": {
+        "comment_id": "${steps.journal.items[0].sys_id}"
+      },
+      "verify": {
+        "operation": "journal.list",
+        "input": {
+          "ticket_id": "${cap.ticket_id}",
+          "element": "${cap.visibility == 'internal' ? 'work_notes' : 'comments'}"
+        },
+        "assert": "size(result.items) == 1 && result.items[0].sys_id == steps.journal.items[0].sys_id && result.items[0].value == cap.body"
+      },
+      "irreversible": {
+        "en": "Journal entries append permanently; no delete rollback is offered.",
+        "zh": "日志字段追加后不可撤销，不提供删除回滚。"
+      }
+    },
+    {
+      "capability": "ticket.close",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "current",
+          "operation": "table.get",
+          "input": {
+            "ticket_id": "${cap.ticket_id}"
+          }
+        },
+        {
+          "id": "resolve",
+          "operation": "table.patch",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${{'state':'6','close_code':'Solution provided','close_notes':cap.resolution}}",
+            "safe": "${steps.current.data.state in ['1','2','3','6']}"
+          },
+          "skipIf": "config.table != 'incident'"
+        },
+        {
+          "id": "close",
+          "operation": "table.patch",
+          "input": {
+            "ticket_id": "${cap.ticket_id}",
+            "fields": "${config.table == 'incident' ? {'state':'7','close_code':'Solution provided','close_notes':cap.resolution} : config.table == 'change_request' ? {'state':'3','close_code':'successful','close_notes':cap.resolution} : {'state':'107','work_notes':cap.resolution}}",
+            "safe": "${config.table == 'incident' || (config.table == 'change_request' ? steps.current.data.state == '0' : steps.current.data.state == '106')}"
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      },
+      "verify": {
+        "operation": "table.get",
+        "input": {
+          "ticket_id": "${cap.ticket_id}"
+        },
+        "assert": "result.data.state == (config.table == 'incident' ? '7' : config.table == 'change_request' ? '3' : '107')"
+      },
+      "irreversible": {
+        "en": "Closing is final in the supported base workflow; reopening and problem reanalysis require separate authorized workflows.",
+        "zh": "所支持的基础流程关闭后不提供回滚；重开和问题再分析需独立授权流程。"
+      }
+    }
+  ]
+}

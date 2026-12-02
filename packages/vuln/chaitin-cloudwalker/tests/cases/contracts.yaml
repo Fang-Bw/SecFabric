@@ -1,0 +1,717 @@
+{
+  "cases": [
+    {
+      "name": "ListClusters request contract",
+      "operation": "listclusters",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "pageSize": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster/cluster_list",
+            "query": {
+              "page_size": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": [
+                  {
+                    "id": 41,
+                    "name": "fixture-cluster",
+                    "status": 1,
+                    "api_version": "v1",
+                    "created_at": "2025-01-01T00:00:00Z",
+                    "updated_at": "2025-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetClusterInfo request contract",
+      "operation": "getclusterinfo",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "clusterId": "41"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster/cluster_info",
+            "query": {
+              "cluster_id": "41"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": {
+                  "cluster_info": {
+                    "id": 41,
+                    "name": "fixture-cluster",
+                    "status": 1,
+                    "api_version": "v1",
+                    "created_at": "2025-01-01T00:00:00Z",
+                    "updated_at": "2025-01-02T00:00:00Z"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "ListClusterVulnEvents request contract",
+      "operation": "listclustervulnevents",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "pageSize": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster_vuln/vuln_event_list",
+            "query": {
+              "page_size": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": [
+                  {
+                    "id": 43,
+                    "cluster_id": 41,
+                    "name": "Synthetic cluster vulnerability",
+                    "cve": "CVE-2099-0043",
+                    "package_version": "2.3",
+                    "fixed_version": "2.4",
+                    "first_discovery_time": "2025-01-01T00:00:00Z",
+                    "last_discovery_time": "2025-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetClusterVulnEvent request contract",
+      "operation": "getclustervulnevent",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "eventId": "43"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster_vuln/vuln_event_info",
+            "query": {
+              "id": "43"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "id": 43,
+                "cluster_id": 41,
+                "name": "Synthetic cluster vulnerability",
+                "cve": "CVE-2099-0043",
+                "package_version": "2.3",
+                "fixed_version": "2.4",
+                "first_discovery_time": "2025-01-01T00:00:00Z",
+                "last_discovery_time": "2025-01-02T00:00:00Z"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "vulnerability-cluster normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster_vuln/vuln_event_list",
+            "query": {
+              "page_size": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": [
+                  {
+                    "id": 43,
+                    "cluster_id": 41,
+                    "name": "Synthetic cluster vulnerability",
+                    "cve": "CVE-2099-0043",
+                    "package_version": "2.3",
+                    "fixed_version": "2.4",
+                    "first_discovery_time": "2025-01-01T00:00:00Z",
+                    "last_discovery_time": "2025-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "",
+            "vuln_name": "Synthetic cluster vulnerability",
+            "cve_id": "CVE-2099-0043",
+            "software_version": "2.3",
+            "fixed_version": "2.4",
+            "first_seen": "2025-01-01T00:00:00Z",
+            "last_seen": "2025-01-02T00:00:00Z"
+          }
+        ]
+      },
+      "dataset": "vulnerability-cluster",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "ListMicroserviceVulnEvents request contract",
+      "operation": "listmicroservicevulnevents",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "pageSize": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster_microservice/vuln_event_list",
+            "query": {
+              "page_size": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": [
+                  {
+                    "id": 43,
+                    "cluster_id": 41,
+                    "name": "Synthetic cluster vulnerability",
+                    "cve": "CVE-2099-0043",
+                    "package_version": "2.3",
+                    "fixed_version": "2.4",
+                    "first_discovery_time": "2025-01-01T00:00:00Z",
+                    "last_discovery_time": "2025-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetMicroserviceVulnEvent request contract",
+      "operation": "getmicroservicevulnevent",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "eventId": "43"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster_microservice/vuln_event_info",
+            "query": {
+              "id": "43"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "id": 43,
+                "cluster_id": 41,
+                "name": "Synthetic cluster vulnerability",
+                "cve": "CVE-2099-0043",
+                "package_version": "2.3",
+                "fixed_version": "2.4",
+                "first_discovery_time": "2025-01-01T00:00:00Z",
+                "last_discovery_time": "2025-01-02T00:00:00Z"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "vulnerability-microservice normalization",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster_microservice/vuln_event_list",
+            "query": {
+              "page_size": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": [
+                  {
+                    "id": 43,
+                    "cluster_id": 41,
+                    "name": "Synthetic cluster vulnerability",
+                    "cve": "CVE-2099-0043",
+                    "package_version": "2.3",
+                    "fixed_version": "2.4",
+                    "first_discovery_time": "2025-01-01T00:00:00Z",
+                    "last_discovery_time": "2025-01-02T00:00:00Z"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-08T04:00:00Z",
+            "data_type": "",
+            "vuln_name": "Synthetic cluster vulnerability",
+            "cve_id": "CVE-2099-0043",
+            "software_version": "2.3",
+            "fixed_version": "2.4",
+            "first_seen": "2025-01-01T00:00:00Z",
+            "last_seen": "2025-01-02T00:00:00Z"
+          }
+        ]
+      },
+      "dataset": "vulnerability-microservice",
+      "time": {
+        "earliest": "2026-10-08T00:00:00Z",
+        "latest": "2026-10-09T00:00:00Z"
+      }
+    },
+    {
+      "name": "listclusters consumes upstream cursor",
+      "operation": "listclusters",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "pageSize": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster/cluster_list",
+            "query": {
+              "page_size": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": [
+                  {
+                    "id": 41,
+                    "name": "fixture-cluster",
+                    "status": 1,
+                    "api_version": "v1",
+                    "created_at": "2025-01-01T00:00:00Z",
+                    "updated_at": "2025-01-02T00:00:00Z"
+                  }
+                ]
+              },
+              "next_page_token": "next-fixture"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster/cluster_list",
+            "query": {
+              "page_size": "20",
+              "offset": "next-fixture"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": [
+                  {
+                    "id": 41,
+                    "name": "fixture-cluster",
+                    "status": 1,
+                    "api_version": "v1",
+                    "created_at": "2025-01-01T00:00:00Z",
+                    "updated_at": "2025-01-02T00:00:00Z"
+                  }
+                ]
+              },
+              "next_page_token": ""
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 2"
+      }
+    },
+    {
+      "name": "listclustervulnevents consumes upstream cursor",
+      "operation": "listclustervulnevents",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "pageSize": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster_vuln/vuln_event_list",
+            "query": {
+              "page_size": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": [
+                  {
+                    "id": 43,
+                    "cluster_id": 41,
+                    "name": "Synthetic cluster vulnerability",
+                    "cve": "CVE-2099-0043",
+                    "package_version": "2.3",
+                    "fixed_version": "2.4",
+                    "first_discovery_time": "2025-01-01T00:00:00Z",
+                    "last_discovery_time": "2025-01-02T00:00:00Z"
+                  }
+                ]
+              },
+              "next_page_token": "next-fixture"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster_vuln/vuln_event_list",
+            "query": {
+              "page_size": "20",
+              "offset": "next-fixture"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": [
+                  {
+                    "id": 43,
+                    "cluster_id": 41,
+                    "name": "Synthetic cluster vulnerability",
+                    "cve": "CVE-2099-0043",
+                    "package_version": "2.3",
+                    "fixed_version": "2.4",
+                    "first_discovery_time": "2025-01-01T00:00:00Z",
+                    "last_discovery_time": "2025-01-02T00:00:00Z"
+                  }
+                ]
+              },
+              "next_page_token": ""
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 2"
+      }
+    },
+    {
+      "name": "listmicroservicevulnevents consumes upstream cursor",
+      "operation": "listmicroservicevulnevents",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential"
+      },
+      "input": {
+        "pageSize": 20
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster_microservice/vuln_event_list",
+            "query": {
+              "page_size": "20"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": [
+                  {
+                    "id": 43,
+                    "cluster_id": 41,
+                    "name": "Synthetic cluster vulnerability",
+                    "cve": "CVE-2099-0043",
+                    "package_version": "2.3",
+                    "fixed_version": "2.4",
+                    "first_discovery_time": "2025-01-01T00:00:00Z",
+                    "last_discovery_time": "2025-01-02T00:00:00Z"
+                  }
+                ]
+              },
+              "next_page_token": "next-fixture"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/cluster_microservice/vuln_event_list",
+            "query": {
+              "page_size": "20",
+              "offset": "next-fixture"
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b4-credential",
+              "token": "fake-b4-credential",
+              "x-auth-token": "fake-b4-credential",
+              "x-requested-with": "XMLHttpRequest"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "data": [
+                  {
+                    "id": 43,
+                    "cluster_id": 41,
+                    "name": "Synthetic cluster vulnerability",
+                    "cve": "CVE-2099-0043",
+                    "package_version": "2.3",
+                    "fixed_version": "2.4",
+                    "first_discovery_time": "2025-01-01T00:00:00Z",
+                    "last_discovery_time": "2025-01-02T00:00:00Z"
+                  }
+                ]
+              },
+              "next_page_token": ""
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.pages == 2 && result.items.size() == 2"
+      }
+    }
+  ]
+}

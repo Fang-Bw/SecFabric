@@ -1,0 +1,212 @@
+{
+  "cases": [
+    {
+      "name": "blacklist.add protocol",
+      "operation": "blacklist.add",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false,
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-b3-password"
+      },
+      "input": {
+        "ips": [
+          "192.0.2.92"
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v2.0/api/web_login/ddos",
+            "bodyJSON": {
+              "language": "zh-cn",
+              "username": "fixture-user",
+              "userpwd": "fake-b3-password",
+              "customize_time_out": 1800,
+              "captchaId": "",
+              "verifyValue": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "0",
+              "message": {
+                "token": "fake-b3-venus"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v2.0/api/ip_bwlist/info",
+            "headers": {
+              "Authorization": "Bearer fake-b3-venus"
+            },
+            "bodyJSON": {
+              "listtype": "100",
+              "ipadd": [
+                "192.0.2.92"
+              ],
+              "ipdirection": 1,
+              "ipstate": 100,
+              "remark": "secfabric:managed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "0",
+              "message": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "blacklist.delete protocol",
+      "operation": "blacklist.delete",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false,
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-b3-password"
+      },
+      "input": {
+        "ip": "192.0.2.92"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v2.0/api/web_login/ddos",
+            "bodyJSON": {
+              "language": "zh-cn",
+              "username": "fixture-user",
+              "userpwd": "fake-b3-password",
+              "customize_time_out": 1800,
+              "captchaId": "",
+              "verifyValue": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "0",
+              "message": {
+                "token": "fake-b3-venus"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/v2.0/api/ip_bwlist/info",
+            "headers": {
+              "Authorization": "Bearer fake-b3-venus"
+            },
+            "query": {
+              "listtype": "100",
+              "iplist": "192.0.2.92"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "0",
+              "message": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "irreversible block acknowledgment",
+      "config": {
+        "base_url": "http://mock",
+        "tls_verify": false,
+        "username": "fixture-user",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-b3-password"
+      },
+      "input": {
+        "ip": "192.0.2.92",
+        "reason": "fixture containment"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v2.0/api/web_login/ddos",
+            "bodyJSON": {
+              "language": "zh-cn",
+              "username": "fixture-user",
+              "userpwd": "fake-b3-password",
+              "customize_time_out": 1800,
+              "captchaId": "",
+              "verifyValue": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "0",
+              "message": {
+                "token": "fake-b3-venus"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/v2.0/api/ip_bwlist/info",
+            "headers": {
+              "Authorization": "Bearer fake-b3-venus"
+            },
+            "bodyJSON": {
+              "listtype": "100",
+              "ipadd": [
+                "192.0.2.92"
+              ],
+              "ipdirection": 1,
+              "ipstate": 100,
+              "remark": "secfabric:managed"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "result": "0",
+              "message": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "output.applied"
+      },
+      "capability": "network.block_ip"
+    }
+  ]
+}

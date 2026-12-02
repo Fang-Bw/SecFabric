@@ -1,0 +1,158 @@
+{
+  "operations": [
+    {
+      "id": "session.login",
+      "title": {
+        "en": "Login",
+        "zh": "Login"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/dptech__umc-ads_v5-3-29#Login",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/UMC/restful/token/getRestfulInterfaceToken",
+        "body": {
+          "userName": "${config.username}",
+          "secretKey": "${secret.password}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200",
+        "data": "{}"
+      },
+      "auth": "none"
+    },
+    {
+      "id": "blacklist.list",
+      "title": {
+        "en": "QueryBlacklist",
+        "zh": "QueryBlacklist"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dptech__umc-ads_v5-3-29#QueryBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "strategy_name": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/UMC/restful/api/getBlackAndWhiteListStrategy",
+        "body": "${mergeObjects(mergeObjects({'page':input.page,'size':input.size},has(input.strategy_name) ? {'strategyName':input.strategy_name} : {}),has(input.ip) ? {'ip':input.ip} : {})}"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body",
+        "items": "resp.body.details"
+      },
+      "pagination": {
+        "type": "page",
+        "in": "body",
+        "pageParam": "page",
+        "limitParam": "size",
+        "pageSize": 50,
+        "startPage": 1,
+        "maxPages": 100
+      }
+    },
+    {
+      "id": "blacklist.add",
+      "title": {
+        "en": "AddBlacklist",
+        "zh": "AddBlacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/dptech__umc-ads_v5-3-29#AddBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "ips"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/UMC/restful/api/blackAndWhiteListStrategyConfig",
+        "body": {
+          "operationType": 1,
+          "configParam": "${input.ips.map(ip,mergeObjects({'strategyName':'ip_name_'+ip.replace('.','_').replace(':','_'),'ipSegments':[ip]},{'strategyScope':2,'cleaningDeviceScope':1,'survivalTime':'永久','action':2,'isExpired':0,'protectionName':ip.contains(':') ? 'IPv6-All users' : 'IPv4-All users'}))}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "blacklist.delete",
+      "title": {
+        "en": "DeleteBlacklist",
+        "zh": "DeleteBlacklist"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/dptech__umc-ads_v5-3-29#DeleteBlacklist",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "ipv4"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "ips"
+        ]
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/UMC/restful/api/blackAndWhiteListStrategyConfig",
+        "body": {
+          "operationType": 3,
+          "configParam": "${input.ips.map(ip,{'strategyName':'ip_name_'+ip.replace('.','_').replace(':','_'),'ipSegments':[ip]})}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.code == 0",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

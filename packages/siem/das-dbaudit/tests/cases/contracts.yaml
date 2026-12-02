@@ -1,0 +1,249 @@
+{
+  "cases": [
+    {
+      "name": "ListIPFilters request contract",
+      "operation": "listipfilters",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "access_key": "fake-b4-access-key"
+      },
+      "input": {
+        "CurrentPage": 1,
+        "PageSize": 20,
+        "Name": "",
+        "IpFilterList": "",
+        "InstanceId": ""
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openapi/dbaudit/2.0/DescribeSipFilter.json",
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "code": 200,
+              "data": {
+                "list": [],
+                "totalCount": 0
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "GetSystemResource request contract",
+      "operation": "getsystemresource",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "access_key": "fake-b4-access-key"
+      },
+      "input": {
+        "InstanceId": ""
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openapi/dbaudit/2.0/getSystemResource.json",
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "code": 200,
+              "data": {
+                "list": [],
+                "totalCount": 0
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "QuerySystemResourceHistory request contract",
+      "operation": "querysystemresourcehistory",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "access_key": "fake-b4-access-key"
+      },
+      "input": {
+        "StartTime": 1,
+        "EndTime": 2,
+        "Interval": "1m",
+        "ResourceType": "cpu",
+        "InstanceId": ""
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/openapi/dbaudit/2.0/GetAllSystemResourceByTimeRange.json",
+            "headers": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "code": 200,
+              "data": {
+                "list": [],
+                "totalCount": 0
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "CreateIPFilter form contract",
+      "operation": "createipfilter",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "access_key": "fake-b4-access-key"
+      },
+      "input": {
+        "Name": "fixture filter",
+        "IpFilterList": "192.0.2.41",
+        "InstanceId": ""
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/openapi/dbaudit/2.0/CreateSipFilter.json",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": true,
+              "code": 200,
+              "data": {
+                "IpFilterId": 41,
+                "IpFilterName": "fixture filter",
+                "IpFilterList": "192.0.2.41"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "CreateIPFilter business failure",
+      "operation": "createipfilter",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "access_key": "fake-b4-access-key"
+      },
+      "input": {
+        "Name": "fixture filter",
+        "IpFilterList": "192.0.2.41",
+        "InstanceId": ""
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/openapi/dbaudit/2.0/CreateSipFilter.json",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": false,
+              "code": 500
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "CreateIPFilter invalid credentials",
+      "operation": "createipfilter",
+      "now": "2026-10-08T04:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "credential": "fake-b4-credential",
+        "access_key": "fake-b4-access-key"
+      },
+      "input": {
+        "Name": "fixture filter",
+        "IpFilterList": "192.0.2.41",
+        "InstanceId": ""
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/openapi/dbaudit/2.0/CreateSipFilter.json",
+            "headers": {
+              "Content-Type": "application/x-www-form-urlencoded"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "success": false,
+              "code": 401
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    }
+  ]
+}

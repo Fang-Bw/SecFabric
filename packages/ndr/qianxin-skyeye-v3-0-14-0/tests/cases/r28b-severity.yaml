@@ -1,0 +1,326 @@
+{
+  "cases": [
+    {
+      "name": "R28b alert-detections high severity preserves alert",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true,
+        "staff_name": "fixture-operator"
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf"
+      },
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/skyeye/v1/alarm/alarm/list",
+            "query": {
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "offset": "0",
+              "limit": "200",
+              "data_source": "0",
+              "csrf_token": "fake-qianxin-csrf",
+              "r": "1791331200000",
+              "staff_name": "fixture-operator"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "items": [
+                  {
+                    "id": "alarm-17",
+                    "alarm_sip": "192.0.2.72",
+                    "attack_sip": "198.51.100.73",
+                    "threat_name": "Synthetic detection",
+                    "hazard_level": "高危",
+                    "earliest_time": 1791244860000,
+                    "latest_time": 1791244920000,
+                    "repeat_count": 2
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-06T00:02:00Z",
+            "data_type": "other",
+            "raw": {
+              "id": "alarm-17",
+              "alarm_sip": "192.0.2.72",
+              "attack_sip": "198.51.100.73",
+              "threat_name": "Synthetic detection",
+              "hazard_level": "高危",
+              "earliest_time": 1791244860000,
+              "latest_time": 1791244920000,
+              "repeat_count": 2
+            },
+            "alert_name": "Synthetic detection",
+            "src_ip": "198.51.100.73",
+            "dst_ip": "192.0.2.72",
+            "host_ip": "192.0.2.72",
+            "severity": 3
+          }
+        ]
+      },
+      "dataset": "alert-detections",
+      "time": {
+        "earliest": "2026-10-06T00:00:00Z",
+        "latest": "2026-10-07T00:00:00Z"
+      }
+    },
+    {
+      "name": "R28b alert-detections unknown severity preserves alert",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true,
+        "staff_name": "fixture-operator"
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf"
+      },
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/skyeye/v1/alarm/alarm/list",
+            "query": {
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "offset": "0",
+              "limit": "200",
+              "data_source": "0",
+              "csrf_token": "fake-qianxin-csrf",
+              "r": "1791331200000",
+              "staff_name": "fixture-operator"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "items": [
+                  {
+                    "id": "alarm-17",
+                    "alarm_sip": "192.0.2.72",
+                    "attack_sip": "198.51.100.73",
+                    "threat_name": "Synthetic detection",
+                    "hazard_level": "未知",
+                    "earliest_time": 1791244860000,
+                    "latest_time": 1791244920000,
+                    "repeat_count": 2
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-06T00:02:00Z",
+            "data_type": "other",
+            "raw": {
+              "id": "alarm-17",
+              "alarm_sip": "192.0.2.72",
+              "attack_sip": "198.51.100.73",
+              "threat_name": "Synthetic detection",
+              "hazard_level": "未知",
+              "earliest_time": 1791244860000,
+              "latest_time": 1791244920000,
+              "repeat_count": 2
+            },
+            "alert_name": "Synthetic detection",
+            "src_ip": "198.51.100.73",
+            "dst_ip": "192.0.2.72",
+            "host_ip": "192.0.2.72",
+            "severity": null
+          }
+        ]
+      },
+      "dataset": "alert-detections",
+      "time": {
+        "earliest": "2026-10-06T00:00:00Z",
+        "latest": "2026-10-07T00:00:00Z"
+      }
+    },
+    {
+      "name": "R28b alert-detections missing severity preserves alert",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true,
+        "staff_name": "fixture-operator"
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf"
+      },
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/skyeye/v1/alarm/alarm/list",
+            "query": {
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "offset": "0",
+              "limit": "200",
+              "data_source": "0",
+              "csrf_token": "fake-qianxin-csrf",
+              "r": "1791331200000",
+              "staff_name": "fixture-operator"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "items": [
+                  {
+                    "id": "alarm-17",
+                    "alarm_sip": "192.0.2.72",
+                    "attack_sip": "198.51.100.73",
+                    "threat_name": "Synthetic detection",
+                    "earliest_time": 1791244860000,
+                    "latest_time": 1791244920000,
+                    "repeat_count": 2
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-06T00:02:00Z",
+            "data_type": "other",
+            "raw": {
+              "id": "alarm-17",
+              "alarm_sip": "192.0.2.72",
+              "attack_sip": "198.51.100.73",
+              "threat_name": "Synthetic detection",
+              "earliest_time": 1791244860000,
+              "latest_time": 1791244920000,
+              "repeat_count": 2
+            },
+            "alert_name": "Synthetic detection",
+            "src_ip": "198.51.100.73",
+            "dst_ip": "192.0.2.72",
+            "host_ip": "192.0.2.72",
+            "severity": null
+          }
+        ]
+      },
+      "dataset": "alert-detections",
+      "time": {
+        "earliest": "2026-10-06T00:00:00Z",
+        "latest": "2026-10-07T00:00:00Z"
+      }
+    },
+    {
+      "name": "R28b alert-detections null severity preserves alert",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true,
+        "staff_name": "fixture-operator"
+      },
+      "secret": {
+        "csrf_token": "fake-qianxin-csrf"
+      },
+      "input": {},
+      "now": "2026-10-07T00:00:00Z",
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/skyeye/v1/alarm/alarm/list",
+            "query": {
+              "start_time": "1791244800000",
+              "end_time": "1791331200000",
+              "offset": "0",
+              "limit": "200",
+              "data_source": "0",
+              "csrf_token": "fake-qianxin-csrf",
+              "r": "1791331200000",
+              "staff_name": "fixture-operator"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "status": 1000,
+                "items": [
+                  {
+                    "id": "alarm-17",
+                    "alarm_sip": "192.0.2.72",
+                    "attack_sip": "198.51.100.73",
+                    "threat_name": "Synthetic detection",
+                    "hazard_level": null,
+                    "earliest_time": 1791244860000,
+                    "latest_time": 1791244920000,
+                    "repeat_count": 2
+                  }
+                ],
+                "total": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-06T00:02:00Z",
+            "data_type": "other",
+            "raw": {
+              "id": "alarm-17",
+              "alarm_sip": "192.0.2.72",
+              "attack_sip": "198.51.100.73",
+              "threat_name": "Synthetic detection",
+              "hazard_level": null,
+              "earliest_time": 1791244860000,
+              "latest_time": 1791244920000,
+              "repeat_count": 2
+            },
+            "alert_name": "Synthetic detection",
+            "src_ip": "198.51.100.73",
+            "dst_ip": "192.0.2.72",
+            "host_ip": "192.0.2.72",
+            "severity": null
+          }
+        ]
+      },
+      "dataset": "alert-detections",
+      "time": {
+        "earliest": "2026-10-06T00:00:00Z",
+        "latest": "2026-10-07T00:00:00Z"
+      }
+    }
+  ]
+}

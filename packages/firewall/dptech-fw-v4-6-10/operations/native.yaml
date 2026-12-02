@@ -1,0 +1,474 @@
+{
+  "operations": [
+    {
+      "id": "filter.status",
+      "title": {
+        "zh": "读取包过滤配置",
+        "en": "Filter status"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dptech__fw_v4-6-10#GetPacketFilterStatus",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/func/web_main/api/system/sysinfolist/pfInEfList",
+        "query": {
+          "ipVersion": "4"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.ret) && resp.body.ret == '0'",
+        "data": "resp.body",
+        "items": "[resp.body.pfInEfList]"
+      }
+    },
+    {
+      "id": "filter.enable",
+      "title": {
+        "zh": "启用包过滤即时生效",
+        "en": "Filter enable"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dptech__fw_v4-6-10#EnablePacketFilterImmediate",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/func/web_main/api/system/sysinfolist/pfInEfList",
+        "body": {
+          "pfInEfList": {
+            "ipVersion": "4",
+            "enable": "true"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.ret) && resp.body.ret == '0'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "address.list",
+      "title": {
+        "zh": "查询地址组",
+        "en": "Address list"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dptech__fw_v4-6-10#ListAddressGroups",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "default": "secfabric-deny"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+        "query": {
+          "ipVersion": "4",
+          "vsysName": "PublicSystem",
+          "searchValue": "${input.name}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.ret) && resp.body.ret == '0'",
+        "data": "resp.body",
+        "items": "type(resp.body.netaddrobjlist) == list ? resp.body.netaddrobjlist : [resp.body.netaddrobjlist]"
+      }
+    },
+    {
+      "id": "address.create",
+      "title": {
+        "zh": "地址组操作",
+        "en": "Address create"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/dptech__fw_v4-6-10#CreateAddressGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          },
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string",
+            "default": ""
+          },
+          "old_name": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "name",
+          "ips"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+        "body": {
+          "netaddrobjlist": {
+            "ipVersion": "4",
+            "vsysName": "PublicSystem",
+            "name": "${input.name}",
+            "desc": "${input.description}",
+            "ip": "${input.ips.map(ip,ip.contains('/') ? ip : ip + '/32').join(',')}",
+            "expIp": ""
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.ret) && resp.body.ret == '0'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "address.update",
+      "title": {
+        "zh": "地址组操作",
+        "en": "Address update"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dptech__fw_v4-6-10#UpdateAddressGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          },
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string",
+            "default": ""
+          },
+          "old_name": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "name",
+          "ips"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+        "body": {
+          "netaddrobjlist": {
+            "ipVersion": "4",
+            "vsysName": "PublicSystem",
+            "name": "${input.name}",
+            "desc": "${input.description}",
+            "ip": "${input.ips.map(ip,ip.contains('/') ? ip : ip + '/32').join(',')}",
+            "expIp": "",
+            "oldName": "${input.old_name}"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && ((type(resp.body) == string && resp.body in ['', 'Duplicate IP address ranges.']) || (type(resp.body) == map && has(resp.body.ret) && resp.body.ret == '0'))",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "address.delete",
+      "title": {
+        "zh": "地址组操作",
+        "en": "Address delete"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dptech__fw_v4-6-10#DeleteAddressGroup",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+        "body": {
+          "netaddrobjlist": {
+            "ipVersion": "4",
+            "vsysName": "PublicSystem",
+            "name": "${input.name}"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.ret) && resp.body.ret == '0'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "policy.get",
+      "title": {
+        "zh": "读取安全策略",
+        "en": "Policy get"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dptech__fw_v4-6-10#GetSecurityPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "default": "secfabric-deny"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "GET",
+        "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+        "query": {
+          "ipVersion": "4",
+          "vsysName": "PublicSystem",
+          "name": "${input.name}"
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.ret) && resp.body.ret == '0'",
+        "data": "resp.body",
+        "items": "type(resp.body.securitypolicylist) == list ? resp.body.securitypolicylist : [resp.body.securitypolicylist]"
+      }
+    },
+    {
+      "id": "policy.create",
+      "title": {
+        "zh": "安全策略操作",
+        "en": "Policy create"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/dptech__fw_v4-6-10#CreateSecurityPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "old_name": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "name",
+          "action",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "POST",
+        "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+        "body": {
+          "securitypolicylist": {
+            "ipVersion": "4",
+            "vsysName": "PublicSystem",
+            "name": "${input.name}",
+            "enabled": "${input.enabled ? '1' : '0'}",
+            "action": "${input.action}",
+            "oldName": "",
+            "sourceIpGroups": "${input.sources.join(',')}"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.ret) && resp.body.ret == '0'",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "policy.update",
+      "title": {
+        "zh": "安全策略操作",
+        "en": "Policy update"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dptech__fw_v4-6-10#UpdateSecurityPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "old_name": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "name",
+          "action",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+        "body": {
+          "securitypolicylist": {
+            "ipVersion": "4",
+            "vsysName": "PublicSystem",
+            "name": "${input.name}",
+            "enabled": "${input.enabled ? '1' : '0'}",
+            "action": "${input.action}",
+            "oldName": "${input.old_name}",
+            "sourceIpObjects": "${input.sources.join(',')}"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && (resp.body == '' || (type(resp.body) == map && has(resp.body.ret) && resp.body.ret == '0'))",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "policy.delete",
+      "title": {
+        "zh": "安全策略操作",
+        "en": "Policy delete"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/dptech__fw_v4-6-10#DeleteSecurityPolicy",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+        "body": {
+          "securitypolicylist": {
+            "ipVersion": "4",
+            "vsysName": "PublicSystem",
+            "name": "${input.name}"
+          }
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.ret) && resp.body.ret == '0'",
+        "data": "resp.body"
+      }
+    }
+  ]
+}

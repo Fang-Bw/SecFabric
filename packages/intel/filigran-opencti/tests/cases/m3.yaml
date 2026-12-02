@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "name": "M3 observables two inventory rows",
+      "dataset": "observables",
+      "now": "2026-10-07T12:00:00Z",
+      "config": {
+        "base_url": "http://mock"
+      },
+      "secret": {
+        "api_key": "fake-b1-api-key"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/graphql",
+            "bodyJSON": {
+              "query": "query { stixCyberObservables(first: 20) { edges { node { id standard_id entity_type observable_value } } pageInfo { globalCount hasNextPage } } }",
+              "variables": {}
+            },
+            "headers": {
+              "Authorization": "Bearer fake-b1-api-key"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "data": {
+                "stixCyberObservables": {
+                  "edges": [
+                    {
+                      "node": {
+                        "id": "observable-b1",
+                        "standard_id": "domain-name--b1",
+                        "entity_type": "Domain-Name",
+                        "observable_value": "case-b1.example"
+                      }
+                    },
+                    {
+                      "node": {
+                        "id": "inventory-second",
+                        "standard_id": "inventory-second",
+                        "entity_type": "IPv4-Addr",
+                        "observable_value": "192.0.2.240"
+                      }
+                    }
+                  ],
+                  "pageInfo": {
+                    "globalCount": 2,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "domain",
+            "ioc_value": "case-b1.example",
+            "vendor_type": "Domain-Name"
+          },
+          {
+            "event_time": "2026-10-07T12:00:00Z",
+            "data_type": "ip",
+            "ioc_value": "192.0.2.240",
+            "vendor_type": "IPv4-Addr"
+          }
+        ]
+      }
+    }
+  ]
+}

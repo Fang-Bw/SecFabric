@@ -1,0 +1,122 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing git tag to release (e.g. v0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - name: Resolve release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${{ github.ref_name }}"
+          fi
+          case "$TAG" in
+            v[0-9]*) ;;
+            *) echo "Invalid tag format: $TAG (expected vMAJOR.MINOR.PATCH)" >&2; exit 1 ;;
+          esac
+          VERSION="${TAG#v}"
+          PRERELEASE="false"
+          case "$VERSION" in
+            *-*) PRERELEASE="true" ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.tag }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.4'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.17.1'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install goctl 1.9.2
+        run: go install github.com/zeromicro/go-zero/tools/goctl@v1.9.2
+
+      - name: Install frontend dependencies
+        run: npm --prefix web ci
+
+      - name: Verify full test, OpenAPI, mock audit and license gates
+        run: |
+          make oapi-check mock-audit-check check
+          make api model && git diff --exit-code -- internal/app/restful/internal internal/dal
+
+      - name: Build multi-platform release archives and verify smoke test
+        run: |
+          make release VERSION="${{ steps.meta.outputs.version }}" COMMIT="${{ github.sha }}"
+          make release-smoke VERSION="${{ steps.meta.outputs.version }}"
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          tag = os.environ["RELEASE_TAG"]
+          version = os.environ["RELEASE_VERSION"]
+          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
+          pattern = re.compile(rf"^##\s+{re.escape(tag)}\b.*?(?=^##\s+|\Z)", re.MULTILINE | re.DOTALL)
+          match = pattern.search(changelog)
+          if match:
+              notes = match.group(0).strip()
+          else:
+              notes = f"## {tag}\n\nRelease {tag} of SecFabric."
+
+          checksums = Path("dist/checksums.txt").read_text(encoding="utf-8").strip()
+          body = (
+              f"{notes}\n\n"
+              f"### Release Archives & SHA-256 Checksums\n\n"
+              f"```text\n{checksums}\n```\n\n"
+              f"Download the archive matching your OS/architecture, verify its checksum, extract it, and run `./secfabric demo`.\n"
+          )
+          Path("dist/release-notes.md").write_text(body, encoding="utf-8")
+          PY
+        env:
+          RELEASE_TAG: ${{ steps.meta.outputs.tag }}
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+        run: |
+          ARGS=(
+            --title "SecFabric ${TAG}"
+            --notes-file dist/release-notes.md
+          )
+          if [ "$PRERELEASE" = "true" ]; then
+            ARGS+=(--prerelease)
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" "${ARGS[@]}"
+            gh release upload "$TAG" dist/secfabric_${VERSION}_*.tar.gz dist/checksums.txt --clobber
+          else
+            gh release create "$TAG" dist/secfabric_${VERSION}_*.tar.gz dist/checksums.txt --verify-tag "${ARGS[@]}"
+          fi

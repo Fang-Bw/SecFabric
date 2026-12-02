@@ -1,0 +1,430 @@
+{
+  "cases": [
+    {
+      "name": "device.online",
+      "operation": "device.online",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "book_name": "secfabric-blocks",
+        "managed_book": true,
+        "interface_verified": true,
+        "book_enforced": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1.0/System/Status/Online",
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 1,
+              "msg": "ok",
+              "version": "fixture"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "members.list",
+      "operation": "members.list",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "book_name": "secfabric-blocks",
+        "managed_book": true,
+        "interface_verified": true,
+        "book_enforced": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1.0/WebProtection/Access/IPList/secfabric-blocks/IPListCreateIPListPolicyMember",
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 17,
+                "type": 2,
+                "iPv4IPv6": "192.0.2.71",
+                "severity": 2,
+                "triggerPolicy": "",
+                "status": 1
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items[0].iPv4IPv6 == '192.0.2.71'"
+      }
+    },
+    {
+      "name": "members.create",
+      "operation": "members.create",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "book_name": "secfabric-blocks",
+        "managed_book": true,
+        "interface_verified": true,
+        "book_enforced": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "safe": true
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1.0/WebProtection/Access/IPList/secfabric-blocks/IPListCreateIPListPolicyMember",
+            "bodyJSON": {
+              "type": 2,
+              "iPv4IPv6": "192.0.2.71",
+              "severity": 2,
+              "triggerPolicy": ""
+            },
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 1,
+              "affected": 1,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "members.delete",
+      "operation": "members.delete",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "book_name": "secfabric-blocks",
+        "managed_book": true,
+        "interface_verified": true,
+        "book_enforced": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "member_id": 17,
+        "safe": true
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api/v1.0/WebProtection/Access/IPList/secfabric-blocks/IPListCreateIPListPolicyMember/17",
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 1,
+              "affected": 1,
+              "msg": "ok"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "network.block_ip governed chain",
+      "capability": "network.block_ip",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "book_name": "secfabric-blocks",
+        "managed_book": true,
+        "interface_verified": true,
+        "book_enforced": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "reason": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1.0/WebProtection/Access/IPList/secfabric-blocks/IPListCreateIPListPolicyMember",
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": []
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1.0/WebProtection/Access/IPList/secfabric-blocks/IPListCreateIPListPolicyMember",
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": []
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v1.0/WebProtection/Access/IPList/secfabric-blocks/IPListCreateIPListPolicyMember",
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            },
+            "bodyJSON": {
+              "type": 2,
+              "iPv4IPv6": "192.0.2.71",
+              "severity": 2,
+              "triggerPolicy": ""
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 1,
+              "affected": 1,
+              "msg": "ok"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1.0/WebProtection/Access/IPList/secfabric-blocks/IPListCreateIPListPolicyMember",
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 17,
+                "type": 2,
+                "iPv4IPv6": "192.0.2.71",
+                "severity": 2,
+                "triggerPolicy": "",
+                "status": 1
+              }
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true
+      }
+    },
+    {
+      "name": "network.block_ip unmanaged rejected",
+      "capability": "network.block_ip",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "book_name": "secfabric-blocks",
+        "managed_book": false,
+        "interface_verified": true,
+        "book_enforced": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "reason": "fixture"
+      },
+      "mock": [],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "network.unblock_ip governed chain",
+      "capability": "network.unblock_ip",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "book_name": "secfabric-blocks",
+        "managed_book": true,
+        "interface_verified": true,
+        "book_enforced": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "reason": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1.0/WebProtection/Access/IPList/secfabric-blocks/IPListCreateIPListPolicyMember",
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 17,
+                "type": 2,
+                "iPv4IPv6": "192.0.2.71",
+                "severity": 2,
+                "triggerPolicy": "",
+                "status": 1
+              }
+            ]
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1.0/WebProtection/Access/IPList/secfabric-blocks/IPListCreateIPListPolicyMember",
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": [
+              {
+                "id": 17,
+                "type": 2,
+                "iPv4IPv6": "192.0.2.71",
+                "severity": 2,
+                "triggerPolicy": "",
+                "status": 1
+              }
+            ]
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api/v1.0/WebProtection/Access/IPList/secfabric-blocks/IPListCreateIPListPolicyMember/17",
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "status": 1,
+              "affected": 1,
+              "msg": "ok"
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v1.0/WebProtection/Access/IPList/secfabric-blocks/IPListCreateIPListPolicyMember",
+            "headers": {
+              "Authorization": "ZGVtbzpmYWtlLWIyLXBhc3N3b3Jk",
+              "Content-Type": "application/json"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": []
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true
+      }
+    },
+    {
+      "name": "network.unblock_ip unmanaged rejected",
+      "capability": "network.unblock_ip",
+      "config": {
+        "username": "demo",
+        "tls_verify": true,
+        "book_name": "secfabric-blocks",
+        "managed_book": false,
+        "interface_verified": true,
+        "book_enforced": true
+      },
+      "secret": {
+        "password": "fake-b2-password"
+      },
+      "input": {
+        "ip": "192.0.2.71",
+        "reason": "fixture"
+      },
+      "mock": [],
+      "expect": {
+        "success": false
+      }
+    }
+  ]
+}

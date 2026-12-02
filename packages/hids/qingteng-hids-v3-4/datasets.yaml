@@ -1,0 +1,1933 @@
+{
+  "extensions": [
+    {
+      "key": "asset",
+      "fields": [
+        {
+          "key": "x-qingteng.agent_id",
+          "title": {
+            "zh": "青藤 Agent ID",
+            "en": "Qingteng Agent ID"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-qingteng.agent_version",
+          "title": {
+            "zh": "agent_version",
+            "en": "agent version"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-qingteng.kernel_version",
+          "title": {
+            "zh": "kernel_version",
+            "en": "kernel version"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-qingteng.internal_ip",
+          "title": {
+            "zh": "internal_ip",
+            "en": "internal ip"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-qingteng.external_ip",
+          "title": {
+            "zh": "external_ip",
+            "en": "external ip"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-qingteng.business_group",
+          "title": {
+            "zh": "business_group",
+            "en": "business group"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-qingteng.cpu_count",
+          "title": {
+            "zh": "cpu_count",
+            "en": "cpu count"
+          },
+          "type": "NUMBER",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-qingteng.memory_size",
+          "title": {
+            "zh": "memory_size",
+            "en": "memory size"
+          },
+          "type": "NUMBER",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-qingteng.disk_size",
+          "title": {
+            "zh": "disk_size",
+            "en": "disk size"
+          },
+          "type": "NUMBER",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-qingteng.resource_type",
+          "title": {
+            "zh": "resource_type",
+            "en": "resource type"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        }
+      ]
+    },
+    {
+      "key": "alert",
+      "fields": [
+        {
+          "key": "x-qingteng.agent_id",
+          "title": {
+            "zh": "青藤 Agent ID",
+            "en": "Qingteng Agent ID"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        }
+      ]
+    },
+    {
+      "key": "vulnerability",
+      "fields": [
+        {
+          "key": "x-qingteng.agent_id",
+          "title": {
+            "zh": "青藤 Agent ID",
+            "en": "Qingteng Agent ID"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        }
+      ]
+    },
+    {
+      "key": "risk",
+      "fields": [
+        {
+          "key": "x-qingteng.agent_id",
+          "title": {
+            "zh": "青藤 Agent ID",
+            "en": "Qingteng Agent ID"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        }
+      ]
+    },
+    {
+      "key": "event",
+      "fields": [
+        {
+          "key": "x-qingteng.agent_id",
+          "title": {
+            "zh": "青藤 Agent ID",
+            "en": "Qingteng Agent ID"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        }
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "asset-host",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "hosts.query",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "os_type": "default(r.platform,'').lowerAscii().contains('windows') ? 'windows' : 'linux'",
+        "os_version": "default(r.platform,null)",
+        "online": "default(r.agentStatus,null) == null ? dyn(null) : r.agentStatus == 0",
+        "x-qingteng.agent_version": "default(r.agentVersion,null)",
+        "x-qingteng.kernel_version": "default(r.kernelVersion,null)",
+        "x-qingteng.internal_ip": "default(r.internalIp,null)",
+        "x-qingteng.external_ip": "default(r.externalIp,null)",
+        "x-qingteng.business_group": "default(r.bizGroup,null)",
+        "x-qingteng.cpu_count": "has(r.cpu) && r.cpu != null ? default(r.cpu.cpuNum,null) : null",
+        "x-qingteng.memory_size": "default(r.memorySize,null)",
+        "x-qingteng.disk_size": "default(r.diskSize,null)"
+      }
+    },
+    {
+      "id": "asset-process",
+      "kind": "asset",
+      "data_types": [
+        "process"
+      ],
+      "operation": "assets.process",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'process'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "pname": "default(r.name,null)",
+        "pid": "default(r.pid,null)",
+        "ppid": "default(r.ppid,null)",
+        "file_path": "default(r.path,null)",
+        "cmdline": "default(r.startArgs,null)",
+        "euser": "default(r.uname,null)",
+        "x-qingteng.resource_type": "'process'"
+      }
+    },
+    {
+      "id": "asset-port",
+      "kind": "asset",
+      "data_types": [
+        "port"
+      ],
+      "operation": "assets.port",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'port'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "src_port": "default(r.port,null)",
+        "proto": "default(r.proto,null)",
+        "src_ip": "default(r.bindIp,null)",
+        "pid": "default(r.pid,null)",
+        "pname": "default(r.processName,null)",
+        "x-qingteng.resource_type": "'port'"
+      }
+    },
+    {
+      "id": "asset-account",
+      "kind": "asset",
+      "data_types": [
+        "account"
+      ],
+      "operation": "assets.account",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'account'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "account_name": "default(r.name,null)",
+        "account_id": "default(r.uid,null) == null ? dyn(null) : string(r.uid)",
+        "x-qingteng.resource_type": "'account'"
+      }
+    },
+    {
+      "id": "asset-accountgroup",
+      "kind": "asset",
+      "data_types": [
+        "account"
+      ],
+      "operation": "assets.accountgroup",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'account'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "account_name": "default(r.name,null)",
+        "x-qingteng.resource_type": "'accountgroup'"
+      }
+    },
+    {
+      "id": "asset-pkg",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "assets.pkg",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "software_name": "default(r.name,null)",
+        "software_version": "default(r.version,null)",
+        "file_path": "default(r.path,null)",
+        "x-qingteng.resource_type": "'pkg'"
+      }
+    },
+    {
+      "id": "asset-app",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "assets.app",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "software_name": "default(r.name,null)",
+        "software_version": "default(r.version,null)",
+        "x-qingteng.resource_type": "'app'"
+      }
+    },
+    {
+      "id": "asset-service",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "assets.service",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "software_name": "default(r.name,null)",
+        "x-qingteng.resource_type": "'service'"
+      }
+    },
+    {
+      "id": "asset-task",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "assets.task",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "file_path": "default(r.execPath,null)",
+        "euser": "default(r.user,null)",
+        "x-qingteng.resource_type": "'task'"
+      }
+    },
+    {
+      "id": "asset-webapp",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "assets.webapp",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "software_name": "default(r.appName,null)",
+        "software_version": "default(r.version,null)",
+        "file_path": "default(r.webRoot,null)",
+        "x-qingteng.resource_type": "'webapp'"
+      }
+    },
+    {
+      "id": "asset-website",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "assets.website",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "software_name": "default(r.name,null)",
+        "file_path": "default(r.path,null)",
+        "x-qingteng.resource_type": "'website'"
+      }
+    },
+    {
+      "id": "asset-webframe",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "assets.webframe",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "software_name": "default(r.name,null)",
+        "software_version": "default(r.version,null)",
+        "x-qingteng.resource_type": "'webframe'"
+      }
+    },
+    {
+      "id": "asset-dbinfo",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "assets.dbinfo",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "software_name": "default(r.name,null)",
+        "software_version": "default(r.version,null)",
+        "x-qingteng.resource_type": "'dbinfo'"
+      }
+    },
+    {
+      "id": "asset-jar",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "assets.jar",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "software_name": "default(r.name,null)",
+        "software_version": "default(r.version,null)",
+        "file_path": "default(r.path,null)",
+        "x-qingteng.resource_type": "'jar'"
+      }
+    },
+    {
+      "id": "asset-kernel",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "assets.kernel",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "software_name": "default(r.moduleName,null)",
+        "software_version": "default(r.version,null)",
+        "file_path": "default(r.path,null)",
+        "x-qingteng.resource_type": "'kernel'"
+      }
+    },
+    {
+      "id": "asset-env",
+      "kind": "asset",
+      "data_types": [
+        "software"
+      ],
+      "operation": "assets.env",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'software'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "euser": "default(r.user,null)",
+        "x-qingteng.resource_type": "'env'"
+      }
+    },
+    {
+      "id": "alert-brutecrack",
+      "kind": "alert",
+      "data_types": [
+        "brute_force"
+      ],
+      "operation": "alerts.brutecrack",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "default(r.loginTime,null) == null ? now : (type(r.loginTime) == string ? timestamp(type(r.loginTime) == string && r.loginTime.size() == 19 && r.loginTime.contains(' ') ? r.loginTime.replace(' ','T') + '+08:00' : r.loginTime) : timestamp(int(r.loginTime) > 100000000000 ? int(r.loginTime) / 1000 : int(r.loginTime)))",
+        "data_type": "'brute_force'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "alert_name": "'brutecrack'",
+        "vendor_type": "'brutecrack'",
+        "src_ip": "default(r.clientIp,null)"
+      }
+    },
+    {
+      "id": "alert-abnormallogin",
+      "kind": "alert",
+      "data_types": [
+        "other"
+      ],
+      "operation": "alerts.abnormallogin",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "default(r.loginTime,null) == null ? now : (type(r.loginTime) == string ? timestamp(type(r.loginTime) == string && r.loginTime.size() == 19 && r.loginTime.contains(' ') ? r.loginTime.replace(' ','T') + '+08:00' : r.loginTime) : timestamp(int(r.loginTime) > 100000000000 ? int(r.loginTime) / 1000 : int(r.loginTime)))",
+        "data_type": "'other'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "alert_name": "'abnormallogin'",
+        "vendor_type": "'abnormallogin'",
+        "src_ip": "default(r.clientIp,null)",
+        "euser": "default(r.uname,null)"
+      }
+    },
+    {
+      "id": "alert-webshell",
+      "kind": "alert",
+      "data_types": [
+        "webshell"
+      ],
+      "operation": "alerts.webshell",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "default(r.modifyTime,null) == null ? now : (type(r.modifyTime) == string ? timestamp(type(r.modifyTime) == string && r.modifyTime.size() == 19 && r.modifyTime.contains(' ') ? r.modifyTime.replace(' ','T') + '+08:00' : r.modifyTime) : timestamp(int(r.modifyTime) > 100000000000 ? int(r.modifyTime) / 1000 : int(r.modifyTime)))",
+        "data_type": "'webshell'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "alert_name": "'webshell'",
+        "vendor_type": "'webshell'"
+      }
+    },
+    {
+      "id": "alert-bounceshell",
+      "kind": "alert",
+      "data_types": [
+        "c2"
+      ],
+      "operation": "alerts.bounceshell",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "default(r.createTime,null) == null ? now : (type(r.createTime) == string ? timestamp(type(r.createTime) == string && r.createTime.size() == 19 && r.createTime.contains(' ') ? r.createTime.replace(' ','T') + '+08:00' : r.createTime) : timestamp(int(r.createTime) > 100000000000 ? int(r.createTime) / 1000 : int(r.createTime)))",
+        "data_type": "'c2'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "alert_name": "'bounceshell'",
+        "vendor_type": "'bounceshell'",
+        "dst_ip": "default(r.targetIp,null)",
+        "dst_port": "default(r.targetPort,null)",
+        "pname": "default(r.processName,null)"
+      }
+    },
+    {
+      "id": "alert-localrights",
+      "kind": "alert",
+      "data_types": [
+        "privilege_escalation"
+      ],
+      "operation": "alerts.localrights",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "default(r.time,null) == null ? now : (type(r.time) == string ? timestamp(type(r.time) == string && r.time.size() == 19 && r.time.contains(' ') ? r.time.replace(' ','T') + '+08:00' : r.time) : timestamp(int(r.time) > 100000000000 ? int(r.time) / 1000 : int(r.time)))",
+        "data_type": "'privilege_escalation'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "alert_name": "'localrights'",
+        "vendor_type": "'localrights'",
+        "pname": "default(r.procName,null)",
+        "euser": "default(r.procUserName,null)"
+      }
+    },
+    {
+      "id": "alert-backdoor",
+      "kind": "alert",
+      "data_types": [
+        "malware"
+      ],
+      "operation": "alerts.backdoor",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "default(r.createTime,null) == null ? now : (type(r.createTime) == string ? timestamp(type(r.createTime) == string && r.createTime.size() == 19 && r.createTime.contains(' ') ? r.createTime.replace(' ','T') + '+08:00' : r.createTime) : timestamp(int(r.createTime) > 100000000000 ? int(r.createTime) / 1000 : int(r.createTime)))",
+        "data_type": "'malware'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "alert_name": "'backdoor'",
+        "vendor_type": "'backdoor'",
+        "description": "default(r.description,null)"
+      }
+    },
+    {
+      "id": "alert-honeypot",
+      "kind": "alert",
+      "data_types": [
+        "recon"
+      ],
+      "operation": "alerts.honeypot",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "default(r.time,null) == null ? now : (type(r.time) == string ? timestamp(type(r.time) == string && r.time.size() == 19 && r.time.contains(' ') ? r.time.replace(' ','T') + '+08:00' : r.time) : timestamp(int(r.time) > 100000000000 ? int(r.time) / 1000 : int(r.time)))",
+        "data_type": "'recon'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "alert_name": "'honeypot'",
+        "vendor_type": "'honeypot'",
+        "src_ip": "default(r.clientIp,null)",
+        "dst_port": "default(r.port,null)"
+      }
+    },
+    {
+      "id": "vulnerability-patch",
+      "kind": "vulnerability",
+      "data_types": [],
+      "operation": "risks.patch",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "vuln_name": "'patch'",
+        "vendor_type": "'patch'",
+        "last_seen": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))",
+        "updated_time": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))"
+      }
+    },
+    {
+      "id": "vulnerability-poc",
+      "kind": "vulnerability",
+      "data_types": [],
+      "operation": "risks.poc",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "vuln_name": "'poc'",
+        "vendor_type": "'poc'",
+        "last_seen": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))",
+        "updated_time": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))"
+      }
+    },
+    {
+      "id": "risk-app",
+      "kind": "risk",
+      "data_types": [
+        "misconfiguration"
+      ],
+      "operation": "risks.app",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'misconfiguration'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "risk_name": "'app'",
+        "vendor_type": "'app'",
+        "last_seen": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))",
+        "updated_time": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))"
+      }
+    },
+    {
+      "id": "risk-system",
+      "kind": "risk",
+      "data_types": [
+        "misconfiguration"
+      ],
+      "operation": "risks.system",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'misconfiguration'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "risk_name": "'system'",
+        "vendor_type": "'system'",
+        "last_seen": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))",
+        "updated_time": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))"
+      }
+    },
+    {
+      "id": "risk-access",
+      "kind": "risk",
+      "data_types": [
+        "misconfiguration"
+      ],
+      "operation": "risks.access",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'misconfiguration'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "risk_name": "'access'",
+        "vendor_type": "'access'",
+        "last_seen": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))",
+        "updated_time": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))"
+      }
+    },
+    {
+      "id": "risk-account",
+      "kind": "risk",
+      "data_types": [
+        "risky_account"
+      ],
+      "operation": "risks.account",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'risky_account'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "risk_name": "'account'",
+        "vendor_type": "'account'",
+        "last_seen": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))",
+        "updated_time": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))"
+      }
+    },
+    {
+      "id": "risk-weakpwd",
+      "kind": "risk",
+      "data_types": [
+        "weak_password"
+      ],
+      "operation": "risks.weakpwd",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'weak_password'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "risk_name": "'weakpwd'",
+        "vendor_type": "'weakpwd'",
+        "last_seen": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))",
+        "updated_time": "default(r.updatedTime,null) == null ? null : (type(r.updatedTime) == string ? timestamp(type(r.updatedTime) == string && r.updatedTime.size() == 19 && r.updatedTime.contains(' ') ? r.updatedTime.replace(' ','T') + '+08:00' : r.updatedTime) : timestamp(int(r.updatedTime) > 100000000000 ? int(r.updatedTime) / 1000 : int(r.updatedTime)))"
+      }
+    },
+    {
+      "id": "risk-weakfile",
+      "kind": "risk",
+      "data_types": [
+        "exposure"
+      ],
+      "operation": "risks.weakfile",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'exposure'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "risk_name": "'weakfile'",
+        "last_seen": "default(r.modifyTime,null) == null ? null : (type(r.modifyTime) == string ? timestamp(type(r.modifyTime) == string && r.modifyTime.size() == 19 && r.modifyTime.contains(' ') ? r.modifyTime.replace(' ','T') + '+08:00' : r.modifyTime) : timestamp(int(r.modifyTime) > 100000000000 ? int(r.modifyTime) / 1000 : int(r.modifyTime)))",
+        "updated_time": "default(r.modifyTime,null) == null ? null : (type(r.modifyTime) == string ? timestamp(type(r.modifyTime) == string && r.modifyTime.size() == 19 && r.modifyTime.contains(' ') ? r.modifyTime.replace(' ','T') + '+08:00' : r.modifyTime) : timestamp(int(r.modifyTime) > 100000000000 ? int(r.modifyTime) / 1000 : int(r.modifyTime)))"
+      }
+    },
+    {
+      "id": "event-shelllog",
+      "kind": "event",
+      "data_types": [
+        "process_start"
+      ],
+      "operation": "events.shelllog",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        },
+        "x-qingteng.agent_id": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "agentId": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "default(r.logTime,null) == null ? now : (type(r.logTime) == string ? timestamp(type(r.logTime) == string && r.logTime.size() == 19 && r.logTime.contains(' ') ? r.logTime.replace(' ','T') + '+08:00' : r.logTime) : timestamp(int(r.logTime) > 100000000000 ? int(r.logTime) / 1000 : int(r.logTime)))",
+        "data_type": "'process_start'",
+        "host_ip": "default(r.displayIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "x-qingteng.agent_id": "default(r.agentId,null)",
+        "cmdline": "default(r.cmd,null)",
+        "euser": "default(r.loginUser,null)"
+      }
+    },
+    {
+      "id": "baseline-jobs",
+      "kind": "config",
+      "data_types": [
+        "object"
+      ],
+      "operation": "baseline.jobs",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {},
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'object'",
+        "config_type": "'object'",
+        "object_id": "r.specId",
+        "object_name": "r.specName",
+        "attributes": "r"
+      }
+    },
+    {
+      "id": "baseline-results",
+      "kind": "baseline",
+      "data_types": [],
+      "operation": "baseline.results",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {}
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        },
+        "host_name": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "hostname": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "host_ip": "default(r.internalIp,null)",
+        "host_name": "default(r.hostname,null)",
+        "check_item": "default(r.title,null)",
+        "standard": "default(r.ruleId,null)",
+        "result": "default(r.flag,null) == null ? dyn(null) : r.flag == 1 ? 'pass' : r.flag == 0 ? 'fail' : 'error'",
+        "actual": "default(r.result,null)"
+      },
+      "requiresConfig": [
+        "baseline_job_id"
+      ]
+    }
+  ]
+}

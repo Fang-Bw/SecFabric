@@ -1,0 +1,58 @@
+{
+  "name": "pod.logs.explicit-zero",
+  "sourceRef": "octobus@fe5f59b:services/kubernetes__kubernetes_api#GetPodLogs",
+  "note": "Explicit zero is compared independently; the original omitted since_seconds case remains to disclose the native versus protobuf default difference.",
+  "reference": {
+    "service": "kubernetes__kubernetes_api",
+    "method": "Kubernetes_API.Kubernetes_API/GetPodLogs",
+    "input": {
+      "namespace": "lab",
+      "name": "sample",
+      "tail_lines": 10,
+      "timestamps": true,
+      "since_seconds": 0
+    },
+    "config": {
+      "baseUrl": "$upstream"
+    },
+    "secret": {
+      "bearerToken": "fake-observe-token"
+    },
+    "endpointBindings": {
+      "baseUrl": "url"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "sfp": {
+    "operation": "pod.logs",
+    "input": {
+      "namespace": "lab",
+      "name": "sample",
+      "tail_lines": 10,
+      "timestamps": true,
+      "since_seconds": 0
+    },
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true
+    },
+    "secret": {
+      "token": "fake-observe-token"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/v1/namespaces/lab/pods/sample/log",
+      "status": 200,
+      "body": "fixture job completed\n",
+      "headers": {
+        "Content-Type": "text/plain"
+      }
+    }
+  ],
+  "masks": []
+}

@@ -1,0 +1,422 @@
+{
+  "operations": [
+    {
+      "id": "alerts.list",
+      "title": {
+        "en": "alerts.list",
+        "zh": "alerts.list"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/crowdsec__security-engine#ListAlerts",
+      "input": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "scenario": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string"
+          },
+          "until": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "decision_type": {
+            "type": "string"
+          },
+          "simulated": {
+            "type": "boolean"
+          },
+          "has_active_decision": {
+            "type": "boolean"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/v1/alerts",
+        "query": {
+          "scope": "${has(input.scope) ? input.scope : null}",
+          "value": "${has(input.value) ? input.value : null}",
+          "scenario": "${has(input.scenario) ? input.scenario : null}",
+          "ip": "${has(input.ip) ? input.ip : null}",
+          "range": "${has(input.range) ? input.range : null}",
+          "since": "${has(input.since) ? input.since : null}",
+          "until": "${has(input.until) ? input.until : null}",
+          "origin": "${has(input.origin) ? input.origin : null}",
+          "decision_type": "${has(input.decision_type) ? input.decision_type : null}",
+          "simulated": "${has(input.simulated) ? input.simulated : null}",
+          "has_active_decision": "${has(input.has_active_decision) ? input.has_active_decision : null}",
+          "limit": "${has(input.limit) ? input.limit : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body"
+      }
+    },
+    {
+      "id": "alerts.get",
+      "title": {
+        "en": "alerts.get",
+        "zh": "alerts.get"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/crowdsec__security-engine#GetAlert",
+      "input": {
+        "type": "object",
+        "properties": {
+          "alert_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "alert_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/v1/alerts/${input.alert_id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && has(resp.body.id) && string(resp.body.id) == input.alert_id",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "decisions.list",
+      "title": {
+        "en": "decisions.list",
+        "zh": "decisions.list"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/crowdsec__security-engine#ListDecisions",
+      "input": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string"
+          },
+          "origins": {
+            "type": "string"
+          },
+          "scenarios_containing": {
+            "type": "string"
+          },
+          "scenarios_not_containing": {
+            "type": "string"
+          },
+          "contains": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/v1/decisions",
+        "query": {
+          "scope": "${has(input.scope) ? input.scope : null}",
+          "value": "${has(input.value) ? input.value : null}",
+          "type": "${has(input.type) ? input.type : null}",
+          "ip": "${has(input.ip) ? input.ip : null}",
+          "range": "${has(input.range) ? input.range : null}",
+          "origins": "${has(input.origins) ? input.origins : null}",
+          "scenarios_containing": "${has(input.scenarios_containing) ? input.scenarios_containing : null}",
+          "scenarios_not_containing": "${has(input.scenarios_not_containing) ? input.scenarios_not_containing : null}",
+          "contains": "${has(input.contains) ? input.contains : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body == null ? [] : resp.body"
+      }
+    },
+    {
+      "id": "decisions.block",
+      "title": {
+        "en": "decisions.block",
+        "zh": "decisions.block"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/crowdsec__security-engine#BlockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4"
+          },
+          "duration": {
+            "type": "string",
+            "default": "4h",
+            "format": "sf-duration"
+          },
+          "reason": {
+            "type": "string",
+            "default": "manual ban via octobus"
+          },
+          "decision_type": {
+            "type": "string",
+            "default": "ban"
+          }
+        },
+        "required": [
+          "ip"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "POST",
+        "path": "/v1/alerts",
+        "body": [
+          {
+            "scenario": "manual",
+            "scenario_hash": "",
+            "scenario_version": "",
+            "message": "${input.reason}",
+            "events_count": 1,
+            "start_at": "${rfc3339(now)}",
+            "stop_at": "${rfc3339(now)}",
+            "capacity": 0,
+            "leakspeed": "0",
+            "simulated": false,
+            "source": {
+              "scope": "ip",
+              "value": "${input.ip}",
+              "ip": "${input.ip}"
+            },
+            "events": [
+              {
+                "timestamp": "${rfc3339(now)}",
+                "meta": [
+                  {
+                    "key": "reason",
+                    "value": "${input.reason}"
+                  }
+                ]
+              }
+            ],
+            "decisions": [
+              {
+                "origin": "cscli",
+                "type": "${input.decision_type}",
+                "scope": "ip",
+                "value": "${input.ip}",
+                "duration": "${input.duration}",
+                "scenario": "manual"
+              }
+            ],
+            "meta": [
+              {
+                "key": "reason",
+                "value": "${input.reason}"
+              }
+            ],
+            "remediation": true,
+            "kind": "manual"
+          }
+        ]
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "decisions.unblock",
+      "title": {
+        "en": "decisions.unblock",
+        "zh": "decisions.unblock"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/crowdsec__security-engine#UnblockIP",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target_ip": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "string",
+            "default": "Ip"
+          }
+        },
+        "required": [
+          "target_ip"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "DELETE",
+        "path": "/v1/decisions",
+        "query": {
+          "ip": "${input.scope.lowerAscii() == 'ip' ? input.target_ip : null}",
+          "range": "${input.scope.lowerAscii() == 'range' ? input.target_ip : null}",
+          "scope": "${input.scope.lowerAscii() in ['ip','range'] ? null : input.scope}",
+          "value": "${input.scope.lowerAscii() in ['ip','range'] ? null : input.target_ip}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "decisions.delete",
+      "title": {
+        "en": "decisions.delete",
+        "zh": "decisions.delete"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/crowdsec__security-engine#DeleteDecision",
+      "input": {
+        "type": "object",
+        "properties": {
+          "decision_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "decision_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "DELETE",
+        "path": "/v1/decisions/${input.decision_id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "decisions.bouncer",
+      "title": {
+        "en": "decisions.bouncer",
+        "zh": "decisions.bouncer"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/crowdsec__security-engine#ListDecisions",
+      "input": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "range": {
+            "type": "string"
+          },
+          "origins": {
+            "type": "string"
+          },
+          "scenarios_containing": {
+            "type": "string"
+          },
+          "scenarios_not_containing": {
+            "type": "string"
+          },
+          "contains": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {},
+      "request": {
+        "method": "GET",
+        "path": "/v1/decisions",
+        "query": {
+          "scope": "${has(input.scope) ? input.scope : null}",
+          "value": "${has(input.value) ? input.value : null}",
+          "type": "${has(input.type) ? input.type : null}",
+          "ip": "${has(input.ip) ? input.ip : null}",
+          "range": "${has(input.range) ? input.range : null}",
+          "origins": "${has(input.origins) ? input.origins : null}",
+          "scenarios_containing": "${has(input.scenarios_containing) ? input.scenarios_containing : null}",
+          "scenarios_not_containing": "${has(input.scenarios_not_containing) ? input.scenarios_not_containing : null}",
+          "contains": "${has(input.contains) ? input.contains : null}"
+        },
+        "headers": {
+          "X-Api-Key": "${secret.api_key}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body == null ? [] : resp.body"
+      },
+      "auth": "none"
+    }
+  ]
+}

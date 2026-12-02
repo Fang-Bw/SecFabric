@@ -1,0 +1,69 @@
+{
+  "name": "blacklist.delete",
+  "sourceRef": "octobus@fe5f59b:services/venus__ads_v3-6#RemoveBlockedIP",
+  "sfp": {
+    "operation": "blacklist.delete",
+    "input": {
+      "ip": "192.0.2.92"
+    },
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": false,
+      "username": "fixture-user",
+      "interface_verified": true
+    },
+    "secret": {
+      "password": "fake-b3-password"
+    }
+  },
+  "masks": [],
+  "reference": {
+    "service": "venus__ads_v3-6",
+    "method": "Venus_ADS_V36.VenusADSBlacklistService/RemoveBlockedIP",
+    "input": {
+      "ip": "192.0.2.92"
+    },
+    "config": {
+      "host": "$upstream",
+      "username": "fixture-user",
+      "remark": "secfabric:managed"
+    },
+    "secret": {
+      "password": "fake-b3-password"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/v2.0/api/web_login/ddos",
+      "status": 200,
+      "body": {
+        "result": "0",
+        "message": {
+          "token": "fake-b3-venus"
+        }
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/v2.0/api/ip_bwlist/info",
+      "status": 200,
+      "body": {
+        "result": "0",
+        "message": "ok"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/v2.0/api/web_logout/ddos",
+      "status": 200,
+      "body": {
+        "result": "0"
+      }
+    }
+  ]
+}

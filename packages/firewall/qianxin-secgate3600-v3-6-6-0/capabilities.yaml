@@ -1,0 +1,188 @@
+{
+  "bindings": [
+    {
+      "capability": "blocklist.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "items": "${steps.list.items.filter(r, r.enable == 'enable').map(r, {'target': r.ip_start == r.ip_end ? r.ip_start : r.ip_start + '-' + r.ip_end, 'kind': r.ip_start == r.ip_end ? 'ip' : 'range', 'source': 'addr_blacklist', 'raw':r})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {
+            "search_key": "${has(cap.target) ? cap.target : ''}"
+          },
+          "operation": "deny_list.list"
+        }
+      ]
+    },
+    {
+      "capability": "network.block_ip",
+      "fieldSource": "octobus-impl",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "请先确认设备接口 / Confirm device interface compatibility"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "仅支持单 IP / Only individual IP addresses are supported"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "ip": "${cap.ip}",
+            "safe": "${has(steps.change) && !steps.rollback_current.truncated && steps.rollback_current.total == steps.rollback_current.items.size() && steps.rollback_current.items.filter(r,r.ip_start == cap.ip && r.ip_end == cap.ip).all(r,r.desc == 'secfabric' && r.enable == 'enable' && r.schedule == 'always')}"
+          },
+          "operation": "deny_list.remove",
+          "skipIf": "steps.current.items.exists(r,r.ip_start == cap.ip && r.ip_end == cap.ip && r.enable == 'enable')"
+        },
+        {
+          "id": "rollback_current",
+          "input": {
+            "search_key": "${cap.ip}"
+          },
+          "operation": "deny_list.list"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "search_key": "${cap.ip}"
+        },
+        "operation": "deny_list.list"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "search_key": "${cap.ip}"
+          },
+          "operation": "deny_list.list"
+        },
+        {
+          "id": "change",
+          "input": {
+            "ip": "${cap.ip}",
+            "safe": "${!steps.current.truncated && steps.current.total == steps.current.items.size() && !steps.current.items.filter(r, r.ip_start == cap.ip && r.ip_end == cap.ip).exists(r,r.enable != 'enable')}"
+          },
+          "operation": "deny_list.add",
+          "skipIf": "steps.current.items.filter(r, r.ip_start == cap.ip && r.ip_end == cap.ip).size() > 0"
+        }
+      ],
+      "verify": {
+        "assert": "!result.truncated && result.total == result.items.size() && result.items.exists(r,r.ip_start == cap.ip && r.ip_end == cap.ip && r.enable == 'enable')",
+        "input": {
+          "search_key": "${cap.ip}"
+        },
+        "operation": "deny_list.list"
+      }
+    },
+    {
+      "capability": "network.policy.read",
+      "fieldSource": "octobus-impl",
+      "output": {
+        "items": "${steps.list.items.map(r, {'id':r.name, 'name':r.name, 'enabled':r.state == 'enable', 'action':r.action, 'raw':r})}"
+      },
+      "steps": [
+        {
+          "id": "list",
+          "input": {
+            "names": "${has(cap.name) && cap.name != '' ? [cap.name] : []}"
+          },
+          "operation": "policy.list"
+        }
+      ]
+    },
+    {
+      "capability": "network.unblock_ip",
+      "fieldSource": "octobus-impl",
+      "onVerifyFail": "rollback",
+      "output": {
+        "applied": true
+      },
+      "precheck": [
+        {
+          "expr": "default(config.interface_verified, false)",
+          "message": "请先确认设备接口 / Confirm device interface compatibility"
+        },
+        {
+          "expr": "!cap.ip.contains('/')",
+          "message": "仅支持单 IP / Only individual IP addresses are supported"
+        }
+      ],
+      "rollback": [
+        {
+          "id": "restore",
+          "input": {
+            "description": "${steps.current.items.filter(r, r.ip_start == cap.ip && r.ip_end == cap.ip)[0].desc}",
+            "ip": "${cap.ip}",
+            "safe": "${has(steps.change) && !steps.rollback_current.truncated && steps.rollback_current.total == steps.rollback_current.items.size() && !steps.rollback_current.items.exists(r,r.ip_start == cap.ip && r.ip_end == cap.ip)}",
+            "schedule": "${steps.current.items.filter(r, r.ip_start == cap.ip && r.ip_end == cap.ip)[0].schedule}"
+          },
+          "operation": "deny_list.add",
+          "skipIf": "steps.current.items.size() == 0"
+        },
+        {
+          "id": "rollback_current",
+          "input": {
+            "search_key": "${cap.ip}"
+          },
+          "operation": "deny_list.list"
+        }
+      ],
+      "snapshot": {
+        "input": {
+          "search_key": "${cap.ip}"
+        },
+        "operation": "deny_list.list"
+      },
+      "steps": [
+        {
+          "id": "current",
+          "input": {
+            "search_key": "${cap.ip}"
+          },
+          "operation": "deny_list.list"
+        },
+        {
+          "id": "change",
+          "input": {
+            "ip": "${cap.ip}",
+            "safe": "${!steps.current.truncated && steps.current.total == steps.current.items.size() && steps.current.items.filter(r, r.ip_start == cap.ip && r.ip_end == cap.ip).size() == 1 && steps.current.items.filter(r, r.ip_start == cap.ip && r.ip_end == cap.ip)[0].desc == 'secfabric' && steps.current.items[0].enable == 'enable'}"
+          },
+          "operation": "deny_list.remove",
+          "skipIf": "steps.current.items.filter(r, r.ip_start == cap.ip && r.ip_end == cap.ip).size() == 0"
+        }
+      ],
+      "verify": {
+        "assert": "!result.truncated && result.total == result.items.size() && !result.items.exists(r,r.ip_start == cap.ip && r.ip_end == cap.ip && r.enable == 'enable')",
+        "input": {
+          "search_key": "${cap.ip}"
+        },
+        "operation": "deny_list.list"
+      }
+    },
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-request",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "session.login",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.read.data}"
+      }
+    }
+  ]
+}

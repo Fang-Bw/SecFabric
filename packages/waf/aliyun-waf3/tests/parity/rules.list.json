@@ -1,0 +1,63 @@
+{
+  "name": "rules.list",
+  "sourceRef": "octobus@fe5f59b:services/aliyun__waf3#DescribeRules",
+  "note": "Independent synthetic upstream; native output retained; output projection differences remain visible.",
+  "reference": {
+    "service": "aliyun__waf3",
+    "method": "Aliyun_Waf3.Waf3/DescribeRules",
+    "input": {
+      "templateId": "7",
+      "pageNumber": 1,
+      "pageSize": 20,
+      "defenseScene": "ip_blacklist"
+    },
+    "config": {
+      "endpoint": "$upstream",
+      "regionId": "cn-hangzhou",
+      "instanceId": "fake-b2-instance"
+    },
+    "secret": {
+      "accessKeyId": "fake-b2-access-id",
+      "accessKeySecret": "fake-b2-secret"
+    },
+    "runtimeDependencies": {
+      "@alicloud/pop-core": "1.8.0",
+      "@chaitin-ai/octobus-sdk": "0.6.1"
+    }
+  },
+  "sfp": {
+    "operation": "rules.list",
+    "input": {
+      "Query": "{\"templateId\":7,\"scene\":\"ip_blacklist\"}"
+    },
+    "config": {
+      "tls_verify": false,
+      "access_key_id": "fake-b2-access-id",
+      "region_id": "cn-hangzhou",
+      "instance_id": "fake-b2-instance"
+    },
+    "secret": {
+      "access_key_secret": "fake-b2-secret"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "body": {
+        "RequestId": "fake-b2-request",
+        "Rules": [
+          {
+            "RuleId": 11,
+            "DefenseScene": "ip_blacklist",
+            "Config": "[{\"name\":\"example\",\"remoteAddr\":[\"192.0.2.41\"],\"action\":\"block\",\"status\":1}]"
+          }
+        ],
+        "TotalCount": 1
+      }
+    }
+  ],
+  "masks": [],
+  "upstreamTLS": true
+}

@@ -1,0 +1,83 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "10s",
+    "maxConcurrency": 2,
+    "maxResponseBytes": "4MiB",
+    "headers": {
+      "Accept": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "sign_salt": {
+        "type": "string",
+        "x-sf-secret": true
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true
+      },
+      "aes_key": {
+        "type": "string",
+        "minLength": 32,
+        "maxLength": 32,
+        "x-sf-secret": true
+      },
+      "aes_iv": {
+        "type": "string",
+        "minLength": 16,
+        "maxLength": 16,
+        "x-sf-secret": true
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password",
+      "aes_key",
+      "aes_iv",
+      "sign_salt"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/auth/token",
+        "body": {
+          "encryptStr": "${aesCBCEncryptBase64(secret.aes_key,secret.aes_iv,jsonCompact({'ng-cloud':true,'username':config.username.trim(),'password':sha256Hex(sha256Hex(sha256Hex(md5Hex(md5Hex(md5Hex(secret.password.trim())))))).upperAscii(),'captcha':'','tenant_id':'','captcha_id':''}),'pkcs7')}"
+        },
+        "success": "resp.status == 200 && !has(resp.body.encryptStr) && has(resp.body.token) && type(resp.body.token) == string && resp.body.token != ''",
+        "extract": {
+          "token": "resp.body.token"
+        }
+      },
+      "apply": {
+        "headers": {
+          "Authorization": "Bearer ${auth.token}"
+        }
+      },
+      "ttl": "5m",
+      "reloginWhen": "resp.status == 401"
+    }
+  }
+}

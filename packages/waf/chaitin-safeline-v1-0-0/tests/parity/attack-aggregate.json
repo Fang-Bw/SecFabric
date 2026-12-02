@@ -1,0 +1,55 @@
+{
+  "name": "attack-aggregate",
+  "sourceRef": "octobus@fe5f59b:services/chaitin__safeline-waf#AggregateDetectLogBySrcIP",
+  "note": "Independently authored response fixture from reference field facts. Output structures are compared in full; target firmware equivalence is not implied.",
+  "reference": {
+    "service": "chaitin__safeline-waf",
+    "method": "Chaitin_WAF_SAFELINE.Chaitin_WAF_SAFELINE/AggregateDetectLogBySrcIP",
+    "input": {
+      "time_interval": "86400",
+      "log_size": "1000",
+      "condition": "src_ip_keyword"
+    },
+    "config": {
+      "endpoint": "$upstream"
+    },
+    "secret": {
+      "apiToken": "fake-parity-api-token"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "endpoint": "url"
+    }
+  },
+  "sfp": {
+    "operation": "attack.aggregate",
+    "input": {},
+    "config": {},
+    "secret": {
+      "api_token": "fake-parity-api-token"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/api/DetectLogAggregateView",
+      "status": 200,
+      "body": [
+        {
+          "event_id": "sf-story-1",
+          "timestamp": "2026-10-07T00:00:00Z",
+          "src_ip": "203.0.113.66",
+          "dst_ip": "10.20.0.10",
+          "dst_port": "443",
+          "attack_type": "sqli",
+          "reason": "Rejected suspicious query",
+          "count": "12"
+        }
+      ]
+    }
+  ],
+  "masks": []
+}

@@ -1,0 +1,2792 @@
+{
+  "cases": [
+    {
+      "name": "hidden HealthCheck",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "healthcheck",
+      "input": {
+        "body": {}
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "hidden Login",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "login",
+      "input": {
+        "body": {}
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "hidden Request",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "request",
+      "input": {
+        "body": {},
+        "method": "POST",
+        "path": "/api/v3/echo"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "RPC GetLicense",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getlicense",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/license",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "license_list": [
+                  {
+                    "name": "fixture-feature",
+                    "enable": 2
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ImportLicense",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "importlicense",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/license",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetSystemResourceInfo",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getsystemresourceinfo",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/sys_resource_info",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": [
+                {
+                  "device_type": 1,
+                  "cpu_usage": "21"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ConfigFeatureUpdateOntime",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "configfeatureupdateontime",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/feature_update_ontime",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetFeatureUpdateConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getfeatureupdateconfig",
+      "input": {
+        "body": {},
+        "feature_type": "ips"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/feature_update_config/ips",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ConfigFeatureUpdateConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "configfeatureupdateconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/feature_update_config",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC StartFeatureUpdate",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "startfeatureupdate",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/feature_update_now",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ConfigSoftwareUpdateOntime",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "configsoftwareupdateontime",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/software_update_ontime",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetSoftwareUpdateOntime",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getsoftwareupdateontime",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/software_update_ontime",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetSoftwareUpdateConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getsoftwareupdateconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/software_update_config",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ConfigSoftwareUpdateConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "configsoftwareupdateconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/software_update_config",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetSoftwareStatus",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getsoftwarestatus",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/software_status",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "version": "V6079",
+                "status": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC StartSoftwareUpdate",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "startsoftwareupdate",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/software_update_now",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetSyslogServer",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getsyslogserver",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/syslog_server",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ConfigSyslogServer",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "configsyslogserver",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/syslog_server",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetKafkaServer",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getkafkaserver",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/kafka_server",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ConfigKafkaServer",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "configkafkaserver",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/kafka_server",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetNtpConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getntpconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/ntp_config",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ConfigNtpConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "configntpconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/ntp_config",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetDnsConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getdnsconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/dns_config",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ConfigDnsConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "configdnsconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/dns_config",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "hidden ExportBackup",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "exportbackup",
+      "input": {
+        "body": {}
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "unsupported multipart hidden before authentication",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "importbackup",
+      "input": {
+        "body": {}
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "hidden GetSnmpConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getsnmpconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "RPC GetManagementAccessConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getmanagementaccessconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/mgmaccess_config",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ConfigTimeout",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "configtimeout",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/timeout",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetPasswordPolicy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getpasswordpolicy",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/password_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ConfigPasswordPolicy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "configpasswordpolicy",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/password_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC GetLoginBlockConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getloginblockconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/block_config",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "hidden GetRadiusConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getradiusconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "RPC GetAlarmConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "getalarmconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/alarm_config",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ConfigAlarmConfig",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "configalarmconfig",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/alarm_config",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "hidden GetHttpProxy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "gethttpproxy",
+      "input": {
+        "body": {}
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_OPERATION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "RPC ConfigHttpProxy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "confighttpproxy",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/http_proxy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC SystemOperate",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "systemoperate",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/system_operate",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ListBlockPolicy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "listblockpolicy",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/block_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "block_policy": [
+                  {
+                    "type": 2,
+                    "block_content": "blocked.example",
+                    "end_time": 60,
+                    "id": "fake-block-1"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC AddBlockPolicy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "addblockpolicy",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/block_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "id": "fake-block-1"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC DeleteBlockPolicy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "deleteblockpolicy",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api/v3/block_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC BatchAddBlockPolicy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "batchaddblockpolicy",
+      "input": {
+        "body": []
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/block_policy/batch",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": []
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC ListWhitePolicy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "listwhitepolicy",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/white_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "white_policy": []
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC AddWhitePolicy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "addwhitepolicy",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/white_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "RPC DeleteWhitePolicy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "operation": "deletewhitepolicy",
+      "input": {
+        "body": {}
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/api/v3/white_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {}
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {}
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      },
+      "tags": [
+        "generated"
+      ]
+    },
+    {
+      "name": "domain block full L2 chain",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "capability": "x-venus.domain.block",
+      "input": {
+        "domain": "blocked.example",
+        "end_time": 60,
+        "reason": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/block_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "block_policy": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/block_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "block_policy": []
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/block_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            },
+            "bodyJSON": {
+              "type": 2,
+              "block_content": "blocked.example",
+              "end_time": 60
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "id": "fake-block-1"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/block_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "block_policy": [
+                  {
+                    "type": 2,
+                    "block_content": "blocked.example",
+                    "end_time": 60,
+                    "id": "fake-block-1"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "domain block keeps existing policy",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo",
+        "interface_verified": true
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "capability": "x-venus.domain.block",
+      "input": {
+        "domain": "blocked.example",
+        "end_time": 60,
+        "reason": "fixture"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/block_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "block_policy": [
+                  {
+                    "type": 2,
+                    "block_content": "blocked.example",
+                    "end_time": 60,
+                    "id": "fake-block-1"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/block_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "block_policy": [
+                  {
+                    "type": 2,
+                    "block_content": "blocked.example",
+                    "end_time": 60,
+                    "id": "fake-block-1"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/block_policy",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "block_policy": [
+                  {
+                    "type": 2,
+                    "block_content": "blocked.example",
+                    "end_time": 60,
+                    "id": "fake-block-1"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "native block requires compatibility check",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "capability": "x-venus.domain.block",
+      "input": {
+        "domain": "blocked.example",
+        "end_time": 60,
+        "reason": "fixture"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "runtime status golden contract",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo"
+      },
+      "secret": {
+        "password": "fake-venus-password"
+      },
+      "now": "2026-10-07T00:00:00Z",
+      "capability": "device.status.read",
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/v3/login",
+            "bodyJSON": {
+              "username": "demo",
+              "password": "a87a44116c44e9fff99c6bd4826ee756df16031f6d8f2b8f7b25fe2a2180999a"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "authorization": "fake-session"
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/sys_resource_info",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": [
+                {
+                  "device_type": 1,
+                  "cpu_usage": "21"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/v3/software_status",
+            "headers": {
+              "Authorization": "Bearer fake-session",
+              "Device-Type": "SOC"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "code": 0,
+              "data": {
+                "version": "V6079",
+                "status": 1
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.cpu == 21.0 && result.data.version == 'V6079'"
+      }
+    }
+  ]
+}

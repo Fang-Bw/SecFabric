@@ -1,0 +1,77 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 50,
+      "burst": 100
+    },
+    "maxConcurrency": 2,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "Device URL",
+        "x-sf-title": {
+          "en": "Device URL",
+          "zh": "设备地址"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS certificate",
+        "x-sf-title": {
+          "en": "Verify TLS certificate",
+          "zh": "验证 TLS 证书"
+        }
+      },
+      "app_id": {
+        "type": "string",
+        "default": "hybzapi",
+        "title": "Application ID",
+        "x-sf-title": {
+          "en": "Application ID",
+          "zh": "应用标识"
+        }
+      },
+      "signing_secret": {
+        "type": "string",
+        "x-sf-secret": true,
+        "title": "Signing secret",
+        "x-sf-title": {
+          "en": "Signing secret",
+          "zh": "签名密钥"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "app_id",
+      "signing_secret"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "sign",
+    "sign": {
+      "vars": {
+        "ts": "string(unixSeconds(now))"
+      },
+      "headers": {
+        "HY_BZ_API_APP_ID": "${config.app_id}",
+        "HY_BZ_API_TIMESTAMP": "${vars.ts}",
+        "HY_BZ_API_SIGNATURE": "${hmacMD5Hex(secret.signing_secret,request.bodyText+vars.ts)}"
+      }
+    }
+  }
+}

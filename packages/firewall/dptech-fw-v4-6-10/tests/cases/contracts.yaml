@@ -1,0 +1,2459 @@
+{
+  "cases": [
+    {
+      "name": "filter.status request contract",
+      "operation": "filter.status",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/system/sysinfolist/pfInEfList",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "pfInEfList": {
+                "enable": "true",
+                "ipVersion": "4"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "filter.status rejects HTTP failure",
+      "operation": "filter.status",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/system/sysinfolist/pfInEfList",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "filter.enable request contract",
+      "operation": "filter.enable",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/system/sysinfolist/pfInEfList",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "pfInEfList": {
+                "ipVersion": "4",
+                "enable": "true"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "filter.enable rejects HTTP failure",
+      "operation": "filter.enable",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/system/sysinfolist/pfInEfList",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "pfInEfList": {
+                "ipVersion": "4",
+                "enable": "true"
+              }
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "address.list request contract",
+      "operation": "address.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "address.list rejects HTTP failure",
+      "operation": "address.list",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "address.create request contract",
+      "operation": "address.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-deny",
+        "ips": [
+          "192.0.2.123/32"
+        ],
+        "description": "secfabric managed",
+        "old_name": "secfabric-deny"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "192.0.2.123/32",
+                "expIp": ""
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "address.create rejects HTTP failure",
+      "operation": "address.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-deny",
+        "ips": [
+          "192.0.2.123/32"
+        ],
+        "description": "secfabric managed",
+        "old_name": "secfabric-deny"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "192.0.2.123/32",
+                "expIp": ""
+              }
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "address.update request contract",
+      "operation": "address.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-deny",
+        "ips": [
+          "192.0.2.123/32"
+        ],
+        "description": "secfabric managed",
+        "old_name": "secfabric-deny"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "192.0.2.123/32",
+                "expIp": "",
+                "oldName": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "address.update rejects HTTP failure",
+      "operation": "address.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-deny",
+        "ips": [
+          "192.0.2.123/32"
+        ],
+        "description": "secfabric managed",
+        "old_name": "secfabric-deny"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "192.0.2.123/32",
+                "expIp": "",
+                "oldName": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "address.delete request contract",
+      "operation": "address.delete",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-deny"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "address.delete rejects HTTP failure",
+      "operation": "address.delete",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-deny"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "policy.get request contract",
+      "operation": "policy.get",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "name": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "securitypolicylist": [
+                {
+                  "name": "secfabric-deny",
+                  "enabled": "1",
+                  "action": "deny",
+                  "sourceIpObjects": "secfabric-deny"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.get rejects HTTP failure",
+      "operation": "policy.get",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "name": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "policy.create request contract",
+      "operation": "policy.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-test",
+        "action": "deny",
+        "enabled": true,
+        "sources": [
+          "secfabric-deny"
+        ],
+        "old_name": "secfabric-test"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "securitypolicylist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-test",
+                "enabled": "1",
+                "action": "deny",
+                "oldName": "",
+                "sourceIpGroups": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.create rejects HTTP failure",
+      "operation": "policy.create",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-test",
+        "action": "deny",
+        "enabled": true,
+        "sources": [
+          "secfabric-deny"
+        ],
+        "old_name": "secfabric-test"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "securitypolicylist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-test",
+                "enabled": "1",
+                "action": "deny",
+                "oldName": "",
+                "sourceIpGroups": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "policy.update request contract",
+      "operation": "policy.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-test",
+        "action": "deny",
+        "enabled": true,
+        "sources": [
+          "secfabric-deny"
+        ],
+        "old_name": "secfabric-test"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "securitypolicylist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-test",
+                "enabled": "1",
+                "action": "deny",
+                "oldName": "secfabric-test",
+                "sourceIpObjects": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.update rejects HTTP failure",
+      "operation": "policy.update",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-test",
+        "action": "deny",
+        "enabled": true,
+        "sources": [
+          "secfabric-deny"
+        ],
+        "old_name": "secfabric-test"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "securitypolicylist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-test",
+                "enabled": "1",
+                "action": "deny",
+                "oldName": "secfabric-test",
+                "sourceIpObjects": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "policy.delete request contract",
+      "operation": "policy.delete",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-test"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "securitypolicylist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-test"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "policy.delete rejects HTTP failure",
+      "operation": "policy.delete",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "name": "secfabric-test"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "DELETE",
+            "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "securitypolicylist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-test"
+              }
+            }
+          },
+          "respond": {
+            "status": 400,
+            "body": {}
+          }
+        }
+      ],
+      "expect": {
+        "success": false,
+        "code": "SF_UPSTREAM_HTTP"
+      }
+    },
+    {
+      "name": "config-address-group golden row",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "address_group",
+            "config_type": "address_group",
+            "object_name": "secfabric-deny",
+            "attributes": {
+              "name": "secfabric-deny",
+              "ip": "192.0.2.123/32",
+              "desc": "secfabric managed"
+            },
+            "object_id": "secfabric-deny",
+            "members": [
+              "192.0.2.123/32"
+            ]
+          }
+        ]
+      },
+      "dataset": "config-address-group",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "config-policy golden row",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "name": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "securitypolicylist": [
+                {
+                  "name": "secfabric-deny",
+                  "enabled": "1",
+                  "action": "deny",
+                  "sourceIpObjects": "secfabric-deny"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "policy",
+            "config_type": "policy",
+            "object_name": "secfabric-deny",
+            "attributes": {
+              "name": "secfabric-deny",
+              "enabled": "1",
+              "action": "deny",
+              "sourceIpObjects": "secfabric-deny"
+            },
+            "object_id": "secfabric-deny",
+            "enabled": true,
+            "rule_action": "deny",
+            "src_addrs": [
+              "secfabric-deny"
+            ]
+          }
+        ]
+      },
+      "dataset": "config-policy",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "config-packet-filter golden row",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/system/sysinfolist/pfInEfList",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "pfInEfList": {
+                "enable": "true",
+                "ipVersion": "4"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-10-07T00:00:00Z",
+            "data_type": "object",
+            "config_type": "object",
+            "object_name": "packet-filter",
+            "attributes": {
+              "enable": "true",
+              "ipVersion": "4"
+            },
+            "enabled": true
+          }
+        ]
+      },
+      "dataset": "config-packet-filter",
+      "now": "2026-10-07T00:00:00Z"
+    },
+    {
+      "name": "network.block_ip apply verify rollback",
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "192.0.2.123/32",
+                "expIp": "",
+                "oldName": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "",
+                "expIp": "",
+                "oldName": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "network.block_ip requires explicit compatibility confirmation",
+      "capability": "network.block_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": false,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "network.unblock_ip apply verify rollback",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "",
+                "expIp": "",
+                "oldName": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "192.0.2.123/32",
+                "expIp": "",
+                "oldName": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "network.unblock_ip requires explicit compatibility confirmation",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": false,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "network.address_group.add_member apply verify rollback",
+      "capability": "network.address_group.add_member",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "member": "192.0.2.123",
+        "group": "secfabric-deny",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "192.0.2.123/32",
+                "expIp": "",
+                "oldName": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "",
+                "expIp": "",
+                "oldName": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "network.address_group.add_member requires explicit compatibility confirmation",
+      "capability": "network.address_group.add_member",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": false,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "member": "192.0.2.123",
+        "group": "secfabric-deny",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "network.address_group.remove_member apply verify rollback",
+      "capability": "network.address_group.remove_member",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "member": "192.0.2.123",
+        "group": "secfabric-deny",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "",
+                "expIp": "",
+                "oldName": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "PUT",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "bodyJSON": {
+              "netaddrobjlist": {
+                "ipVersion": "4",
+                "vsysName": "PublicSystem",
+                "name": "secfabric-deny",
+                "desc": "secfabric managed",
+                "ip": "192.0.2.123/32",
+                "expIp": "",
+                "oldName": "secfabric-deny"
+              }
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0"
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": true,
+        "verify": true,
+        "rollback": true,
+        "assert": "result.data.applied"
+      }
+    },
+    {
+      "name": "network.address_group.remove_member requires explicit compatibility confirmation",
+      "capability": "network.address_group.remove_member",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": false,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "member": "192.0.2.123",
+        "group": "secfabric-deny",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_PRECHECK_FAILED"
+      }
+    },
+    {
+      "name": "network.address_group.read mapped read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1"
+      },
+      "capability": "network.address_group.read"
+    },
+    {
+      "name": "blocklist.read mapped read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1"
+      },
+      "capability": "blocklist.read"
+    },
+    {
+      "name": "network.policy.read mapped read",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "name": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "securitypolicylist": [
+                {
+                  "name": "secfabric-deny",
+                  "enabled": "1",
+                  "action": "deny",
+                  "sourceIpObjects": "secfabric-deny"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.items.size() == 1"
+      },
+      "capability": "network.policy.read"
+    },
+    {
+      "name": "network.unblock_ip rejects unknown group field",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed",
+                  "unrecognizedConfiguration": {
+                    "keep": "operator-owned"
+                  }
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed",
+                  "unrecognizedConfiguration": {
+                    "keep": "operator-owned"
+                  }
+                }
+              ]
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "network.unblock_ip rejects non-host member",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/24",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "secfabric-deny",
+                  "ip": "192.0.2.123/24",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    },
+    {
+      "name": "network.unblock_ip rejects different group",
+      "capability": "network.unblock_ip",
+      "config": {
+        "base_url": "http://mock.invalid",
+        "username": "demo",
+        "tls_verify": true,
+        "interface_verified": true,
+        "block_group_enforced": true,
+        "managed_group": "secfabric-deny",
+        "policy_name": "secfabric-deny"
+      },
+      "secret": {
+        "password": "fake-r13a-password"
+      },
+      "input": {
+        "ip": "192.0.2.123",
+        "reason": "fake-r13a-case"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "other-object",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/func/web_main/api/netaddr/netaddr_obj/netaddrobjlist",
+            "headers": {
+              "Authorization": "Basic ZGVtbzpmYWtlLXIxM2EtcGFzc3dvcmQ="
+            },
+            "query": {
+              "ipVersion": "4",
+              "vsysName": "PublicSystem",
+              "searchValue": "secfabric-deny"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret": "0",
+              "netaddrobjlist": [
+                {
+                  "name": "other-object",
+                  "ip": "192.0.2.123/32",
+                  "desc": "secfabric managed"
+                }
+              ]
+            }
+          },
+          "times": 1
+        }
+      ],
+      "expect": {
+        "success": false
+      }
+    }
+  ]
+}

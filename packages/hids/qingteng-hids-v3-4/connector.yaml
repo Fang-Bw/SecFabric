@@ -1,0 +1,95 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "10s",
+    "maxResponseBytes": "4MiB",
+    "maxConcurrency": 4,
+    "headers": {
+      "Content-Type": "application/json"
+    }
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri"
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1
+      },
+      "password": {
+        "type": "string",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "system_type": {
+        "type": "string",
+        "enum": [
+          "linux",
+          "win"
+        ],
+        "default": "linux"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true
+      },
+      "interface_verified": {
+        "type": "boolean",
+        "default": false
+      },
+      "baseline_job_id": {
+        "type": "string",
+        "default": "",
+        "title": "Existing baseline job ID"
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "session",
+    "session": {
+      "login": {
+        "method": "POST",
+        "path": "/v1/api/auth",
+        "body": {
+          "username": "${config.username}",
+          "password": "${secret.password}"
+        },
+        "success": "resp.status == 200 && resp.body.success == true && resp.body.data.comId != '' && resp.body.data.jwt != '' && resp.body.data.signKey != ''",
+        "extract": {
+          "comId": "resp.body.data.comId",
+          "jwt": "resp.body.data.jwt",
+          "signKey": "resp.body.data.signKey"
+        }
+      },
+      "apply": {
+        "headers": {
+          "Authorization": "Bearer ${auth.jwt}",
+          "comId": "${auth.comId}"
+        },
+        "sign": {
+          "vars": {
+            "timestamp": "string(unixSeconds(now))",
+            "payload": "request.method == 'GET' ? request.queryKeyValues : request.bodyText"
+          },
+          "headers": {
+            "timestamp": "${vars.timestamp}",
+            "sign": "${sha1Hex(auth.comId + vars.payload + vars.timestamp + auth.signKey)}"
+          }
+        }
+      },
+      "ttl": "20m",
+      "reloginWhen": "resp.status == 401 || resp.status == 403"
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "definitions": [
+    {
+      "id": "x-ctyun.access_control.block_ip",
+      "kind": "mutation",
+      "risk": "L2",
+      "title": {
+        "en": "Permanently add managed IP block",
+        "zh": "永久新增托管 IP 封禁"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "ip": {
+            "type": "string",
+            "format": "ipv4",
+            "x-sf-target": "ip",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "ip",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "applied": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "applied"
+        ]
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "octobus-impl",
+      "steps": [
+        {
+          "id": "read",
+          "operation": "domain.list",
+          "input": {
+            "page": 1,
+            "page_size": 50
+          }
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "",
+        "raw": "${steps.read.data}"
+      }
+    },
+    {
+      "capability": "x-ctyun.access_control.block_ip",
+      "fieldSource": "octobus-impl",
+      "irreversible": {
+        "en": "The reference API has no delete or rule lookup method. This creates a permanent rule; removal requires vendor administration. TTL is unavailable. Acknowledgment confirms insertion, not a subsequent state read.",
+        "zh": "参考 API 没有删除或规则查询方法。此操作创建永久规则，需要通过厂商管理端移除；不支持 TTL。仅确认插入回执，不冒充事后状态核验。"
+      },
+      "precheck": [
+        {
+          "expr": "has(config.domain) && config.domain != '' && has(config.product_code) && config.product_code != ''",
+          "message": "Configure the exact target domain and product before a permanent block."
+        },
+        {
+          "expr": "config.interface_verified",
+          "message": "Confirm the interface and domain before permanent changes."
+        },
+        {
+          "expr": "!cap.ip.contains('/') && !cap.ip.contains(':')",
+          "message": "Only an individual IPv4 address is evidenced."
+        }
+      ],
+      "snapshot": {
+        "operation": "access_control.switch.read",
+        "input": {}
+      },
+      "steps": [
+        {
+          "id": "current",
+          "operation": "access_control.switch.read",
+          "input": {}
+        },
+        {
+          "id": "insert",
+          "operation": "access_control.create",
+          "input": {
+            "safe": "${has(steps.current.data.data) && has(steps.current.data.data.mod) && steps.current.data.data.mod == 'ON'}",
+            "body": {
+              "domains": [
+                "${config.domain}"
+              ],
+              "productCode": "${config.product_code}",
+              "accessControlConfigs": [
+                {
+                  "mod": "ON",
+                  "act": "BLOCK",
+                  "ruleName": "secfabric-${cap.ip}",
+                  "publicRange": [
+                    {
+                      "zone": "IP",
+                      "equal": "true",
+                      "publicContent": "${cap.ip}"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "output": {
+        "applied": true
+      }
+    }
+  ]
+}

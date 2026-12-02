@@ -1,0 +1,53 @@
+{
+  "name": "policy.get",
+  "sourceRef": "octobus@fe5f59b:services/dptech__fw_v4-6-10#GetSecurityPolicy",
+  "note": "Independently authored local protocol fixture. Complete requests and outputs are compared; no appliance verification is claimed.",
+  "reference": {
+    "service": "dptech__fw_v4-6-10",
+    "method": "DPtech_FW_V4610.DPtech_FW_V4610/GetSecurityPolicy",
+    "input": {
+      "policyName": "secfabric-deny"
+    },
+    "config": {
+      "host": "$upstream"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-r13a-password"
+    }
+  },
+  "sfp": {
+    "operation": "policy.get",
+    "input": {},
+    "config": {
+      "username": "demo",
+      "tls_verify": true,
+      "interface_verified": true,
+      "block_group_enforced": true,
+      "managed_group": "secfabric-deny",
+      "policy_name": "secfabric-deny"
+    },
+    "secret": {
+      "password": "fake-r13a-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "GET",
+      "path": "/func/web_main/api/pf_policy/pf_policy/pf_policy/securitypolicylist",
+      "status": 200,
+      "body": {
+        "ret": "0",
+        "securitypolicylist": [
+          {
+            "name": "secfabric-deny",
+            "enabled": "1",
+            "action": "deny",
+            "sourceIpObjects": "secfabric-deny"
+          }
+        ]
+      }
+    }
+  ],
+  "masks": []
+}

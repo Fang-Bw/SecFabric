@@ -1,0 +1,155 @@
+{
+  "datasets": [
+    {
+      "id": "dc",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "dc.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "ci_id": "'datacenterasset:' + string(r.id)",
+        "ci_class": "'datacenterasset'",
+        "first_seen": "default(r.created, '').matches('.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? r.created : null",
+        "updated_time": "default(r.modified, '').matches('.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? r.modified : null",
+        "raw": "r",
+        "host_name": "default(r.hostname, null)",
+        "host_ip": "size(default(r.ipaddresses, [])) > 0 ? r.ipaddresses[0] : null",
+        "business_name": "has(r.service_env) && r.service_env != null ? default(r.service_env.service, null) : null",
+        "environment": "has(r.service_env) && r.service_env != null ? default(r.service_env.environment, null) : null",
+        "owner": "(size(default(r.technical_owners, [])) > 0 ? r.technical_owners : default(r.business_owners, [])).map(u,u.username).distinct().join(', ')",
+        "contacts": "default(r.technical_owners, []).map(u,{'id':string(u.id),'name':u.username,'role':'technical'}) + default(r.business_owners, []).map(u,{'id':string(u.id),'name':u.username,'role':'business'})"
+      }
+    },
+    {
+      "id": "vm",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "vm.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "ci_id": "'virtualserver:' + string(r.id)",
+        "ci_class": "'virtualserver'",
+        "first_seen": "default(r.created, '').matches('.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? r.created : null",
+        "updated_time": "default(r.modified, '').matches('.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? r.modified : null",
+        "raw": "r",
+        "host_name": "default(r.hostname, null)",
+        "host_ip": "size(default(r.ipaddresses, [])) > 0 ? r.ipaddresses[0] : null",
+        "business_name": "has(r.service_env) && r.service_env != null ? default(r.service_env.service, null) : null",
+        "environment": "has(r.service_env) && r.service_env != null ? default(r.service_env.environment, null) : null",
+        "owner": "(size(default(r.technical_owners, [])) > 0 ? r.technical_owners : default(r.business_owners, [])).map(u,u.username).distinct().join(', ')",
+        "contacts": "default(r.technical_owners, []).map(u,{'id':string(u.id),'name':u.username,'role':'technical'}) + default(r.business_owners, []).map(u,{'id':string(u.id),'name':u.username,'role':'business'})"
+      }
+    },
+    {
+      "id": "cloud",
+      "kind": "asset",
+      "data_types": [
+        "host"
+      ],
+      "operation": "cloud.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'host'",
+        "ci_id": "'cloudhost:' + string(r.id)",
+        "ci_class": "'cloudhost'",
+        "first_seen": "default(r.created, '').matches('.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? r.created : null",
+        "updated_time": "default(r.modified, '').matches('.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? r.modified : null",
+        "raw": "r",
+        "host_name": "default(r.hostname, null)",
+        "host_ip": "size(default(r.ipaddresses, [])) > 0 ? r.ipaddresses[0] : null",
+        "business_name": "has(r.service_env) && r.service_env != null ? default(r.service_env.service, null) : null",
+        "environment": "has(r.service_env) && r.service_env != null ? default(r.service_env.environment, null) : null",
+        "owner": "(size(default(r.technical_owners, [])) > 0 ? r.technical_owners : default(r.business_owners, [])).map(u,u.username).distinct().join(', ')",
+        "contacts": "default(r.technical_owners, []).map(u,{'id':string(u.id),'name':u.username,'role':'technical'}) + default(r.business_owners, []).map(u,{'id':string(u.id),'name':u.username,'role':'business'})"
+      }
+    },
+    {
+      "id": "services",
+      "kind": "asset",
+      "data_types": [
+        "business"
+      ],
+      "operation": "services.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'business'",
+        "ci_id": "'service:' + string(r.id)",
+        "ci_class": "'service'",
+        "first_seen": "default(r.created, '').matches('.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? r.created : null",
+        "updated_time": "default(r.modified, '').matches('.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? r.modified : null",
+        "raw": "r",
+        "host_name": "r.name",
+        "business_name": "r.name",
+        "business_id": "string(r.id)",
+        "owner": "(size(default(r.technical_owners, [])) > 0 ? r.technical_owners : default(r.business_owners, [])).map(u,u.username).distinct().join(', ')",
+        "owner_group": "has(r.support_team) && r.support_team != null ? default(r.support_team.name, null) : null",
+        "contacts": "default(r.technical_owners, []).map(u,{'id':string(u.id),'name':u.username,'role':'technical'}) + default(r.business_owners, []).map(u,{'id':string(u.id),'name':u.username,'role':'business'})"
+      }
+    },
+    {
+      "id": "ips",
+      "kind": "asset",
+      "data_types": [
+        "ip_address"
+      ],
+      "operation": "ips.list",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "25s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'ip_address'",
+        "ci_id": "'ipaddress:' + string(r.id)",
+        "ci_class": "'ipaddress'",
+        "first_seen": "default(r.created, '').matches('.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? r.created : null",
+        "updated_time": "default(r.modified, '').matches('.*(Z|[+-][0-9]{2}:[0-9]{2})$') ? r.modified : null",
+        "raw": "r",
+        "host_name": "default(r.hostname, null)",
+        "host_ip": "r.address"
+      }
+    }
+  ]
+}

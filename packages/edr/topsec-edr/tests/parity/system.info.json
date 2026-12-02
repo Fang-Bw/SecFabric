@@ -1,0 +1,67 @@
+{
+  "name": "system.info",
+  "sourceRef": "octobus@fe5f59b:services/topsec__edr#GetSystemInfo",
+  "sfp": {
+    "operation": "system.info",
+    "input": {},
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": false,
+      "username": "demo"
+    },
+    "secret": {
+      "password": "fake-topsec-password",
+      "aes_key": "fake0123456789012345678901234567",
+      "aes_iv": "fake012345678901",
+      "sign_salt": "fake-b3-protocol-salt"
+    }
+  },
+  "masks": [],
+  "reference": {
+    "service": "topsec__edr",
+    "method": "TopSec_EDR.TopSec_EDR/GetSystemInfo",
+    "setup": [
+      {
+        "method": "TopSec_EDR.TopSec_EDR/Login",
+        "input": {
+          "username": "demo",
+          "password": "fake-topsec-password"
+        }
+      }
+    ],
+    "input": {},
+    "config": {
+      "host": "http://mock"
+    },
+    "secret": {
+      "username": "demo",
+      "password": "fake-topsec-password",
+      "apiToken": "fake-topsec-session"
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    }
+  },
+  "note": "Reference protocol AES material is fixed in the pinned implementation; the batch parity runner injects those facts only into a disposable SFP copy. Committed fixtures use synthetic material. No secret-source, ciphertext, nonce or signature masks are applied; JSON serialization/ciphertext, query-signature and output projection differences remain visible.",
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/auth/token",
+      "status": 200,
+      "body": {
+        "token": "fake-topsec-session"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/view/system_view",
+      "status": 200,
+      "body": {
+        "data": {
+          "cpu_usage": 12
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "cases": [
+    {
+      "name": "logs.info request and response contract",
+      "operation": "logs.info",
+      "input": {
+        "ids": [
+          "log-52"
+        ]
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_token": "fake-siem-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/pedestal/rpc",
+            "headers": {
+              "Authorization": "bearer fake-siem-token",
+              "x-menu-name": "31",
+              "x-request-path": "pedestal"
+            },
+            "bodyJSON": {
+              "method": "LogService.SearchLogInfo",
+              "params": {
+                "ids": [
+                  "log-52"
+                ]
+              },
+              "jsonrpc": "2.0",
+              "id": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "id": "0",
+              "result": {
+                "data": [
+                  {
+                    "log_id": "log-52",
+                    "src_ip": "192.0.2.52",
+                    "event": "synthetic event"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"jsonrpc\":\"2.0\",\"id\":\"0\",\"result\":{\"data\":[{\"log_id\":\"log-52\",\"src_ip\":\"192.0.2.52\",\"event\":\"synthetic event\"}]}}"
+      }
+    },
+    {
+      "name": "logs.list request and response contract",
+      "operation": "logs.list",
+      "input": {
+        "count": 20,
+        "offset": 0
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_token": "fake-siem-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/pedestal/rpc",
+            "headers": {
+              "Authorization": "bearer fake-siem-token",
+              "x-menu-name": "31",
+              "x-request-path": "pedestal"
+            },
+            "bodyJSON": {
+              "method": "LogService.SearchLogList",
+              "params": {
+                "count": 20,
+                "offset": 0
+              },
+              "jsonrpc": "2.0",
+              "id": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "id": "0",
+              "result": {
+                "data": [
+                  {
+                    "log_id": "log-52",
+                    "src_ip": "192.0.2.52",
+                    "event": "synthetic event"
+                  }
+                ],
+                "start_time": 1791417600,
+                "end_time": 1791417660
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"jsonrpc\":\"2.0\",\"id\":\"0\",\"result\":{\"data\":[{\"log_id\":\"log-52\",\"src_ip\":\"192.0.2.52\",\"event\":\"synthetic event\"}],\"start_time\":1791417600,\"end_time\":1791417660}}"
+      }
+    },
+    {
+      "name": "logs.aggregate request and response contract",
+      "operation": "logs.aggregate",
+      "input": {
+        "key": [
+          "src_ip"
+        ],
+        "count": 20,
+        "asc": false
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_token": "fake-siem-token"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/pedestal/rpc",
+            "headers": {
+              "Authorization": "bearer fake-siem-token",
+              "x-menu-name": "31",
+              "x-request-path": "pedestal"
+            },
+            "bodyJSON": {
+              "method": "LogService.SearchAggregationStatistics",
+              "params": {
+                "key": [
+                  "src_ip"
+                ],
+                "count": 20,
+                "asc": false
+              },
+              "jsonrpc": "2.0",
+              "id": "0"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "jsonrpc": "2.0",
+              "id": "0",
+              "result": {
+                "data": [
+                  {
+                    "result": {
+                      "src_ip": "192.0.2.52"
+                    },
+                    "data": [
+                      {
+                        "start_time": 1791417600,
+                        "count": 2
+                      }
+                    ],
+                    "count": 2
+                  }
+                ],
+                "total": 2
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data == {\"jsonrpc\":\"2.0\",\"id\":\"0\",\"result\":{\"data\":[{\"result\":{\"src_ip\":\"192.0.2.52\"},\"data\":[{\"start_time\":1791417600,\"count\":2}],\"count\":2}],\"total\":2}}"
+      }
+    },
+    {
+      "name": "reject scalar IP filter before HTTP",
+      "operation": "logs.list",
+      "input": {
+        "filter": {
+          "src_ip": "192.0.2.52"
+        }
+      },
+      "config": {
+        "base_url": "http://mock.invalid",
+        "tls_verify": true
+      },
+      "secret": {
+        "api_token": "fake-siem-token"
+      },
+      "mock": [],
+      "expect": {
+        "success": false,
+        "code": "SF_INPUT_INVALID"
+      }
+    }
+  ]
+}

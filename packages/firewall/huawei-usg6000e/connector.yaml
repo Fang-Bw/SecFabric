@@ -1,0 +1,75 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${config.tls_verify}",
+    "timeout": "5s",
+    "headers": {
+      "Accept": "application/yang-data+xml",
+      "Cache-Control": "no-cache,no-store"
+    },
+    "rateLimit": {
+      "rps": 20,
+      "burst": 20
+    },
+    "maxConcurrency": 1,
+    "maxResponseBytes": "2MiB"
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://",
+        "title": "Device HTTPS URL",
+        "x-sf-title": {
+          "en": "Device HTTPS URL",
+          "zh": "设备 HTTPS 地址"
+        }
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "default": true,
+        "title": "Verify TLS certificate",
+        "x-sf-title": {
+          "en": "Verify TLS certificate",
+          "zh": "验证 TLS 证书"
+        }
+      },
+      "username": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true,
+        "title": "Username",
+        "x-sf-title": {
+          "en": "Username",
+          "zh": "用户名"
+        }
+      },
+      "password": {
+        "type": "string",
+        "minLength": 1,
+        "x-sf-secret": true,
+        "title": "Password",
+        "x-sf-title": {
+          "en": "Password",
+          "zh": "密码"
+        }
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "basic",
+    "basic": {
+      "username": "${secret.username}",
+      "password": "${secret.password}"
+    }
+  }
+}

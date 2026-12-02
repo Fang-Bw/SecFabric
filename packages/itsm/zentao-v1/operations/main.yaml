@@ -1,0 +1,505 @@
+{
+  "operations": [
+    {
+      "id": "bugs.list",
+      "title": {
+        "en": "records.list",
+        "zh": "查询产品工单"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.zentao.net/book/api/720.html",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "GET",
+        "path": "/api.php/v1/products/${config.product_id}/bugs"
+      },
+      "response": {
+        "items": "resp.body.bugs.filter(r,int(r.product)==config.product_id)",
+        "total": "int(resp.body.total)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 100,
+        "startPage": 1,
+        "hasMore": "int(resp.body.page) * int(resp.body.limit) < int(resp.body.total)"
+      }
+    },
+    {
+      "id": "tickets.list",
+      "title": {
+        "en": "records.list",
+        "zh": "查询产品工单"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.zentao.net/book/api/1266.html",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "GET",
+        "path": "/api.php/v1/tickets"
+      },
+      "response": {
+        "items": "resp.body.tickets.filter(r,int(r.product)==config.product_id)",
+        "total": "int(resp.body.total)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "limit",
+        "pageSize": 100,
+        "maxPages": 100,
+        "startPage": 1,
+        "hasMore": "int(resp.body.page) * int(resp.body.limit) < int(resp.body.total)"
+      }
+    },
+    {
+      "id": "records.list",
+      "title": {
+        "en": "records.list",
+        "zh": "查询产品工单"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.zentao.net/book/api/1266.html",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "compose": {
+        "steps": [
+          {
+            "id": "tickets",
+            "operation": "tickets.list",
+            "input": {},
+            "skipIf": "config.resource != 'tickets'"
+          },
+          {
+            "id": "bugs",
+            "operation": "bugs.list",
+            "input": {},
+            "skipIf": "config.resource != 'bugs'"
+          }
+        ],
+        "items": "config.resource == 'bugs' ? steps.bugs.items : steps.tickets.items"
+      }
+    },
+    {
+      "id": "record.get",
+      "title": {
+        "en": "record.get",
+        "zh": "读取工单"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.zentao.net/book/api/1267.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "GET",
+        "path": "/api.php/v1/${config.resource}/${input.ticket_id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && has(resp.body.id) && int(resp.body.product) == config.product_id",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "bugs.create",
+      "title": {
+        "en": "record.create",
+        "zh": "创建工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://www.zentao.net/book/api/721.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "POST",
+        "path": "/api.php/v1/products/${config.product_id}/bugs",
+        "body": "${input.fields}"
+      }
+    },
+    {
+      "id": "tickets.create",
+      "title": {
+        "en": "record.create",
+        "zh": "创建工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://www.zentao.net/book/api/1269.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "POST",
+        "path": "/api.php/v1/tickets",
+        "body": "${input.fields}"
+      }
+    },
+    {
+      "id": "record.edit",
+      "title": {
+        "en": "record.edit",
+        "zh": "修改工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": true,
+      "sourceRef": "https://www.zentao.net/book/api/723.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "PUT",
+        "path": "/api.php/v1/${config.resource}/${input.ticket_id}",
+        "body": "${input.fields}"
+      }
+    },
+    {
+      "id": "record.delete",
+      "title": {
+        "en": "record.delete",
+        "zh": "删除本次创建工单"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": true,
+      "sourceRef": "https://www.zentao.net/book/api/1270.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "DELETE",
+        "path": "/api.php/v1/${config.resource}/${input.ticket_id}"
+      }
+    },
+    {
+      "id": "bug.resolve",
+      "title": {
+        "en": "bug.resolve",
+        "zh": "解决缺陷"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://www.zentao.net/book/api/1181.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "fields": {
+            "type": "object"
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [
+          "ticket_id",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "POST",
+        "path": "/api.php/v1/bugs/${input.ticket_id}/resolve",
+        "body": "${input.fields}"
+      }
+    },
+    {
+      "id": "bug.close",
+      "title": {
+        "en": "bug.close",
+        "zh": "关闭缺陷"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://www.zentao.net/book/api/1121.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "fields": {
+            "type": "object"
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true,
+            "default": true
+          }
+        },
+        "required": [
+          "ticket_id",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "POST",
+        "path": "/api.php/v1/bugs/${input.ticket_id}/close",
+        "body": "${input.fields}"
+      }
+    },
+    {
+      "id": "bug.active",
+      "title": {
+        "en": "bug.active",
+        "zh": "激活缺陷"
+      },
+      "kind": "mutation",
+      "risk": "L1",
+      "idempotent": false,
+      "sourceRef": "https://www.zentao.net/book/api/1142.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "ticket_id",
+          "fields"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "POST",
+        "path": "/api.php/v1/bugs/${input.ticket_id}/active",
+        "body": "${input.fields}"
+      }
+    },
+    {
+      "id": "bugs.probe",
+      "title": {
+        "en": "module.probe",
+        "zh": "探测工单模块"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.zentao.net/book/api/1266.html",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "GET",
+        "path": "/api.php/v1/products/${config.product_id}/bugs",
+        "query": {
+          "page": 1,
+          "limit": 1
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.bugs) && type(resp.body.bugs) == list",
+        "data": "{'configured_resource':'bugs','module_available':true}"
+      }
+    },
+    {
+      "id": "tickets.probe",
+      "title": {
+        "en": "module.probe",
+        "zh": "探测工单模块"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.zentao.net/book/api/1266.html",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "GET",
+        "path": "/api.php/v1/tickets",
+        "query": {
+          "page": 1,
+          "limit": 1
+        }
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.tickets) && type(resp.body.tickets) == list",
+        "data": "{'configured_resource':'tickets','module_available':true}"
+      }
+    },
+    {
+      "id": "module.probe",
+      "title": {
+        "en": "module.probe",
+        "zh": "探测工单模块"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.zentao.net/book/api/1266.html",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "compose": {
+        "steps": [
+          {
+            "id": "tickets",
+            "operation": "tickets.probe",
+            "input": {},
+            "skipIf": "config.resource != 'tickets'"
+          },
+          {
+            "id": "bugs",
+            "operation": "bugs.probe",
+            "input": {},
+            "skipIf": "config.resource != 'bugs'"
+          }
+        ],
+        "items": "[config.resource == 'bugs' ? steps.bugs.data : steps.tickets.data]"
+      }
+    },
+    {
+      "id": "bug.closeable",
+      "title": {
+        "en": "Check Bug close state",
+        "zh": "检查 Bug 关闭前状态"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "https://www.zentao.net/book/api/722.html",
+      "input": {
+        "type": "object",
+        "properties": {
+          "ticket_id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "ticket_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "json",
+        "method": "GET",
+        "path": "/api.php/v1/${config.resource}/${input.ticket_id}"
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300 && has(resp.body.id) && int(resp.body.product) == config.product_id && (type(resp.body.status) == string ? resp.body.status : string(resp.body.status.code)) in ['active','resolved']",
+        "data": "resp.body",
+        "error": {
+          "code": "string(resp.status)",
+          "message": "'Bug must be active or resolved before closing'"
+        }
+      }
+    }
+  ]
+}

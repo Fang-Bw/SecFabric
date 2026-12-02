@@ -1,0 +1,78 @@
+{
+  "name": "sip.get_risk_terminals",
+  "sourceRef": "octobus@fe5f59b:services/sangfor__sip#GetRiskTerminals",
+  "note": "Independently authored protocol fixture. Signature differences remain until independently checked parity normalization is available. The temporary reference runtime additionally installs undici 7.16.0 (MIT), imported by the pinned service but omitted from its dependency manifest; existing SDK dependencies are unchanged.",
+  "reference": {
+    "service": "sangfor__sip",
+    "method": "SANGFOR_SIP.SANGFOR_SIP/GetRiskTerminals",
+    "config": {
+      "host": "http://mock"
+    },
+    "secret": {
+      "userName": "fixture-user",
+      "password": "fake-sip-password",
+      "platformName": "fixture-platform"
+    },
+    "input": {
+      "fromTime": "0",
+      "toTime": "1791331200",
+      "maxCount": 10000
+    },
+    "runtimeDependencies": {
+      "@chaitin-ai/octobus-sdk": "0.6.1",
+      "undici": "7.16.0"
+    },
+    "endpointBindings": {
+      "host": "url"
+    }
+  },
+  "sfp": {
+    "operation": "risky_endpoint.list",
+    "input": {
+      "from_time": 0,
+      "to_time": 1791331200,
+      "max_count": 10000
+    },
+    "config": {
+      "base_url": "http://mock",
+      "tls_verify": true,
+      "username": "fixture-user",
+      "platform_name": "fixture-platform"
+    },
+    "secret": {
+      "password": "fake-sip-password"
+    }
+  },
+  "upstream": [
+    {
+      "method": "POST",
+      "path": "/sangforinter/v1/auth/party/login",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "token": "fake-sip-session"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/sangforinter/v1/data/riskterminal",
+      "status": 200,
+      "body": {
+        "code": 0,
+        "data": {
+          "items": [
+            {
+              "ip": "192.0.2.43",
+              "fallLevel": 2,
+              "hostName": "fixture-terminal"
+            }
+          ],
+          "count": 1
+        }
+      }
+    }
+  ],
+  "masks": []
+}

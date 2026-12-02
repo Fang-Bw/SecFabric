@@ -1,0 +1,434 @@
+{
+  "operations": [
+    {
+      "id": "domain.list",
+      "title": {
+        "en": "QueryDomainList",
+        "zh": "QueryDomainList"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "sourceRef": "octobus@fe5f59b:services/ctyun__accessone#QueryDomainList",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "area_scope": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "enum": [
+              1
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          },
+          "page_size": {
+            "type": "integer",
+            "enum": [
+              50
+            ],
+            "description": "Automatic collection owns pagination; omit this field or use the fixed initial value."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/ctapi/v2/domain/query",
+        "query": {
+          "domain": "${has(input.domain) ? input.domain : null}",
+          "product_code": "${has(input.product_code) ? input.product_code : null}",
+          "status": "${has(input.status) ? input.status : null}",
+          "area_scope": "${has(input.area_scope) ? input.area_scope : null}",
+          "page": "${has(input.page) ? input.page : null}",
+          "page_size": "${has(input.page_size) ? input.page_size : null}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.returnObj.result",
+        "total": "int(resp.body.returnObj.total)"
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "pageSize": 50,
+        "maxPages": 100,
+        "startPage": 1
+      }
+    },
+    {
+      "id": "service.detail",
+      "title": {
+        "en": "QueryServiceDetail",
+        "zh": "QueryServiceDetail"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ctyun__accessone#QueryServiceDetail",
+      "input": {
+        "type": "object",
+        "properties": {
+          "product_code": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "product_code"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/ctapi/v1/sevice_detail",
+        "body": {
+          "product_code": "${input.product_code}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.result"
+      }
+    },
+    {
+      "id": "rule.switch.read",
+      "title": {
+        "en": "QueryDomainRuleAct",
+        "zh": "QueryDomainRuleAct"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ctyun__accessone#QueryDomainRuleAct",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/ctapi/v1/domainRule/getDomainRuleAct",
+        "body": {
+          "domain": "${has(input.domain) ? input.domain : config.domain}",
+          "productCode": "${has(input.product_code) ? input.product_code : config.product_code}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "rule.config.read",
+      "title": {
+        "en": "QueryDomainRuleConfig",
+        "zh": "QueryDomainRuleConfig"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ctyun__accessone#QueryDomainRuleConfig",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/ctapi/v1/domainRule/get",
+        "body": {
+          "domain": "${has(input.domain) ? input.domain : config.domain}",
+          "productCode": "${has(input.product_code) ? input.product_code : config.product_code}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.returnObj.results"
+      }
+    },
+    {
+      "id": "waf.config.read",
+      "title": {
+        "en": "QueryWafConfig",
+        "zh": "QueryWafConfig"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ctyun__accessone#QueryWafConfig",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/ctapi/v1/scdn/domain/wafConfigQuery",
+        "body": {
+          "domain": "${has(input.domain) ? input.domain : config.domain}",
+          "productCode": "${has(input.product_code) ? input.product_code : config.product_code}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "[resp.body.data]"
+      }
+    },
+    {
+      "id": "access_control.switch.read",
+      "title": {
+        "en": "QueryAccessControlSwitch",
+        "zh": "QueryAccessControlSwitch"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ctyun__accessone#QueryAccessControlSwitch",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/ctapi/v1/scdn/domain/queryAccessControlAct",
+        "body": {
+          "domain": "${has(input.domain) ? input.domain : config.domain}",
+          "productCode": "${has(input.product_code) ? input.product_code : config.product_code}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "access_control.create",
+      "title": {
+        "en": "InsertAccessControl",
+        "zh": "InsertAccessControl"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ctyun__accessone#InsertAccessControl",
+      "input": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object"
+          },
+          "safe": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "body",
+          "safe"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/ctapi/v1/scdn/domain/accessControlInsert",
+        "body": "${input.body}"
+      },
+      "response": {
+        "success": "resp.status == 200 && has(resp.body.code) && string(resp.body.code) == '100000' && has(resp.body.data) && type(resp.body.data) == list && resp.body.data.size() > 0 && resp.body.data.all(r, has(r.successIds) && type(r.successIds) == list && r.successIds.size() > 0)",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "access_control.switch.update",
+      "title": {
+        "en": "UpdateAccessControlSwitch",
+        "zh": "UpdateAccessControlSwitch"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ctyun__accessone#UpdateAccessControlSwitch",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "mod": {
+            "type": "string",
+            "enum": [
+              "ON",
+              "CLOSE"
+            ]
+          }
+        },
+        "required": [
+          "mod"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/ctapi/v1/scdn/domain/updateAccessControlAct",
+        "body": {
+          "domain": "${has(input.domain) ? input.domain : config.domain}",
+          "productCode": "${has(input.product_code) ? input.product_code : config.product_code}",
+          "mod": "${input.mod}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "resource_package.list",
+      "title": {
+        "en": "QueryResourcePackages",
+        "zh": "QueryResourcePackages"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ctyun__accessone#QueryResourcePackages",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/ctapi/v1/accessone/purchase/queryResourcePackages",
+        "body": {}
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body"
+      }
+    },
+    {
+      "id": "ipv6.unsupported_links.list",
+      "title": {
+        "en": "QueryIPv6NoSupLink",
+        "zh": "QueryIPv6NoSupLink"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": false,
+      "sourceRef": "octobus@fe5f59b:services/ctyun__accessone#QueryIPv6NoSupLink",
+      "input": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/ctapi/v1/ipv6/checkResult/getNoSupLink",
+        "body": {
+          "requestId": "${input.request_id}"
+        }
+      },
+      "response": {
+        "success": "resp.status >= 200 && resp.status < 300",
+        "data": "resp.body",
+        "items": "resp.body.returnObj.noSupLinks"
+      }
+    }
+  ]
+}

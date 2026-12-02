@@ -1,0 +1,83 @@
+{
+  "datasets": [
+    {
+      "id": "alerts",
+      "kind": "alert",
+      "operation": "alerts.list",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "r.startsAt",
+        "data_type": "'other'",
+        "alert_name": "default(r.labels.alertname, '')",
+        "description": "default(r.annotations.summary, '')",
+        "vendor_type": "default(r.status.state, '')",
+        "severity": "has(r.labels) && type(r.labels) == map && has(r.labels.severity) && type(r.labels.severity) == string ? enumMap('severity', r.labels.severity) : null"
+      },
+      "fieldSource": "octobus-impl",
+      "data_types": [
+        "other"
+      ],
+      "enums": {
+        "severity": {
+          "warning": 2,
+          "critical": 4,
+          "*": null
+        }
+      }
+    },
+    {
+      "id": "silences",
+      "kind": "config",
+      "operation": "silences.list",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'object'",
+        "config_type": "'object'",
+        "object_name": "r.comment",
+        "attributes": "r",
+        "object_id": "r.id",
+        "last_seen": "default(r.updatedAt, null)"
+      },
+      "fieldSource": "octobus-impl",
+      "data_types": [
+        "object"
+      ]
+    },
+    {
+      "id": "receivers",
+      "kind": "config",
+      "operation": "receivers.list",
+      "time": {
+        "field": "event_time"
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "20s"
+      },
+      "map": {
+        "event_time": "now",
+        "data_type": "'object'",
+        "config_type": "'object'",
+        "object_name": "r.name",
+        "attributes": "r"
+      },
+      "fieldSource": "octobus-impl",
+      "data_types": [
+        "object"
+      ]
+    }
+  ]
+}
