@@ -45,6 +45,97 @@ OAPIDevice {
   CreatedAt string `json:"createdAt"`
   UpdatedAt string `json:"updatedAt"`
  }
+OAPICapabilitySupport {
+  ID string `json:"id"`
+  Title map[string]string `json:"title"`
+  Kind string `json:"kind"`
+  Risk string `json:"risk"`
+  Reversible bool `json:"reversible"`
+  Verified bool `json:"verified"`
+  Irreversible map[string]string `json:"irreversible,omitempty"`
+ }
+OAPIDatasetSupport {
+  ID string `json:"id"`
+  Kind string `json:"kind"`
+  DataTypes []string `json:"dataTypes"`
+  Pushdown map[string][]string `json:"pushdown"`
+  MaxRows int `json:"maxRows"`
+  TimePushdown bool `json:"timePushdown"`
+  FieldSource string `json:"fieldSource,omitempty"`
+ }
+OAPIDeviceSupport {
+  Capabilities []OAPICapabilitySupport `json:"capabilities"`
+  Datasets []OAPIDatasetSupport `json:"datasets"`
+  Verification string `json:"verification"`
+  DeviceStatus bool `json:"deviceStatus"`
+ }
+OAPIDeviceDetail {
+  ID int64 `json:"id"`
+  Name string `json:"name"`
+  PackageName string `json:"packageName"`
+  PackageVersion string `json:"packageVersion"`
+  Labels map[string]string `json:"labels"`
+  Enabled bool `json:"enabled"`
+  HealthStatus string `json:"healthStatus"`
+  HealthMessage string `json:"healthMessage"`
+  ProductVersion string `json:"productVersion"`
+  LastCheckedAt *string `json:"lastCheckedAt"`
+  CreatedAt string `json:"createdAt"`
+  UpdatedAt string `json:"updatedAt"`
+  Support OAPIDeviceSupport `json:"support"`
+ }
+OAPIOperationsFilter {
+  ID int64 `path:"id"`
+  Class string `form:"class,optional"`
+  Tag string `form:"tag,optional"`
+  Keyword string `form:"keyword,optional"`
+  Op string `form:"op,optional"`
+  IncludeSchema *bool `form:"includeSchema,optional"`
+ }
+OAPIOperationSummary {
+  ID string `json:"id"`
+  Title map[string]string `json:"title"`
+  Tags []string `json:"tags"`
+  Class string `json:"class"`
+  Target string `json:"target,omitempty"`
+  Idempotent bool `json:"idempotent"`
+  Paginated bool `json:"paginated"`
+  FieldSource string `json:"fieldSource,omitempty"`
+  Note string `json:"note,omitempty"`
+  Input map[string]interface{} `json:"input,omitempty"`
+  Output map[string]interface{} `json:"output,omitempty"`
+ }
+OAPIDeviceOperationsResponse {
+  DeviceID int64 `json:"deviceId"`
+  PackageName string `json:"packageName"`
+  PackageVersion string `json:"packageVersion"`
+  Items []OAPIOperationSummary `json:"items"`
+  Total int `json:"total"`
+ }
+OAPIDataSourcesFilter {
+  Kind string `form:"kind,optional"`
+  DataType string `form:"dataType,optional"`
+ }
+OAPIDataSourceEntry {
+  DeviceID int64 `json:"deviceId"`
+  DeviceName string `json:"deviceName"`
+  PackageName string `json:"packageName"`
+  PackageVersion string `json:"packageVersion"`
+  HealthStatus string `json:"healthStatus"`
+  DatasetID string `json:"datasetId"`
+  Kind string `json:"kind"`
+  DataTypes []string `json:"dataTypes"`
+  TimePushdown bool `json:"timePushdown"`
+  Pushdown map[string][]string `json:"pushdown"`
+  MaxRows int `json:"maxRows"`
+  FieldSource string `json:"fieldSource,omitempty"`
+ }
+OAPIDataSourcesResponse {
+  Kind string `json:"kind,omitempty"`
+  CommonPushdown map[string][]string `json:"commonPushdown"`
+  Sources []OAPIDataSourceEntry `json:"sources"`
+  Total int `json:"total"`
+ }
 OAPIInvokeRequest {
   ID int64 `path:"id"`
   Operation string `path:"op"`
@@ -117,6 +208,7 @@ OAPICapabilityEntry {
   DeviceCount int `json:"deviceCount"`
   Packages []string `json:"packages"`
   Devices []string `json:"devices"`
+  DeviceIDs []int64 `json:"deviceIds"`
  }
 OAPIChangeRequest {
  HeaderIdempotencyKey string `header:"Idempotency-Key,optional"`
@@ -305,12 +397,18 @@ service secfabric {
  get /catalog/:id (CatalogIDRequest) returns (CatalogEntry)
  @handler OAPIDataKinds
  get /data/kinds returns (DataKindsResponse)
+ @handler OAPIDataSources
+ get /data/sources (OAPIDataSourcesFilter) returns (OAPIDataSourcesResponse)
  @handler OAPIDataSearch
  post /data/search (DataSearchRequest) returns (DataSearchResponse)
  @handler OAPICapabilities
  get /capabilities (OAPIListRequest) returns (OAPICapabilitiesResponse)
  @handler OAPIDevices
  get /devices (OAPIDeviceFilter) returns (OAPIDevicesResponse)
+ @handler OAPIDeviceDetail
+ get /devices/:id (OAPIIDRequest) returns (OAPIDeviceDetail)
+ @handler OAPIDeviceOperations
+ get /devices/:id/operations (OAPIOperationsFilter) returns (OAPIDeviceOperationsResponse)
  @handler OAPIQueryCapability
  post /query/capability (OAPICapabilityQueryRequest) returns (OAPICapabilityQueryResponse)
  @handler OAPIInvokeOperation

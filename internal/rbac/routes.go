@@ -25,6 +25,7 @@ var routePolicies = map[string]RoutePolicy{
 	"GET /oapi/v1/catalog":                            {Permission: PackageRead},
 	"GET /oapi/v1/catalog/:id":                        {Permission: PackageRead},
 	"GET /oapi/v1/data/kinds":                         {Permission: DataSearch},
+	"GET /oapi/v1/data/sources":                       {Permission: DataSearch},
 	"POST /oapi/v1/data/search":                       {Permission: DataSearch},
 	"GET /api/v1/data/kinds":                          {Permission: DataSearch},
 	"POST /api/v1/data/searches":                      {Permission: DataSearch},
@@ -42,6 +43,8 @@ var routePolicies = map[string]RoutePolicy{
 
 	"GET /oapi/v1/capabilities":                       {Permission: QueryExecute},
 	"GET /oapi/v1/devices":                            {Permission: DeviceRead},
+	"GET /oapi/v1/devices/:id":                        {Permission: DeviceRead},
+	"GET /oapi/v1/devices/:id/operations":             {Permission: QueryExecute},
 	"POST /oapi/v1/query/capability":                  {Permission: QueryExecute},
 	"POST /oapi/v1/devices/:id/operations/:op/invoke": {Permission: QueryExecute},
 	"POST /oapi/v1/changes":                           {Permission: ChangeCreate},

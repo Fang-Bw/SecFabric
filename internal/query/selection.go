@@ -134,7 +134,7 @@ func (s *Service) Capabilities(ctx context.Context) ([]Availability, error) {
 
 // Available projects capability support for an already authorized device selection.
 func Available(definition capability.Definition, rows []model.Device, packages map[string]model.PackageRecord, bindings map[int64]map[string]bool) Availability {
-	result := Availability{Definition: definition, Packages: []string{}, Devices: []string{}}
+	result := Availability{Definition: definition, Packages: []string{}, Devices: []string{}, DeviceIDs: []int64{}}
 	seen := map[string]bool{}
 	for _, row := range rows {
 		key := row.PackageName + "@" + row.PackageVersion
@@ -143,6 +143,7 @@ func Available(definition capability.Definition, rows []model.Device, packages m
 			continue
 		}
 		result.Devices = append(result.Devices, row.Name)
+		result.DeviceIDs = append(result.DeviceIDs, row.ID)
 		seen[key] = true
 	}
 	for key := range seen {
@@ -150,6 +151,7 @@ func Available(definition capability.Definition, rows []model.Device, packages m
 	}
 	sort.Strings(result.Packages)
 	sort.Strings(result.Devices)
+	slices.Sort(result.DeviceIDs)
 	result.DeviceCount = len(result.Devices)
 	result.PackageCount = len(result.Packages)
 	return result

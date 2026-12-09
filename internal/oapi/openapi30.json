@@ -409,6 +409,14 @@
                             "format": "int64",
                             "type": "integer"
                           },
+                          "deviceIds": {
+                            "items": {
+                              "format": "int64",
+                              "type": "integer"
+                            },
+                            "nullable": true,
+                            "type": "array"
+                          },
                           "devices": {
                             "items": {
                               "type": "string"
@@ -485,6 +493,7 @@
                         },
                         "required": [
                           "deviceCount",
+                          "deviceIds",
                           "devices",
                           "id",
                           "input",
@@ -6435,6 +6444,270 @@
         "summary": ""
       }
     },
+    "/oapi/v1/data/sources": {
+      "get": {
+        "operationId": "oAPIDataSources",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "allowEmptyValue": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dataType",
+            "schema": {
+              "allowEmptyValue": true,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "commonPushdown": {
+                      "additionalProperties": {
+                        "items": {
+                          "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                      },
+                      "nullable": true,
+                      "type": "object"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "sources": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "dataTypes": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "nullable": true,
+                            "type": "array"
+                          },
+                          "datasetId": {
+                            "type": "string"
+                          },
+                          "deviceId": {
+                            "format": "int64",
+                            "type": "integer"
+                          },
+                          "deviceName": {
+                            "type": "string"
+                          },
+                          "fieldSource": {
+                            "type": "string"
+                          },
+                          "healthStatus": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "maxRows": {
+                            "format": "int64",
+                            "type": "integer"
+                          },
+                          "packageName": {
+                            "type": "string"
+                          },
+                          "packageVersion": {
+                            "type": "string"
+                          },
+                          "pushdown": {
+                            "additionalProperties": {
+                              "items": {
+                                "type": "string"
+                              },
+                              "nullable": true,
+                              "type": "array"
+                            },
+                            "nullable": true,
+                            "type": "object"
+                          },
+                          "timePushdown": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "dataTypes",
+                          "datasetId",
+                          "deviceId",
+                          "deviceName",
+                          "healthStatus",
+                          "kind",
+                          "maxRows",
+                          "packageName",
+                          "packageVersion",
+                          "pushdown",
+                          "timePushdown"
+                        ],
+                        "type": "object"
+                      },
+                      "nullable": true,
+                      "type": "array"
+                    },
+                    "total": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "commonPushdown",
+                    "sources",
+                    "total"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the next allowed request (rounded up).",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          }
+        },
+        "summary": ""
+      }
+    },
     "/oapi/v1/devices": {
       "get": {
         "operationId": "oAPIDevices",
@@ -6715,6 +6988,633 @@
           }
         },
         "summary": "List authorized devices"
+      }
+    },
+    "/oapi/v1/devices/{id}": {
+      "get": {
+        "operationId": "oAPIDeviceDetail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "createdAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "healthMessage": {
+                      "type": "string"
+                    },
+                    "healthStatus": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "labels": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "nullable": true,
+                      "type": "object"
+                    },
+                    "lastCheckedAt": {
+                      "format": "date-time",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "packageName": {
+                      "type": "string"
+                    },
+                    "packageVersion": {
+                      "type": "string"
+                    },
+                    "productVersion": {
+                      "type": "string"
+                    },
+                    "support": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "capabilities": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "irreversible": {
+                                "additionalProperties": {
+                                  "type": "string"
+                                },
+                                "nullable": true,
+                                "type": "object"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "reversible": {
+                                "type": "boolean"
+                              },
+                              "risk": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "additionalProperties": {
+                                  "type": "string"
+                                },
+                                "nullable": true,
+                                "type": "object"
+                              },
+                              "verified": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "kind",
+                              "reversible",
+                              "risk",
+                              "title",
+                              "verified"
+                            ],
+                            "type": "object"
+                          },
+                          "nullable": true,
+                          "type": "array"
+                        },
+                        "datasets": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "dataTypes": {
+                                "items": {
+                                  "type": "string"
+                                },
+                                "nullable": true,
+                                "type": "array"
+                              },
+                              "fieldSource": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "kind": {
+                                "type": "string"
+                              },
+                              "maxRows": {
+                                "format": "int64",
+                                "type": "integer"
+                              },
+                              "pushdown": {
+                                "additionalProperties": {
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "nullable": true,
+                                  "type": "array"
+                                },
+                                "nullable": true,
+                                "type": "object"
+                              },
+                              "timePushdown": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "dataTypes",
+                              "id",
+                              "kind",
+                              "maxRows",
+                              "pushdown",
+                              "timePushdown"
+                            ],
+                            "type": "object"
+                          },
+                          "nullable": true,
+                          "type": "array"
+                        },
+                        "deviceStatus": {
+                          "type": "boolean"
+                        },
+                        "verification": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "capabilities",
+                        "datasets",
+                        "deviceStatus",
+                        "verification"
+                      ],
+                      "type": "object"
+                    },
+                    "updatedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "createdAt",
+                    "enabled",
+                    "healthMessage",
+                    "healthStatus",
+                    "id",
+                    "labels",
+                    "lastCheckedAt",
+                    "name",
+                    "packageName",
+                    "packageVersion",
+                    "productVersion",
+                    "support",
+                    "updatedAt"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the next allowed request (rounded up).",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          }
+        },
+        "summary": ""
+      }
+    },
+    "/oapi/v1/devices/{id}/operations": {
+      "get": {
+        "operationId": "oAPIDeviceOperations",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "class",
+            "schema": {
+              "allowEmptyValue": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "schema": {
+              "allowEmptyValue": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "schema": {
+              "allowEmptyValue": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "op",
+            "schema": {
+              "allowEmptyValue": true,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "includeSchema",
+            "schema": {
+              "allowEmptyValue": true,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "deviceId": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "items": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "class": {
+                            "type": "string"
+                          },
+                          "fieldSource": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "idempotent": {
+                            "type": "boolean"
+                          },
+                          "input": {
+                            "additionalProperties": {
+                              "nullable": true
+                            },
+                            "nullable": true,
+                            "type": "object"
+                          },
+                          "note": {
+                            "type": "string"
+                          },
+                          "output": {
+                            "additionalProperties": {
+                              "nullable": true
+                            },
+                            "nullable": true,
+                            "type": "object"
+                          },
+                          "paginated": {
+                            "type": "boolean"
+                          },
+                          "tags": {
+                            "items": {
+                              "type": "string"
+                            },
+                            "nullable": true,
+                            "type": "array"
+                          },
+                          "target": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "nullable": true,
+                            "type": "object"
+                          }
+                        },
+                        "required": [
+                          "class",
+                          "id",
+                          "idempotent",
+                          "paginated",
+                          "tags",
+                          "title"
+                        ],
+                        "type": "object"
+                      },
+                      "nullable": true,
+                      "type": "array"
+                    },
+                    "packageName": {
+                      "type": "string"
+                    },
+                    "packageVersion": {
+                      "type": "string"
+                    },
+                    "total": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "deviceId",
+                    "items",
+                    "packageName",
+                    "packageVersion",
+                    "total"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "405": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the next allowed request (rounded up).",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "See docs/api/error-codes.md; requestId correlates safe diagnostics."
+          }
+        },
+        "summary": ""
       }
     },
     "/oapi/v1/devices/{id}/operations/{op}/invoke": {

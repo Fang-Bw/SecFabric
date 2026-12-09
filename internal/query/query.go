@@ -266,6 +266,7 @@ type Availability struct {
 	DeviceCount    int                      `json:"deviceCount"`
 	Packages       []string                 `json:"packages"`
 	Devices        []string                 `json:"devices"`
+	DeviceIDs      []int64                  `json:"deviceIds"`
 }
 
 // Binding metadata classifies unsupported devices before secrets or slots are used.

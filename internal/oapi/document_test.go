@@ -17,11 +17,14 @@ func TestGeneratedDocumentExistsAndDescribesStableContract(t *testing.T) {
 	require.NoError(t, json.Unmarshal(raw, &doc))
 	require.Equal(t, "3.1.0", doc["openapi"])
 	paths := doc["paths"].(map[string]any)
-	require.Len(t, paths, 16)
+	require.Len(t, paths, 19)
 	require.Contains(t, paths, "/oapi/v1/catalog")
 	require.Contains(t, paths, "/oapi/v1/catalog/{id}")
 	require.Contains(t, paths, "/oapi/v1/data/search")
 	require.Contains(t, paths, "/oapi/v1/data/kinds")
+	require.Contains(t, paths, "/oapi/v1/data/sources")
+	require.Contains(t, paths, "/oapi/v1/devices/{id}")
+	require.Contains(t, paths, "/oapi/v1/devices/{id}/operations")
 	require.Contains(t, paths, "/oapi/v1/openapi.json")
 }
 
