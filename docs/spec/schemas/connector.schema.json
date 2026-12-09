@@ -405,6 +405,76 @@
         "total": {
           "type": "string",
           "minLength": 1
+        },
+        "decrypt": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$",
+              "description": "Optional dot-separated JSON object path to decrypt in place. Omit to decrypt the raw body string."
+            },
+            "encoding": {
+              "type": "string",
+              "enum": [
+                "base64",
+                "hex"
+              ],
+              "description": "Ciphertext wire encoding. Default base64."
+            },
+            "stripPrefixBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1024,
+              "description": "Number of decoded ciphertext prefix bytes to discard before decryption."
+            },
+            "algorithm": {
+              "type": "string",
+              "enum": [
+                "aes-128-cbc",
+                "aes-192-cbc",
+                "aes-256-cbc"
+              ]
+            },
+            "key": {
+              "type": "string",
+              "minLength": 1
+            },
+            "iv": {
+              "type": "string",
+              "minLength": 1
+            },
+            "keyMode": {
+              "type": "string",
+              "enum": [
+                "strict",
+                "openssl"
+              ],
+              "description": "strict (default) requires exact AES key/IV byte lengths; openssl truncates or right-zero-pads to match OpenSSL semantics."
+            },
+            "padding": {
+              "type": "string",
+              "enum": [
+                "pkcs7",
+                "zero"
+              ],
+              "description": "Block unpadding mode. Default pkcs7."
+            },
+            "outputFormat": {
+              "type": "string",
+              "enum": [
+                "json",
+                "text"
+              ],
+              "description": "Decoded plaintext format. Default json."
+            }
+          },
+          "required": [
+            "algorithm",
+            "key",
+            "iv"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [],

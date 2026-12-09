@@ -1,0 +1,109 @@
+transport: http
+http:
+  baseURL: "${config.base_url}"
+  tlsVerify: "${default(config.tls_verify, true)}"
+  timeout: 15s
+  rateLimit:
+    rps: 10
+    burst: 20
+  maxConcurrency: 4
+  maxResponseBytes: 8MiB
+credentials:
+  type: object
+  properties:
+    base_url:
+      type: string
+      format: uri
+      title: Server URL
+      x-sf-title:
+        zh: 管控中心地址
+        en: Console URL
+      description: Base URL of the 360 EPP console (e.g. http://epp.example.com:8081)
+    tls_verify:
+      type: boolean
+      default: true
+      title: Verify TLS certificate
+      x-sf-title:
+        zh: 校验 TLS 证书
+        en: Verify TLS certificate
+    app_name:
+      type: string
+      minLength: 1
+      title: Application name
+      x-sf-title:
+        zh: 应用名称
+        en: Application name
+      description: Application name created in EPP Application Management
+    app_key:
+      type: string
+      minLength: 1
+      x-sf-secret: true
+      title: AppKey
+      x-sf-title:
+        zh: AppKey
+        en: AppKey
+    app_secret:
+      type: string
+      minLength: 1
+      x-sf-secret: true
+      title: AppSecret
+      x-sf-title:
+        zh: AppSecret
+        en: AppSecret
+      description: Used for gettoken MD5 signature and AES-256-CBC response decryption
+    iv:
+      type: string
+      minLength: 1
+      x-sf-secret: true
+      title: AES IV
+      x-sf-title:
+        zh: 加密初始化向量 (IV)
+        en: AES IV
+      description: Initialization vector generated for the EPP OpenAPI application
+  required:
+    - base_url
+    - app_name
+    - app_key
+    - app_secret
+    - iv
+  additionalProperties: false
+auth:
+  type: session
+  session:
+    login:
+      method: GET
+      path: /openapi/statistics/gettoken
+      query:
+        app_key: "${secret.app_key}"
+        app_name: "${config.app_name}"
+        nonce: "${md5Hex(config.app_name + ':' + string(unixMillis(now)))}"
+        stime: "${string(unixSeconds(now))}"
+        sign: "${md5Hex(secret.app_key + md5Hex(config.app_name + ':' + string(unixMillis(now))) + secret.app_secret + string(unixSeconds(now)))}"
+      success: "resp.status == 200 && has(resp.body.errno) && int(resp.body.errno) == 0 && has(resp.body.data.accessToken) && string(resp.body.data.accessToken) != ''"
+      extract:
+        token: "string(resp.body.data.accessToken)"
+    apply: {}
+    ttl: 25m
+    reloginWhen: "resp.status == 401 || resp.status == 403 || (has(resp.body.errno) && int(resp.body.errno) != 0 && has(resp.body.errmsg) && (string(resp.body.errmsg).lowerAscii().contains('token') || string(resp.body.errmsg).contains('令牌') || string(resp.body.errmsg).contains('过期')))"
+templates:
+  epp_post:
+    method: POST
+    encoding: form
+    body:
+      token: "${auth.token}"
+    response:
+      success: "resp.status == 200 && has(resp.body.errno) && int(resp.body.errno) == 0"
+      error:
+        code: "string(default(resp.body.errno, resp.status))"
+        message: "string(default(resp.body.errmsg, 'EPP OpenAPI request failed'))"
+      decrypt:
+        field: data
+        encoding: base64
+        stripPrefixBytes: 4
+        algorithm: aes-256-cbc
+        key: "${secret.app_secret}"
+        iv: "${secret.iv}"
+        keyMode: openssl
+        padding: pkcs7
+        outputFormat: json
+      data: "resp.body.data"

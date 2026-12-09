@@ -55,7 +55,7 @@ func (e *Executor) invokePage(ctx context.Context, d Device, s *deviceState, o p
 			return Result{}, received, err
 		}
 		if !relogin {
-			result, err := e.mapResponse(ctx, o.Response, received, vars)
+			result, err := e.mapResponse(ctx, o.Response, received, vars, s.maxBytes)
 			return result, received, err
 		}
 		s.invalidate(used)
@@ -104,7 +104,7 @@ func (e *Executor) needsRelogin(ctx context.Context, d Device, vars map[string]a
 	}
 	return e.predicate(ctx, expr.LoginResponse, a.Session.ReloginWhen, vars)
 }
-func (e *Executor) mapResponse(ctx context.Context, spec pkgspec.Response, response *response, vars map[string]any) (Result, error) {
+func (e *Executor) mapResponse(ctx context.Context, spec pkgspec.Response, response *response, vars map[string]any, maxBytes int64) (Result, error) {
 	r := Result{Status: response.status, Truncated: response.truncated}
 	if err := upstreamStatusError(response.status); err != nil {
 		return r, err
@@ -119,6 +119,15 @@ func (e *Executor) mapResponse(ctx context.Context, spec pkgspec.Response, respo
 	}
 	if !success {
 		return r, e.upstreamError(ctx, spec, response, vars)
+	}
+	if spec.Decrypt != nil {
+		response, err = e.decryptResponse(ctx, *spec.Decrypt, response, vars, maxBytes)
+		if err != nil {
+			return r, err
+		}
+		// Refresh resp so downstream response expressions and pagination.hasMore
+		// evaluate against the decrypted envelope without ever seeing secret.*.
+		vars["resp"] = response.vars()
 	}
 
 	r.Data = response.body

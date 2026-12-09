@@ -237,6 +237,27 @@ func (v *validator) response(file, path string, r Response) {
 	for k, s := range r.Error {
 		v.expression(file, path+".error."+k, s, expr.Response)
 	}
+	if r.Decrypt != nil {
+		v.responseDecrypt(file, path+".decrypt", *r.Decrypt)
+	}
+}
+
+func (v *validator) responseDecrypt(file, path string, d ResponseDecrypt) {
+	// Key and IV are evaluated in the Authentication stage by the executor's
+	// response decoder so response CEL expressions never gain access to secret.*.
+	v.decryptCredential(file, path+".key", d.Key)
+	v.decryptCredential(file, path+".iv", d.IV)
+}
+
+func (v *validator) decryptCredential(file, path, value string) {
+	compiled, err := v.e.Value(expr.Authentication, value, false)
+	if err != nil {
+		v.issue(file, path, "expression", err.Error())
+		return
+	}
+	if !compiled.Uses("secret") && !compiled.Uses("auth") {
+		v.issue(file, path, "decrypt-credential", "response.decrypt key and iv must reference secret or auth fields")
+	}
 }
 
 var extensionCapability = regexp.MustCompile(`^x-[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9_]+(\.[a-z0-9_]+)*$`)

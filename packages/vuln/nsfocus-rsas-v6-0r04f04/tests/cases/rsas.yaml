@@ -1,0 +1,840 @@
+{
+  "cases": [
+    {
+      "name": "device health capability",
+      "capability": "device.health",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/system/status",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            },
+            "query": {
+              "format": "json",
+              "curr_lang": "cn"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "version": "V6.0R04F04",
+                "cpu": 1.07,
+                "memory": 36,
+                "disk": 23,
+                "cert_endtime": "2027-09-28 00:00",
+                "port_info": [
+                  {
+                    "id": "eth0",
+                    "status": "up"
+                  },
+                  {
+                    "id": "eth1",
+                    "status": "down"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.status == 'ok' && result.data.version == 'V6.0R04F04'"
+      }
+    },
+    {
+      "name": "device status read capability",
+      "capability": "device.status.read",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "input": {},
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/system/status",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            },
+            "query": {
+              "format": "json",
+              "curr_lang": "cn"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "version": "V6.0R04F04",
+                "cpu": 1.07,
+                "memory": 36,
+                "disk": 23,
+                "cert_endtime": "2027-09-28 00:00",
+                "port_info": [
+                  {
+                    "id": "eth0",
+                    "status": "up"
+                  },
+                  {
+                    "id": "eth1",
+                    "status": "down"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.version == 'V6.0R04F04' && result.data.cpu == 1.07 && size(result.data.interfaces) == 2"
+      }
+    },
+    {
+      "name": "dataset audit logs with pushdown",
+      "dataset": "audit-logs",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "time": {
+        "earliest": "2020-06-20T00:00:00Z",
+        "latest": "2020-06-21T00:00:00Z"
+      },
+      "filter": {
+        "logic": "and",
+        "children": [
+          {
+            "field": "operator",
+            "op": "eq",
+            "value": "admin"
+          },
+          {
+            "field": "operator_ip",
+            "op": "eq",
+            "value": "127.0.0.1"
+          }
+        ]
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/log/getlogInfo",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            },
+            "query": {
+              "format": "json",
+              "curr_lang": "cn",
+              "account": "admin",
+              "ip": "127.0.0.1",
+              "starttime": "2020-06-20 00:00:00",
+              "endtime": "2020-06-21 00:00:00"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "logs": [
+                  {
+                    "ip": "127.0.0.1",
+                    "account": "admin",
+                    "type": 1,
+                    "ctime": "2020-06-20 13:53:42",
+                    "desc": "用户登录系统(admin)成功"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2020-06-20T13:53:42Z",
+            "data_type": "audit",
+            "severity": 0,
+            "operator": "admin",
+            "operator_ip": "127.0.0.1",
+            "action": "login",
+            "result": "success",
+            "detail": "用户登录系统(admin)成功",
+            "vendor_type": "1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dataset scan vulnerabilities auto latest task",
+      "dataset": "scan-vulnerabilities",
+      "now": "2026-01-01T00:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "filter": {
+        "field": "host_ip",
+        "op": "eq",
+        "value": "10.65.195.204"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/task/list",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            },
+            "query": {
+              "format": "json",
+              "curr_lang": "cn",
+              "type": "1",
+              "isfinished": "1",
+              "page": "1",
+              "page_size": "1"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "task_total": 1,
+                "tasklist": [
+                  {
+                    "id": 58,
+                    "name": "vuln-scan",
+                    "status": 4
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/report/task/58",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            },
+            "query": {
+              "format": "json",
+              "curr_lang": "cn",
+              "targets": "10.65.195.204",
+              "page": "1",
+              "page_size": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "target_total": 1,
+                "page": 1,
+                "page_size": 20,
+                "report": {
+                  "task": {
+                    "id": 58,
+                    "name": "vuln-scan",
+                    "time_end_scan": "2020-05-15 03:49:20"
+                  },
+                  "targets": [
+                    {
+                      "ip": "10.65.195.204",
+                      "vuln_detail": [
+                        {
+                          "vul_id": 77012,
+                          "cve_id": "CVE-2016-10012",
+                          "cnnvd": "CNNVD-201612-618",
+                          "name": "OpenSSH 安全限制绕过漏洞(CVE-2016-10012)",
+                          "risk_points": 7.2,
+                          "application_category": "OpenSSH",
+                          "threat_category": "远程信息泄露",
+                          "description": "OpenSSH boundary check issue",
+                          "solution": "Upgrade OpenSSH"
+                        }
+                      ],
+                      "vuln_scanned": [
+                        {
+                          "vul_id": 77012,
+                          "port": 22,
+                          "protocol": "TCP",
+                          "service": "ssh"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-01-01T00:00:00Z",
+            "data_type": "",
+            "host_ip": "10.65.195.204",
+            "cve_id": "CVE-2016-10012",
+            "cvss": 7.2,
+            "severity": 3,
+            "vuln_name": "OpenSSH 安全限制绕过漏洞(CVE-2016-10012)",
+            "software_name": "OpenSSH",
+            "description": "OpenSSH boundary check issue",
+            "vendor_type": "远程信息泄露",
+            "last_seen": "2020-05-15T03:49:20Z",
+            "x-nsfocus.cnnvd": "CNNVD-201612-618",
+            "x-nsfocus.port": 22,
+            "x-nsfocus.service": "ssh",
+            "x-nsfocus.solution": "Upgrade OpenSSH",
+            "x-nsfocus.task_id": "58"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dataset scan baselines configured task",
+      "dataset": "scan-baselines",
+      "now": "2026-01-01T00:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true,
+        "baseline_task_id": "6"
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/report/task/6",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            },
+            "query": {
+              "format": "json",
+              "curr_lang": "cn",
+              "page": "1",
+              "page_size": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "target_total": 1,
+                "page": 1,
+                "page_size": 20,
+                "report": {
+                  "task": {
+                    "id": 6,
+                    "name": "baseline-scan",
+                    "time_end_scan": "2020-05-15 04:00:00"
+                  },
+                  "targets": [
+                    {
+                      "ip": "192.168.1.1",
+                      "templates": [
+                        {
+                          "name": "Linux-CIS",
+                          "baseline_results": [
+                            {
+                              "name": "检查是否设置口令生存周期",
+                              "groupname": "账号口令",
+                              "result": false,
+                              "items": [
+                                {
+                                  "typical_value": "ok",
+                                  "real_value": "fail",
+                                  "solve": "设置 PASS_MAX_DAYS <= 90"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-01-01T00:00:00Z",
+            "data_type": "",
+            "host_ip": "192.168.1.1",
+            "standard": "Linux-CIS",
+            "check_item": "检查是否设置口令生存周期",
+            "result": "fail",
+            "severity": 2,
+            "expected": "ok",
+            "actual": "fail",
+            "description": "设置 PASS_MAX_DAYS <= 90",
+            "vendor_type": "账号口令",
+            "last_seen": "2020-05-15T04:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dataset scan weak passwords redacted",
+      "dataset": "scan-weak-passwords",
+      "now": "2026-01-01T00:00:00Z",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true,
+        "pwd_task_id": "3"
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "GET",
+            "path": "/api/report/task/3",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            },
+            "query": {
+              "format": "json",
+              "curr_lang": "cn",
+              "page": "1",
+              "page_size": "20"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "target_total": 1,
+                "page": 1,
+                "page_size": 20,
+                "report": {
+                  "task": {
+                    "id": 3,
+                    "name": "pwd-scan",
+                    "time_end_scan": "2020-06-30 06:15:10"
+                  },
+                  "targets": [
+                    {
+                      "ip": "10.65.196.187",
+                      "password_results": [
+                        {
+                          "username": "test",
+                          "password": "fake-weak-password",
+                          "type": "SSH"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "rows": [
+          {
+            "event_time": "2026-01-01T00:00:00Z",
+            "data_type": "weak_password",
+            "host_ip": "10.65.196.187",
+            "account_name": "test",
+            "service": "SSH",
+            "risk_name": "弱口令风险 (SSH)",
+            "severity": 3,
+            "description": "口令猜测发现弱口令账号（明文口令已脱敏不输出）",
+            "last_seen": "2020-06-30T06:15:10Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "create vuln scan task via form",
+      "operation": "task.vul.create",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "input": {
+        "name": "demo-vuln",
+        "targets": "192.168.1.10",
+        "template_id": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/task/vul/create",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            },
+            "query": {
+              "format": "json",
+              "curr_lang": "cn"
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "task_id": 101
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.task_id == 101"
+      }
+    },
+    {
+      "name": "create baseline scan task via form",
+      "operation": "task.baseline.create",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "input": {
+        "name": "demo-baseline",
+        "targets": "192.168.1.10",
+        "template_id": "tpl-1"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/task/baseline/create",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "task_id": 102
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.task_id == 102"
+      }
+    },
+    {
+      "name": "create pwd scan task via form",
+      "operation": "task.pwd.create",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "input": {
+        "name": "demo-pwd",
+        "targets": "192.168.1.10"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/task/pwd/create",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "task_id": 103
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.task_id == 103"
+      }
+    },
+    {
+      "name": "create web scan task via form",
+      "operation": "task.web.create",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "input": {
+        "name": "demo-web",
+        "targets": "https://example.invalid",
+        "template_id": 0
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/task/web/create",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "task_id": 104
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.data.task_id == 104"
+      }
+    },
+    {
+      "name": "pause scan task",
+      "operation": "task.pause",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "input": {
+        "task_id": "101"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/task/pause/101",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "inner_success": "操作成功"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "resume scan task",
+      "operation": "task.resume",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "input": {
+        "task_id": "101"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/task/resume/101",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "inner_success": "操作成功"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "stop scan task",
+      "operation": "task.stop",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "input": {
+        "task_id": "101"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/task/stop/101",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "inner_success": "操作成功"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    },
+    {
+      "name": "delete scan task",
+      "operation": "task.delete",
+      "config": {
+        "base_url": "http://mock",
+        "username": "demo-user",
+        "tls_verify": true
+      },
+      "secret": {
+        "password": "fake-password"
+      },
+      "input": {
+        "task_id": "101"
+      },
+      "mock": [
+        {
+          "match": {
+            "method": "POST",
+            "path": "/api/task/delete/101",
+            "headers": {
+              "Authorization": "Basic ZGVtby11c2VyOmZha2UtcGFzc3dvcmQ="
+            }
+          },
+          "respond": {
+            "status": 200,
+            "body": {
+              "ret_code": 0,
+              "ret_msg": "success",
+              "data": {
+                "inner_success": "操作成功"
+              }
+            }
+          }
+        }
+      ],
+      "expect": {
+        "success": true,
+        "assert": "result.status == 200"
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "definitions": [],
+  "bindings": [
+    {
+      "capability": "device.health",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "status",
+          "operation": "system.status",
+          "input": {}
+        }
+      ],
+      "output": {
+        "status": "ok",
+        "version": "${string(default(steps.status.data.version, ''))}",
+        "raw": "${steps.status.data}"
+      }
+    },
+    {
+      "capability": "device.status.read",
+      "fieldSource": "vendor-docs",
+      "steps": [
+        {
+          "id": "status",
+          "operation": "system.status",
+          "input": {}
+        }
+      ],
+      "output": {
+        "version": "${string(default(steps.status.data.version, ''))}",
+        "cpu": "${double(default(steps.status.data.cpu, 0.0))}",
+        "memory": "${double(default(steps.status.data.memory, 0.0))}",
+        "disk": "${double(default(steps.status.data.disk, 0.0))}",
+        "license": {
+          "status": "active",
+          "expiresAt": "${has(steps.status.data.cert_endtime) && steps.status.data.cert_endtime != '' ? dyn(string(steps.status.data.cert_endtime)) : dyn(null)}"
+        },
+        "interfaces": "${has(steps.status.data.port_info) ? steps.status.data.port_info.map(p, {'name': string(default(p.id, '')), 'status': string(default(p.status, ''))}) : []}",
+        "raw": "${steps.status.data}"
+      }
+    }
+  ]
+}

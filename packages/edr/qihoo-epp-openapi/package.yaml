@@ -1,0 +1,49 @@
+apiVersion: secfabric.io/v1
+kind: Package
+metadata:
+  name: qihoo-epp-openapi
+  version: 1.0.0
+  displayName:
+    zh: 360 终端安全管理系统 EPP OpenAPI
+    en: Qihoo360 EPP OpenAPI
+  description:
+    zh: 360 终端安全管理系统（EPP 5130–7400+）OpenAPI 声明式接入包，支持 AppKey/AppSecret 签名换取会话令牌、AES-256-CBC 加密信封自动解密，提供终端主机资产、分组配置、设备健康与运行状态及全套只读统计接口。
+    en: Declarative SFP package for Qihoo360 EPP OpenAPI (v5130–v7400+), supporting signed session token exchange, AES-256-CBC encrypted response envelope decryption, endpoint host assets, group configuration, device health/status, and readonly statistics operations.
+  vendor: qihoo360
+  product: epp-openapi
+  productVersions: ">=5130"
+  deviceTypes:
+    - edr
+  license: Apache-2.0
+  redistributable: true
+  source:
+    kind: native
+    from: manual
+    ref: vendor-docs:qihoo360-epp-openapi-7361
+  maintainers:
+    - name: secfabric
+spec:
+  engine: ">=1.0.0"
+catalog:
+  category: edr
+  vendor:
+    id: qihoo360
+    title:
+      zh: 360（Qihoo360）
+      en: Qihoo360
+  product:
+    id: epp-openapi
+    title:
+      zh: 终端安全管理系统 EPP OpenAPI
+      en: EPP OpenAPI
+  tier: optional
+  sources:
+    - vendor-docs
+  verification: vendor-docs
+  limitations:
+    zh: 响应 AES-256-CBC 解密默认采用 OpenSSL 兼容密钥/IV 长度对齐（keyMode=openssl，截断或右侧补零）与 PKCS#7 去填充；若现场环境采用不同密钥派生或填充方式，请先对照厂商 Demo 复核。带 m2s 参数的软件/漏洞/硬件/登记接口默认保留为原始只读操作，未假设空参返回全量。
+    en: Response AES-256-CBC decryption defaults to OpenSSL key/IV length normalization (keyMode=openssl) and PKCS#7 unpadding; verify against the vendor demo if your deployment differs. Operations requiring m2s remain raw readonly operations because empty-parameter full-listing semantics are unspecified.
+  tags:
+    - edr
+    - asset
+    - openapi

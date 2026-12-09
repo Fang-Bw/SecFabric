@@ -1,0 +1,397 @@
+operations:
+  - id: stats.group_tree.read
+    title:
+      zh: 杀毒软件安装数量统计
+      en: Read group installation counts
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - stats
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#1"
+    input:
+      type: object
+      properties:
+        plat_type:
+          type: integer
+          enum:
+            - 1
+            - 2
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/getmygrouptree
+      body:
+        token: "${auth.token}"
+        plat_type: "${has(input.plat_type) && input.plat_type != null ? dyn(string(input.plat_type)) : dyn(null)}"
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+      total: "int(default(resp.body.data.total, 0))"
+
+  - id: stats.os.read
+    title:
+      zh: 操作系统分布统计
+      en: Read OS distribution statistics
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - stats
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#2"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/pcinfo
+    response:
+      data: "resp.body.data"
+      items: "resp.body.data"
+
+  - id: stats.asset_summary.read
+    title:
+      zh: 终端资产概览统计
+      en: Read endpoint asset summary
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - stats
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#3"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/assetstat
+    response:
+      data: "resp.body.data"
+
+  - id: stats.client_version.read
+    title:
+      zh: 客户端版本分布统计
+      en: Read client version statistics
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - stats
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#4"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/eppversion
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+      total: "int(default(resp.body.data.total, 0))"
+
+  - id: stats.virus_lib.read
+    title:
+      zh: 病毒库版本分布统计
+      en: Read virus library distribution
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - stats
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#5"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/virus
+    response:
+      data: "resp.body.data"
+      items: "resp.body.data"
+
+  - id: stats.patch_lib.read
+    title:
+      zh: 补丁库版本分布统计
+      en: Read patch library distribution
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - stats
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#6"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/patchlibversion
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+      total: "int(default(resp.body.data.total, 0))"
+
+  - id: system.server.info
+    title:
+      zh: 服务器资源统计
+      en: Read console server resource info
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - system
+      - status
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#7"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/serverinfo
+    response:
+      data: "resp.body.data"
+
+  - id: stats.license_terminals.read
+    title:
+      zh: 终端授权与在线概况统计
+      en: Read license and online endpoint counts
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - stats
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#8"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/lictermcount
+    response:
+      data: "resp.body.data"
+      items: "resp.body.data"
+
+  - id: stats.virus_trend.read
+    title:
+      zh: 最近 7 天病毒查杀趋势
+      en: Read 7-day malware scan trend
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - stats
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#9"
+    input:
+      type: object
+      properties:
+        plat_type:
+          type: integer
+          enum:
+            - 1
+            - 2
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/gettermvirusresult
+      body:
+        token: "${auth.token}"
+        plat_type: "${has(input.plat_type) && input.plat_type != null ? dyn(string(input.plat_type)) : dyn(null)}"
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+
+  - id: stats.patch_trend.read
+    title:
+      zh: 最近 7 天补丁更新趋势
+      en: Read 7-day patch update trend
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - stats
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#10"
+    input:
+      type: object
+      properties:
+        plat_type:
+          type: integer
+          enum:
+            - 1
+            - 2
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/getkbresult
+      body:
+        token: "${auth.token}"
+        plat_type: "${has(input.plat_type) && input.plat_type != null ? dyn(string(input.plat_type)) : dyn(null)}"
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+
+  - id: stats.violations.list
+    title:
+      zh: 当日违规外联统计
+      en: List daily outbound violation statistics
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - stats
+      - violation
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#11"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/violations
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+      total: "int(default(resp.body.data.total, 0))"
+
+  - id: system.version.read
+    title:
+      zh: 管控中心版本查询
+      en: Read console version
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - system
+      - health
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#12"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/upgradelogclient
+    response:
+      data: "resp.body.data"
+
+  - id: system.virus_lib_version.read
+    title:
+      zh: 管控中心病毒库版本查询
+      en: Read console virus library versions
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - system
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#13"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/upgradelogvirus
+    response:
+      data: "resp.body.data"
+      items: "resp.body.data"
+
+  - id: system.patch_lib_version.read
+    title:
+      zh: 管控中心补丁库版本查询
+      en: Read console patch library versions
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - system
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#14"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/upgradelogkb
+    response:
+      data: "resp.body.data"
+
+  - id: system.patch_lib_version_v2.read
+    title:
+      zh: 管控中心补丁库版本列表 (v2)
+      en: Read console patch library version list (v2)
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - system
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#22"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/upgradelogkb_pd
+    response:
+      data: "resp.body.data"
+      items: "resp.body.data"
+
+  - id: endpoint.resource_monitor.list
+    title:
+      zh: 终端性能监控数据
+      en: List endpoint resource monitor metrics
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - stats
+      - performance
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#23"
+    input:
+      type: object
+      properties:
+        m2s:
+          type: string
+          description: Optional comma-separated M2 list; empty returns all endpoints
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/getresourcemonitor
+      body:
+        token: "${auth.token}"
+        m2s: "${has(input.m2s) && input.m2s != null && input.m2s != '' ? dyn(string(input.m2s)) : dyn(null)}"
+        page_index: "${string(input.page - 1)}"
+        page_size: "${string(input.page_size)}"
+    pagination:
+      type: page
+      in: body
+      pageParam: page
+      limitParam: page_size
+      startPage: 1
+      pageSize: 100
+      maxPages: 50
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+      total: "int(default(resp.body.data.total, 0))"
+
+  - id: system.center.info
+    title:
+      zh: 获取本级管控中心信息
+      en: Read local management center info
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - system
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#24"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/centerinfo
+    response:
+      data: "resp.body.data"

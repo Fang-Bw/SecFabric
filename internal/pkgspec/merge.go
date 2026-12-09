@@ -49,6 +49,9 @@ func Merge(c Connector, o Operation) Operation {
 	if o.Response.Error != nil {
 		response.Error = o.Response.Error
 	}
+	if o.Response.Decrypt != nil {
+		response.Decrypt = o.Response.Decrypt
+	}
 	o.Response = response
 	return o
 }

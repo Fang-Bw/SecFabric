@@ -1,0 +1,757 @@
+{
+  "operations": [
+    {
+      "id": "system.status",
+      "title": {
+        "zh": "获取系统状态",
+        "en": "Get system status"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/system/status"
+      }
+    },
+    {
+      "id": "audit.logs",
+      "title": {
+        "zh": "获取审计日志",
+        "en": "Get audit logs"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "starttime": {
+            "type": "string"
+          },
+          "endtime": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/log/getlogInfo",
+        "query": {
+          "format": "json",
+          "curr_lang": "cn",
+          "account": "${has(input.account) && input.account != '' ? input.account : null}",
+          "type": "${has(input.type) && input.type != '' ? input.type : null}",
+          "starttime": "${has(input.starttime) && input.starttime != '' ? input.starttime : null}",
+          "endtime": "${has(input.endtime) && input.endtime != '' ? input.endtime : null}",
+          "ip": "${has(input.ip) && input.ip != '' ? input.ip : null}"
+        }
+      },
+      "response": {
+        "items": "has(resp.body.data) && has(resp.body.data.logs) ? resp.body.data.logs : []"
+      }
+    },
+    {
+      "id": "task.list",
+      "title": {
+        "zh": "查询扫描任务列表",
+        "en": "List scan tasks"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "isfinished": {
+            "type": "string"
+          },
+          "end_time_start": {
+            "type": "string"
+          },
+          "end_time_end": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 1
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/task/list",
+        "query": {
+          "format": "json",
+          "curr_lang": "cn",
+          "type": "${has(input.type) ? input.type : null}",
+          "isfinished": "${has(input.isfinished) && input.isfinished != '' ? input.isfinished : null}",
+          "end_time_start": "${has(input.end_time_start) && input.end_time_start != '' ? input.end_time_start : null}",
+          "end_time_end": "${has(input.end_time_end) && input.end_time_end != '' ? input.end_time_end : null}",
+          "page": "${input.page}",
+          "page_size": "${input.page_size}"
+        }
+      },
+      "response": {
+        "items": "has(resp.body.data) && has(resp.body.data.tasklist) ? resp.body.data.tasklist : []",
+        "total": "has(resp.body.data) && has(resp.body.data.task_total) ? resp.body.data.task_total : 0"
+      }
+    },
+    {
+      "id": "task.active_list",
+      "title": {
+        "zh": "查询正在运行任务列表",
+        "en": "List active scan tasks"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/task/active_list"
+      },
+      "response": {
+        "items": "has(resp.body.data) && has(resp.body.data.tasklist) ? resp.body.data.tasklist : []"
+      }
+    },
+    {
+      "id": "task.status",
+      "title": {
+        "zh": "查询任务状态",
+        "en": "Get task status"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/task/status/${input.task_id}"
+      }
+    },
+    {
+      "id": "task.result",
+      "title": {
+        "zh": "获取任务扫描结果（按主机分页）",
+        "en": "Get scan task result"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targets": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/report/task/${input.task_id}",
+        "query": {
+          "format": "json",
+          "curr_lang": "cn",
+          "targets": "${has(input.targets) && input.targets != '' ? input.targets : null}"
+        }
+      },
+      "pagination": {
+        "type": "page",
+        "pageParam": "page",
+        "limitParam": "page_size",
+        "pageSize": 20,
+        "startPage": 1,
+        "maxPages": 50
+      },
+      "response": {
+        "items": "has(resp.body.data) && has(resp.body.data.report) && has(resp.body.data.report.targets) ? resp.body.data.report.targets : []",
+        "total": "has(resp.body.data) && has(resp.body.data.target_total) ? resp.body.data.target_total : 0"
+      }
+    },
+    {
+      "id": "template.sysvuln.list",
+      "title": {
+        "zh": "获取系统漏洞模板列表",
+        "en": "List system vulnerability templates"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/template/sysvuln/list"
+      }
+    },
+    {
+      "id": "template.webvuln.list",
+      "title": {
+        "zh": "获取 Web 漏洞模板列表",
+        "en": "List web vulnerability templates"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/template/webvuln/list"
+      }
+    },
+    {
+      "id": "template.baseline.list",
+      "title": {
+        "zh": "获取配置核查模板列表",
+        "en": "List baseline templates"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "industry": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/template/baseline/list",
+        "query": {
+          "format": "json",
+          "curr_lang": "cn",
+          "industry": "${has(input.industry) && input.industry != '' ? input.industry : null}"
+        }
+      }
+    },
+    {
+      "id": "template.asset.list",
+      "title": {
+        "zh": "获取资产模板列表",
+        "en": "List asset templates"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/template/asset/list"
+      }
+    },
+    {
+      "id": "template.report.list",
+      "title": {
+        "zh": "获取报表模板列表",
+        "en": "List report templates"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/report/template/list"
+      }
+    },
+    {
+      "id": "report.progress",
+      "title": {
+        "zh": "查询报表生成进度",
+        "en": "Get report generation progress"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "report_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "report_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_get",
+        "path": "/api/get_report_progress/report_id/${input.report_id}"
+      }
+    },
+    {
+      "id": "dataset.vulnerabilities",
+      "title": {
+        "zh": "提取任务主机漏洞明细（组合展平）",
+        "en": "Composed vulnerability findings"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "compose": {
+        "steps": [
+          {
+            "id": "latest",
+            "operation": "task.list",
+            "input": {
+              "type": 1,
+              "isfinished": "1",
+              "page": 1,
+              "page_size": 1
+            },
+            "skipIf": "default(config.vuln_task_id, '') != ''"
+          },
+          {
+            "id": "report",
+            "operation": "task.result",
+            "input": {
+              "task_id": "${default(config.vuln_task_id, '') != '' ? config.vuln_task_id : string(steps.latest.items[0].id)}",
+              "targets": "${has(cap.targets) ? cap.targets : ''}"
+            },
+            "skipIf": "default(config.vuln_task_id, '') == '' && size(steps.latest.items) == 0"
+          }
+        ],
+        "items": "has(steps.report) ? steps.report.items.map(t, (has(t.vuln_detail) ? t.vuln_detail : []).map(v, {'host_ip': default(t.ip, ''), 'task_id': has(steps.report.data.report) && has(steps.report.data.report.task) ? string(steps.report.data.report.task.id) : '', 'scan_end_time': has(steps.report.data.report) && has(steps.report.data.report.task) ? default(steps.report.data.report.task.time_end_scan, '') : '', 'cve_id': default(v.cve_id, ''), 'cnnvd': default(v.cnnvd, ''), 'name': default(v.name, ''), 'risk_points': double(default(v.risk_points, 0.0)), 'application_category': default(v.application_category, ''), 'threat_category': default(v.threat_category, ''), 'description': default(v.description, ''), 'solution': default(v.solution, ''), 'vul_id': string(default(v.vul_id, '')), 'port': size((has(t.vuln_scanned) ? t.vuln_scanned : []).filter(s, string(default(s.vul_id, '')) == string(default(v.vul_id, '')))) > 0 ? int(default((has(t.vuln_scanned) ? t.vuln_scanned : []).filter(s, string(default(s.vul_id, '')) == string(default(v.vul_id, '')))[0].port, 0)) : 0, 'service': size((has(t.vuln_scanned) ? t.vuln_scanned : []).filter(s, string(default(s.vul_id, '')) == string(default(v.vul_id, '')))) > 0 ? default((has(t.vuln_scanned) ? t.vuln_scanned : []).filter(s, string(default(s.vul_id, '')) == string(default(v.vul_id, '')))[0].service, '') : ''})).flatten() : []"
+      }
+    },
+    {
+      "id": "dataset.baselines",
+      "title": {
+        "zh": "提取任务基线核查明细（组合展平）",
+        "en": "Composed baseline check findings"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "compose": {
+        "steps": [
+          {
+            "id": "latest",
+            "operation": "task.list",
+            "input": {
+              "type": 2,
+              "isfinished": "1",
+              "page": 1,
+              "page_size": 1
+            },
+            "skipIf": "default(config.baseline_task_id, '') != ''"
+          },
+          {
+            "id": "report",
+            "operation": "task.result",
+            "input": {
+              "task_id": "${default(config.baseline_task_id, '') != '' ? config.baseline_task_id : string(steps.latest.items[0].id)}",
+              "targets": "${has(cap.targets) ? cap.targets : ''}"
+            },
+            "skipIf": "default(config.baseline_task_id, '') == '' && size(steps.latest.items) == 0"
+          }
+        ],
+        "items": "has(steps.report) ? steps.report.items.map(t, (has(t.templates) ? t.templates : []).map(tpl, (has(tpl.baseline_results) ? tpl.baseline_results : []).map(b, {'host_ip': default(t.ip, ''), 'standard': default(tpl.name, ''), 'groupname': default(b.groupname, ''), 'check_item': default(b.name, ''), 'passed': default(b.result, false), 'expected': has(b.items) && size(b.items) > 0 ? string(default(b.items[0].typical_value, '')) : '', 'actual': has(b.items) && size(b.items) > 0 ? string(default(b.items[0].real_value, '')) : '', 'solve': has(b.items) && size(b.items) > 0 ? string(default(b.items[0].solve, '')) : '', 'scan_end_time': has(steps.report.data.report) && has(steps.report.data.report.task) ? default(steps.report.data.report.task.time_end_scan, '') : ''})).flatten()).flatten() : []"
+      }
+    },
+    {
+      "id": "dataset.weak_passwords",
+      "title": {
+        "zh": "提取任务弱口令风险明细（组合展平，脱敏口令）",
+        "en": "Composed weak password findings (redacted)"
+      },
+      "kind": "readonly",
+      "risk": "L0",
+      "idempotent": true,
+      "input": {
+        "type": "object",
+        "properties": {
+          "targets": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "compose": {
+        "steps": [
+          {
+            "id": "latest",
+            "operation": "task.list",
+            "input": {
+              "type": 4,
+              "isfinished": "1",
+              "page": 1,
+              "page_size": 1
+            },
+            "skipIf": "default(config.pwd_task_id, '') != ''"
+          },
+          {
+            "id": "report",
+            "operation": "task.result",
+            "input": {
+              "task_id": "${default(config.pwd_task_id, '') != '' ? config.pwd_task_id : string(steps.latest.items[0].id)}",
+              "targets": "${has(cap.targets) ? cap.targets : ''}"
+            },
+            "skipIf": "default(config.pwd_task_id, '') == '' && size(steps.latest.items) == 0"
+          }
+        ],
+        "items": "has(steps.report) ? steps.report.items.map(t, (has(t.password_results) ? t.password_results : []).map(p, {'host_ip': default(t.ip, ''), 'account_name': default(p.username, ''), 'service': default(p.type, ''), 'scan_end_time': has(steps.report.data.report) && has(steps.report.data.report.task) ? default(steps.report.data.report.task.time_end_scan, '') : ''})).flatten() : []"
+      }
+    },
+    {
+      "id": "task.vul.create",
+      "title": {
+        "zh": "创建漏洞扫描任务（表单）",
+        "en": "Create vulnerability scan task"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targets": {
+            "type": "string",
+            "minLength": 1
+          },
+          "template_id": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        },
+        "required": [
+          "name",
+          "targets"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_post_form",
+        "path": "/api/task/vul/create",
+        "body": {
+          "name": "${input.name}",
+          "targets": "${input.targets}",
+          "template_id": "${input.template_id}"
+        }
+      }
+    },
+    {
+      "id": "task.baseline.create",
+      "title": {
+        "zh": "创建配置核查任务（表单）",
+        "en": "Create baseline scan task"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targets": {
+            "type": "string",
+            "minLength": 1
+          },
+          "template_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "targets",
+          "template_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_post_form",
+        "path": "/api/task/baseline/create",
+        "body": {
+          "name": "${input.name}",
+          "targets": "${input.targets}",
+          "template_id": "${input.template_id}"
+        }
+      }
+    },
+    {
+      "id": "task.pwd.create",
+      "title": {
+        "zh": "创建口令猜测任务（表单）",
+        "en": "Create weak-password scan task"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targets": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "name",
+          "targets"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_post_form",
+        "path": "/api/task/pwd/create",
+        "body": {
+          "name": "${input.name}",
+          "targets": "${input.targets}"
+        }
+      }
+    },
+    {
+      "id": "task.web.create",
+      "title": {
+        "zh": "创建 Web 应用扫描任务（表单）",
+        "en": "Create web scan task"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targets": {
+            "type": "string",
+            "minLength": 1
+          },
+          "template_id": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0
+          }
+        },
+        "required": [
+          "name",
+          "targets"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_post_form",
+        "path": "/api/task/web/create",
+        "body": {
+          "name": "${input.name}",
+          "targets": "${input.targets}",
+          "template_id": "${input.template_id}"
+        }
+      }
+    },
+    {
+      "id": "task.pause",
+      "title": {
+        "zh": "暂停扫描任务",
+        "en": "Pause scan task"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_post_form",
+        "path": "/api/task/pause/${input.task_id}"
+      }
+    },
+    {
+      "id": "task.resume",
+      "title": {
+        "zh": "恢复扫描任务",
+        "en": "Resume scan task"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_post_form",
+        "path": "/api/task/resume/${input.task_id}"
+      }
+    },
+    {
+      "id": "task.stop",
+      "title": {
+        "zh": "停止扫描任务",
+        "en": "Stop scan task"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_post_form",
+        "path": "/api/task/stop/${input.task_id}"
+      }
+    },
+    {
+      "id": "task.delete",
+      "title": {
+        "zh": "删除扫描任务",
+        "en": "Delete scan task"
+      },
+      "kind": "mutation",
+      "risk": "L2",
+      "idempotent": false,
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "task_id"
+        ],
+        "additionalProperties": false
+      },
+      "request": {
+        "template": "rsas_post_form",
+        "path": "/api/task/delete/${input.task_id}"
+      }
+    }
+  ]
+}

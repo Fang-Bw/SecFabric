@@ -1,0 +1,26 @@
+bindings:
+  - capability: device.health
+    fieldSource: vendor-docs
+    steps:
+      - id: version
+        operation: system.version.read
+        input: {}
+    output:
+      status: healthy
+      version: "${string(default(steps.version.data.version, ''))}"
+      raw: "${steps.version.data}"
+
+  - capability: device.status.read
+    fieldSource: vendor-docs
+    steps:
+      - id: server
+        operation: system.server.info
+        input: {}
+      - id: ver
+        operation: system.version.read
+        input: {}
+    output:
+      cpu: "${double(string(default(steps.server.data.cpu_usage, '0')).replace('%', ''))}"
+      memory: "${double(string(default(steps.server.data.mem_real_percent, '0')).replace('%', ''))}"
+      disk: "${double(string(default(steps.server.data.hd_usage, '0')).replace('%', ''))}"
+      version: "${string(default(steps.ver.data.version, ''))}"

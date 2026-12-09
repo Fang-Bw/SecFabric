@@ -13,7 +13,6 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
-	"syscall"
 )
 
 const (
@@ -99,7 +98,7 @@ func (r *fileReader) directory(root string) error {
 		if !info.Mode().IsRegular() {
 			return fmt.Errorf("non-regular file rejected: %s", p)
 		}
-		if stat, ok := info.Sys().(*syscall.Stat_t); ok && stat.Nlink > 1 {
+		if isHardLink(info) {
 			return fmt.Errorf("hard link rejected: %s", p)
 		}
 		name, err := filepath.Rel(root, p)

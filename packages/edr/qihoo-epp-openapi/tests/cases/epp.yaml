@@ -1,0 +1,314 @@
+cases:
+  - name: system-version-token-sign-and-decrypt
+    now: "2026-01-01T00:00:00Z"
+    operation: system.version.read
+    config:
+      base_url: http://mock
+      app_name: demo-app
+    secret:
+      app_key: fake-epp-app-key
+      app_secret: fake-epp-secret-key-for-offline-tests-only-1234567890
+      iv: a1q86422V5
+    input: {}
+    mock:
+      - match:
+          method: GET
+          path: /openapi/statistics/gettoken
+          query:
+            app_key: fake-epp-app-key
+            app_name: demo-app
+            nonce: 6260b6db435fdb0f583b61c94a9ea76f
+            stime: "1767225600"
+            sign: 179fef3a9379a8ab92a4b920b25277d9
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data:
+              accessToken: fake-access-token-001
+              expiresIn: 1800
+            errmsg: success
+      - match:
+          method: POST
+          path: /openapi/statistics/upgradelogclient
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data: dHYlRAvYwScjHmS1G4wQunj0unUyO4344yF2t0J7uXi8oQGC
+            errmsg: success
+    expect:
+      success: true
+      assert: "result.status == 200 && result.data.version == 'V11.0.0.07361'"
+
+  - name: capability-device-health
+    now: "2026-01-01T00:00:00Z"
+    capability: device.health
+    config:
+      base_url: http://mock
+      app_name: demo-app
+    secret:
+      app_key: fake-epp-app-key
+      app_secret: fake-epp-secret-key-for-offline-tests-only-1234567890
+      iv: a1q86422V5
+    input: {}
+    mock:
+      - match:
+          method: GET
+          path: /openapi/statistics/gettoken
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data:
+              accessToken: fake-access-token-001
+              expiresIn: 1800
+            errmsg: success
+      - match:
+          method: POST
+          path: /openapi/statistics/upgradelogclient
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data: dHYlRAvYwScjHmS1G4wQunj0unUyO4344yF2t0J7uXi8oQGC
+            errmsg: success
+    expect:
+      success: true
+      assert: "result.status == 200 && result.data.status == 'healthy' && result.data.version == 'V11.0.0.07361'"
+
+  - name: capability-device-status-read
+    now: "2026-01-01T00:00:00Z"
+    capability: device.status.read
+    config:
+      base_url: http://mock
+      app_name: demo-app
+    secret:
+      app_key: fake-epp-app-key
+      app_secret: fake-epp-secret-key-for-offline-tests-only-1234567890
+      iv: a1q86422V5
+    input: {}
+    mock:
+      - match:
+          method: GET
+          path: /openapi/statistics/gettoken
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data:
+              accessToken: fake-access-token-001
+              expiresIn: 1800
+            errmsg: success
+      - match:
+          method: POST
+          path: /openapi/statistics/serverinfo
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data: dHYlRHVADAxEnKoRqSllFadGHO0wLFhlVVb4/ydymhM5Ef3odyV4MLLY5/rXjSDIs78d6L1JYCLLV+Baos6cuOKcUp9hqdJBxvUQ8htDgrJN1tcdNhq349urETmldz/0ctPbCzogHYVdTHscWgVvPw8OUg45WQiqBClgx9i6gta9ySpZ
+            errmsg: success
+      - match:
+          method: POST
+          path: /openapi/statistics/upgradelogclient
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data: dHYlRAvYwScjHmS1G4wQunj0unUyO4344yF2t0J7uXi8oQGC
+            errmsg: success
+    expect:
+      success: true
+      assert: "result.status == 200 && result.data.cpu == 20.12 && result.data.memory == 24.09 && result.data.disk == 31.82 && result.data.version == 'V11.0.0.07361'"
+
+  - name: dataset-epp-hosts
+    now: "2026-01-01T00:00:00Z"
+    dataset: epp-hosts
+    config:
+      base_url: http://mock
+      app_name: demo-app
+    secret:
+      app_key: fake-epp-app-key
+      app_secret: fake-epp-secret-key-for-offline-tests-only-1234567890
+      iv: a1q86422V5
+    input: {}
+    mock:
+      - match:
+          method: GET
+          path: /openapi/statistics/gettoken
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data:
+              accessToken: fake-access-token-001
+              expiresIn: 1800
+            errmsg: success
+      - match:
+          method: POST
+          path: /openapi/statistics/pcinfolist
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data: dHYlREYuM6skbH4qRirxIZGp5InDN7wnam0tlJmGv3WyUD0enMam5zlKQpTKTBy12eTwvkcRXZBbh1nuVE605wW9yIotkn5INUfxPmvzDqxaNIzZ9tflEbHcgWKlGHZdzXHYKw5lw4Tz0dZgd6PExAXnS1fmdDhHIwswQssqJ/kDPiIgHcFtjgPMIwmKCD6TQ2lD/MmsNLRXb+Ko/uNZ8nfPXo7gBj3Pj5+CnGY8qp+rPqpJfyprrOiQyIfSjq0mFtWXOMOTyAPuOIECpq2QgFIyejBBlduZAkubbqeoMJ85YGtcSBz1lzS+tOAmYBq58uLPB/fUo7uZZSSerqwd6wvV1d1ghOpxl9HbAMOBUlnQzfl6XHBp1FdhjPR2713OwwqkxBmnla9UL+nsc6FeWh/p288WEtEnW75KK3zobFLG3/SWU4cGMOkORuwqaO/ZTf4aJ0L5jQ1I95ItDZ0+aWwStTYDJidC8Z8R0kWxZ7aHxUQs
+            errmsg: success
+    expect:
+      success: true
+      rows:
+        - event_time: "2026-01-01T00:00:00Z"
+          data_type: host
+          ci_id: 1500e1ce81e6f690e95fdf42e0bb2fcfb3859ce229bd
+          host_name: WORKSTATION-01
+          host_ip: 192.168.10.20
+          os_type: Windows 10 Pro
+          owner: alice
+          online: true
+          x-qihoo360.m2: 1500e1ce81e6f690e95fdf42e0bb2fcfb3859ce229bd
+          x-qihoo360.group_name: office-group
+          x-qihoo360.mac: 00:0C:29:4B:F6:CF
+          x-qihoo360.status: "1"
+          x-qihoo360.client_version: 10.0.0.7361
+          x-qihoo360.plat_type: "2"
+
+  - name: dataset-epp-groups
+    now: "2026-01-01T00:00:00Z"
+    dataset: epp-groups
+    config:
+      base_url: http://mock
+      app_name: demo-app
+    secret:
+      app_key: fake-epp-app-key
+      app_secret: fake-epp-secret-key-for-offline-tests-only-1234567890
+      iv: a1q86422V5
+    input: {}
+    mock:
+      - match:
+          method: GET
+          path: /openapi/statistics/gettoken
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data:
+              accessToken: fake-access-token-001
+              expiresIn: 1800
+            errmsg: success
+      - match:
+          method: POST
+          path: /openapi/statistics/grouplist
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data: dHYlRM9yQVRFmnTrg/ZUuKT5ofRiTZXn4KYy74RQ4R5lONY1emCd/Wb5dYk4HYqO/NPDtYy/xD8HBK46tCg7Auk28DpRUvdZczptz0qvbjoPTuQHm47cjne7bZo5npheSEPXpfAJvT5oaJul+eUSqD7/s0c=
+            errmsg: success
+    expect:
+      success: true
+      rows:
+        - event_time: "2026-01-01T00:00:00Z"
+          data_type: object
+          config_type: object
+          object_id: "2"
+          object_name: office-group
+          summary: "parent=-1, ccid=500eb1873548ccc6652fb9fd58175155"
+          attributes:
+            ccid: 500eb1873548ccc6652fb9fd58175155
+            gname: office-group
+            gid: "2"
+            pgid: "-1"
+
+  - name: operation-software-and-relogin
+    now: "2026-01-01T00:00:00Z"
+    operation: endpoint.software.list
+    config:
+      base_url: http://mock
+      app_name: demo-app
+    secret:
+      app_key: fake-epp-app-key
+      app_secret: fake-epp-secret-key-for-offline-tests-only-1234567890
+      iv: a1q86422V5
+    input:
+      m2s: 1500e1ce81e6f690e95fdf42e0bb2fcfb3859ce229bd
+    mock:
+      - match:
+          method: GET
+          path: /openapi/statistics/gettoken
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data:
+              accessToken: stale-token
+              expiresIn: 1800
+            errmsg: success
+      - match:
+          method: POST
+          path: /openapi/statistics/software
+        respond:
+          status: 200
+          body:
+            errno: 1
+            data: null
+            errmsg: "error: token expired"
+      - match:
+          method: GET
+          path: /openapi/statistics/gettoken
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data:
+              accessToken: fresh-token
+              expiresIn: 1800
+            errmsg: success
+      - match:
+          method: POST
+          path: /openapi/statistics/software
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data: dHYlRNft3JOTnE+jL3U7E7Zyi8S6pP2ecg4cnlGKk25oiNle0jJ+1Id1qafEhk6Rximd1AjeaK0duYYAefeDjFM/AGCOJ0ke+4bQ6NoPIulrHvBDpSWzdWGNWOEmw0en8nySy8mjo2UjtkXO93S9m4PS+U2yIFeAIQJXB9LXDrzesUiKu7Sb16Xuso1T4/JBJp79ruBInU5BosNdVsSZWIqZj5g=
+            errmsg: success
+    expect:
+      success: true
+      assert: "result.status == 200 && result.total == 1 && result.items[0].softname == 'Example Browser'"
+
+  - name: operation-endpoint-vulnerabilities
+    now: "2026-01-01T00:00:00Z"
+    operation: endpoint.vulnerability.list
+    config:
+      base_url: http://mock
+      app_name: demo-app
+    secret:
+      app_key: fake-epp-app-key
+      app_secret: fake-epp-secret-key-for-offline-tests-only-1234567890
+      iv: a1q86422V5
+    input:
+      m2s: 1500e1ce81e6f690e95fdf42e0bb2fcfb3859ce229bd
+    mock:
+      - match:
+          method: GET
+          path: /openapi/statistics/gettoken
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data:
+              accessToken: fake-access-token-001
+              expiresIn: 1800
+            errmsg: success
+      - match:
+          method: POST
+          path: /openapi/statistics/hostkb
+        respond:
+          status: 200
+          body:
+            errno: 0
+            data: dHYlRFjLjlq45FEHGjs3r5pZVri5+5Ce0YOpZch2Q1i094oDmbyntqjFBmnsshNv2eXMpUMXsMN4ydr2EOPW6XEu7Y0szTrXyhTjFQNeFyrmA7owLZnczQSrcvXW3fDmBAuydpMIBOjITnlosuCe8ZGifi9Fi2i+F2xjd0M9PzeLTj01cD2hbfI/Uuox5cd27uYlfFH1aAn4/mkNa8znuNs3RW2utbQJKnttKK1USJzhiT6W
+            errmsg: success
+    expect:
+      success: true
+      assert: "result.status == 200 && result.total == 1 && result.items[0].kbid == 'KB5005699'"

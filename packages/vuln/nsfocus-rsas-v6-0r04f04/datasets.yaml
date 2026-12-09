@@ -1,0 +1,247 @@
+{
+  "extensions": [
+    {
+      "key": "vulnerability",
+      "fields": [
+        {
+          "key": "x-nsfocus.cnnvd",
+          "title": {
+            "zh": "CNNVD 编号",
+            "en": "CNNVD ID"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-nsfocus.port",
+          "title": {
+            "zh": "漏洞端口",
+            "en": "Port"
+          },
+          "type": "NUMBER",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-nsfocus.service",
+          "title": {
+            "zh": "服务名称",
+            "en": "Service"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        },
+        {
+          "key": "x-nsfocus.solution",
+          "title": {
+            "zh": "修复建议",
+            "en": "Solution"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": false,
+          "default_column": false
+        },
+        {
+          "key": "x-nsfocus.task_id",
+          "title": {
+            "zh": "扫描任务 ID",
+            "en": "Scan task ID"
+          },
+          "type": "STRING",
+          "tier": "other",
+          "facet": true,
+          "default_column": false
+        }
+      ]
+    }
+  ],
+  "datasets": [
+    {
+      "id": "audit-logs",
+      "kind": "event",
+      "data_types": [
+        "audit"
+      ],
+      "operation": "audit.logs",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time",
+        "pushdown": {
+          "starttime": "${utcFormat(timestamp(q.time.from), '%Y-%m-%d %H:%M:%S')}",
+          "endtime": "${utcFormat(timestamp(q.time.to), '%Y-%m-%d %H:%M:%S')}"
+        }
+      },
+      "pushdown": {
+        "operator": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "account": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        },
+        "operator_ip": {
+          "ops": [
+            "eq"
+          ],
+          "input": {
+            "ip": "${q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000
+      },
+      "enums": {
+        "audit_action": {
+          "1": "login",
+          "2": "config_change",
+          "3": "config_change",
+          "4": "config_change",
+          "*": "config_change"
+        }
+      },
+      "map": {
+        "event_time": "timestamp(r.ctime.replace(' ', 'T') + 'Z')",
+        "data_type": "'audit'",
+        "severity": "string(default(r.type, '')) == '3' ? 2 : 0",
+        "operator": "default(r.account, '')",
+        "operator_ip": "default(r.ip, '')",
+        "action": "enumMap('audit_action', string(default(r.type, '')))",
+        "result": "default(r.desc, '').contains('失败') ? 'failure' : 'success'",
+        "detail": "default(r.desc, '')",
+        "vendor_type": "string(default(r.type, ''))"
+      }
+    },
+    {
+      "id": "scan-vulnerabilities",
+      "kind": "vulnerability",
+      "data_types": [],
+      "operation": "dataset.vulnerabilities",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "targets": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "30s"
+      },
+      "enums": {},
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "host_ip": "r.host_ip != '' ? r.host_ip : null",
+        "cve_id": "r.cve_id != '' ? r.cve_id : null",
+        "cvss": "r.risk_points",
+        "severity": "r.risk_points >= 9.0 ? 4 : (r.risk_points >= 7.0 ? 3 : (r.risk_points >= 4.0 ? 2 : (r.risk_points > 0.0 ? 1 : 0)))",
+        "vuln_name": "r.name",
+        "software_name": "r.application_category != '' ? r.application_category : null",
+        "description": "r.description != '' ? r.description : null",
+        "vendor_type": "r.threat_category != '' ? r.threat_category : null",
+        "last_seen": "r.scan_end_time != '' && r.scan_end_time.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$') ? dyn(timestamp(r.scan_end_time.replace(' ', 'T') + 'Z')) : dyn(null)",
+        "x-nsfocus.cnnvd": "r.cnnvd != '' ? r.cnnvd : null",
+        "x-nsfocus.port": "r.port > 0 ? r.port : null",
+        "x-nsfocus.service": "r.service != '' ? r.service : null",
+        "x-nsfocus.solution": "r.solution != '' ? r.solution : null",
+        "x-nsfocus.task_id": "r.task_id != '' ? r.task_id : null"
+      }
+    },
+    {
+      "id": "scan-baselines",
+      "kind": "baseline",
+      "data_types": [],
+      "operation": "dataset.baselines",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "targets": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "30s"
+      },
+      "enums": {},
+      "map": {
+        "event_time": "now",
+        "data_type": "''",
+        "host_ip": "r.host_ip != '' ? r.host_ip : null",
+        "standard": "r.standard != '' ? r.standard : null",
+        "check_item": "r.check_item",
+        "result": "r.passed ? 'pass' : 'fail'",
+        "severity": "r.passed ? 0 : 2",
+        "expected": "r.expected != '' ? r.expected : null",
+        "actual": "r.actual != '' ? r.actual : null",
+        "description": "r.solve != '' ? r.solve : null",
+        "vendor_type": "r.groupname != '' ? r.groupname : null",
+        "last_seen": "r.scan_end_time != '' && r.scan_end_time.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$') ? dyn(timestamp(r.scan_end_time.replace(' ', 'T') + 'Z')) : dyn(null)"
+      }
+    },
+    {
+      "id": "scan-weak-passwords",
+      "kind": "risk",
+      "data_types": [
+        "weak_password"
+      ],
+      "operation": "dataset.weak_passwords",
+      "fieldSource": "vendor-docs",
+      "time": {
+        "field": "event_time"
+      },
+      "pushdown": {
+        "host_ip": {
+          "ops": [
+            "eq",
+            "in"
+          ],
+          "input": {
+            "targets": "${q.op == 'in' ? q.value.join(',') : q.value}"
+          }
+        }
+      },
+      "limits": {
+        "maxRows": 5000,
+        "timeout": "30s"
+      },
+      "enums": {},
+      "map": {
+        "event_time": "now",
+        "data_type": "'weak_password'",
+        "host_ip": "r.host_ip != '' ? r.host_ip : null",
+        "account_name": "r.account_name != '' ? r.account_name : null",
+        "service": "r.service != '' ? r.service : null",
+        "risk_name": "'弱口令风险 (' + (r.service != '' ? r.service : 'unknown') + ')'",
+        "severity": "3",
+        "description": "'口令猜测发现弱口令账号（明文口令已脱敏不输出）'",
+        "last_seen": "r.scan_end_time != '' && r.scan_end_time.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2}$') ? dyn(timestamp(r.scan_end_time.replace(' ', 'T') + 'Z')) : dyn(null)"
+      }
+    }
+  ]
+}

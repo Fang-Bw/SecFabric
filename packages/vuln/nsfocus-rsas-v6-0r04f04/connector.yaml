@@ -1,0 +1,103 @@
+{
+  "transport": "http",
+  "http": {
+    "baseURL": "${config.base_url}",
+    "tlsVerify": "${default(config.tls_verify, true)}",
+    "timeout": "20s",
+    "headers": {
+      "Accept": "application/json"
+    },
+    "rateLimit": {
+      "rps": 5,
+      "burst": 10
+    },
+    "maxConcurrency": 4
+  },
+  "credentials": {
+    "type": "object",
+    "properties": {
+      "base_url": {
+        "type": "string",
+        "format": "uri",
+        "title": "设备地址 / Device URL",
+        "x-sf-input": "url"
+      },
+      "username": {
+        "type": "string",
+        "title": "用户名 / Username"
+      },
+      "password": {
+        "type": "string",
+        "title": "密码 / Password",
+        "x-sf-secret": true,
+        "x-sf-input": "password"
+      },
+      "tls_verify": {
+        "type": "boolean",
+        "title": "校验 TLS 证书 / Verify TLS",
+        "default": true
+      },
+      "vuln_task_id": {
+        "type": "string",
+        "title": "指定漏洞扫描任务 ID（留空自动查最近已完成任务）",
+        "default": ""
+      },
+      "baseline_task_id": {
+        "type": "string",
+        "title": "指定基线核查任务 ID（留空自动查最近已完成任务）",
+        "default": ""
+      },
+      "pwd_task_id": {
+        "type": "string",
+        "title": "指定口令猜测任务 ID（留空自动查最近已完成任务）",
+        "default": ""
+      }
+    },
+    "required": [
+      "base_url",
+      "username",
+      "password"
+    ],
+    "additionalProperties": false
+  },
+  "auth": {
+    "type": "basic",
+    "basic": {
+      "username": "${config.username}",
+      "password": "${secret.password}"
+    }
+  },
+  "templates": {
+    "rsas_get": {
+      "method": "GET",
+      "query": {
+        "format": "json",
+        "curr_lang": "cn"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.ret_code == 0",
+        "error": {
+          "code": "string(default(resp.body.ret_code, resp.status))",
+          "message": "string(default(resp.body.ret_msg, 'upstream error'))"
+        },
+        "data": "default(resp.body.data, {})"
+      }
+    },
+    "rsas_post_form": {
+      "method": "POST",
+      "encoding": "form",
+      "query": {
+        "format": "json",
+        "curr_lang": "cn"
+      },
+      "response": {
+        "success": "resp.status == 200 && resp.body.ret_code == 0",
+        "error": {
+          "code": "string(default(resp.body.ret_code, resp.status))",
+          "message": "string(default(resp.body.ret_msg, 'upstream error'))"
+        },
+        "data": "default(resp.body.data, {})"
+      }
+    }
+  }
+}

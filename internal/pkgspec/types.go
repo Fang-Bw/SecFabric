@@ -222,9 +222,22 @@ func (l *Login) UnmarshalJSON(b []byte) error {
 	return nil
 }
 
+type ResponseDecrypt struct {
+	Field            string `json:"field,omitempty"`
+	Encoding         string `json:"encoding,omitempty"`
+	StripPrefixBytes int    `json:"stripPrefixBytes,omitempty"`
+	Algorithm        string `json:"algorithm"`
+	Key              string `json:"key"`
+	IV               string `json:"iv"`
+	KeyMode          string `json:"keyMode,omitempty"`
+	Padding          string `json:"padding,omitempty"`
+	OutputFormat     string `json:"outputFormat,omitempty"`
+}
+
 type Response struct {
 	Success string            `json:"success"`
 	Error   map[string]string `json:"error"`
+	Decrypt *ResponseDecrypt  `json:"decrypt,omitempty"`
 	Data    string            `json:"data"`
 	Items   string            `json:"items"`
 	Total   string            `json:"total"`

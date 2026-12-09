@@ -1,0 +1,90 @@
+extensions:
+  - key: asset
+    fields:
+      - key: x-qihoo360.m2
+        title:
+          zh: 终端 M2 标识
+          en: Endpoint M2 ID
+        type: STRING
+        tier: other
+        facet: false
+      - key: x-qihoo360.group_name
+        title:
+          zh: 所属分组
+          en: Endpoint group
+        type: STRING
+        tier: other
+        facet: true
+      - key: x-qihoo360.mac
+        title:
+          zh: MAC 地址
+          en: MAC address
+        type: STRING
+        tier: other
+        facet: false
+      - key: x-qihoo360.status
+        title:
+          zh: 终端状态码
+          en: Endpoint status code
+        type: STRING
+        tier: other
+        facet: true
+      - key: x-qihoo360.client_version
+        title:
+          zh: 客户端版本
+          en: Client version
+        type: STRING
+        tier: other
+        facet: true
+      - key: x-qihoo360.plat_type
+        title:
+          zh: 终端平台类型
+          en: Platform type
+        type: STRING
+        tier: other
+        facet: true
+datasets:
+  - id: epp-hosts
+    kind: asset
+    data_types:
+      - host
+    operation: endpoint.list
+    fieldSource: vendor-docs
+    time:
+      field: event_time
+    limits:
+      maxRows: 5000
+    map:
+      event_time: "now"
+      data_type: "'host'"
+      ci_id: "string(default(r.m2, ''))"
+      host_name: "string(default(r.computername, ''))"
+      host_ip: "default(r.localip, '') != '' ? dyn(string(r.localip)) : (default(r.clientip, '') != '' ? dyn(string(r.clientip)) : dyn(null))"
+      os_type: "string(default(r.systemname, ''))"
+      owner: "string(default(r.username, ''))"
+      online: "string(default(r.status, '')) == '1'"
+      x-qihoo360.m2: "string(default(r.m2, ''))"
+      x-qihoo360.group_name: "string(default(r.group_name, ''))"
+      x-qihoo360.mac: "string(default(r.sysmaclist, ''))"
+      x-qihoo360.status: "string(default(r.status, ''))"
+      x-qihoo360.client_version: "string(default(r.version, ''))"
+      x-qihoo360.plat_type: "has(r.plat_type) && r.plat_type != null ? dyn(string(r.plat_type)) : dyn(null)"
+
+  - id: epp-groups
+    kind: config
+    data_types:
+      - object
+    operation: endpoint.group.list
+    fieldSource: vendor-docs
+    time:
+      field: event_time
+    limits:
+      maxRows: 5000
+    map:
+      event_time: "now"
+      data_type: "'object'"
+      config_type: "'object'"
+      object_id: "string(default(r.gid, ''))"
+      object_name: "string(default(r.gname, ''))"
+      summary: "'parent=' + string(default(r.pgid, '')) + ', ccid=' + string(default(r.ccid, ''))"
+      attributes: "r"

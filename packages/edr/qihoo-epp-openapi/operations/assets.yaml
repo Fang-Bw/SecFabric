@@ -1,0 +1,256 @@
+operations:
+  - id: endpoint.list
+    title:
+      zh: 终端概况列表
+      en: List endpoints
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - asset
+      - host
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#17"
+    input:
+      type: object
+      properties:
+        gid:
+          type: integer
+          description: Optional endpoint group ID
+        columns:
+          type: string
+          description: Optional comma-separated output columns (empty returns all columns)
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/pcinfolist
+      body:
+        token: "${auth.token}"
+        gid: "${has(input.gid) && input.gid != null ? dyn(string(input.gid)) : dyn(null)}"
+        columns: "${has(input.columns) && input.columns != null && input.columns != '' ? dyn(string(input.columns)) : dyn(null)}"
+        page_index: "${string(input.page - 1)}"
+        page_size: "${string(input.page_size)}"
+    pagination:
+      type: page
+      in: body
+      pageParam: page
+      limitParam: page_size
+      startPage: 1
+      pageSize: 100
+      maxPages: 50
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+      total: "int(default(resp.body.data.total, 0))"
+
+  - id: endpoint.software.list
+    title:
+      zh: 终端软件资产列表
+      en: List endpoint software
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - asset
+      - software
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#18"
+    input:
+      type: object
+      properties:
+        m2s:
+          type: string
+          minLength: 1
+          description: Comma-separated endpoint M2 identifiers
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      required:
+        - m2s
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/software
+      body:
+        token: "${auth.token}"
+        m2s: "${input.m2s}"
+        page_index: "${string(input.page - 1)}"
+        page_size: "${string(input.page_size)}"
+    pagination:
+      type: page
+      in: body
+      pageParam: page
+      limitParam: page_size
+      startPage: 1
+      pageSize: 100
+      maxPages: 50
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+      total: "int(default(resp.body.data.total, 0))"
+
+  - id: endpoint.vulnerability.list
+    title:
+      zh: 终端漏洞补丁列表
+      en: List endpoint patches and vulnerabilities
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - vulnerability
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#19"
+    input:
+      type: object
+      properties:
+        m2s:
+          type: string
+          minLength: 1
+          description: Comma-separated endpoint M2 identifiers
+      required:
+        - m2s
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/hostkb
+      body:
+        token: "${auth.token}"
+        m2s: "${input.m2s}"
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+      total: "int(default(resp.body.data.total, 0))"
+
+  - id: endpoint.hardware.list
+    title:
+      zh: 终端硬件信息列表
+      en: List endpoint hardware inventory
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - asset
+      - hardware
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#20"
+    input:
+      type: object
+      properties:
+        m2s:
+          type: string
+          minLength: 1
+          description: Comma-separated endpoint M2 identifiers
+      required:
+        - m2s
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/getdeviceinfo
+      body:
+        token: "${auth.token}"
+        m2s: "${input.m2s}"
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+      total: "int(default(resp.body.data.total, 0))"
+
+  - id: endpoint.asset_reg.list
+    title:
+      zh: 终端资产登记信息
+      en: List endpoint asset registration info
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - asset
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#21"
+    input:
+      type: object
+      properties:
+        m2s:
+          type: string
+          minLength: 1
+          description: Comma-separated endpoint M2 identifiers
+      required:
+        - m2s
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/getasset
+      body:
+        token: "${auth.token}"
+        m2s: "${input.m2s}"
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+      total: "int(default(resp.body.data.total, 0))"
+
+  - id: endpoint.security_check.get
+    title:
+      zh: 终端安全检查结果
+      en: Get endpoint security check result
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - baseline
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#15"
+    input:
+      type: object
+      properties:
+        m2:
+          type: string
+          minLength: 1
+          description: Endpoint M2 identifier
+        detail:
+          type: integer
+          enum:
+            - 0
+            - 1
+          default: 0
+          description: 1 to include detailed check items, 0 for summary only
+      required:
+        - m2
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/securitycheck/getSecurityCheckInfo
+      body:
+        token: "${auth.token}"
+        m2: "${input.m2}"
+        detail: "${string(default(input.detail, 0))}"
+    response:
+      data: "resp.body.data"
+
+  - id: endpoint.group.list
+    title:
+      zh: 终端分组树
+      en: List endpoint groups
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - config
+      - group
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#16"
+    input:
+      type: object
+      additionalProperties: false
+    request:
+      template: epp_post
+      path: /openapi/statistics/grouplist
+    response:
+      data: "resp.body.data"
+      items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
+      total: "int(default(resp.body.data.total, 0))"
