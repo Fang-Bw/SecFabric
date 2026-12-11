@@ -59,6 +59,9 @@
           "request": {
             "$ref": "#/$defs/request"
           },
+          "sql": {
+            "$ref": "#/$defs/sqlQuery"
+          },
           "response": {
             "$ref": "#/$defs/response"
           },
@@ -168,8 +171,46 @@
               "request"
             ],
             "not": {
-              "required": [
-                "compose"
+              "anyOf": [
+                {
+                  "required": [
+                    "compose"
+                  ]
+                },
+                {
+                  "required": [
+                    "sql"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "required": [
+              "sql"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "request"
+                  ]
+                },
+                {
+                  "required": [
+                    "compose"
+                  ]
+                },
+                {
+                  "required": [
+                    "pagination"
+                  ]
+                },
+                {
+                  "required": [
+                    "auth"
+                  ]
+                }
               ]
             }
           },
@@ -182,6 +223,11 @@
                 {
                   "required": [
                     "request"
+                  ]
+                },
+                {
+                  "required": [
+                    "sql"
                   ]
                 },
                 {
@@ -212,6 +258,61 @@
   ],
   "additionalProperties": false,
   "$defs": {
+    "sqlQuery": {
+      "type": "object",
+      "properties": {
+        "select": {
+          "type": "string",
+          "minLength": 1
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "where": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "type": "string",
+                "minLength": 1
+              },
+              "clause": {
+                "type": "string",
+                "minLength": 1
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "clause"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "groupBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "orderBy": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "select"
+      ],
+      "additionalProperties": false
+    },
     "request": {
       "type": "object",
       "properties": {

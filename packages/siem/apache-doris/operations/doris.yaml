@@ -1,0 +1,316 @@
+operations:
+  - id: system.version.read
+    title:
+      zh: 读取 Doris 引擎版本
+      en: Read Doris engine version
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - system
+      - health
+    sourceRef: "vendor-docs:apache-doris-mysql-wire-protocol#version"
+    input:
+      type: object
+      additionalProperties: false
+    sql:
+      select: "SELECT version() AS version"
+    response:
+      data: "size(resp.rows) > 0 ? resp.rows[0] : {'version': ''}"
+
+  - id: host.inventory.query
+    title:
+      zh: 查询 Doris 管理对象宽表（主机/容器/镜像/集群）
+      en: Query Doris managed objects table (hosts, containers, images, clusters)
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - asset
+      - host
+    sourceRef: "vendor-docs:apache-doris-mysql-wire-protocol#qt_object"
+    input:
+      type: object
+      properties:
+        source_ids:
+          type: array
+          items:
+            type: string
+        agent_ids:
+          type: array
+          items:
+            type: string
+        agent_ips:
+          type: array
+          items:
+            type: string
+        host_names:
+          type: array
+          items:
+            type: string
+        os_types:
+          type: array
+          items:
+            type: string
+        data_types:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    sql:
+      select: >-
+        SELECT uuid, data_type, agent_id, agent_ip, host_name, os_type,
+               group_id, group_name, container_id, container_name,
+               pod_id, pod_name, image_id, image_name, cluster_id, cluster_name,
+               json_extract(_source, '$.platform') AS platform_raw,
+               process_time, update_time
+        FROM qt_object
+      where:
+        - when: "true"
+          clause: "_d = 0 AND data_type IN ('manage_object_host', 'manage_object_pc', 'manage_object_container', 'manage_object_image', 'manage_object_pod', 'manage_object_cluster')"
+        - when: "has(input.source_ids) && size(input.source_ids) > 0"
+          clause: "uuid IN (?)"
+          args:
+            - "${input.source_ids}"
+        - when: "has(input.agent_ids) && size(input.agent_ids) > 0"
+          clause: "agent_id IN (?)"
+          args:
+            - "${input.agent_ids}"
+        - when: "has(input.agent_ips) && size(input.agent_ips) > 0"
+          clause: "agent_ip IN (?)"
+          args:
+            - "${input.agent_ips}"
+        - when: "has(input.host_names) && size(input.host_names) > 0"
+          clause: "host_name IN (?)"
+          args:
+            - "${input.host_names}"
+        - when: "has(input.os_types) && size(input.os_types) > 0"
+          clause: "os_type IN (?)"
+          args:
+            - "${input.os_types}"
+        - when: "has(input.data_types) && size(input.data_types) > 0"
+          clause: "data_type IN (?)"
+          args:
+            - "${input.data_types}"
+      orderBy: "process_time DESC, uuid ASC"
+
+  - id: asset.software.query
+    title:
+      zh: 查询 Doris 软件与组件资产宽表
+      en: Query Doris software and package assets table
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - asset
+      - software
+    sourceRef: "vendor-docs:apache-doris-mysql-wire-protocol#qt_asset_software"
+    input:
+      type: object
+      properties:
+        source_ids:
+          type: array
+          items:
+            type: string
+        agent_ids:
+          type: array
+          items:
+            type: string
+        agent_ips:
+          type: array
+          items:
+            type: string
+        host_names:
+          type: array
+          items:
+            type: string
+        pkg_names:
+          type: array
+          items:
+            type: string
+        data_types:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    sql:
+      select: >-
+        SELECT uuid, data_type, agent_id, agent_ip, host_name,
+               asset_name, version, path, port, container_id, image_name,
+               process_time, update_time
+        FROM qt_asset_software
+      where:
+        - when: "true"
+          clause: "_d = '0' AND data_type IN ('asset_install_pkg_rpm', 'asset_install_pkg_dpkg', 'asset_install_pkg_apk', 'asset_install_pkg_win', 'asset_app_pkg_python', 'asset_app_pkg_npm', 'asset_app_pkg_jar', 'asset_app')"
+        - when: "has(input.source_ids) && size(input.source_ids) > 0"
+          clause: "uuid IN (?)"
+          args:
+            - "${input.source_ids}"
+        - when: "has(input.agent_ids) && size(input.agent_ids) > 0"
+          clause: "agent_id IN (?)"
+          args:
+            - "${input.agent_ids}"
+        - when: "has(input.agent_ips) && size(input.agent_ips) > 0"
+          clause: "agent_ip IN (?)"
+          args:
+            - "${input.agent_ips}"
+        - when: "has(input.host_names) && size(input.host_names) > 0"
+          clause: "host_name IN (?)"
+          args:
+            - "${input.host_names}"
+        - when: "has(input.pkg_names) && size(input.pkg_names) > 0"
+          clause: "asset_name IN (?)"
+          args:
+            - "${input.pkg_names}"
+        - when: "has(input.data_types) && size(input.data_types) > 0"
+          clause: "data_type IN (?)"
+          args:
+            - "${input.data_types}"
+      orderBy: "process_time DESC, uuid ASC"
+
+  - id: alert.events.query
+    title:
+      zh: 查询 Doris 安全检测告警宽表
+      en: Query Doris security detection alerts table
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - detect
+      - alert
+    sourceRef: "vendor-docs:apache-doris-mysql-wire-protocol#qt_detect"
+    input:
+      type: object
+      properties:
+        start_time:
+          type: string
+        end_time:
+          type: string
+        agent_ids:
+          type: array
+          items:
+            type: string
+        agent_ips:
+          type: array
+          items:
+            type: string
+        severities:
+          type: array
+          items:
+            type: number
+        statuses:
+          type: array
+          items:
+            type: string
+        data_types:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    sql:
+      select: >-
+        SELECT uuid, data_type, name, severity, status, description,
+               agent_id, agent_ip, os_type, victim, attack_ip,
+               container_id, container_name, image_name,
+               first_time, last_time, process_time
+        FROM qt_detect
+      where:
+        - when: "true"
+          clause: "_d = '0' AND data_type IN ('QTAL-001', 'QTAL-002', 'QTAL-004', 'QTAL-005', 'QTAL-007', 'QTAL-008', 'QTAL-011', 'QTAL-014', 'QTAL-015', 'QTAL-021', 'QTAL-023', 'QTAL-025', 'QTAL-030', 'QTAL-042', 'QTAL-046', 'QTAL-053', 'QTAL-312')"
+        - when: "has(input.start_time) && input.start_time != ''"
+          clause: "last_time >= ?"
+          args:
+            - "${input.start_time}"
+        - when: "has(input.end_time) && input.end_time != ''"
+          clause: "last_time < ?"
+          args:
+            - "${input.end_time}"
+        - when: "has(input.agent_ids) && size(input.agent_ids) > 0"
+          clause: "agent_id IN (?)"
+          args:
+            - "${input.agent_ids}"
+        - when: "has(input.agent_ips) && size(input.agent_ips) > 0"
+          clause: "agent_ip IN (?)"
+          args:
+            - "${input.agent_ips}"
+        - when: "has(input.severities) && size(input.severities) > 0"
+          clause: "severity IN (?)"
+          args:
+            - "${input.severities}"
+        - when: "has(input.statuses) && size(input.statuses) > 0"
+          clause: "status IN (?)"
+          args:
+            - "${input.statuses}"
+        - when: "has(input.data_types) && size(input.data_types) > 0"
+          clause: "data_type IN (?)"
+          args:
+            - "${input.data_types}"
+      orderBy: "last_time DESC, uuid ASC"
+
+  - id: vuln.findings.query
+    title:
+      zh: 查询 Doris 漏洞与弱口令风险宽表
+      en: Query Doris vulnerability and risk findings table
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - risk
+      - vulnerability
+    sourceRef: "vendor-docs:apache-doris-mysql-wire-protocol#qt_vul"
+    input:
+      type: object
+      properties:
+        agent_ids:
+          type: array
+          items:
+            type: string
+        agent_ips:
+          type: array
+          items:
+            type: string
+        vul_ids:
+          type: array
+          items:
+            type: string
+        severities:
+          type: array
+          items:
+            type: number
+        data_types:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    sql:
+      select: >-
+        SELECT uuid, data_type, vul_id, severity, app_description,
+               agent_id, agent_ip, os_type, container_id, container_name, image_name,
+               json_extract(_source, '$.vul_name') AS vul_name_raw,
+               json_extract(_source, '$.host_name') AS host_name_raw,
+               first_time, last_time, process_time, update_time
+        FROM qt_vul
+      where:
+        - when: "true"
+          clause: "_d = '0' AND data_type IN ('vul_patch', 'vul_poc', 'vul_weak_password', 'vul_container_poc', 'vul_container_weak_password', 'vul_image_poc', 'vul_image_patch', 'vul_image_sensitive', 'vul_cluster_poc')"
+        - when: "has(input.agent_ids) && size(input.agent_ids) > 0"
+          clause: "agent_id IN (?)"
+          args:
+            - "${input.agent_ids}"
+        - when: "has(input.agent_ips) && size(input.agent_ips) > 0"
+          clause: "agent_ip IN (?)"
+          args:
+            - "${input.agent_ips}"
+        - when: "has(input.vul_ids) && size(input.vul_ids) > 0"
+          clause: "vul_id IN (?)"
+          args:
+            - "${input.vul_ids}"
+        - when: "has(input.severities) && size(input.severities) > 0"
+          clause: "severity IN (?)"
+          args:
+            - "${input.severities}"
+        - when: "has(input.data_types) && size(input.data_types) > 0"
+          clause: "data_type IN (?)"
+          args:
+            - "${input.data_types}"
+      orderBy: "process_time DESC, uuid ASC"

@@ -223,8 +223,13 @@ func PrepareDevice(p *pkgspec.Package, d executor.Device) (executor.Device, erro
 func boundedPackage(p *pkgspec.Package) *pkgspec.Package {
 	copy := *p
 	copy.Operations = append([]pkgspec.Operation{}, p.Operations...)
-	copy.Connector.HTTP.Timeout = "20s"
-	copy.Connector.HTTP.MaxResponseBytes = "2MiB"
+	if copy.Connector.Transport == "sql" {
+		copy.Connector.SQL.Timeout = "20s"
+		copy.Connector.SQL.MaxResponseBytes = "2MiB"
+	} else {
+		copy.Connector.HTTP.Timeout = "20s"
+		copy.Connector.HTTP.MaxResponseBytes = "2MiB"
+	}
 	for i, o := range copy.Operations {
 		if o.Pagination == nil {
 			continue

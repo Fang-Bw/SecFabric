@@ -57,20 +57,35 @@ func runCase(ctx context.Context, p *pkgspec.Package, c pkgspec.TestCase) CaseRe
 	}
 
 	engine := expr.New(expr.Options{})
-	exec := executor.New(executor.Options{Expressions: engine})
-	defer exec.Close()
-	server := mock.New(c.Mock)
-	// Reset the completed private fixture before closing its pooled client.
-	defer server.Close()
-	// Force the transport base independently of author-supplied config. Offline
-	// tests cannot reach a real device even when baseURL is a constant expression.
+	opts := executor.Options{Expressions: engine}
+	var server *mock.Server
 	copy := *p
-	copy.Connector.HTTP.BaseURL = server.URL
 	config := map[string]any{}
 	for k, v := range c.Config {
 		config[k] = v
 	}
-	config["base_url"] = server.URL
+	if p.Connector.Transport == "sql" {
+		sqlOpen, sqlHook, closeSQL, err := NewSQLSandbox(c.SQLMock, nil)
+		if err != nil {
+			return failed(c, err)
+		}
+		defer closeSQL()
+		opts.SQLOpen = sqlOpen
+		opts.SQLQueryHook = sqlHook
+		if _, ok := config["host"]; !ok {
+			config["host"] = "127.0.0.1"
+		}
+	} else {
+		server = mock.New(c.Mock)
+		// Reset the completed private fixture before closing its pooled client.
+		defer server.Close()
+		// Force the transport base independently of author-supplied config. Offline
+		// tests cannot reach a real device even when baseURL is a constant expression.
+		copy.Connector.HTTP.BaseURL = server.URL
+		config["base_url"] = server.URL
+	}
+	exec := executor.New(opts)
+	defer exec.Close()
 	d := executor.Device{ID: c.Name, PackageRef: &copy, Config: config, Secret: c.Secret}
 	var result executor.Result
 	var err error
@@ -93,11 +108,13 @@ func runCase(ctx context.Context, p *pkgspec.Package, c pkgspec.TestCase) CaseRe
 	} else {
 		result, err = exec.Invoke(ctx, d, c.Operation, c.Input)
 	}
-	if failure := server.Verify(); failure != nil {
-		if err != nil {
-			return failed(c, fmt.Errorf("invocation failed: %w; mock verification failed: %v", err, failure))
+	if server != nil {
+		if failure := server.Verify(); failure != nil {
+			if err != nil {
+				return failed(c, fmt.Errorf("invocation failed: %w; mock verification failed: %v", err, failure))
+			}
+			return failed(c, failure)
 		}
-		return failed(c, failure)
 	}
 	if (err == nil) != c.Expect.Success {
 		return failed(c, fmt.Errorf("expected success=%t, got %v", c.Expect.Success, err))

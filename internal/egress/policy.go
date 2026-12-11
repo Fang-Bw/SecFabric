@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	xproxy "golang.org/x/net/proxy"
 )
 
 // Config is deployment configuration, never a device field or a public DTO.
@@ -148,6 +150,45 @@ func (p *Policy) Check(target *url.URL) error {
 		return errors.New("device baseURL is outside the global egress allowlist")
 	}
 	return nil
+}
+
+// CheckHost 校验非 HTTP 传输层（如 SQL TCP 连接）的目标主机名或 IP 是否符合全局出网白名单。
+func (p *Policy) CheckHost(host string) error {
+	if !p.Restricted() {
+		return nil
+	}
+	clean := strings.ToLower(strings.TrimSuffix(strings.TrimSpace(host), "."))
+	if clean == "" || !p.allowed(clean) {
+		return errors.New("device host is outside the global egress allowlist")
+	}
+	return nil
+}
+
+// DialContext 为数据库驱动（MySQL/Doris 9030、PostgreSQL 5432）提供受出网白名单与代理约束的 TCP 拨号器。
+// 当部署配置了 HTTP/HTTPS 代理（不支持原始 TCP 数据库协议）时严格失败关闭，绝不绕过代理静默直连。
+func (p *Policy) DialContext(ctx context.Context, network, address string) (net.Conn, error) {
+	host, _, err := net.SplitHostPort(address)
+	if err != nil {
+		return nil, err
+	}
+	if err := p.CheckHost(host); err != nil {
+		return nil, err
+	}
+	baseDialer := &net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}
+	if p == nil || p.proxy == nil {
+		return baseDialer.DialContext(ctx, network, address)
+	}
+	if p.proxy.Scheme != "socks5" {
+		return nil, errors.New("raw TCP database connections require a socks5 Security.EgressProxy")
+	}
+	dialer, err := xproxy.FromURL(p.proxy, baseDialer)
+	if err != nil {
+		return nil, errors.New("configure socks5 egress proxy failed")
+	}
+	if ctxDialer, ok := dialer.(xproxy.ContextDialer); ok {
+		return ctxDialer.DialContext(ctx, network, address)
+	}
+	return dialer.Dial(network, address)
 }
 func (p *Policy) allowed(host string) bool {
 	if address, err := netip.ParseAddr(host); err == nil {

@@ -1,0 +1,47 @@
+apiVersion: secfabric.io/v1
+kind: Package
+metadata:
+  name: apache-doris
+  version: 1.0.0
+  displayName:
+    zh: Apache Doris 分析型数据库
+    en: Apache Doris Analytical Database
+  description:
+    zh: 基于 MySQL Wire 协议（默认 9030 端口）直连外部 Apache Doris 数仓的声明式只读 SQL 接入包，支持参数化预编译防注入、IN 列表展开、时间窗与多维锚点下推及单次有界 LIMIT N+1 流式读取，对齐 XDR 标准资产实体、软件资产与安全告警模型。
+    en: Declarative readonly SQL package for Apache Doris over the MySQL wire protocol (default port 9030), supporting parameterized query binding, IN-list expansion, time-window and anchor pushdown, and bounded LIMIT N+1 streaming aligned with XDR standard schemas.
+  vendor: apache
+  product: doris
+  productVersions: ">=2.0.0"
+  deviceTypes:
+    - siem
+  license: Apache-2.0
+  redistributable: true
+  source:
+    kind: native
+    from: manual
+    ref: vendor-docs:apache-doris-mysql-wire-protocol
+  maintainers:
+    - name: secfabric
+spec:
+  engine: ">=1.0.0"
+catalog:
+  category: siem
+  vendor:
+    id: apache
+    title:
+      zh: Apache
+      en: Apache
+  product:
+    id: doris
+    title:
+      zh: Apache Doris
+      en: Apache Doris
+  tier: optional
+  sources:
+    - vendor-docs
+  verification: vendor-docs
+  mock: siem/apache-doris
+  limitations:
+    zh: 仅支持只读 SELECT 单语句参数化查询（自动禁用多语句与 INTO OUTFILE）；默认针对目标数据库中的标准视图/宽表（sec_host_inventory、sec_software_assets、sec_security_alerts）查询，客户现场可在 Doris 库内建立同名只读视图或按实际表名派生自定义包版本后热导入。
+    en: Supports readonly parameterized SELECT queries only (multi-statement and INTO OUTFILE are disabled). Queries target standard readonly views/tables (sec_host_inventory, sec_software_assets, sec_security_alerts); create matching Doris views or customize table names in a derived package version.
+  tags: []

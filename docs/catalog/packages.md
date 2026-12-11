@@ -138,6 +138,7 @@ Verification describes evidence, not a claim of live compatibility. Demo mapping
 | cloud | Kubernetes | [kubernetes-kubernetes-api-v1](../../packages/cloud/kubernetes-kubernetes-api-v1) | 0.1.2 | v1 | optional | octobus | octobus-request | 10 | 1 | 5 | 100.0% | 100.0% |
 | cloud | OpenInfra | [openinfra-openstack-yoga-v2022-1](../../packages/cloud/openinfra-openstack-yoga-v2022-1) | 0.1.2 | 2022.1 | optional | octobus | octobus-request | 6 | 1 | 5 | 100.0% | 100.0% |
 | gateway | Apache | [apache-apisix-v3-17](../../packages/gateway/apache-apisix-v3-17) | 0.1.2 | 3.17 | optional | octobus | octobus-request | 8 | 1 | 2 | 100.0% | 100.0% |
+| siem | Apache | [apache-doris](../../packages/siem/apache-doris) | 1.0.0 | >=2.0.0 | optional | vendor-docs | vendor-docs | 5 | 1 | 4 | 100.0% | 100.0% |
 | intel | MISP | [misp-misp](../../packages/intel/misp-misp) | 0.1.3 | API at fe5f59b | optional | octobus | octobus-request | 6 | 2 | 1 | 100.0% | 100.0% |
 | intel | Filigran | [filigran-opencti](../../packages/intel/filigran-opencti) | 0.1.3 | API at fe5f59b | optional | octobus | octobus-request | 6 | 3 | 1 | 100.0% | 100.0% |
 | intel | TheHive | [thehive-cortex](../../packages/intel/thehive-cortex) | 0.1.3 | API at fe5f59b | optional | octobus | octobus-request | 6 | 2 | 1 | 100.0% | 100.0% |

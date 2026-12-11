@@ -251,6 +251,7 @@ Verification describes evidence, not a claim of live compatibility. Demo mapping
 | kubernetes-kubernetes-api-v1 | device.health | readonly | namespaces.list | octobus-request | — |
 | openinfra-openstack-yoga-v2022-1 | device.health | readonly | projects.list | octobus-impl | — |
 | apache-apisix-v3-17 | device.health | readonly | route.list | octobus-request | — |
+| apache-doris | device.health | readonly | system.version.read | vendor-docs | — |
 | misp-misp | x-misp.events.read | readonly | events.search | octobus-request | — |
 | misp-misp | x-misp.attribute.add | mutation | attributes.add | octobus-request | 不可回滚 / irreversible |
 | filigran-opencti | x-filigran.indicators.read | readonly | indicators.search | octobus-request | — |

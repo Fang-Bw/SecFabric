@@ -1,0 +1,77 @@
+transport: sql
+sql:
+  dialect: doris
+  host: "${config.host}"
+  port: "${config.port}"
+  database: "${config.database}"
+  username: "${config.username}"
+  password: "${secret.password}"
+  tlsMode: "${default(config.tls_mode, 'false')}"
+  readOnly: true
+  timeout: 15s
+  maxOpenConns: 4
+  maxResponseBytes: 8MiB
+  rateLimit:
+    rps: 10
+    burst: 20
+credentials:
+  type: object
+  properties:
+    host:
+      type: string
+      minLength: 1
+      title: Doris FE Host
+      x-sf-title:
+        zh: Doris FE 地址
+        en: Doris FE Host
+      description: Hostname or IP address of the Apache Doris Frontend (FE) node
+    port:
+      type: integer
+      default: 9030
+      minimum: 1
+      maximum: 65535
+      title: Query Port
+      x-sf-title:
+        zh: MySQL 协议端口
+        en: MySQL Protocol Port
+      description: Doris FE query_port (default 9030)
+    database:
+      type: string
+      minLength: 1
+      title: Database
+      x-sf-title:
+        zh: 数据库名
+        en: Database
+      description: Target Doris database name containing security views or tables
+    username:
+      type: string
+      minLength: 1
+      title: Username
+      x-sf-title:
+        zh: 只读用户名
+        en: Readonly Username
+    password:
+      type: string
+      x-sf-secret: true
+      title: Password
+      x-sf-title:
+        zh: 数据库密码
+        en: Database Password
+    tls_mode:
+      type: string
+      default: "false"
+      enum:
+        - "false"
+        - "true"
+        - "skip-verify"
+        - "preferred"
+      title: TLS Mode
+      x-sf-title:
+        zh: TLS 连接模式
+        en: TLS Mode
+  required:
+    - host
+    - database
+    - username
+    - password
+  additionalProperties: false

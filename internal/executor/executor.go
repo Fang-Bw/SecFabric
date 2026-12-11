@@ -3,6 +3,7 @@ package executor
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"sync"
 	"time"
@@ -34,17 +35,23 @@ type Result struct {
 	InsecureTLS    bool  `json:"insecureTLS"`
 	Redacted       bool  `json:"redacted"`
 }
+type SQLOpenFunc func(ctx context.Context, dialect, host string, port int, database, username, password string) (*sql.DB, string, error)
+type SQLQueryHook func(ctx context.Context, query string, args []any) ([]map[string]any, bool, error)
+
 type Options struct {
-	ReadOnly    bool
-	Egress      *egress.Policy
-	Expressions *expr.Engine
-	RetryDelay  time.Duration
+	ReadOnly     bool
+	Egress       *egress.Policy
+	Expressions  *expr.Engine
+	RetryDelay   time.Duration
+	SQLOpen      SQLOpenFunc
+	SQLQueryHook SQLQueryHook
 }
 type Executor struct {
-	expr    *expr.Engine
-	options Options
-	mu      sync.Mutex
-	devices map[string]*deviceState
+	expr       *expr.Engine
+	options    Options
+	mu         sync.Mutex
+	devices    map[string]*deviceState
+	sqlDevices map[string]*sqlDeviceState
 }
 type InvokeOption func(*invokeOptions)
 type invokeOptions struct{ limit int }
@@ -57,7 +64,15 @@ func New(o Options) *Executor {
 	if o.RetryDelay == 0 {
 		o.RetryDelay = 100 * time.Millisecond
 	}
-	return &Executor{expr: o.Expressions, options: o, devices: map[string]*deviceState{}}
+	return &Executor{expr: o.Expressions, options: o, devices: map[string]*deviceState{}, sqlDevices: map[string]*sqlDeviceState{}}
+}
+
+// SetSQLSandbox 供离线集成测试注入内存 SQLite 沙箱，替换真实外部 TCP 数据库连接。
+func (e *Executor) SetSQLSandbox(open SQLOpenFunc, hook SQLQueryHook) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.options.SQLOpen = open
+	e.options.SQLQueryHook = hook
 }
 func (e *Executor) Close() {
 	e.mu.Lock()
@@ -66,6 +81,10 @@ func (e *Executor) Close() {
 		s.closeIdleConnections()
 	}
 	e.devices = map[string]*deviceState{}
+	for _, s := range e.sqlDevices {
+		s.close()
+	}
+	e.sqlDevices = map[string]*sqlDeviceState{}
 }
 func (e *Executor) Forget(id string) {
 	e.mu.Lock()
@@ -73,6 +92,10 @@ func (e *Executor) Forget(id string) {
 	if s := e.devices[id]; s != nil {
 		s.closeIdleConnections()
 		delete(e.devices, id)
+	}
+	if s := e.sqlDevices[id]; s != nil {
+		s.close()
+		delete(e.sqlDevices, id)
 	}
 }
 func (e *Executor) Invoke(ctx context.Context, d Device, id string, input map[string]any, options ...InvokeOption) (result Result, err error) {
@@ -114,6 +137,9 @@ func (e *Executor) Invoke(ctx context.Context, d Device, id string, input map[st
 	}
 	if operation.Compose != nil {
 		return e.compose(ctx, d, operation, normalized, opts.limit)
+	}
+	if d.PackageRef.Connector.Transport == "sql" {
+		return e.invokeSQL(ctx, d, operation, normalized, opts.limit)
 	}
 	operation = pkgspec.Merge(d.PackageRef.Connector, operation)
 	vars := map[string]any{"input": normalized, "config": nonNil(d.Config), "secret": nonNil(d.Secret), "auth": map[string]any{}, "op": map[string]any{"params": nonNil(operation.Request.Params)}, "now": e.expr.Now()}

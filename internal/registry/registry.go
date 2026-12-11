@@ -223,7 +223,7 @@ func (s *Service) Get(ctx context.Context, id int64) (Detail, error) {
 	if err != nil {
 		return Detail{}, err
 	}
-	detail := Detail{Support: p.SupportSummary(), UnclassifiedCount: len(pkgspec.Classify(p).Unclassified), Datasets: p.DatasetSummaries(), Summary: summary(row), Manifest: p, Operations: p.VisibleOperations(), Bindings: p.Bindings, Credentials: p.Connector.Credentials, AuthType: p.Connector.Auth.Type, Readme: string(p.Files["README.md"]), ConversionReport: string(p.Files["CONVERSION_REPORT.md"])}
+	detail := Detail{Support: p.SupportSummary(), UnclassifiedCount: len(pkgspec.Classify(p).Unclassified), Datasets: p.DatasetSummaries(), Summary: summary(row), Manifest: p, Operations: p.VisibleOperations(), Bindings: p.Bindings, Credentials: p.Connector.Credentials, AuthType: p.Connector.AuthLabel(), Readme: string(p.Files["README.md"]), ConversionReport: string(p.Files["CONVERSION_REPORT.md"])}
 	_ = json.Unmarshal([]byte(row.TestReport), &detail.Tests)
 	detail.Tests.CountProvenance()
 	return detail, nil

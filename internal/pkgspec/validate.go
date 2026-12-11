@@ -88,6 +88,15 @@ func (v *validator) jsonSchema(file, path string, s Schema) {
 func (v *validator) connector() {
 	c := v.p.Connector
 	file := "connector.yaml"
+	v.jsonSchema(file, "credentials", c.Credentials)
+	v.secretFields(file, "credentials", c.Credentials)
+	if err := schema.CredentialPaths(c.Credentials); err != nil {
+		v.issue(file, "credentials", "secret-location", err.Error())
+	}
+	if c.Transport == "sql" {
+		v.sqlConnector(c)
+		return
+	}
 	v.value(file, "http.baseURL", c.HTTP.BaseURL, expr.Authentication, false)
 	v.value(file, "http.tlsVerify", c.HTTP.TLSVerify, expr.Authentication, false)
 	v.value(file, "http.headers", c.HTTP.Headers, expr.Request, false)
@@ -95,11 +104,6 @@ func (v *validator) connector() {
 	v.duration(file, "auth.session.ttl", c.Auth.Session.TTL)
 	if _, err := ResponseLimit(c.HTTP.MaxResponseBytes); err != nil {
 		v.issue(file, "http.maxResponseBytes", "limit", err.Error())
-	}
-	v.jsonSchema(file, "credentials", c.Credentials)
-	v.secretFields(file, "credentials", c.Credentials)
-	if err := schema.CredentialPaths(c.Credentials); err != nil {
-		v.issue(file, "credentials", "secret-location", err.Error())
 	}
 	for name, t := range c.Templates {
 		v.request(file, "templates."+name, t.Request, expr.Request)
@@ -196,6 +200,14 @@ func (v *validator) operation(o *Operation, i int) {
 	v.jsonSchema(o.File, path+".output", o.Output)
 	if o.Compose != nil {
 		v.composition(*o, path)
+		return
+	}
+	if v.p.Connector.Transport == "sql" {
+		v.sqlOperation(o, path)
+		return
+	}
+	if o.SQL != nil {
+		v.issue(o.File, path+".sql", "transport", "sql operations require connector transport: sql")
 		return
 	}
 	if o.Request.Template != "" {

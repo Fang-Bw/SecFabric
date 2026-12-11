@@ -10,7 +10,7 @@
 
 登记文件：[mock-coverage-exemptions.yaml](mock-coverage-exemptions.yaml)，SHA-256：`02d789f35ab715741dce0901c551df06f7643fb6466fa9be468ef7ea86fd5f9d`。登记仅解释当前场景，不改变原始原因、请求与写链路阶段；失配或已通过的登记会阻止生成。
 
-共 158 包，931 检查，862 通过，60 预期不适用，9 缺口，涉及 2 包。缺口计数包含启动与 probe，不能直接相加当作修复工作量。
+共 159 包，938 检查，868 通过，60 预期不适用，10 缺口，涉及 3 包。缺口计数包含启动与 probe，不能直接相加当作修复工作量。
 
 ## 分组汇总
 
@@ -18,7 +18,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 安全厂商 | 95 | 567 | 515 | 43 | 9 |
 | 云厂商 | 17 | 78 | 75 | 3 | 0 |
-| 开源与通用数据源 | 21 | 112 | 109 | 3 | 0 |
+| 开源与通用数据源 | 22 | 119 | 115 | 3 | 1 |
 | 运维与流程（CMDB / ITSM） | 13 | 97 | 88 | 9 | 0 |
 | 公共情报服务 | 6 | 27 | 27 | 0 | 0 |
 | 内置演示 | 6 | 50 | 48 | 2 | 0 |
@@ -63,7 +63,7 @@
 | 开源与通用数据源 / Wazuh (`wazuh`) | 1 | 5 | 5 | 0 | 0 |
 | 开源与通用数据源 / Kubernetes (`kubernetes`) | 1 | 8 | 8 | 0 | 0 |
 | 开源与通用数据源 / OpenInfra (`openinfra`) | 1 | 8 | 8 | 0 | 0 |
-| 开源与通用数据源 / Apache (`apache`) | 1 | 5 | 5 | 0 | 0 |
+| 开源与通用数据源 / Apache (`apache`) | 2 | 12 | 11 | 0 | 1 |
 | 开源与通用数据源 / MISP (`misp`) | 1 | 5 | 4 | 1 | 0 |
 | 开源与通用数据源 / Filigran (`filigran`) | 1 | 6 | 5 | 1 | 0 |
 | 开源与通用数据源 / TheHive (`thehive`) | 1 | 5 | 4 | 1 | 0 |
@@ -105,7 +105,7 @@
 | mapping_error | 0 | 0 | 逐行标准化失败；对照已有映射与事实补 mock 字段、类型和枚举，不修改包映射凑数据 | 0.5–1 人日 |
 | capability_failed | 0 | 0 | 能力调用或写链路失败；按错误码及失败阶段核对认证、样例 ID、返回结构和可逆状态 | 0.5–2 人日 |
 | query_failed | 0 | 0 | 数据集执行失败；核对样例配置、认证、分页及响应结构 | 0.5–1 人日 |
-| probe_failed | 1 | 0 | probe 调用或断言失败；核对 mock 认证及版本/健康响应 | 0.25–0.5 人日 |
+| probe_failed | 2 | 0 | probe 调用或断言失败；核对 mock 认证及版本/健康响应 | 0.25–0.5 人日 |
 | input_missing | 0 | 0 | 现有样例/默认值不能满足输入 schema；补与注册 mock 对象一致的审计输入，不算已验证接口 | 0.25–0.5 人日 |
 | probe_unavailable | 0 | 8 | 包未声明可执行的只读 probe；不得用写操作代替，后续依据接口事实单独评估 | 0.25 人日评估 |
 | verify_unavailable | 0 | 0 | 绑定未声明 verify，现有契约无法表达完整校验链；后续依据事实评估，不能仅靠补 mock 解决 | 0.25 人日评估 |
@@ -818,6 +818,13 @@
 | apache-apisix-v3-17 | dataset | config-route | ok | 1 / 1 / 0 | 1 / [200] |   | config-route current state keeps old source dates |  |   |
 | apache-apisix-v3-17 | dataset | config-upstream | ok | 1 / 1 / 0 | 1 / [200] |   | config-upstream current state keeps old source dates |  |   |
 | apache-apisix-v3-17 | readonly | device.health | ok | 1 / 1 / 0 | 1 / [200] |   | device health read capability |  |   |
+| apache-doris | mock | start | ok | 0 / 0 / 0 | 0 / [] |   | schema defaults |  |   |
+| apache-doris | probe | system.version.read | gap | 0 / 0 / 0 | 1 / [200] | probe_failed  | probe_doris_version |  | probe 调用或断言失败；核对 mock 认证及版本/健康响应 0.25–0.5 人日 |
+| apache-doris | dataset | doris-alerts | ok | 1 / 1 / 0 | 1 / [200] |   | dataset_doris_alerts_time_and_ip_pushdown |  |   |
+| apache-doris | dataset | doris-hosts | ok | 2 / 2 / 0 | 1 / [200] |   | dataset_doris_hosts_pushdown |  |   |
+| apache-doris | dataset | doris-software | ok | 2 / 2 / 0 | 1 / [200] |   | dataset_doris_software_scoped_pushdown |  |   |
+| apache-doris | dataset | doris-vulns | ok | 1 / 1 / 0 | 1 / [200] |   | dataset_doris_vulns_pushdown |  |   |
+| apache-doris | readonly | device.health | ok | 1 / 1 / 0 | 1 / [200] |   | capability_device_health |  |   |
 | misp-misp | mock | start | ok | 0 / 0 / 0 | 0 / [] |   | schema defaults |  |   |
 | misp-misp | probe | events.search | ok | 0 / 0 / 0 | 1 / [200] |   | events.search protocol |  |   |
 | misp-misp | dataset | attributes | ok | 2 / 2 / 0 | 1 / [200] |   | M3 attributes two inventory rows |  |   |

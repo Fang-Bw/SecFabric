@@ -81,9 +81,36 @@ type Maintainer struct {
 type Connector struct {
 	Transport   string              `json:"transport"`
 	HTTP        HTTP                `json:"http"`
+	SQL         SQLConnector        `json:"sql"`
 	Credentials Schema              `json:"credentials"`
 	Auth        Auth                `json:"auth"`
 	Templates   map[string]Template `json:"templates"`
+}
+
+func (c Connector) AuthLabel() string {
+	if c.Auth.Type != "" {
+		return c.Auth.Type
+	}
+	if c.Transport == "sql" {
+		return "sql"
+	}
+	return ""
+}
+
+type SQLConnector struct {
+	Dialect          string            `json:"dialect"`
+	Host             string            `json:"host"`
+	Port             any               `json:"port,omitempty"`
+	Database         string            `json:"database"`
+	Username         string            `json:"username"`
+	Password         string            `json:"password,omitempty"`
+	TLSMode          any               `json:"tlsMode,omitempty"`
+	ReadOnly         *bool             `json:"readOnly,omitempty"`
+	Timeout          string            `json:"timeout,omitempty"`
+	MaxOpenConns     int               `json:"maxOpenConns,omitempty"`
+	MaxResponseBytes any               `json:"maxResponseBytes,omitempty"`
+	RateLimit        RateLimit         `json:"rateLimit"`
+	Params           map[string]string `json:"params,omitempty"`
 }
 type HTTP struct {
 	BaseURL          string         `json:"baseURL"`
@@ -264,6 +291,7 @@ func (t *Template) UnmarshalJSON(b []byte) error {
 type Operation struct {
 	DeviceEvidence
 	Compose    *Composition `json:"compose,omitempty"`
+	SQL        *SQLQuery    `json:"sql,omitempty"`
 	Auth       string       `json:"auth,omitempty"`
 	ID         string       `json:"id"`
 	Title      Localized    `json:"title"`
@@ -278,6 +306,20 @@ type Operation struct {
 	Response   Response     `json:"response"`
 	Pagination *Pagination  `json:"pagination"`
 	File       string       `json:"-"`
+}
+
+type SQLQuery struct {
+	Select  string     `json:"select"`
+	Args    []string   `json:"args,omitempty"`
+	Where   []SQLWhere `json:"where,omitempty"`
+	GroupBy string     `json:"groupBy,omitempty"`
+	OrderBy string     `json:"orderBy,omitempty"`
+}
+
+type SQLWhere struct {
+	When   string   `json:"when,omitempty"`
+	Clause string   `json:"clause"`
+	Args   []string `json:"args,omitempty"`
 }
 
 // Composition joins bounded readonly HTTP results without adding an outbound path.
@@ -347,8 +389,22 @@ type TestCase struct {
 	Secret     map[string]any  `json:"secret"`
 	Input      map[string]any  `json:"input"`
 	Mock       []MockRule      `json:"mock"`
+	SQLMock    *SQLMock        `json:"sqlMock,omitempty"`
 	Expect     Expect          `json:"expect"`
 	File       string          `json:"-"`
+}
+
+type SQLMock struct {
+	Schema  []string       `json:"schema,omitempty"`
+	Seed    []string       `json:"seed,omitempty"`
+	Queries []SQLMockQuery `json:"queries,omitempty"`
+}
+
+type SQLMockQuery struct {
+	Match string           `json:"match"`
+	Args  []any            `json:"args,omitempty"`
+	Rows  []map[string]any `json:"rows,omitempty"`
+	Error string           `json:"error,omitempty"`
 }
 type Expect struct {
 	Rows     []map[string]any `json:"rows"`

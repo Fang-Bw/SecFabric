@@ -104,7 +104,7 @@ func load() ([]record, error) {
 			return nil, fmt.Errorf("duplicate catalog identity %s", p.Metadata.Name)
 		}
 		seen[p.Metadata.Name] = true
-		e := Entry{Status: "available", Installable: true, Support: p.SupportSummary(), Classification: classificationSummary(p), ID: p.Metadata.Name, Name: p.Metadata.Name, Version: p.Metadata.Version, DisplayName: p.Metadata.DisplayName, ProductVersions: p.Metadata.ProductVersions, CatalogMetadata: *p.Catalog, OperationCount: len(p.Operations), CapabilityCount: len(p.Bindings), DatasetCount: len(p.Datasets), Capabilities: []string{}, Datasets: p.DatasetSummaries(), AuthType: p.Connector.Auth.Type, Pagination: []string{}, Path: root, Readme: string(p.Files["README.md"]), InstalledVersions: []InstalledVersion{}}
+		e := Entry{Status: "available", Installable: true, Support: p.SupportSummary(), Classification: classificationSummary(p), ID: p.Metadata.Name, Name: p.Metadata.Name, Version: p.Metadata.Version, DisplayName: p.Metadata.DisplayName, ProductVersions: p.Metadata.ProductVersions, CatalogMetadata: *p.Catalog, OperationCount: len(p.Operations), CapabilityCount: len(p.Bindings), DatasetCount: len(p.Datasets), Capabilities: []string{}, Datasets: p.DatasetSummaries(), AuthType: p.Connector.AuthLabel(), Pagination: []string{}, Path: root, Readme: string(p.Files["README.md"]), InstalledVersions: []InstalledVersion{}}
 		vendor, group, err := vendors.Resolve(e.Vendor)
 		if err != nil {
 			return nil, fmt.Errorf("catalog %s: %w", root, err)

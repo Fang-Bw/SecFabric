@@ -4,7 +4,98 @@
   "type": "object",
   "properties": {
     "transport": {
-      "const": "http"
+      "enum": [
+        "http",
+        "sql"
+      ]
+    },
+    "sql": {
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "enum": [
+            "doris",
+            "mysql",
+            "postgres"
+          ]
+        },
+        "host": {
+          "type": "string",
+          "minLength": 1
+        },
+        "port": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "database": {
+          "type": "string",
+          "minLength": 1
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1
+        },
+        "password": {
+          "type": "string"
+        },
+        "tlsMode": {
+          "type": [
+            "boolean",
+            "string"
+          ]
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "timeout": {
+          "type": "string"
+        },
+        "maxOpenConns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "maxResponseBytes": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "rateLimit": {
+          "type": "object",
+          "properties": {
+            "rps": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "burst": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "rps",
+            "burst"
+          ],
+          "additionalProperties": false
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "dialect",
+        "host",
+        "database",
+        "username"
+      ],
+      "additionalProperties": false
     },
     "http": {
       "type": "object",
@@ -330,9 +421,48 @@
   },
   "required": [
     "transport",
-    "http",
-    "credentials",
-    "auth"
+    "credentials"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "transport": {
+            "const": "http"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "http",
+          "auth"
+        ],
+        "not": {
+          "required": [
+            "sql"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "transport": {
+            "const": "sql"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "sql"
+        ],
+        "not": {
+          "required": [
+            "http"
+          ]
+        }
+      }
+    }
   ],
   "additionalProperties": false,
   "$defs": {

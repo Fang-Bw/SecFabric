@@ -1,0 +1,251 @@
+datasets:
+  - id: doris-hosts
+    kind: manage_object
+    data_types:
+      - manage_object_host
+      - manage_object_pc
+      - manage_object_container
+      - manage_object_image
+      - manage_object_pod
+      - manage_object_cluster
+    operation: host.inventory.query
+    fieldSource: vendor-docs
+    time:
+      field: process_time
+    pushdown:
+      source_id:
+        ops: [eq, in]
+        input:
+          source_ids: "${q.op == 'in' ? q.value : [q.value]}"
+      agent_id:
+        ops: [eq, in]
+        input:
+          agent_ids: "${q.op == 'in' ? q.value : [q.value]}"
+      agent_ip:
+        ops: [eq, in]
+        input:
+          agent_ips: "${q.op == 'in' ? q.value : [q.value]}"
+      host_name:
+        ops: [eq, in]
+        input:
+          host_names: "${q.op == 'in' ? q.value : [q.value]}"
+      os_type:
+        ops: [eq, in]
+        input:
+          os_types: "${q.op == 'in' ? q.value : [q.value]}"
+      data_type:
+        ops: [eq, in]
+        input:
+          data_types: "${q.op == 'in' ? q.value : [q.value]}"
+    limits:
+      maxRows: 5000
+    map:
+      process_time: "now"
+      update_time: "parseTime(default(r.update_time, ''))"
+      data_type: "string(default(r.data_type, 'manage_object_host'))"
+      source_id: "string(default(r.uuid, ''))"
+      source_ids: "[string(default(r.uuid, ''))]"
+      agent_id: "string(default(r.agent_id, ''))"
+      agent_ip: "default(r.agent_ip, '') != '' ? dyn(string(r.agent_ip).trim()) : dyn(null)"
+      ips: "default(r.agent_ip, '') != '' ? [string(r.agent_ip).trim()] : []"
+      host_name: "string(default(r.host_name, ''))"
+      os_type: "['linux', 'windows', 'macos', 'unix', 'xc', 'unknown'].exists(x, x == string(default(r.os_type, '')).lowerAscii()) ? string(default(r.os_type, '')).lowerAscii() : 'unknown'"
+      platform: "string(default(r.platform_raw, '')).replace('\"', '').trim()"
+      host_connection_status: "default(r.agent_id, '') != '' ? 'connected' : 'unknown'"
+      group_id: "string(default(r.group_id, ''))"
+      group_name: "string(default(r.group_name, ''))"
+      container_id: "string(default(r.container_id, ''))"
+      container_name: "string(default(r.container_name, ''))"
+      pod_id: "string(default(r.pod_id, ''))"
+      pod_name: "string(default(r.pod_name, ''))"
+      image_id: "string(default(r.image_id, ''))"
+      image_name: "string(default(r.image_name, ''))"
+      cluster_id: "string(default(r.cluster_id, ''))"
+      cluster_name: "string(default(r.cluster_name, ''))"
+
+  - id: doris-software
+    kind: asset
+    data_types:
+      - asset_install_pkg_rpm
+      - asset_install_pkg_dpkg
+      - asset_install_pkg_apk
+      - asset_install_pkg_win
+      - asset_app_pkg_python
+      - asset_app_pkg_npm
+      - asset_app_pkg_jar
+      - asset_app
+    operation: asset.software.query
+    fieldSource: vendor-docs
+    time:
+      field: process_time
+    pushdown:
+      source_id:
+        ops: [eq, in]
+        input:
+          source_ids: "${q.op == 'in' ? q.value : [q.value]}"
+      agent_id:
+        ops: [eq, in]
+        input:
+          agent_ids: "${q.op == 'in' ? q.value : [q.value]}"
+      agent_ip:
+        ops: [eq, in]
+        input:
+          agent_ips: "${q.op == 'in' ? q.value : [q.value]}"
+      host_name:
+        ops: [eq, in]
+        input:
+          host_names: "${q.op == 'in' ? q.value : [q.value]}"
+      pkg_name:
+        ops: [eq, in]
+        input:
+          pkg_names: "${q.op == 'in' ? q.value : [q.value]}"
+      data_type:
+        ops: [eq, in]
+        input:
+          data_types: "${q.op == 'in' ? q.value : [q.value]}"
+    limits:
+      maxRows: 5000
+    map:
+      process_time: "now"
+      update_time: "parseTime(default(r.update_time, ''))"
+      data_type: "string(default(r.data_type, 'asset_install_pkg_rpm'))"
+      source_id: "string(default(r.uuid, ''))"
+      agent_id: "string(default(r.agent_id, ''))"
+      agent_ip: "default(r.agent_ip, '') != '' ? dyn(string(r.agent_ip).trim()) : dyn(null)"
+      host_name: "string(default(r.host_name, ''))"
+      pkg_name: "string(default(r.asset_name, ''))"
+      version: "string(default(r.version, ''))"
+      pkg_type: "string(default(r.data_type, '')).contains('python') ? 'python' : (string(default(r.data_type, '')).contains('npm') ? 'nodejs' : (string(default(r.data_type, '')).contains('jar') ? 'java' : (string(default(r.data_type, '')).contains('install_pkg') ? 'OS' : 'other')))"
+      path: "string(default(r.path, ''))"
+      port: "default(r.port, 0) != 0 && int(default(r.port, 0)) > 0 ? dyn(int(r.port)) : dyn(null)"
+      container_id: "string(default(r.container_id, ''))"
+      image_name: "string(default(r.image_name, ''))"
+
+  - id: doris-alerts
+    kind: detect
+    data_types:
+      - QTAL-001
+      - QTAL-002
+      - QTAL-004
+      - QTAL-005
+      - QTAL-007
+      - QTAL-008
+      - QTAL-011
+      - QTAL-014
+      - QTAL-015
+      - QTAL-021
+      - QTAL-023
+      - QTAL-025
+      - QTAL-030
+      - QTAL-042
+      - QTAL-046
+      - QTAL-053
+      - QTAL-312
+    operation: alert.events.query
+    fieldSource: vendor-docs
+    time:
+      field: last_time
+      pushdown:
+        start_time: "${utcFormat(timestamp(string(q.time.from)) + duration('8h'), '%Y-%m-%d %H:%M:%S')}"
+        end_time: "${utcFormat(timestamp(string(q.time.to)) + duration('8h'), '%Y-%m-%d %H:%M:%S')}"
+    pushdown:
+      agent_id:
+        ops: [eq, in]
+        input:
+          agent_ids: "${q.op == 'in' ? q.value : [q.value]}"
+      agent_ip:
+        ops: [eq, in]
+        input:
+          agent_ips: "${q.op == 'in' ? q.value : [q.value]}"
+      severity:
+        ops: [eq, in]
+        input:
+          severities: "${q.op == 'in' ? q.value : [q.value]}"
+      status:
+        ops: [eq, in]
+        input:
+          statuses: "${q.op == 'in' ? q.value : [q.value]}"
+      data_type:
+        ops: [eq, in]
+        input:
+          data_types: "${q.op == 'in' ? q.value : [q.value]}"
+    limits:
+      maxRows: 5000
+    map:
+      last_time: "default(r.last_time, '') != '' && parseTime(r.last_time) != null ? parseTime(r.last_time) : (default(r.first_time, '') != '' && parseTime(r.first_time) != null ? parseTime(r.first_time) : now)"
+      first_time: "parseTime(default(r.first_time, ''))"
+      process_time: "parseTime(default(r.process_time, ''))"
+      data_type: "string(default(r.data_type, 'QTAL-002'))"
+      source_id: "string(default(r.uuid, ''))"
+      name: "string(default(r.name, ''))"
+      rule_name: "string(default(r.name, ''))"
+      severity: "int(default(r.severity, 2)) >= 0 && int(default(r.severity, 2)) <= 4 ? int(default(r.severity, 2)) : 2"
+      status: "['PENDING', 'PROCESSING', 'TRUE_POSITIVE', 'FALSE_POSITIVE'].exists(x, x == string(default(r.status, '')).upperAscii()) ? dyn(string(default(r.status, '')).upperAscii()) : dyn(null)"
+      description: "string(default(r.description, ''))"
+      agent_id: "string(default(r.agent_id, ''))"
+      agent_ip: "default(r.agent_ip, '') != '' ? dyn(string(r.agent_ip).trim()) : dyn(null)"
+      os_type: "['linux', 'windows', 'macos', 'xc', 'unknown'].exists(x, x == string(default(r.os_type, '')).lowerAscii()) ? string(default(r.os_type, '')).lowerAscii() : 'unknown'"
+      victim: "string(default(r.victim, ''))"
+      attack_ip: "default(r.attack_ip, '') != '' ? dyn(string(r.attack_ip).trim()) : dyn(null)"
+      out_addr: "string(default(r.attack_ip, ''))"
+      container_id: "string(default(r.container_id, ''))"
+      container_name: "string(default(r.container_name, ''))"
+      image_name: "string(default(r.image_name, ''))"
+
+  - id: doris-vulns
+    kind: vul
+    data_types:
+      - vul_patch
+      - vul_poc
+      - vul_weak_password
+      - vul_container_poc
+      - vul_container_weak_password
+      - vul_image_poc
+      - vul_image_patch
+      - vul_image_sensitive
+      - vul_cluster_poc
+    operation: vuln.findings.query
+    fieldSource: vendor-docs
+    time:
+      field: process_time
+    pushdown:
+      agent_id:
+        ops: [eq, in]
+        input:
+          agent_ids: "${q.op == 'in' ? q.value : [q.value]}"
+      agent_ip:
+        ops: [eq, in]
+        input:
+          agent_ips: "${q.op == 'in' ? q.value : [q.value]}"
+      vul_id:
+        ops: [eq, in]
+        input:
+          vul_ids: "${q.op == 'in' ? q.value : [q.value]}"
+      severity:
+        ops: [eq, in]
+        input:
+          severities: "${q.op == 'in' ? q.value : [q.value]}"
+      data_type:
+        ops: [eq, in]
+        input:
+          data_types: "${q.op == 'in' ? q.value : [q.value]}"
+    limits:
+      maxRows: 5000
+    map:
+      process_time: "now"
+      first_time: "parseTime(default(r.first_time, ''))"
+      last_time: "parseTime(default(r.last_time, ''))"
+      update_time: "default(r.update_time, '') != '' && parseTime(r.update_time) != null ? parseTime(r.update_time) : (default(r.process_time, '') != '' && parseTime(r.process_time) != null ? parseTime(r.process_time) : now)"
+      data_type: "string(default(r.data_type, 'vul_patch'))"
+      source_id: "string(default(r.uuid, ''))"
+      vul_id: "string(default(r.vul_id, ''))"
+      vul_name: "string(default(r.vul_name_raw, '')).replace('\"', '').trim() != '' ? string(default(r.vul_name_raw, '')).replace('\"', '').trim() : string(default(r.vul_id, ''))"
+      severity: "int(default(r.severity, 2)) >= 1 && int(default(r.severity, 2)) <= 4 ? int(default(r.severity, 2)) : 2"
+      agent_id: "string(default(r.agent_id, ''))"
+      agent_ip: "default(r.agent_ip, '') != '' ? dyn(string(r.agent_ip).trim()) : dyn(null)"
+      os_type: "['linux', 'windows', 'macos', 'unix', 'xc', 'unknown'].exists(x, x == string(default(r.os_type, '')).lowerAscii()) ? string(default(r.os_type, '')).lowerAscii() : 'unknown'"
+      vul_host_name: "string(default(r.host_name_raw, '')).replace('\"', '').trim()"
+      container_id: "string(default(r.container_id, ''))"
+      container_name: "string(default(r.container_name, ''))"
+      image_name: "string(default(r.image_name, ''))"
+      app_description: "string(default(r.app_description, ''))"

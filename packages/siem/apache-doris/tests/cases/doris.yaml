@@ -1,0 +1,307 @@
+cases:
+  - name: probe_doris_version
+    operation: system.version.read
+    probe: true
+    config:
+      host: "127.0.0.1"
+      port: 9030
+      database: "sec_dw"
+      username: "doris_ro"
+    secret:
+      password: "fake-doris-password"
+    input: {}
+    sqlMock:
+      queries:
+        - match: "SELECT version() AS version"
+          rows:
+            - version: "5.7.99-Doris-2.1.7"
+    expect:
+      success: true
+      assert: "output.version == '5.7.99-Doris-2.1.7'"
+
+  - name: capability_device_health
+    capability: device.health
+    config:
+      host: "127.0.0.1"
+      port: 9030
+      database: "sec_dw"
+      username: "doris_ro"
+    secret:
+      password: "fake-doris-password"
+    input: {}
+    sqlMock:
+      queries:
+        - match: "SELECT version() AS version"
+          rows:
+            - version: "5.7.99-Doris-2.1.7"
+    expect:
+      success: true
+      assert: "output.status == 'healthy' && output.version == '5.7.99-Doris-2.1.7'"
+
+  - name: dataset_doris_hosts_pushdown
+    now: "2026-10-08T04:00:00Z"
+    dataset: doris-hosts
+    filter:
+      field: agent_ip
+      op: eq
+      value: "192.0.2.31"
+    config:
+      host: "127.0.0.1"
+      port: 9030
+      database: "sec_dw"
+      username: "doris_ro"
+    secret:
+      password: "fake-doris-password"
+    sqlMock: &doris_seed
+      queries:
+        - match: "SELECT version() AS version"
+          rows:
+            - version: "5.7.99-Doris-2.1.7"
+      schema:
+        - >-
+          CREATE TABLE qt_object (
+            uuid TEXT PRIMARY KEY,
+            data_type TEXT,
+            agent_id TEXT,
+            agent_ip TEXT,
+            host_name TEXT,
+            os_type TEXT,
+            group_id TEXT,
+            group_name TEXT,
+            container_id TEXT,
+            container_name TEXT,
+            pod_id TEXT,
+            pod_name TEXT,
+            image_id TEXT,
+            image_name TEXT,
+            cluster_id TEXT,
+            cluster_name TEXT,
+            _source TEXT,
+            _d INTEGER,
+            process_time TEXT,
+            update_time TEXT
+          )
+        - >-
+          CREATE TABLE qt_asset_software (
+            uuid TEXT PRIMARY KEY,
+            data_type TEXT,
+            agent_id TEXT,
+            agent_ip TEXT,
+            host_name TEXT,
+            asset_name TEXT,
+            version TEXT,
+            path TEXT,
+            port INTEGER,
+            container_id TEXT,
+            image_name TEXT,
+            _d TEXT,
+            process_time TEXT,
+            update_time TEXT
+          )
+        - >-
+          CREATE TABLE qt_detect (
+            uuid TEXT PRIMARY KEY,
+            data_type TEXT,
+            name TEXT,
+            severity INTEGER,
+            status TEXT,
+            description TEXT,
+            agent_id TEXT,
+            agent_ip TEXT,
+            os_type TEXT,
+            victim TEXT,
+            attack_ip TEXT,
+            container_id TEXT,
+            container_name TEXT,
+            image_name TEXT,
+            _d TEXT,
+            first_time TEXT,
+            last_time TEXT,
+            process_time TEXT
+          )
+        - >-
+          CREATE TABLE qt_vul (
+            uuid TEXT PRIMARY KEY,
+            data_type TEXT,
+            vul_id TEXT,
+            severity INTEGER,
+            app_description TEXT,
+            agent_id TEXT,
+            agent_ip TEXT,
+            os_type TEXT,
+            container_id TEXT,
+            container_name TEXT,
+            image_name TEXT,
+            _source TEXT,
+            _d TEXT,
+            first_time TEXT,
+            last_time TEXT,
+            process_time TEXT,
+            update_time TEXT
+          )
+      seed:
+        - >-
+          INSERT INTO qt_object VALUES
+          ('doris-host-01', 'manage_object_host', 'agt-doris-01', '192.0.2.31', 'DORIS-APP-01', 'linux', 'grp-prod', '生产中心/大数据区', '', '', '', '', '', '', '', '', '{"platform":"Rocky Linux 9.4 Server"}', 0, '2026-10-08 11:30:00.000', '2026-10-08 11:30:00.000'),
+          ('doris-pc-02', 'manage_object_pc', 'agt-doris-02', '192.0.2.32', 'DORIS-DEV-02', 'windows', 'grp-dev', '办公网/研发区', '', '', '', '', '', '', '', '', '{"platform":"Windows 11 Enterprise"}', 0, '2026-10-08 10:00:00.000', '2026-10-08 10:00:00.000')
+        - >-
+          INSERT INTO qt_asset_software VALUES
+          ('sw-001', 'asset_install_pkg_rpm', 'agt-doris-01', '192.0.2.31', 'DORIS-APP-01', 'openssl', '3.0.7-27.el9', '/usr/lib64', 0, '', '', '0', '2026-10-08 11:30:00.000', '2026-10-08 11:30:00.000'),
+          ('sw-002', 'asset_app_pkg_python', 'agt-doris-02', '192.0.2.32', 'DORIS-DEV-02', 'requests', '2.32.3', '/opt/venv/lib', 0, '', '', '0', '2026-10-08 10:00:00.000', '2026-10-08 10:00:00.000')
+        - >-
+          INSERT INTO qt_detect VALUES
+          ('alt-9001', 'QTAL-002', '可疑进程参数', 3, 'PENDING', '检测到可疑反弹命令执行', 'agt-doris-01', '192.0.2.31', 'linux', '192.0.2.31', '198.51.100.88', '', '', '', '0', '2026-10-08 11:40:00.000', '2026-10-08 11:45:00.000', '2026-10-08 11:45:05.000')
+        - >-
+          INSERT INTO qt_vul VALUES
+          ('vul-7001', 'vul_patch', 'CVE-2025-10230', 4, 'samba remote execution', 'agt-doris-01', '192.0.2.31', 'linux', '', '', '', '{"vul_name":"Rocky Linux : samba (CVE-2025-10230)","host_name":"DORIS-APP-01"}', '0', '2026-10-08 09:00:00.000', '2026-10-08 11:20:00.000', '2026-10-08 11:25:00.000', '2026-10-08 11:25:00.000')
+    expect:
+      success: true
+      input:
+        agent_ips:
+          - "192.0.2.31"
+      rows:
+        - process_time: "2026-10-08T04:00:00Z"
+          update_time: "2026-10-08T03:30:00Z"
+          data_type: "manage_object_host"
+          source_id: "doris-host-01"
+          source_ids:
+            - "doris-host-01"
+          agent_id: "agt-doris-01"
+          agent_ip: "192.0.2.31"
+          ips:
+            - "192.0.2.31"
+          host_name: "DORIS-APP-01"
+          os_type: "linux"
+          platform: "Rocky Linux 9.4 Server"
+          host_connection_status: "connected"
+          group_id: "grp-prod"
+          group_name: "生产中心/大数据区"
+          container_id: ""
+          container_name: ""
+          pod_id: ""
+          pod_name: ""
+          image_id: ""
+          image_name: ""
+          cluster_id: ""
+          cluster_name: ""
+
+  - name: dataset_doris_software_scoped_pushdown
+    now: "2026-10-08T04:00:00Z"
+    dataset: doris-software
+    filter:
+      field: agent_ip
+      op: eq
+      value: "192.0.2.31"
+    config:
+      host: "127.0.0.1"
+      port: 9030
+      database: "sec_dw"
+      username: "doris_ro"
+    secret:
+      password: "fake-doris-password"
+    sqlMock: *doris_seed
+    expect:
+      success: true
+      input:
+        agent_ips:
+          - "192.0.2.31"
+      rows:
+        - process_time: "2026-10-08T04:00:00Z"
+          update_time: "2026-10-08T03:30:00Z"
+          data_type: "asset_install_pkg_rpm"
+          source_id: "sw-001"
+          agent_id: "agt-doris-01"
+          agent_ip: "192.0.2.31"
+          host_name: "DORIS-APP-01"
+          pkg_name: "openssl"
+          version: "3.0.7-27.el9"
+          pkg_type: "OS"
+          path: "/usr/lib64"
+          port: null
+          container_id: ""
+          image_name: ""
+
+  - name: dataset_doris_alerts_time_and_ip_pushdown
+    now: "2026-10-08T04:00:00Z"
+    dataset: doris-alerts
+    time:
+      earliest: "2026-10-08T03:00:00Z"
+      latest: "2026-10-08T04:00:00Z"
+    filter:
+      field: agent_ip
+      op: eq
+      value: "192.0.2.31"
+    config:
+      host: "127.0.0.1"
+      port: 9030
+      database: "sec_dw"
+      username: "doris_ro"
+    secret:
+      password: "fake-doris-password"
+    sqlMock: *doris_seed
+    expect:
+      success: true
+      input:
+        start_time: "2026-10-08 11:00:00"
+        end_time: "2026-10-08 12:00:00"
+        agent_ips:
+          - "192.0.2.31"
+      rows:
+        - last_time: "2026-10-08T03:45:00Z"
+          first_time: "2026-10-08T03:40:00Z"
+          process_time: "2026-10-08T03:45:05Z"
+          data_type: "QTAL-002"
+          source_id: "alt-9001"
+          name: "可疑进程参数"
+          rule_name: "可疑进程参数"
+          severity: 3
+          status: "PENDING"
+          description: "检测到可疑反弹命令执行"
+          agent_id: "agt-doris-01"
+          agent_ip: "192.0.2.31"
+          os_type: "linux"
+          victim: "192.0.2.31"
+          attack_ip: "198.51.100.88"
+          out_addr: "198.51.100.88"
+          container_id: ""
+          container_name: ""
+          image_name: ""
+
+  - name: dataset_doris_vulns_pushdown
+    now: "2026-10-08T04:00:00Z"
+    dataset: doris-vulns
+    filter:
+      field: agent_ip
+      op: eq
+      value: "192.0.2.31"
+    config:
+      host: "127.0.0.1"
+      port: 9030
+      database: "sec_dw"
+      username: "doris_ro"
+    secret:
+      password: "fake-doris-password"
+    sqlMock: *doris_seed
+    expect:
+      success: true
+      input:
+        agent_ips:
+          - "192.0.2.31"
+      rows:
+        - process_time: "2026-10-08T04:00:00Z"
+          first_time: "2026-10-08T01:00:00Z"
+          last_time: "2026-10-08T03:20:00Z"
+          update_time: "2026-10-08T03:25:00Z"
+          data_type: "vul_patch"
+          source_id: "vul-7001"
+          vul_id: "CVE-2025-10230"
+          vul_name: "Rocky Linux : samba (CVE-2025-10230)"
+          severity: 4
+          agent_id: "agt-doris-01"
+          agent_ip: "192.0.2.31"
+          os_type: "linux"
+          vul_host_name: "DORIS-APP-01"
+          container_id: ""
+          container_name: ""
+          image_name: ""
+          app_description: "samba remote execution"
