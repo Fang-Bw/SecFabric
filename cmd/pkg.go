@@ -14,7 +14,7 @@ import (
 
 func packageCommand() *cobra.Command {
 	root := &cobra.Command{Use: "pkg", Short: "Validate, test and pack SecFabric packages"}
-	root.AddCommand(packageScaffoldCommand(), packageClassifyCommand(), packageImportCommand(), packageValidateCommand(), packageTestCommand(), packagePackCommand())
+	root.AddCommand(packageScaffoldCommand(), packageClassifyCommand(), packageImportCommand(), packageValidateCommand(), packageTestCommand(), packagePackCommand(), packageDebugOpCommand(), packageCaptureCommand())
 	return root
 }
 func packageValidateCommand() *cobra.Command {

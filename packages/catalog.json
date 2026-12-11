@@ -48471,6 +48471,8 @@
             ]
           },
           "maxRows": 5000,
+          "maxTimeSpan": "168h",
+          "requireTimePushdown": true,
           "timePushdown": true
         },
         {
@@ -48570,26 +48572,98 @@
           },
           "maxRows": 5000,
           "timePushdown": false
+        },
+        {
+          "kindTitle": {
+            "en": "Event",
+            "zh": "日志事件"
+          },
+          "dataTypeTitles": {
+            "audit": {
+              "en": "Device audit",
+              "zh": "设备操作审计"
+            },
+            "dns": {
+              "en": "Dns",
+              "zh": "DNS查询"
+            },
+            "file": {
+              "en": "File",
+              "zh": "文件操作"
+            },
+            "login": {
+              "en": "Login",
+              "zh": "登录"
+            },
+            "network_connection": {
+              "en": "Network Connection",
+              "zh": "网络连接"
+            },
+            "process_start": {
+              "en": "Process Start",
+              "zh": "进程启动"
+            }
+          },
+          "fieldSource": "vendor-docs",
+          "id": "doris-events",
+          "kind": "event",
+          "dataTypes": [
+            "process_start",
+            "login",
+            "network_connection",
+            "dns",
+            "file"
+          ],
+          "pushdown": {
+            "data_type": [
+              "eq",
+              "in"
+            ],
+            "dst_ip": [
+              "eq",
+              "in"
+            ],
+            "host_ip": [
+              "eq",
+              "in"
+            ],
+            "host_name": [
+              "eq",
+              "in"
+            ],
+            "pname": [
+              "eq",
+              "in"
+            ],
+            "src_ip": [
+              "eq",
+              "in"
+            ]
+          },
+          "maxRows": 5000,
+          "maxTimeSpan": "168h",
+          "requireTimePushdown": true,
+          "timePushdown": true
         }
       ],
       "verification": "vendor-docs",
       "limitations": {
-        "en": "Supports readonly parameterized SELECT queries only (multi-statement and INTO OUTFILE are disabled). Queries target standard readonly views/tables (sec_host_inventory, sec_software_assets, sec_security_alerts); create matching Doris views or customize table names in a derived package version.",
-        "zh": "仅支持只读 SELECT 单语句参数化查询（自动禁用多语句与 INTO OUTFILE）；默认针对目标数据库中的标准视图/宽表（sec_host_inventory、sec_software_assets、sec_security_alerts）查询，客户现场可在 Doris 库内建立同名只读视图或按实际表名派生自定义包版本后热导入。"
+        "en": "Supports readonly parameterized SELECT queries only (multi-statement and INTO OUTFILE are disabled). Supports configurable physical table names via connector credentials (table_manage_object/table_asset/table_detect/table_vul/table_events) with bounded time-window pushdown for alert and event tables.",
+        "zh": "仅支持只读 SELECT 单语句参数化查询（自动禁用多语句与 INTO OUTFILE）；支持通过连接器 config 中的表名映射参数（table_manage_object/table_asset/table_detect/table_vul/table_events）直接适配客户现场物理表名或库.表名，并对告警/事件表强制时间窗边界下推。"
       },
       "deviceStatus": false,
       "unboundOperations": []
     },
     "id": "apache-doris",
     "name": "apache-doris",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "displayName": {
       "en": "Apache Doris Analytical Database",
       "zh": "Apache Doris 分析型数据库"
     },
     "limitations": {
-      "en": "Supports readonly parameterized SELECT queries only (multi-statement and INTO OUTFILE are disabled). Queries target standard readonly views/tables (sec_host_inventory, sec_software_assets, sec_security_alerts); create matching Doris views or customize table names in a derived package version.",
-      "zh": "仅支持只读 SELECT 单语句参数化查询（自动禁用多语句与 INTO OUTFILE）；默认针对目标数据库中的标准视图/宽表（sec_host_inventory、sec_software_assets、sec_security_alerts）查询，客户现场可在 Doris 库内建立同名只读视图或按实际表名派生自定义包版本后热导入。"
+      "en": "Supports readonly parameterized SELECT queries only (multi-statement and INTO OUTFILE are disabled). Supports configurable physical table names via connector credentials (table_manage_object/table_asset/table_detect/table_vul/table_events) with bounded time-window pushdown for alert and event tables.",
+      "zh": "仅支持只读 SELECT 单语句参数化查询（自动禁用多语句与 INTO OUTFILE）；支持通过连接器 config 中的表名映射参数（table_manage_object/table_asset/table_detect/table_vul/table_events）直接适配客户现场物理表名或库.表名，并对告警/事件表强制时间窗边界下推。"
     },
     "category": "siem",
     "vendor": {
@@ -48614,9 +48688,9 @@
     "mock": "siem/apache-doris",
     "tags": [],
     "classification": {
-      "totalReadonly": 5,
-      "classified": 5,
-      "confirmed": 5,
+      "totalReadonly": 6,
+      "classified": 6,
+      "confirmed": 6,
       "suggested": 0,
       "coverage": 100,
       "confirmedCoverage": 100,
@@ -48624,7 +48698,7 @@
         "audit": 0,
         "capability": 1,
         "config": 0,
-        "dataset": 4,
+        "dataset": 5,
         "device-status": 0,
         "hidden": 0,
         "metric": 0,
@@ -48632,9 +48706,9 @@
       }
     },
     "productVersions": "\u003e=2.0.0",
-    "operationCount": 5,
+    "operationCount": 6,
     "capabilityCount": 1,
-    "datasetCount": 4,
+    "datasetCount": 5,
     "capabilities": [
       "device.health"
     ],
@@ -50795,6 +50869,8 @@
           ]
         },
         "maxRows": 5000,
+        "maxTimeSpan": "168h",
+        "requireTimePushdown": true,
         "timePushdown": true
       },
       {
@@ -50894,6 +50970,78 @@
         },
         "maxRows": 5000,
         "timePushdown": false
+      },
+      {
+        "kindTitle": {
+          "en": "Event",
+          "zh": "日志事件"
+        },
+        "dataTypeTitles": {
+          "audit": {
+            "en": "Device audit",
+            "zh": "设备操作审计"
+          },
+          "dns": {
+            "en": "Dns",
+            "zh": "DNS查询"
+          },
+          "file": {
+            "en": "File",
+            "zh": "文件操作"
+          },
+          "login": {
+            "en": "Login",
+            "zh": "登录"
+          },
+          "network_connection": {
+            "en": "Network Connection",
+            "zh": "网络连接"
+          },
+          "process_start": {
+            "en": "Process Start",
+            "zh": "进程启动"
+          }
+        },
+        "fieldSource": "vendor-docs",
+        "id": "doris-events",
+        "kind": "event",
+        "dataTypes": [
+          "process_start",
+          "login",
+          "network_connection",
+          "dns",
+          "file"
+        ],
+        "pushdown": {
+          "data_type": [
+            "eq",
+            "in"
+          ],
+          "dst_ip": [
+            "eq",
+            "in"
+          ],
+          "host_ip": [
+            "eq",
+            "in"
+          ],
+          "host_name": [
+            "eq",
+            "in"
+          ],
+          "pname": [
+            "eq",
+            "in"
+          ],
+          "src_ip": [
+            "eq",
+            "in"
+          ]
+        },
+        "maxRows": 5000,
+        "maxTimeSpan": "168h",
+        "requireTimePushdown": true,
+        "timePushdown": true
       }
     ],
     "authType": "sql",

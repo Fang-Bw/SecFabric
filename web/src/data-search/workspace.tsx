@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -37,6 +38,7 @@ import {
   filterChips,
   loadTabs,
   normalizeTabForKinds,
+  parseDeepLinkSearch,
   primaryTimeField,
   saveTabs,
   tabSpec,
@@ -85,16 +87,24 @@ import "./style.css";
 type Completed = SearchSession;
 export default function DataSearchPage() {
   const { t, i18n } = useTranslation(),
+    [searchParams] = useSearchParams(),
     me = useMe(),
-    [state, setState] = useState(() => loadTabs(localStorage, me.user.id)),
+    deepLink = parseDeepLinkSearch(searchParams.toString()),
+    pendingSearches = useRef(new Set<string>()),
+    [state, setState] = useState(() => {
+      const base = loadTabs(localStorage, me.user.id);
+      if (!deepLink.spec) return base;
+      const tab = createTab(deepLink.spec);
+      if (deepLink.autorun) pendingSearches.current.add(tab.id);
+      return { tabs: [...base.tabs, tab], active: tab.id };
+    }),
     [mode, setMode] = useState("api"),
     [storageError, setStorageError] = useState(false),
     [sessions, setSessions] = useState(() => loadSearchSessions(me.user.id)),
     [renaming, setRenaming] = useState<string>(),
     [name, setName] = useState("");
   const tabStrip = useRef<HTMLDivElement>(null);
-  const pendingSearches = useRef(new Set<string>());
-  const canCatalog =
+  const canLegacyCatalog =
     me.permissions.includes("device:read") &&
     me.permissions.includes("package:read");
   const kinds = useQuery({
@@ -102,15 +112,15 @@ export default function DataSearchPage() {
       queryFn: () => api<{ items: DataKind[] }>("/data/kinds"),
     }),
     catalog = useQuery({
-      queryKey: ["data-sources"],
-      queryFn: sourceCatalog,
-      enabled: canCatalog,
+      queryKey: ["data-sources", canLegacyCatalog],
+      queryFn: () => sourceCatalog(canLegacyCatalog),
     }),
     capabilities = useQuery({
       queryKey: ["change-capabilities"],
       queryFn: () => api<{ items: Capability[] }>("/changes/capabilities"),
       enabled: me.permissions.includes("change:create"),
     });
+  const canCatalog = canLegacyCatalog || (catalog.data?.length ?? 0) > 0;
   useEffect(() => {
     try {
       saveTabs(localStorage, me.user.id, state.tabs, state.active);
@@ -384,6 +394,7 @@ function Workbench({
     [valid, setValid] = useState(true),
     [collapsed, setCollapsed] = useState(false),
     [editor, setEditor] = useState<number>(),
+    [filterSeed, setFilterSeed] = useState<FilterNode>(),
     [drawer, setDrawer] = useState(""),
     [source, setSource] = useState<Source[]>(),
     [facet, setFacet] = useState<DataField>(),
@@ -507,7 +518,9 @@ function Workbench({
         kind: item.kind,
         dataTypes: item.dataType ? [item.dataType] : [],
         time: tab.spec.time,
-        selector: { deviceIds: [] },
+        selector: tab.spec.selector
+          ? { ...tab.spec.selector, deviceIds: [] }
+          : { deviceIds: [] },
         filter: item.filter,
         sort: defaultSortForKind(targetKind),
       },
@@ -589,11 +602,14 @@ function Workbench({
             kinds={kinds}
             sources={sources}
             limited={limited}
+            matchedDevices={result?.matchedDevices}
             onChange={onChange}
           />
           <div className="ds-search-line">
             <SearchInput
               kind={tab.spec.kind}
+              fields={fields}
+              initialQ={tab.spec.q}
               chips={tab.filters}
               onChange={(filters) => onChange({ ...tab, filters })}
               onValid={setValid}
@@ -657,7 +673,14 @@ function Workbench({
               {t("data.partial")}
             </p>
           )}
-          <SourceBar sources={result.sources} onDetail={setSource} />
+          <SourceBar
+            sources={result.sources}
+            onDetail={setSource}
+            onAddFilter={(fieldKey) => {
+              setFilterSeed({ field: fieldKey, op: "eq", value: "" });
+              setEditor(-1);
+            }}
+          />
           {stale && (
             <p role="status" className="notice notice-warning">
               {t("data.stale")}
@@ -739,6 +762,7 @@ function Workbench({
                     <>
                       <ResultsTable
                         kind={(completed?.spec ?? tab.spec).kind}
+                        kinds={kinds}
                         key={
                           result.id +
                           ":" +
@@ -840,9 +864,17 @@ function Workbench({
       {editor !== undefined && (
         <FilterEditor
           fields={fields}
-          initial={editor >= 0 ? tab.filters[editor].node : undefined}
-          onClose={() => setEditor(undefined)}
-          onSave={(node) =>
+          initial={
+            editor >= 0
+              ? tab.filters[editor].node
+              : filterSeed
+          }
+          onClose={() => {
+            setEditor(undefined);
+            setFilterSeed(undefined);
+          }}
+          onSave={(node) => {
+            setFilterSeed(undefined);
             onChange({
               ...tab,
               filters:
@@ -851,12 +883,19 @@ function Workbench({
                   : tab.filters.map((c, i) =>
                       i === editor ? { ...c, node } : c,
                     ),
-            })
-          }
+            });
+          }}
         />
       )}
       {source && (
-        <SourceDetail source={source} onClose={() => setSource(undefined)} />
+        <SourceDetail
+          source={source}
+          onClose={() => setSource(undefined)}
+          onAddFilter={(fieldKey) => {
+            setFilterSeed({ field: fieldKey, op: "eq", value: "" });
+            setEditor(-1);
+          }}
+        />
       )}
       {facet && result && (
         <Facet

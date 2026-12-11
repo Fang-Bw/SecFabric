@@ -187,6 +187,12 @@ func (s *Service) List(ctx context.Context, f Filter) (metastore.Page[Device], e
 func matches(row model.Device, f Filter) bool {
 	return (f.Keyword == "" || strings.Contains(strings.ToLower(row.Name), strings.ToLower(f.Keyword))) && (f.PackageName == "" || row.PackageName == f.PackageName) && (f.HealthStatus == "" || row.HealthStatus == f.HealthStatus) && MatchesLabels(labels(row), f.Labels)
 }
+
+// RowLabels 解析设备行中 JSON 序列化存储的标签键值对。
+func RowLabels(row model.Device) map[string]string {
+	return labels(row)
+}
+
 func MatchesLabels(actual, wanted map[string]string) bool {
 	for key, value := range wanted {
 		if got, ok := actual[key]; !ok || got != value {
@@ -194,6 +200,16 @@ func MatchesLabels(actual, wanted map[string]string) bool {
 		}
 	}
 	return true
+}
+
+// MatchesExcludeLabels 判断设备标签是否命中任意排除标签（例如 sf.role=xdr-internal）。
+func MatchesExcludeLabels(actual, excluded map[string]string) bool {
+	for key, value := range excluded {
+		if got, ok := actual[key]; ok && got == value {
+			return true
+		}
+	}
+	return false
 }
 
 // Execution resolves a previously authorized row; it never returns credentials

@@ -108,19 +108,43 @@ export function FilterChips({
     </div>
   );
 }
+export function legalSearchPlaceholder(
+  fields: DataField[] | undefined,
+  fallback: string,
+): string {
+  if (!fields?.length) return fallback;
+  const has = (key: string) => fields.some((f) => f.key === key);
+  if (has("host_ip") && has("pname")) return "host_ip=192.0.2.10 pname=curl";
+  if (has("agent_ip") && has("host_name"))
+    return 'agent_ip=192.0.2.10 host_name="SRV-01"';
+  if (has("agent_ip") && has("vul_id"))
+    return 'agent_ip=192.0.2.10 vul_id="CVE-2025-10230"';
+  if (has("agent_ip")) return "agent_ip=192.0.2.10";
+  if (has("host_ip")) return "host_ip=192.0.2.10";
+  if (has("src_ip")) return "src_ip=192.0.2.10";
+  if (has("ioc_value")) return "ioc_value=192.0.2.10";
+  const first = fields.find((f) => f.type === "STRING" && f.key !== "raw");
+  if (first) return `${first.key}="example"`;
+  return fallback;
+}
+
 export function SearchInput({
   kind,
+  fields,
+  initialQ,
   chips,
   onChange,
   onValid,
 }: {
   kind: string;
+  fields?: DataField[];
+  initialQ?: string;
   chips: FilterChip[];
   onChange: (chips: FilterChip[]) => void;
   onValid: (valid: boolean) => void;
 }) {
   const { t } = useTranslation(),
-    [text, setText] = useState(""),
+    [text, setText] = useState(initialQ ?? ""),
     [diagnostics, setDiagnostics] = useState<Parsed["diagnostics"]>([]),
     [error, setError] = useState<unknown>(),
     [checking, setChecking] = useState(false);
@@ -129,23 +153,30 @@ export function SearchInput({
   const version = useRef({ value: 0 }),
     echo = useRef(""),
     input = useRef<HTMLInputElement>(null),
-    timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+    timer = useRef<ReturnType<typeof setTimeout>>(undefined),
+    skipInitialEmptyParse = useRef(Boolean(initialQ));
   const signature = JSON.stringify(chips);
   useEffect(() => {
     if (signature === echo.current) return;
+    const nodes = splitTextFilters(latest.current.chips).text;
+    if (nodes.length === 0 && skipInitialEmptyParse.current) {
+      skipInitialEmptyParse.current = false;
+      return;
+    }
+    skipInitialEmptyParse.current = false;
     const tracker = version.current;
     const run = ++tracker.value;
     clearTimeout(timer.current);
-    const nodes = splitTextFilters(latest.current.chips).text;
     const filter = activeFilter(nodes.map((node) => ({ node, enabled: true })));
     void api<Parsed>("/data/parse", "POST", { kind, filter })
       .then((parsed) => {
         if (run !== version.current.value) return;
-        setText(parsed.q);
-        setDiagnostics(parsed.diagnostics);
+        const diags = parsed.diagnostics ?? [];
+        setText(parsed.q ?? "");
+        setDiagnostics(diags);
         setError(undefined);
         setChecking(false);
-        latest.current.onValid(!parsed.diagnostics.length);
+        latest.current.onValid(!diags.length);
       })
       .catch((error) => {
         if (run === version.current.value) {
@@ -170,10 +201,11 @@ export function SearchInput({
       void api<Parsed>("/data/parse", "POST", { kind, q: value })
         .then((parsed) => {
           if (run !== version.current.value) return;
+          const diags = parsed.diagnostics ?? [];
           setChecking(false);
-          setDiagnostics(parsed.diagnostics);
-          latest.current.onValid(!parsed.diagnostics.length);
-          if (parsed.diagnostics.length) return;
+          setDiagnostics(diags);
+          latest.current.onValid(!diags.length);
+          if (diags.length) return;
           const next = [
             ...splitTextFilters(latest.current.chips).chips,
             ...filterChips(parsed.filter),
@@ -198,7 +230,7 @@ export function SearchInput({
         aria-label={t("data.expression")}
         aria-invalid={diagnostics.length > 0}
         aria-describedby="ds-diagnostics"
-        placeholder={t("data.placeholder")}
+        placeholder={legalSearchPlaceholder(fields, t("data.placeholder"))}
         value={text}
         onChange={(e) => edit(e.target.value)}
       />

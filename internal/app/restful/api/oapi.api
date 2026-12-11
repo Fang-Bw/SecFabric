@@ -61,6 +61,8 @@ OAPIDatasetSupport {
   Pushdown map[string][]string `json:"pushdown"`
   RequiredFilters *DataRequiredFilters `json:"requiredFilters,omitempty"`
   MaxRows int `json:"maxRows"`
+  MaxTimeSpan string `json:"maxTimeSpan,omitempty"`
+  RequireTimePushdown bool `json:"requireTimePushdown,omitempty"`
   TimePushdown bool `json:"timePushdown"`
   FieldSource string `json:"fieldSource,omitempty"`
  }
@@ -122,6 +124,8 @@ OAPIDataSourceEntry {
   DeviceName string `json:"deviceName"`
   PackageName string `json:"packageName"`
   PackageVersion string `json:"packageVersion"`
+  Vendor string `json:"vendor"`
+  DeviceLabels map[string]string `json:"deviceLabels"`
   HealthStatus string `json:"healthStatus"`
   DatasetID string `json:"datasetId"`
   Kind string `json:"kind"`
@@ -130,6 +134,8 @@ OAPIDataSourceEntry {
   Pushdown map[string][]string `json:"pushdown"`
   RequiredFilters *DataRequiredFilters `json:"requiredFilters,omitempty"`
   MaxRows int `json:"maxRows"`
+  MaxTimeSpan string `json:"maxTimeSpan,omitempty"`
+  RequireTimePushdown bool `json:"requireTimePushdown,omitempty"`
   FieldSource string `json:"fieldSource,omitempty"`
  }
 OAPIDataSourcesResponse {
@@ -403,6 +409,8 @@ service secfabric {
  get /data/sources (OAPIDataSourcesFilter) returns (OAPIDataSourcesResponse)
  @handler OAPIDataSearch
  post /data/search (DataSearchRequest) returns (DataSearchResponse)
+ @handler OAPIDataEvents
+ get /data/searches/:id/events (DataSessionRequest) returns (DataEventsResponse)
  @handler OAPICapabilities
  get /capabilities (OAPIListRequest) returns (OAPICapabilitiesResponse)
  @handler OAPIDevices

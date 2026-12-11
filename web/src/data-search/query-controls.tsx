@@ -61,12 +61,14 @@ export function QuerySelectors({
   kinds,
   sources,
   limited,
+  matchedDevices,
   onChange,
 }: {
   tab: QueryTab;
   kinds: DataKind[];
   sources: SourceCatalog[];
   limited: boolean;
+  matchedDevices?: number;
   onChange: (tab: QueryTab) => void;
 }) {
   const { t, i18n } = useTranslation(),
@@ -78,9 +80,33 @@ export function QuerySelectors({
   const kind = kinds.find((k) => k.key === tab.spec.kind),
     devices = Array.from(
       new Map(sources.map((s) => [s.device.id, s.device])).values(),
+    ),
+    domains = Array.from(
+      new Set(
+        sources
+          .map((s) => s.device.labels?.["xdr.data_domain"])
+          .filter((v): v is string => Boolean(v)),
+      ),
+    ),
+    selectedCategory = tab.spec.categories?.[0] ?? "",
+    visibleSubtypes = (kind?.data_types ?? []).filter(
+      (d) => !selectedCategory || !d.category || d.category === selectedCategory,
     );
   const update = (spec: Partial<SearchSpec>) =>
     onChange({ ...tab, spec: { ...tab.spec, ...spec } });
+  function preserveSelector(
+    nextKind?: DataKind,
+  ): NonNullable<SearchSpec["selector"]> {
+    const prev = tab.spec.selector ?? { deviceIds: [] };
+    if (!nextKind || !sources.length) {
+      return { ...prev, deviceIds: prev.deviceIds ?? [] };
+    }
+    const validIds = new Set(devices.map((d) => d.id));
+    return {
+      ...prev,
+      deviceIds: (prev.deviceIds ?? []).filter((id) => validIds.has(id)),
+    };
+  }
   function changeKind(kindKey: string) {
     const nextKind = kinds.find((k) => k.key === kindKey),
       keptFilters = compatibleFilters(tab.filters, nextKind);
@@ -89,9 +115,10 @@ export function QuerySelectors({
       spec: {
         ...tab.spec,
         kind: kindKey,
+        categories: undefined,
         dataTypes: [],
         filter: activeFilter(keptFilters),
-        selector: { deviceIds: [] },
+        selector: preserveSelector(nextKind),
         sort: defaultSortForKind(nextKind),
       },
       filters: keptFilters,
@@ -99,6 +126,9 @@ export function QuerySelectors({
       groups: [],
     });
   }
+  const excludingInternal =
+    tab.spec.selector?.excludeLabels?.["sf.role"] === "xdr-internal";
+  const selectedDomain = tab.spec.selector?.labels?.["xdr.data_domain"] ?? "";
   return (
     <>
       <div className="ds-query-selectors">
@@ -116,19 +146,39 @@ export function QuerySelectors({
               ))}
           </select>
         </Field>
+        {!!kind?.categories?.length && (
+          <Field label={t("data.category")}>
+            <select
+              value={selectedCategory}
+              onChange={(e) => {
+                const cat = e.target.value;
+                update({
+                  categories: cat ? [cat] : undefined,
+                  dataTypes: [],
+                });
+              }}
+            >
+              <option value="">{t("data.allCategories")}</option>
+              {kind.categories.map((c) => (
+                <option value={c.key} key={c.key}>
+                  {localized(c.title, i18n.language, c.key)}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
         <Field label={t("data.subtype")}>
           <select
-            disabled={!kind?.data_types.length}
+            disabled={!visibleSubtypes.length}
             value={tab.spec.dataTypes?.[0] ?? ""}
             onChange={(e) =>
               update({
                 dataTypes: e.target.value ? [e.target.value] : [],
-                selector: { deviceIds: [] },
               })
             }
           >
             <option value="">{t("data.allTypes")}</option>
-            {kind?.data_types.map((d) => (
+            {visibleSubtypes.map((d) => (
               <option value={d.key} key={d.key}>
                 {localized(d.title, i18n.language)}
               </option>
@@ -182,10 +232,83 @@ export function QuerySelectors({
         </Button>
         </>}
       </div>
+      {(domains.length > 0 ||
+        excludingInternal ||
+        selectedDomain ||
+        matchedDevices !== undefined) && (
+        <div className="ds-toolbar ds-xdr-filters">
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={excludingInternal}
+              onChange={(e) => {
+                const nextExclude = { ...(tab.spec.selector?.excludeLabels ?? {}) };
+                if (e.target.checked) nextExclude["sf.role"] = "xdr-internal";
+                else delete nextExclude["sf.role"];
+                update({
+                  selector: {
+                    ...(tab.spec.selector ?? { deviceIds: [] }),
+                    excludeLabels: Object.keys(nextExclude).length
+                      ? nextExclude
+                      : undefined,
+                  },
+                });
+              }}
+            />
+            {t("data.excludeInternal")}
+          </label>
+          {(domains.length > 0 || selectedDomain) && (
+            <label className="ds-domain-filter">
+              <span>{t("data.xdrDomain")}</span>
+              <select
+                aria-label={t("data.xdrDomain")}
+                value={selectedDomain}
+                onChange={(e) => {
+                  const nextLabels = { ...(tab.spec.selector?.labels ?? {}) };
+                  if (e.target.value)
+                    nextLabels["xdr.data_domain"] = e.target.value;
+                  else delete nextLabels["xdr.data_domain"];
+                  update({
+                    selector: {
+                      ...(tab.spec.selector ?? { deviceIds: [] }),
+                      labels: Object.keys(nextLabels).length
+                        ? nextLabels
+                        : undefined,
+                    },
+                  });
+                }}
+              >
+                <option value="">{t("data.allDomains")}</option>
+                {Array.from(new Set([...domains, ...(selectedDomain ? [selectedDomain] : [])])).map(
+                  (d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+          )}
+          {matchedDevices !== undefined && (
+            <span className="hint">
+              {t("data.matchedDevices", { count: matchedDevices })}
+            </span>
+          )}
+        </div>
+      )}
       {limited && <p className="hint">{t("data.metadataLimited")}</p>}
       {devicesOpen && (
-        <DeviceSelectionDialog title={t("data.devices")} devices={devices} value={tab.spec.selector?.deviceIds ?? []}
-          onChange={(deviceIds) => update({ selector: { deviceIds } })} onClose={() => setDevicesOpen(false)} />
+        <DeviceSelectionDialog
+          title={t("data.devices")}
+          devices={devices}
+          value={tab.spec.selector?.deviceIds ?? []}
+          onChange={(deviceIds) =>
+            update({
+              selector: { ...(tab.spec.selector ?? {}), deviceIds },
+            })
+          }
+          onClose={() => setDevicesOpen(false)}
+        />
       )}
       {custom && kind?.time_semantics !== "state" && (
         <Dialog

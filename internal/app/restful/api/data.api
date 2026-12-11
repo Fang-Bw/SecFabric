@@ -1,12 +1,6 @@
 syntax = "v1"
 import "data-contract.api"
 type (
- DataSessionRequest {
-  ID string `path:"id"`
-  Page int `form:"page,optional"`
-  PageSize int `form:"pageSize,optional"`
-  Sort string `form:"sort,optional"`
- }
  DataTimelineRequest {
   ID string `path:"id"`
   Span string `form:"span,optional"`
@@ -31,13 +25,6 @@ type (
   Q string `json:"q"`
   Representable bool `json:"representable"`
   Diagnostics []map[string]interface{} `json:"diagnostics"`
- }
- DataEventsResponse {
-  Rows []map[string]interface{} `json:"rows"`
-  Page int `json:"page"`
-  PageSize int `json:"pageSize"`
-  Total int `json:"total"`
-  Basis DataBasis `json:"basis"`
  }
  DataTimelineResponse {
   Span string `json:"span"`
@@ -79,6 +66,8 @@ type (
 service secfabric {
  @handler DataKinds
  get /kinds returns (DataKindsResponse)
+ @handler DataSources
+ get /sources (DataSourcesFilter) returns (DataSourcesResponse)
  @handler DataSearch
  post /searches (DataSearchRequest) returns (DataSearchResponse)
  @handler DataEvents

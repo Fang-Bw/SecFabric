@@ -52,9 +52,10 @@ func New(db *gorm.DB, a *auth.Service, devices *device.Service, exec *executor.E
 }
 
 type Selector struct {
-	Labels      map[string]string `json:"labels"`
-	DeviceIDs   []int64           `json:"deviceIds"`
-	DeviceTypes []string          `json:"deviceTypes"`
+	Labels        map[string]string `json:"labels"`
+	ExcludeLabels map[string]string `json:"excludeLabels,omitempty"`
+	DeviceIDs     []int64           `json:"deviceIds"`
+	DeviceTypes   []string          `json:"deviceTypes"`
 }
 type Request struct {
 	Capability    string         `json:"capability"`

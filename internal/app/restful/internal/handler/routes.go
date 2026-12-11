@@ -440,6 +440,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 			},
 			{
 				Method:  http.MethodGet,
+				Path:    "/data/searches/:id/events",
+				Handler: OAPIDataEventsHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
 				Path:    "/data/sources",
 				Handler: OAPIDataSourcesHandler(serverCtx),
 			},
@@ -617,6 +622,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodGet,
 				Path:    "/searches/:id/timeline",
 				Handler: DataTimelineHandler(serverCtx),
+			},
+			{
+				Method:  http.MethodGet,
+				Path:    "/sources",
+				Handler: DataSourcesHandler(serverCtx),
 			},
 		},
 		rest.WithPrefix("/api/v1/data"),

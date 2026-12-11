@@ -22,13 +22,20 @@ export interface DataField {
   data_types?: string[];
   operators: string[];
 }
+export interface DataCategory {
+  key: string;
+  title: Record<string, string>;
+  description?: Record<string, string>;
+}
 export interface DataKind {
   key: string;
   time_semantics?: "state" | "event";
   title: Record<string, string>;
   reserved: boolean;
+  categories?: DataCategory[];
   data_types: {
     key: string;
+    category?: string;
     title: Record<string, string>;
     default_columns?: string[];
   }[];
@@ -44,19 +51,24 @@ export interface Dataset {
   pushdown: Record<string, string[]>;
   requiredFilters?: { allOf?: string[]; anyOf?: string[] };
   maxRows: number;
+  maxTimeSpan?: string;
+  requireTimePushdown?: boolean;
   timePushdown: boolean;
 }
 export interface SourceCatalog {
   device: Device;
+  vendor?: string;
   datasets: Dataset[];
 }
 export interface SearchSpec {
   mode?: string;
   kind: string;
+  categories?: string[];
   dataTypes?: string[];
   selector?: {
     deviceIds?: number[];
     labels?: Record<string, string>;
+    excludeLabels?: Record<string, string>;
     deviceTypes?: string[];
   };
   time?: { earliest: string; latest: string; tz?: string };
@@ -100,6 +112,7 @@ export interface SearchResult {
   id: string;
   status: string;
   partial: boolean;
+  matchedDevices?: number;
   sources: Source[];
   rows: JsonObject[];
   basis: Basis;

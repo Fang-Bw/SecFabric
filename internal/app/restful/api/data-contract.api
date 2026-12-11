@@ -7,6 +7,7 @@ type (
  }
  DataSelector {
  Labels map[string]string `json:"labels,optional"`
+ ExcludeLabels map[string]string `json:"excludeLabels,optional"`
  DeviceIds []int64 `json:"deviceIds,optional"`
  DeviceTypes []string `json:"deviceTypes,optional"`
  }
@@ -70,11 +71,54 @@ type (
   ID string `json:"id"`
   Status string `json:"status"`
   Partial bool `json:"partial"`
+  MatchedDevices int `json:"matchedDevices"`
   Sources []DataSource `json:"sources"`
   Rows []map[string]interface{} `json:"rows"`
   Basis DataBasis `json:"basis"`
   LatencyMs int64 `json:"latencyMs"`
   Time map[string]string `json:"time"`
+ }
+ DataSessionRequest {
+  ID string `path:"id"`
+  Page int `form:"page,optional"`
+  PageSize int `form:"pageSize,optional"`
+  Sort string `form:"sort,optional"`
+ }
+ DataEventsResponse {
+  Rows []map[string]interface{} `json:"rows"`
+  Page int `json:"page"`
+  PageSize int `json:"pageSize"`
+  Total int `json:"total"`
+  Basis DataBasis `json:"basis"`
+ }
+ DataSourcesFilter {
+  Kind string `form:"kind,optional"`
+  DataType string `form:"dataType,optional"`
+ }
+ DataSourceEntry {
+  DeviceID int64 `json:"deviceId"`
+  DeviceName string `json:"deviceName"`
+  PackageName string `json:"packageName"`
+  PackageVersion string `json:"packageVersion"`
+  Vendor string `json:"vendor"`
+  DeviceLabels map[string]string `json:"deviceLabels"`
+  HealthStatus string `json:"healthStatus"`
+  DatasetID string `json:"datasetId"`
+  Kind string `json:"kind"`
+  DataTypes []string `json:"dataTypes"`
+  TimePushdown bool `json:"timePushdown"`
+  Pushdown map[string][]string `json:"pushdown"`
+  RequiredFilters *DataRequiredFilters `json:"requiredFilters,omitempty"`
+  MaxRows int `json:"maxRows"`
+  MaxTimeSpan string `json:"maxTimeSpan,omitempty"`
+  RequireTimePushdown bool `json:"requireTimePushdown,omitempty"`
+  FieldSource string `json:"fieldSource,omitempty"`
+ }
+ DataSourcesResponse {
+  Kind string `json:"kind,omitempty"`
+  CommonPushdown map[string][]string `json:"commonPushdown"`
+  Sources []DataSourceEntry `json:"sources"`
+  Total int `json:"total"`
  }
  // Items contain kind default_columns and optional data_types[].default_columns.
  // One selected subtype overrides kind defaults; all/multiple use kind defaults.

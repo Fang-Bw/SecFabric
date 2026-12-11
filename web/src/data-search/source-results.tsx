@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Button } from '../components/ui/button'
 import { Dialog } from '../components/ui/dialog'
 import { localizedAPIError } from '../lib/api-error'
 import type { FilterNode, Source } from './types'
@@ -23,6 +24,7 @@ function summary(sources: Source[]) {
     status: sources.every(s => s.status === first.status) ? first.status : sources.some(s => s.status === 'ok') ? 'partialStatus' : 'unavailableStatus',
     fetched: sources.reduce((n, s) => n + s.fetched, 0),
     matched: sources.reduce((n, s) => n + s.matched, 0),
+    mappingErrors: sources.reduce((n, s) => n + (s.mappingErrors ?? 0), 0),
     latencyMs: Math.max(...sources.map(s => s.latencyMs)),
     truncated: sources.some(s => s.truncated),
     requiredConfig: [...new Set(sources.flatMap(s => s.requiredConfig ?? []))],
@@ -30,8 +32,23 @@ function summary(sources: Source[]) {
     requiredAnyOf: [...new Set(sources.flatMap(s => s.requiredFilters?.anyOf ?? []))],
   }
 }
-export function SourceBar({ sources, onDetail }: { sources: Source[]; onDetail: (sources: Source[]) => void }) {
+export function SourceBar({
+  sources,
+  onDetail,
+  onAddFilter,
+}: {
+  sources: Source[]
+  onDetail: (sources: Source[]) => void
+  onAddFilter?: (field: string) => void
+}) {
   const { t } = useTranslation()
+  const missingFields = [
+    ...new Set(
+      sources
+        .filter(s => s.status === 'filter_required')
+        .flatMap(s => [...(s.requiredFilters?.allOf ?? []), ...(s.requiredFilters?.anyOf ?? [])]),
+    ),
+  ]
   return <section className="ds-sources" aria-label={t('data.sources')}>
     <strong>{t('data.sources')}</strong>
     <div>{groupSources(sources).map(datasets => {
@@ -46,14 +63,32 @@ export function SourceBar({ sources, onDetail }: { sources: Source[]; onDetail: 
         {!!source.requiredAllOf.length && source.status === 'filter_required' && <span>{t('data.requiredFiltersAll', { fields: source.requiredAllOf.join(', ') })}</span>}
         {!!source.requiredAnyOf.length && source.status === 'filter_required' && <span>{t('data.requiredFiltersAny', { fields: source.requiredAnyOf.join(', ') })}</span>}
         {datasets.some(s => s.status === 'ok') && <span>{t('data.fetched', { count: source.fetched })} · {t('data.matched', { count: source.matched })}</span>}
+        {source.mappingErrors > 0 && <span className="badge badge-warn">{t('data.mappingErrors', { count: source.mappingErrors })}</span>}
         {!['ok', 'partialStatus', 'unavailableStatus'].includes(source.status) && <span>{localizedAPIError({ code: source.errorCode ?? 'SF_UNAVAILABLE' }, t, 'query')}</span>}
         <span>{t('data.conditions', { pushed: datasets.reduce((n, s) => n + (s.pushed?.length ?? 0), 0), local: datasets.reduce((n, s) => n + countConditions(s.local), 0) })}</span>
         <span className="hint">{t('data.latency', { ms: source.latencyMs })}{source.truncated && ` · ${t('data.truncated')}`}</span>
       </button>
     })}</div>
+    {onAddFilter && missingFields.length > 0 && (
+      <div className="ds-toolbar ds-required-quick">
+        {missingFields.map(field => (
+          <Button key={field} size="sm" variant="outline" onClick={() => onAddFilter(field)}>
+            {t('data.quickAddFilter', { field })}
+          </Button>
+        ))}
+      </div>
+    )}
   </section>
 }
-export function SourceDetail({ source: sources, onClose }: { source: Source[]; onClose: () => void }) {
+export function SourceDetail({
+  source: sources,
+  onClose,
+  onAddFilter,
+}: {
+  source: Source[]
+  onClose: () => void
+  onAddFilter?: (field: string) => void
+}) {
   const { t } = useTranslation()
   return <Dialog open drawer title={t('data.sourceDetail')} onOpenChange={open => { if (!open) onClose() }}>
     <h3>{sources[0]?.deviceName}</h3>
@@ -63,7 +98,22 @@ export function SourceDetail({ source: sources, onClose }: { source: Source[]; o
       {!!source.requiredConfig?.length && <p>{t('data.requiredConfig', { fields: source.requiredConfig.join(', ') })}</p>}
       {!!source.requiredFilters?.allOf?.length && <p>{t('data.requiredFiltersAll', { fields: source.requiredFilters.allOf.join(', ') })}</p>}
       {!!source.requiredFilters?.anyOf?.length && <p>{t('data.requiredFiltersAny', { fields: source.requiredFilters.anyOf.join(', ') })}</p>}
+      {onAddFilter && source.status === 'filter_required' && (
+        <div className="ds-toolbar">
+          {[...(source.requiredFilters?.allOf ?? []), ...(source.requiredFilters?.anyOf ?? [])].map(field => (
+            <Button key={field} size="sm" variant="outline" onClick={() => { onClose(); onAddFilter(field) }}>
+              {t('data.quickAddFilter', { field })}
+            </Button>
+          ))}
+        </div>
+      )}
       <p>{t('data.fetched', { count: source.fetched })} · {t('data.matched', { count: source.matched })}</p>
+      {source.mappingErrors > 0 && (
+        <div className="notice notice-warning">
+          <p>{t('data.mappingErrors', { count: source.mappingErrors })}</p>
+          {source.errors?.slice(0, 3).map((msg, i) => <small className="block" key={i}>{msg}</small>)}
+        </div>
+      )}
       <p>{t('data.conditions', { pushed: source.pushed?.length ?? 0, local: countConditions(source.local) })}</p>
       <p>{t('data.latency', { ms: source.latencyMs })}</p>
       {source.errorCode && <p className={`notice ${['unsupported', 'unconfigured', 'filter_required'].includes(source.status) ? 'notice-warning' : 'notice-error'}`}>

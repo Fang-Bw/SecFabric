@@ -10,7 +10,7 @@
 
 登记文件：[mock-coverage-exemptions.yaml](mock-coverage-exemptions.yaml)，SHA-256：`02d789f35ab715741dce0901c551df06f7643fb6466fa9be468ef7ea86fd5f9d`。登记仅解释当前场景，不改变原始原因、请求与写链路阶段；失配或已通过的登记会阻止生成。
 
-共 159 包，938 检查，868 通过，60 预期不适用，10 缺口，涉及 3 包。缺口计数包含启动与 probe，不能直接相加当作修复工作量。
+共 159 包，939 检查，869 通过，60 预期不适用，10 缺口，涉及 3 包。缺口计数包含启动与 probe，不能直接相加当作修复工作量。
 
 ## 分组汇总
 
@@ -18,7 +18,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 安全厂商 | 95 | 567 | 515 | 43 | 9 |
 | 云厂商 | 17 | 78 | 75 | 3 | 0 |
-| 开源与通用数据源 | 22 | 119 | 115 | 3 | 1 |
+| 开源与通用数据源 | 22 | 120 | 116 | 3 | 1 |
 | 运维与流程（CMDB / ITSM） | 13 | 97 | 88 | 9 | 0 |
 | 公共情报服务 | 6 | 27 | 27 | 0 | 0 |
 | 内置演示 | 6 | 50 | 48 | 2 | 0 |
@@ -63,7 +63,7 @@
 | 开源与通用数据源 / Wazuh (`wazuh`) | 1 | 5 | 5 | 0 | 0 |
 | 开源与通用数据源 / Kubernetes (`kubernetes`) | 1 | 8 | 8 | 0 | 0 |
 | 开源与通用数据源 / OpenInfra (`openinfra`) | 1 | 8 | 8 | 0 | 0 |
-| 开源与通用数据源 / Apache (`apache`) | 2 | 12 | 11 | 0 | 1 |
+| 开源与通用数据源 / Apache (`apache`) | 2 | 13 | 12 | 0 | 1 |
 | 开源与通用数据源 / MISP (`misp`) | 1 | 5 | 4 | 1 | 0 |
 | 开源与通用数据源 / Filigran (`filigran`) | 1 | 6 | 5 | 1 | 0 |
 | 开源与通用数据源 / TheHive (`thehive`) | 1 | 5 | 4 | 1 | 0 |
@@ -821,6 +821,7 @@
 | apache-doris | mock | start | ok | 0 / 0 / 0 | 0 / [] |   | schema defaults |  |   |
 | apache-doris | probe | system.version.read | gap | 0 / 0 / 0 | 1 / [200] | probe_failed  | probe_doris_version |  | probe 调用或断言失败；核对 mock 认证及版本/健康响应 0.25–0.5 人日 |
 | apache-doris | dataset | doris-alerts | ok | 1 / 1 / 0 | 1 / [200] |   | dataset_doris_alerts_time_and_ip_pushdown |  |   |
+| apache-doris | dataset | doris-events | ok | 1 / 1 / 0 | 1 / [200] |   | dataset_doris_events_pushdown |  |   |
 | apache-doris | dataset | doris-hosts | ok | 2 / 2 / 0 | 1 / [200] |   | dataset_doris_hosts_pushdown |  |   |
 | apache-doris | dataset | doris-software | ok | 2 / 2 / 0 | 1 / [200] |   | dataset_doris_software_scoped_pushdown |  |   |
 | apache-doris | dataset | doris-vulns | ok | 1 / 1 / 0 | 1 / [200] |   | dataset_doris_vulns_pushdown |  |   |

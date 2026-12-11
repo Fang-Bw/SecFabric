@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"slices"
+	"sort"
 	"strings"
 	"time"
 
@@ -42,8 +44,10 @@ type DatasetTime struct {
 	Pushdown map[string]any `json:"pushdown,omitempty"`
 }
 type DatasetLimits struct {
-	MaxRows int    `json:"maxRows"`
-	Timeout string `json:"timeout,omitempty"`
+	MaxRows             int    `json:"maxRows"`
+	Timeout             string `json:"timeout,omitempty"`
+	MaxTimeSpan         string `json:"maxTimeSpan,omitempty"`
+	RequireTimePushdown bool   `json:"requireTimePushdown,omitempty"`
 }
 type Pushdown struct {
 	Ops   []string       `json:"ops"`
@@ -129,7 +133,111 @@ func validateDatasets(p *Package, r *Report) {
 		if err := d.compile(p); err != nil {
 			issue(path, err.Error())
 		}
+		r.Warnings = append(r.Warnings, datasetNullSafetyWarnings(p, *d, path)...)
 	}
+}
+
+var bareRecordFieldRegex = regexp.MustCompile(`\br\.([A-Za-z_][A-Za-z0-9_]*)\b`)
+
+// datasetNullSafetyWarnings 对已声明输出 Schema 的操作检测裸写的 r.<field> 可选字段访问，
+// 提示包作者用 has(r.<field>) 或 default(r.<field>, ...) 防护，降低真机返回空值/缺键导致的映射失败。
+func datasetNullSafetyWarnings(p *Package, d Dataset, path string) []Issue {
+	op, ok := p.Operation(d.Operation)
+	if !ok {
+		return nil
+	}
+	props, required := extractOutputSchemaFields(op.Output)
+	if len(props) == 0 {
+		return nil
+	}
+	keys := make([]string, 0, len(d.Map))
+	for k := range d.Map {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var warnings []Issue
+	for _, target := range keys {
+		exprSrc := d.Map[target]
+		matches := bareRecordFieldRegex.FindAllStringSubmatch(exprSrc, -1)
+		for _, m := range matches {
+			field := m[1]
+			if required[field] && !isNullableSchemaField(props[field]) {
+				continue
+			}
+			if strings.Contains(exprSrc, "has(r."+field+")") || strings.Contains(exprSrc, "default(r."+field) {
+				continue
+			}
+			warnings = append(warnings, Issue{
+				File:    "datasets.yaml",
+				Path:    path + ".map." + target,
+				Code:    "null-safety",
+				Message: fmt.Sprintf("bare access r.%s may fail if omitted or null; guard with has(r.%s) or default(r.%s, ...)", field, field, field),
+			})
+			break
+		}
+	}
+	return warnings
+}
+
+func extractOutputSchemaFields(schema Schema) (map[string]any, map[string]bool) {
+	if len(schema) == 0 {
+		return nil, nil
+	}
+	// 优先读取对象自身的 properties；若为数组或 data/items 外包结构，继续向内层展开条目 Schema。
+	candidates := []map[string]any{schema}
+	if items, ok := schema["items"].(map[string]any); ok {
+		candidates = append(candidates, items)
+	}
+	if props, ok := schema["properties"].(map[string]any); ok {
+		for _, envelopeKey := range []string{"items", "rows", "list", "data"} {
+			if sub, ok := props[envelopeKey].(map[string]any); ok {
+				candidates = append(candidates, sub)
+				if subItems, ok := sub["items"].(map[string]any); ok {
+					candidates = append(candidates, subItems)
+				}
+			}
+		}
+	}
+	for _, c := range candidates {
+		props, _ := c["properties"].(map[string]any)
+		if len(props) == 0 {
+			continue
+		}
+		// 跳过仅包含外包字段(data/items/total)的顶层封装层，优先匹配展开后的条目 Schema。
+		if _, hasItems := props["items"]; hasItems && len(props) <= 3 {
+			continue
+		}
+		reqSet := map[string]bool{}
+		switch req := c["required"].(type) {
+		case []string:
+			for _, name := range req {
+				reqSet[name] = true
+			}
+		case []any:
+			for _, raw := range req {
+				if name, ok := raw.(string); ok {
+					reqSet[name] = true
+				}
+			}
+		}
+		return props, reqSet
+	}
+	return nil, nil
+}
+
+func isNullableSchemaField(prop any) bool {
+	m, ok := prop.(map[string]any)
+	if !ok {
+		return false
+	}
+	if types, ok := m["type"].([]any); ok {
+		for _, t := range types {
+			if t == "null" {
+				return true
+			}
+		}
+	}
+	return false
 }
 func validateExtensions(p *Package, issue func(string, string)) {
 	seen := map[string]bool{}
@@ -206,6 +314,15 @@ func (d *Dataset) compile(p *Package) error {
 		if err != nil || duration <= 0 {
 			return fmt.Errorf("limits.timeout must be a positive duration")
 		}
+	}
+	if d.Limits.MaxTimeSpan != "" {
+		span, err := time.ParseDuration(d.Limits.MaxTimeSpan)
+		if err != nil || span <= 0 {
+			return fmt.Errorf("limits.maxTimeSpan must be a positive duration")
+		}
+	}
+	if d.Limits.RequireTimePushdown && len(d.Time.Pushdown) == 0 {
+		return fmt.Errorf("limits.requireTimePushdown requires non-empty time.pushdown")
 	}
 	properties, _ := p.Connector.Credentials["properties"].(map[string]any)
 	required := map[string]bool{}
@@ -300,9 +417,17 @@ func (d Dataset) Normalize(ctx context.Context, raw any) (map[string]any, error)
 			if ctx.Err() != nil {
 				return nil, ctx.Err()
 			}
+			expectedType := d.compiled.fields[key].Type
+			if expectedType != "" {
+				return nil, fmt.Errorf("mapping failed for field %s (expects %s)", key, expectedType)
+			}
 			return nil, fmt.Errorf("mapping failed for field %s", key)
 		}
 		if v != nil && !validMappedValue(d.compiled.fields[key], v) {
+			expectedType := d.compiled.fields[key].Type
+			if expectedType != "" {
+				return nil, fmt.Errorf("invalid mapped type for field %s (expects %s)", key, expectedType)
+			}
 			return nil, fmt.Errorf("invalid mapped type for field %s", key)
 		}
 		if t, ok := datakind.Time(v); d.compiled.fields[key].Type == "TIME" && ok {
@@ -331,7 +456,7 @@ func (d Dataset) Plan(ctx context.Context, n filter.Node, tr filter.TimeRange, d
 		return plan, fmt.Errorf("dataset is not compiled")
 	}
 	q := map[string]any{"time": map[string]any{"from": tr.From.Format(time.RFC3339Nano), "to": tr.To.Format(time.RFC3339Nano)}}
-	if !tr.From.IsZero() && len(d.Time.Pushdown) > 0 {
+	if !disabled && !tr.From.IsZero() && len(d.Time.Pushdown) > 0 {
 		v, err := d.compiled.time.Eval(ctx, map[string]any{"q": q})
 		if err != nil {
 			return plan, fmt.Errorf("time translation failed")
@@ -444,28 +569,32 @@ type DatasetSummary struct {
 	DataTypeTitles  map[string]Localized `json:"dataTypeTitles"`
 	RequiredFilters *RequiredFilters     `json:"requiredFilters,omitempty"`
 	DeviceEvidence
-	FieldSource  string              `json:"fieldSource,omitempty"`
-	ID           string              `json:"id"`
-	Kind         string              `json:"kind"`
-	DataTypes    []string            `json:"dataTypes"`
-	Pushdown     map[string][]string `json:"pushdown"`
-	MaxRows      int                 `json:"maxRows"`
-	TimePushdown bool                `json:"timePushdown"`
+	FieldSource         string              `json:"fieldSource,omitempty"`
+	ID                  string              `json:"id"`
+	Kind                string              `json:"kind"`
+	DataTypes           []string            `json:"dataTypes"`
+	Pushdown            map[string][]string `json:"pushdown"`
+	MaxRows             int                 `json:"maxRows"`
+	MaxTimeSpan         string              `json:"maxTimeSpan,omitempty"`
+	RequireTimePushdown bool                `json:"requireTimePushdown,omitempty"`
+	TimePushdown        bool                `json:"timePushdown"`
 }
 
 func (p *Package) DatasetSummaries() []DatasetSummary {
 	out := []DatasetSummary{}
 	for _, d := range p.Datasets {
 		s := DatasetSummary{
-			RequiredFilters: d.RequiredFilters,
-			DeviceEvidence:  d.DeviceEvidence,
-			FieldSource:     d.FieldSource,
-			ID:              d.ID,
-			Kind:            d.Kind,
-			DataTypes:       d.DataTypes,
-			Pushdown:        map[string][]string{},
-			MaxRows:         d.Limits.MaxRows,
-			TimePushdown:    len(d.Time.Pushdown) > 0,
+			RequiredFilters:     d.RequiredFilters,
+			DeviceEvidence:      d.DeviceEvidence,
+			FieldSource:         d.FieldSource,
+			ID:                  d.ID,
+			Kind:                d.Kind,
+			DataTypes:           d.DataTypes,
+			Pushdown:            map[string][]string{},
+			MaxRows:             d.Limits.MaxRows,
+			MaxTimeSpan:         d.Limits.MaxTimeSpan,
+			RequireTimePushdown: d.Limits.RequireTimePushdown,
+			TimePushdown:        len(d.Time.Pushdown) > 0,
 		}
 		kind, _ := p.DataKindFor(d.Kind, d.DataTypes...)
 		s.KindTitle = kind.Title

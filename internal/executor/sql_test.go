@@ -5,7 +5,9 @@ import (
 	"database/sql"
 	"net"
 	"strconv"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/JimWen/secfabric/internal/egress"
 	"github.com/JimWen/secfabric/internal/executor"
@@ -218,4 +220,128 @@ func TestExecutorSQLEgressGuardAndWireErrorRedaction(t *testing.T) {
 	_, err = liveExec.Invoke(context.Background(), liveDev, "host.list", map[string]any{})
 	require.Error(t, err)
 	require.NotContains(t, err.Error(), "top-secret-doris-123")
+}
+
+func TestExecutorSQLIdentifiersRequirePushdownReadOnlyTimeoutAndCellTruncation(t *testing.T) {
+	memDB, err := sql.Open("sqlite", ":memory:")
+	require.NoError(t, err)
+	memDB.SetMaxOpenConns(1)
+	defer memDB.Close()
+
+	_, err = memDB.Exec(`CREATE TABLE dwd_hosts (m2 TEXT PRIMARY KEY, agent_ip TEXT, host_name TEXT)`)
+	require.NoError(t, err)
+	_, err = memDB.Exec(`CREATE TABLE custom_hosts (m2 TEXT PRIMARY KEY, agent_ip TEXT, host_name TEXT)`)
+	require.NoError(t, err)
+	bigPayload := strings.Repeat("A", 300*1024)
+	_, err = memDB.Exec(`INSERT INTO dwd_hosts VALUES ('m2-def', '192.0.2.10', 'DEFAULT-SRV')`)
+	require.NoError(t, err)
+	_, err = memDB.Exec(`INSERT INTO custom_hosts VALUES ('m2-cus', '192.0.2.20', ?)`, bigPayload)
+	require.NoError(t, err)
+
+	pkg := dorisTestPackage(t)
+	files := map[string][]byte{}
+	for k, v := range pkg.Files {
+		files[k] = v
+	}
+	files["connector.yaml"] = []byte(strings.Replace(string(files["connector.yaml"]),
+		"    password: {type: string, x-sf-secret: true}",
+		"    password: {type: string, x-sf-secret: true}\n    table_hosts: {type: string}", 1))
+	files["operations/doris.yaml"] = []byte(`operations:
+  - id: host.list
+    title: {zh: 查询主机, en: Query hosts}
+    kind: readonly
+    risk: L0
+    idempotent: true
+    input:
+      type: object
+      properties:
+        agent_ip: {type: string}
+      additionalProperties: false
+    sql:
+      requirePushdown: true
+      identifiers:
+        hosts_table:
+          fromConfig: table_hosts
+          default: dwd_hosts
+      select: "SELECT m2, agent_ip, host_name FROM {{hosts_table}}"
+      where:
+        - when: "true"
+          clause: "m2 != ''"
+        - when: "has(input.agent_ip) && input.agent_ip != ''"
+          clause: "agent_ip = ?"
+          args: ["${input.agent_ip}"]
+      orderBy: "m2 ASC"
+`)
+	files["tests/cases/doris.yaml"] = []byte(`cases:
+  - name: list_hosts
+    operation: host.list
+    config: {host: "127.0.0.1", port: 9030, database: "xdr_dw", username: "ro"}
+    secret: {password: "super-secret-doris-pw"}
+    input: {agent_ip: "192.0.2.10"}
+    expect:
+      success: true
+`)
+	customPkg, report := pkgspec.FromFiles(files)
+	require.Empty(t, report.Errors, report.String())
+
+	exec := executor.New(executor.Options{
+		SQLOpen: func(ctx context.Context, dialect, host string, port int, database, username, password string) (*sql.DB, string, error) {
+			return memDB, "?", nil
+		},
+	})
+	defer exec.Close()
+
+	// 1. requirePushdown=true 时，即使存在静态 when: "true" 子句，未提供任何动态过滤仍应触发 SF_FILTER_REQUIRED。
+	defDev := executor.Device{
+		ID:         "doris-def",
+		PackageRef: customPkg,
+		Config:     map[string]any{"host": "127.0.0.1", "port": 9030, "database": "xdr_dw", "username": "ro"},
+		Secret:     map[string]any{"password": "super-secret-doris-pw"},
+	}
+	_, err = exec.Invoke(context.Background(), defDev, "host.list", map[string]any{})
+	var execErr *executor.Error
+	require.ErrorAs(t, err, &execErr)
+	require.Equal(t, "SF_FILTER_REQUIRED", execErr.Code)
+
+	// 2. 默认表名 fallback 与 256 KiB 单列截断标记 Truncated=true。
+	resDef, err := exec.Invoke(context.Background(), defDev, "host.list", map[string]any{"agent_ip": "192.0.2.10"})
+	require.NoError(t, err)
+	require.Len(t, resDef.Items, 1)
+	require.Equal(t, "m2-def", resDef.Items[0].(map[string]any)["m2"])
+
+	cusDev := executor.Device{
+		ID:         "doris-cus",
+		PackageRef: customPkg,
+		Config:     map[string]any{"host": "127.0.0.1", "port": 9030, "database": "xdr_dw", "username": "ro", "table_hosts": "custom_hosts"},
+		Secret:     map[string]any{"password": "super-secret-doris-pw"},
+	}
+	resCus, err := exec.Invoke(context.Background(), cusDev, "host.list", map[string]any{"agent_ip": "192.0.2.20"})
+	require.NoError(t, err)
+	require.Len(t, resCus.Items, 1)
+	require.True(t, resCus.Truncated, "per-column truncation must surface truncated=true")
+	gotName := resCus.Items[0].(map[string]any)["host_name"].(string)
+	require.LessOrEqual(t, len(gotName), 256*1024)
+
+	// 3. 恶意标识符配置被运行时正则与关键词黑名单拦截。
+	for _, badTable := range []string{"custom_hosts; DROP TABLE dwd_hosts", "SELECT", "bad table"} {
+		badDev := executor.Device{
+			ID:         "doris-bad",
+			PackageRef: customPkg,
+			Config:     map[string]any{"host": "127.0.0.1", "port": 9030, "database": "xdr_dw", "username": "ro", "table_hosts": badTable},
+			Secret:     map[string]any{"password": "super-secret-doris-pw"},
+		}
+		_, err = exec.Invoke(context.Background(), badDev, "host.list", map[string]any{"agent_ip": "192.0.2.20"})
+		require.ErrorAs(t, err, &execErr)
+		require.Equal(t, "SF_INPUT_INVALID", execErr.Code)
+	}
+
+	// 4. 方言级只读与服务端超时会话参数校验。
+	pgParams := executor.SQLSessionParams("postgres", 5*time.Second, nil)
+	require.Equal(t, "on", pgParams["default_transaction_read_only"])
+	require.Equal(t, "5000", pgParams["statement_timeout"])
+	myParams := executor.SQLSessionParams("mysql", 5*time.Second, nil)
+	require.Equal(t, "1", myParams["transaction_read_only"])
+	require.Equal(t, "5000", myParams["max_execution_time"])
+	dorisParams := executor.SQLSessionParams("doris", 5*time.Second, nil)
+	require.Equal(t, "5", dorisParams["query_timeout"])
 }

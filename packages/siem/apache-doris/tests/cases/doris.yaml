@@ -139,6 +139,55 @@ cases:
             process_time TEXT,
             update_time TEXT
           )
+        - >-
+          CREATE TABLE qt_event (
+            uuid TEXT PRIMARY KEY,
+            data_type TEXT,
+            severity INTEGER,
+            host_ip TEXT,
+            host_name TEXT,
+            os_type TEXT,
+            pname TEXT,
+            ppname TEXT,
+            cmdline TEXT,
+            euser TEXT,
+            pid INTEGER,
+            ppid INTEGER,
+            src_ip TEXT,
+            src_port INTEGER,
+            dst_ip TEXT,
+            dst_port INTEGER,
+            proto TEXT,
+            file_path TEXT,
+            login_user TEXT,
+            login_result TEXT,
+            agent_id TEXT,
+            _d TEXT,
+            event_time TEXT
+          )
+        - >-
+          CREATE TABLE custom_object (
+            uuid TEXT PRIMARY KEY,
+            data_type TEXT,
+            agent_id TEXT,
+            agent_ip TEXT,
+            host_name TEXT,
+            os_type TEXT,
+            group_id TEXT,
+            group_name TEXT,
+            container_id TEXT,
+            container_name TEXT,
+            pod_id TEXT,
+            pod_name TEXT,
+            image_id TEXT,
+            image_name TEXT,
+            cluster_id TEXT,
+            cluster_name TEXT,
+            _source TEXT,
+            _d INTEGER,
+            process_time TEXT,
+            update_time TEXT
+          )
       seed:
         - >-
           INSERT INTO qt_object VALUES
@@ -154,6 +203,12 @@ cases:
         - >-
           INSERT INTO qt_vul VALUES
           ('vul-7001', 'vul_patch', 'CVE-2025-10230', 4, 'samba remote execution', 'agt-doris-01', '192.0.2.31', 'linux', '', '', '', '{"vul_name":"Rocky Linux : samba (CVE-2025-10230)","host_name":"DORIS-APP-01"}', '0', '2026-10-08 09:00:00.000', '2026-10-08 11:20:00.000', '2026-10-08 11:25:00.000', '2026-10-08 11:25:00.000')
+        - >-
+          INSERT INTO qt_event VALUES
+          ('evt-5001', 'process_start', 2, '192.0.2.31', 'DORIS-APP-01', 'linux', 'bash', 'sshd', 'bash -i', 'root', 1201, 900, '192.0.2.31', 50120, '198.51.100.88', 4444, 'tcp', '/bin/bash', '', '', 'agt-doris-01', '0', '2026-10-08 11:35:00.000')
+        - >-
+          INSERT INTO custom_object VALUES
+          ('cus-host-01', 'manage_object_host', 'agt-cus-01', '192.0.2.99', 'CUSTOM-HOST-01', 'linux', 'grp-custom', '自定义域', '', '', '', '', '', '', '', '', '{"platform":"Ubuntu 24.04 LTS"}', 0, '2026-10-08 11:30:00.000', '2026-10-08 11:30:00.000')
     expect:
       success: true
       input:
@@ -305,3 +360,97 @@ cases:
           container_name: ""
           image_name: ""
           app_description: "samba remote execution"
+
+  - name: dataset_doris_events_pushdown
+    now: "2026-10-08T04:00:00Z"
+    dataset: doris-events
+    time:
+      earliest: "2026-10-08T03:00:00Z"
+      latest: "2026-10-08T04:00:00Z"
+    filter:
+      field: host_ip
+      op: eq
+      value: "192.0.2.31"
+    config:
+      host: "127.0.0.1"
+      port: 9030
+      database: "sec_dw"
+      username: "doris_ro"
+    secret:
+      password: "fake-doris-password"
+    sqlMock: *doris_seed
+    expect:
+      success: true
+      input:
+        start_time: "2026-10-08 11:00:00"
+        end_time: "2026-10-08 12:00:00"
+        host_ips:
+          - "192.0.2.31"
+      rows:
+        - event_time: "2026-10-08T03:35:00Z"
+          data_type: "process_start"
+          severity: 2
+          host_ip: "192.0.2.31"
+          host_name: "DORIS-APP-01"
+          os_type: "linux"
+          pname: "bash"
+          ppname: "sshd"
+          cmdline: "bash -i"
+          euser: "root"
+          pid: 1201
+          ppid: 900
+          src_ip: "192.0.2.31"
+          src_port: 50120
+          dst_ip: "198.51.100.88"
+          dst_port: 4444
+          proto: "tcp"
+          file_path: "/bin/bash"
+          login_user: ""
+          login_result: ""
+
+  - name: dataset_doris_custom_table_override
+    now: "2026-10-08T04:00:00Z"
+    dataset: doris-hosts
+    filter:
+      field: agent_ip
+      op: eq
+      value: "192.0.2.99"
+    config:
+      host: "127.0.0.1"
+      port: 9030
+      database: "sec_dw"
+      username: "doris_ro"
+      table_manage_object: "custom_object"
+    secret:
+      password: "fake-doris-password"
+    sqlMock: *doris_seed
+    expect:
+      success: true
+      input:
+        agent_ips:
+          - "192.0.2.99"
+      rows:
+        - process_time: "2026-10-08T04:00:00Z"
+          update_time: "2026-10-08T03:30:00Z"
+          data_type: "manage_object_host"
+          source_id: "cus-host-01"
+          source_ids:
+            - "cus-host-01"
+          agent_id: "agt-cus-01"
+          agent_ip: "192.0.2.99"
+          ips:
+            - "192.0.2.99"
+          host_name: "CUSTOM-HOST-01"
+          os_type: "linux"
+          platform: "Ubuntu 24.04 LTS"
+          host_connection_status: "connected"
+          group_id: "grp-custom"
+          group_name: "自定义域"
+          container_id: ""
+          container_name: ""
+          pod_id: ""
+          pod_name: ""
+          image_id: ""
+          image_name: ""
+          cluster_id: ""
+          cluster_name: ""

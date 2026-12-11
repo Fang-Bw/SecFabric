@@ -83,7 +83,7 @@ func (f *fixture) loginAndChange() {
 func idPath(v any) string { return fmt.Sprintf("%.0f", v) }
 func TestGeneratedRoutesAllDeclareAuthorization(t *testing.T) {
 	f := newFixture(t)
-	require.Len(t, f.app.Server.Routes(), 115)
+	require.Len(t, f.app.Server.Routes(), 120)
 	for _, route := range f.app.Server.Routes() {
 		_, ok := rbac.RoutePolicyFor(route.Method, route.Path)
 		require.True(t, ok, "%s %s", route.Method, route.Path)

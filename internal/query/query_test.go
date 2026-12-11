@@ -286,3 +286,26 @@ func TestStoredLegacyPackageWithoutInterfacesContinuesQuerying(t *testing.T) {
 		require.Nil(t, item.Error)
 	}
 }
+
+func TestQuerySelectorExcludeLabels(t *testing.T) {
+	f := setup(t)
+	result, err := f.q.Execute(f.Context, query.Request{
+		Capability: "device.health",
+		Selector:   query.Selector{ExcludeLabels: map[string]string{"zone": "internal"}},
+	})
+	require.NoError(t, err)
+	require.Equal(t, 2, result.Summary.Matched)
+	for _, r := range result.Results {
+		require.NotEqual(t, f.ids[2], r.DeviceID)
+	}
+
+	result, err = f.q.Execute(f.Context, query.Request{
+		Capability: "device.health",
+		Selector: query.Selector{
+			Labels:        map[string]string{"zone": "boundary"},
+			ExcludeLabels: map[string]string{"zone": "boundary"},
+		},
+	})
+	require.NoError(t, err)
+	require.Zero(t, result.Summary.Matched)
+}

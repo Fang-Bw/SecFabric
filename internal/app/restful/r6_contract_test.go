@@ -62,8 +62,10 @@ func TestOAPIEveryEndpointMatchesGeneratedContract(t *testing.T) {
 	}
 	request("GET", "/oapi/v1/openapi.json", "", 200)
 	request("GET", "/oapi/v1/data/kinds", "", 200)
+	request("GET", "/oapi/v1/data/sources", "", 200)
 	request("POST", "/oapi/v1/dispatches", `{"kind":"event","event":{"host_ip":"192.0.2.10"},"reason":"contract dispatch"}`, 200)
-	request("POST", "/oapi/v1/data/search", `{"kind":"event","limit":1000}`, 200)
+	search := request("POST", "/oapi/v1/data/search", `{"kind":"event","limit":1000}`, 200)
+	request("GET", "/oapi/v1/data/searches/"+search["id"].(string)+"/events?page=1&pageSize=10", "", 200)
 	for _, path := range []string{"capabilities", "devices", "changes", "audit", "catalog"} {
 		request("GET", "/oapi/v1/"+path+"?page=1&pageSize=2", "", 200)
 	}
@@ -71,6 +73,8 @@ func TestOAPIEveryEndpointMatchesGeneratedContract(t *testing.T) {
 	request("POST", "/oapi/v1/query/capability", `{"capability":"blocklist.read","selector":{"deviceIds":[`+deviceID+`]}}`, 200)
 	nullInput, _ := f.request("POST", "/oapi/v1/query/capability", `{"capability":"blocklist.read","input":null}`, 400, "Authorization", "Bearer "+token)
 	require.Equal(t, "SF_INVALID_ARGUMENT", nullInput["code"], "explicit null is rejected before capability normalization")
+	request("GET", "/oapi/v1/devices/"+deviceID, "", 200)
+	request("GET", "/oapi/v1/devices/"+deviceID+"/operations", "", 200)
 	request("POST", "/oapi/v1/devices/"+deviceID+"/operations/blocklist.list/invoke", `{}`, 200)
 	c := request("POST", "/oapi/v1/changes", `{"capability":"network.block_ip","selector":{"deviceIds":[`+deviceID+`]},"input":{"ip":"192.0.2.88"},"reason":"contract L1"}`, 200)
 	broken := map[string]any{}

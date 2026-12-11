@@ -90,6 +90,8 @@ mutation blindly: retrieve its change first and reuse the idempotency key.
 | `SF_DATA_SESSION_LIMIT` | 413 | Search exceeds configured session rows or bytes. | Narrow the range or increase the configured cache budget. |
 | `SF_DATA_UNCONFIGURED` | search source | Required non-secret dataset configuration is missing. | Fill the `requiredConfig` fields on the device. |
 | `SF_FILTER_INVALID` | 400 | Invalid field, operator, value or search expression. | Check /data/kinds and /data/parse diagnostics. |
+| `SF_FILTER_REQUIRED` | search source | Required filter or time pushdown guard was not satisfied for the dataset. | Supply one of `requiredFilters` or narrow the filter expression before querying. |
+| `SF_TIME_RANGE_EXCEEDED` | search source | Requested query time window exceeds the dataset `limits.maxTimeSpan`. | Shorten `time.earliest` / `time.latest` to fit within the dataset window limit. |
 | `SF_MODE_UNAVAILABLE` | 400 | Collected mode is not available in this release. | Select api mode. |
 | `SF_UPSTREAM_HTTP` | 502 / result | Upstream HTTP status indicates failure. | Check the device API response/status and package expectations. |
 | `SF_UPSTREAM_PROTOCOL` | 502 / result | Device response, cookies or wire format is invalid. | Correct connector/request mapping or verify firmware compatibility. |

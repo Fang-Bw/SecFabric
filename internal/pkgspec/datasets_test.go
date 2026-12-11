@@ -186,3 +186,93 @@ func TestDatasetRejectsNonObjectPushdownResults(t *testing.T) {
 	_, err := p.Datasets[0].Plan(context.Background(), filter.Node{Field: "pname", Op: "eq", Value: "a"}, filter.TimeRange{}, false)
 	require.Error(t, err)
 }
+
+func TestDatasetLimitsMaxTimeSpanAndRequireTimePushdown(t *testing.T) {
+	files := datasetFixture(t)
+	files["datasets.yaml"] = []byte(`datasets:
+- id: events
+  kind: event
+  data_types: [process_start]
+  operation: blocklist.list
+  time: {field: event_time, pushdown: {from: "${q.time.from}"}}
+  pushdown: {pname: {ops: [eq], input: {name: "${q.value}"}}}
+  limits: {maxRows: 5000, maxTimeSpan: 24h, requireTimePushdown: true}
+  map: {event_time: "timestamp(r.ts)", data_type: "'process_start'", pname: "r.name"}
+`)
+	p, r := FromFiles(files)
+	require.Empty(t, r.Errors)
+	require.Equal(t, "24h", p.Datasets[0].Limits.MaxTimeSpan)
+	require.True(t, p.Datasets[0].Limits.RequireTimePushdown)
+	summaries := p.DatasetSummaries()
+	require.Len(t, summaries, 1)
+	require.Equal(t, "24h", summaries[0].MaxTimeSpan)
+	require.True(t, summaries[0].RequireTimePushdown)
+
+	for _, bad := range []string{"bad", "0s", "-1h"} {
+		badFiles := datasetFixture(t)
+		badFiles["datasets.yaml"] = []byte("datasets:\n- id: events\n  kind: event\n  data_types: [process_start]\n  operation: blocklist.list\n  time: {field: event_time, pushdown: {from: \"${q.time.from}\"}}\n  limits: {maxRows: 5000, maxTimeSpan: " + bad + "}\n  map: {event_time: \"timestamp(r.ts)\", data_type: \"'process_start'\"}\n")
+		_, rep := FromFiles(badFiles)
+		require.NotEmpty(t, rep.Errors, "maxTimeSpan %q must fail validation", bad)
+	}
+
+	noTimePushdown := datasetFixture(t)
+	noTimePushdown["datasets.yaml"] = []byte(`datasets:
+- id: events
+  kind: event
+  data_types: [process_start]
+  operation: blocklist.list
+  time: {field: event_time}
+  limits: {maxRows: 5000, requireTimePushdown: true}
+  map: {event_time: "timestamp(r.ts)", data_type: "'process_start'"}
+`)
+	_, rep := FromFiles(noTimePushdown)
+	require.NotEmpty(t, rep.Errors, "requireTimePushdown without time.pushdown must fail validation")
+}
+
+func TestNullSafetyWarningsAndTypedNormalizeHints(t *testing.T) {
+	p, rep := FromFiles(datasetFixture(t))
+	require.Empty(t, rep.Errors, rep.String())
+	for i := range p.Operations {
+		if p.Operations[i].ID == "blocklist.list" {
+			p.Operations[i].Output = Schema{
+				"type": "object",
+				"properties": map[string]any{
+					"ts":            map[string]any{"type": "string"},
+					"name":          map[string]any{"type": "string"},
+					"optional_host": map[string]any{"type": "string"},
+				},
+				"required": []any{"ts", "name"},
+			}
+		}
+	}
+	p.Datasets[0].Map = map[string]string{
+		"event_time": "timestamp(r.ts)",
+		"data_type":  "'process_start'",
+		"pname":      "r.name",
+		"host_name":  "string(r.optional_host)",
+		"cmdline":    "string(default(r.optional_host, ''))",
+	}
+	rep = Report{}
+	validateDatasets(p, &rep)
+	require.Empty(t, rep.Errors, rep.String())
+	var nullWarnings []Issue
+	for _, w := range rep.Warnings {
+		if w.Code == "null-safety" {
+			nullWarnings = append(nullWarnings, w)
+		}
+	}
+	require.Len(t, nullWarnings, 1)
+	require.Equal(t, "datasets.events.map.host_name", nullWarnings[0].Path)
+
+	_, err := p.Datasets[0].Normalize(context.Background(), map[string]any{"ts": "not-a-time-raw-value", "name": "sh", "optional_host": "srv"})
+	require.Error(t, err)
+	require.NotContains(t, err.Error(), "not-a-time-raw-value")
+	require.Contains(t, err.Error(), "event_time")
+	require.Contains(t, err.Error(), "TIME")
+
+	_, err = p.Datasets[0].Normalize(context.Background(), map[string]any{"ts": "2026-10-06T00:00:00Z", "name": 12345, "optional_host": "srv"})
+	require.Error(t, err)
+	require.NotContains(t, err.Error(), "12345")
+	require.Contains(t, err.Error(), "pname")
+	require.Contains(t, err.Error(), "STRING")
+}

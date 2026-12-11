@@ -6357,6 +6357,12 @@
                         },
                         "type": "array"
                       },
+                      "excludeLabels": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
                       "labels": {
                         "additionalProperties": {
                           "type": "string"
@@ -6444,6 +6450,10 @@
                       "type": "string"
                     },
                     "latencyMs": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "matchedDevices": {
                       "format": "int64",
                       "type": "integer"
                     },
@@ -6599,6 +6609,7 @@
                     "basis",
                     "id",
                     "latencyMs",
+                    "matchedDevices",
                     "partial",
                     "rows",
                     "sources",
@@ -6744,6 +6755,95 @@
         "summary": ""
       }
     },
+    "/oapi/v1/data/searches/{id}/events": {
+      "get": {
+        "operationId": "oAPIDataEvents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "allowEmptyValue": true,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "schema": {
+              "allowEmptyValue": true,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "schema": {
+              "allowEmptyValue": true,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "basis": {
+                      "properties": {
+                        "fetched": {
+                          "type": "integer"
+                        },
+                        "matched": {
+                          "type": "integer"
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "fetched",
+                        "matched",
+                        "truncated"
+                      ],
+                      "type": "object"
+                    },
+                    "page": {
+                      "type": "integer"
+                    },
+                    "pageSize": {
+                      "type": "integer"
+                    },
+                    "rows": {
+                      "items": {
+                        "additionalProperties": {},
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "total": {
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "OAPIDataEvents"
+      }
+    },
     "/oapi/v1/data/sources": {
       "get": {
         "operationId": "oAPIDataSources",
@@ -6810,6 +6910,15 @@
                             "format": "int64",
                             "type": "integer"
                           },
+                          "deviceLabels": {
+                            "additionalProperties": {
+                              "type": "string"
+                            },
+                            "type": [
+                              "object",
+                              "null"
+                            ]
+                          },
                           "deviceName": {
                             "type": "string"
                           },
@@ -6825,6 +6934,9 @@
                           "maxRows": {
                             "format": "int64",
                             "type": "integer"
+                          },
+                          "maxTimeSpan": {
+                            "type": "string"
                           },
                           "packageName": {
                             "type": "string"
@@ -6846,6 +6958,9 @@
                               "object",
                               "null"
                             ]
+                          },
+                          "requireTimePushdown": {
+                            "type": "boolean"
                           },
                           "requiredFilters": {
                             "additionalProperties": false,
@@ -6877,12 +6992,16 @@
                           },
                           "timePushdown": {
                             "type": "boolean"
+                          },
+                          "vendor": {
+                            "type": "string"
                           }
                         },
                         "required": [
                           "dataTypes",
                           "datasetId",
                           "deviceId",
+                          "deviceLabels",
                           "deviceName",
                           "healthStatus",
                           "kind",
@@ -6890,7 +7009,8 @@
                           "packageName",
                           "packageVersion",
                           "pushdown",
-                          "timePushdown"
+                          "timePushdown",
+                          "vendor"
                         ],
                         "type": "object"
                       },
@@ -7484,6 +7604,9 @@
                                 "format": "int64",
                                 "type": "integer"
                               },
+                              "maxTimeSpan": {
+                                "type": "string"
+                              },
                               "pushdown": {
                                 "additionalProperties": {
                                   "items": {
@@ -7498,6 +7621,9 @@
                                   "object",
                                   "null"
                                 ]
+                              },
+                              "requireTimePushdown": {
+                                "type": "boolean"
                               },
                               "requiredFilters": {
                                 "additionalProperties": false,

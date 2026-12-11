@@ -1,5 +1,6 @@
 import { ScopeEditor } from '../components/scope-editor'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -32,7 +33,15 @@ export function TokensPage() {
   const { t } = useTranslation()
   return (
     <>
-      <PageHeader title={t('tokens.title')} description={t('tokens.subtitle')} />
+      <PageHeader
+        title={t('tokens.title')}
+        description={t('tokens.subtitle')}
+        actions={
+          <Button variant="outline" asChild>
+            <Link to="/profile">{t('tokens.personalLink')}</Link>
+          </Button>
+        }
+      />
       <TokenTable admin />
     </>
   )

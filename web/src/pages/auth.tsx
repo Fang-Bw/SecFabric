@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { z } from 'zod'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { ShieldCheck } from 'lucide-react'
 import { api } from '../lib/api'
@@ -12,11 +12,26 @@ import { loginSchema, passwordSchema } from '../lib/schemas'
 import type { Me, User } from '../lib/types'
 import { Button } from '../components/ui/button'
 import { ErrorNotice, Field, Input, useAction } from '../components/shared'
+export function safeRedirectTarget(raw: string | null): string {
+  if (
+    !raw ||
+    !raw.startsWith('/') ||
+    raw.startsWith('//') ||
+    raw.startsWith('/login') ||
+    raw.startsWith('/change-password')
+  ) {
+    return '/'
+  }
+  return raw
+}
+
 export function LoginPage() {
   const { t } = useTranslation(),
     navigate = useNavigate(),
+    [searchParams] = useSearchParams(),
     cache = useQueryClient(),
-    state = useAction()
+    state = useAction(),
+    redirectTarget = safeRedirectTarget(searchParams.get('redirect'))
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: { username: '', password: '' },
@@ -28,7 +43,12 @@ export function LoginPage() {
           state.run(async () => {
             const result = await api<{ user: User }>('/auth/login', 'POST', value)
             cache.clear()
-            navigate(result.user.mustChangePassword ? '/change-password' : '/', {
+            const next = result.user.mustChangePassword
+              ? redirectTarget !== '/'
+                ? '/change-password?redirect=' + encodeURIComponent(redirectTarget)
+                : '/change-password'
+              : redirectTarget
+            navigate(next, {
               replace: true,
             })
           }),
@@ -57,8 +77,10 @@ export function LoginPage() {
 export function ChangePasswordPage() {
   const { t } = useTranslation(),
     navigate = useNavigate(),
+    [searchParams] = useSearchParams(),
     cache = useQueryClient(),
-    state = useAction()
+    state = useAction(),
+    redirectTarget = safeRedirectTarget(searchParams.get('redirect'))
   const form = useForm<z.infer<typeof passwordSchema>>({
     resolver: zodResolver(passwordSchema),
     defaultValues: {
@@ -85,7 +107,7 @@ export function ChangePasswordPage() {
             cache.clear()
             const me = await api<Me>('/auth/me')
             cache.setQueryData(['me'], me)
-            navigate('/', { replace: true })
+            navigate(redirectTarget, { replace: true })
           }),
         )}
         noValidate

@@ -6,25 +6,30 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JimWen/secfabric/internal/device"
 	"github.com/JimWen/secfabric/internal/pkgspec"
 	"github.com/JimWen/secfabric/internal/rbac"
 	"github.com/JimWen/secfabric/internal/registry"
 )
 
 type SourceCatalogEntry struct {
-	DeviceID        int64                    `json:"deviceId"`
-	DeviceName      string                   `json:"deviceName"`
-	PackageName     string                   `json:"packageName"`
-	PackageVersion  string                   `json:"packageVersion"`
-	HealthStatus    string                   `json:"healthStatus"`
-	DatasetID       string                   `json:"datasetId"`
-	Kind            string                   `json:"kind"`
-	DataTypes       []string                 `json:"dataTypes"`
-	TimePushdown    bool                     `json:"timePushdown"`
-	Pushdown        map[string][]string      `json:"pushdown"`
-	RequiredFilters *pkgspec.RequiredFilters `json:"requiredFilters,omitempty"`
-	MaxRows         int                      `json:"maxRows"`
-	FieldSource     string                   `json:"fieldSource,omitempty"`
+	DeviceID            int64                    `json:"deviceId"`
+	DeviceName          string                   `json:"deviceName"`
+	PackageName         string                   `json:"packageName"`
+	PackageVersion      string                   `json:"packageVersion"`
+	Vendor              string                   `json:"vendor"`
+	DeviceLabels        map[string]string        `json:"deviceLabels"`
+	HealthStatus        string                   `json:"healthStatus"`
+	DatasetID           string                   `json:"datasetId"`
+	Kind                string                   `json:"kind"`
+	DataTypes           []string                 `json:"dataTypes"`
+	TimePushdown        bool                     `json:"timePushdown"`
+	Pushdown            map[string][]string      `json:"pushdown"`
+	RequiredFilters     *pkgspec.RequiredFilters `json:"requiredFilters,omitempty"`
+	MaxRows             int                      `json:"maxRows"`
+	MaxTimeSpan         string                   `json:"maxTimeSpan,omitempty"`
+	RequireTimePushdown bool                     `json:"requireTimePushdown,omitempty"`
+	FieldSource         string                   `json:"fieldSource,omitempty"`
 }
 
 type SourcesResult struct {
@@ -70,19 +75,23 @@ func (s *Service) Sources(ctx context.Context, kind, dataType string) (SourcesRe
 				pushdown[field] = copied
 			}
 			sources = append(sources, SourceCatalogEntry{
-				DeviceID:        row.ID,
-				DeviceName:      row.Name,
-				PackageName:     row.PackageName,
-				PackageVersion:  row.PackageVersion,
-				HealthStatus:    row.HealthStatus,
-				DatasetID:       ds.ID,
-				Kind:            ds.Kind,
-				DataTypes:       dataTypes,
-				TimePushdown:    ds.TimePushdown,
-				Pushdown:        pushdown,
-				RequiredFilters: ds.RequiredFilters,
-				MaxRows:         ds.MaxRows,
-				FieldSource:     ds.FieldSource,
+				DeviceID:            row.ID,
+				DeviceName:          row.Name,
+				PackageName:         row.PackageName,
+				PackageVersion:      row.PackageVersion,
+				Vendor:              pkg.Metadata.Vendor,
+				DeviceLabels:        device.RowLabels(row),
+				HealthStatus:        row.HealthStatus,
+				DatasetID:           ds.ID,
+				Kind:                ds.Kind,
+				DataTypes:           dataTypes,
+				TimePushdown:        ds.TimePushdown,
+				Pushdown:            pushdown,
+				RequiredFilters:     ds.RequiredFilters,
+				MaxRows:             ds.MaxRows,
+				MaxTimeSpan:         ds.MaxTimeSpan,
+				RequireTimePushdown: ds.RequireTimePushdown,
+				FieldSource:         ds.FieldSource,
 			})
 		}
 	}

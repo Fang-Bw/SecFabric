@@ -67,7 +67,11 @@ func TestXDRDorisSQLAndEPPHTTPFederatedClosedLoop(t *testing.T) {
 	dorisBody, _ := json.Marshal(map[string]any{
 		"name":           "Apache-Doris-DW",
 		"packageName":    "apache-doris",
-		"packageVersion": "1.0.0",
+		"packageVersion": "1.1.0",
+		"labels": map[string]string{
+			"sf.role":         "xdr-internal",
+			"xdr.data_domain": "prod-dw",
+		},
 		"config": map[string]any{
 			"host":     "127.0.0.1",
 			"port":     9030,
@@ -89,6 +93,9 @@ func TestXDRDorisSQLAndEPPHTTPFederatedClosedLoop(t *testing.T) {
 		"name":           "360-EPP-Center",
 		"packageName":    "qihoo-epp-openapi",
 		"packageVersion": "1.0.0",
+		"labels": map[string]string{
+			"xdr.data_domain": "prod-dw",
+		},
 		"config": map[string]any{
 			"base_url":   eppServer.URL,
 			"tls_verify": true,
@@ -142,4 +149,55 @@ func TestXDRDorisSQLAndEPPHTTPFederatedClosedLoop(t *testing.T) {
 	require.Len(t, softRows, 1)
 	require.Equal(t, "openssl", softRows[0].(map[string]any)["pkg_name"])
 	require.Equal(t, "doris", softRows[0].(map[string]any)["source_product"])
+
+	// 6. 验证 doris-events 在 XDR 模式下的共存与 event 日志检索，以及 anti-loop/maxTimeSpan 护栏。
+	dorisEvents, _ := f.request("POST", "/oapi/v1/data/search", `{
+		"kind": "event",
+		"time": {"earliest": "2026-10-08T03:00:00Z", "latest": "2026-10-08T05:00:00Z"},
+		"q": "host_ip=\"192.0.2.31\""
+	}`, 200, headers...)
+	require.Equal(t, "complete", dorisEvents["status"])
+	require.EqualValues(t, 2, dorisEvents["matchedDevices"])
+	evRows := dorisEvents["rows"].([]any)
+	require.Len(t, evRows, 1)
+	require.Equal(t, "bash", evRows[0].(map[string]any)["pname"])
+
+	// 6a. OAPI 分页事件与数据源目录接口校验。
+	evPage, _ := f.request("GET", "/oapi/v1/data/searches/"+dorisEvents["id"].(string)+"/events?page=1&pageSize=10", "", 200, headers...)
+	require.EqualValues(t, 1, evPage["total"])
+
+	evSources, _ := f.request("GET", "/oapi/v1/data/sources?kind=event", "", 200, headers...)
+	require.EqualValues(t, 1, evSources["total"])
+	evSrcItems := evSources["sources"].([]any)
+	require.Len(t, evSrcItems, 1)
+	require.Equal(t, "apache", evSrcItems[0].(map[string]any)["vendor"])
+
+	// 6b. 反回路筛选：xdr.data_domain=prod-dw 且 excludeLabels sf.role=xdr-internal 时只命中 360 EPP。
+	antiLoopResp, _ := f.request("POST", "/oapi/v1/data/search", `{
+		"kind": "manage_object",
+		"selector": {
+			"labels": {"xdr.data_domain": "prod-dw"},
+			"excludeLabels": {"sf.role": "xdr-internal"}
+		},
+		"result_fields": ["agent_ip", "host_name", "source_product"]
+	}`, 200, headers...)
+	require.Equal(t, "complete", antiLoopResp["status"])
+	require.EqualValues(t, 1, antiLoopResp["matchedDevices"])
+	antiRows := antiLoopResp["rows"].([]any)
+	require.NotEmpty(t, antiRows)
+	for _, item := range antiRows {
+		require.Equal(t, "epp-openapi", item.(map[string]any)["source_product"])
+	}
+
+	// 6c. doris-events maxTimeSpan (168h) 护栏阻断。
+	spanExceeded, _ := f.request("POST", "/oapi/v1/data/search", `{
+		"kind": "event",
+		"selector": {"deviceIds": [`+dorisID+`]},
+		"time": {"earliest": "2026-09-25T00:00:00Z", "latest": "2026-10-08T05:00:00Z"}
+	}`, 200, headers...)
+	require.Equal(t, true, spanExceeded["partial"])
+	spanSources := spanExceeded["sources"].([]any)
+	require.Len(t, spanSources, 1)
+	require.Equal(t, "time_range_exceeded", spanSources[0].(map[string]any)["status"])
+	require.Equal(t, "SF_TIME_RANGE_EXCEEDED", spanSources[0].(map[string]any)["errorCode"])
 }

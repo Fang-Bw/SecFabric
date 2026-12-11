@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/JimWen/secfabric/internal/egress"
 	"github.com/JimWen/secfabric/internal/expr"
@@ -26,10 +27,11 @@ import (
 )
 
 const (
-	sqlDefaultLimit  = 5000
-	sqlMaxLimit      = 50000
-	sqlMaxBoundArgs  = 1000
-	mysqlEgressNetID = "secfabric-egress"
+	sqlDefaultLimit   = 5000
+	sqlMaxLimit       = 50000
+	sqlMaxBoundArgs   = 1000
+	sqlMaxColumnBytes = 256 * 1024
+	mysqlEgressNetID  = "secfabric-egress"
 )
 
 type sqlEgressKey struct{}
@@ -250,8 +252,10 @@ func (e *Executor) sqlState(ctx context.Context, d Device, vars map[string]any) 
 		return nil, err
 	}
 	db.SetMaxOpenConns(conn.maxOpenConns)
-	db.SetMaxIdleConns(min(2, conn.maxOpenConns))
+	// 单设备默认仅保留至多 1 个空闲连接并设 1 分钟空闲回收，降低客户只读库长期占位压力。
+	db.SetMaxIdleConns(min(1, conn.maxOpenConns))
 	db.SetConnMaxLifetime(15 * time.Minute)
+	db.SetConnMaxIdleTime(1 * time.Minute)
 
 	next := &sqlDeviceState{
 		fingerprint: fp,
@@ -467,11 +471,9 @@ func (e *Executor) openSQLPool(ctx context.Context, conn resolvedSQLConn) (*sql.
 		cfg.AllowNativePasswords = true
 		cfg.CheckConnLiveness = true
 		cfg.TLSConfig = conn.tlsMode
-		if len(conn.params) > 0 {
-			cfg.Params = map[string]string{}
-			for k, v := range conn.params {
-				cfg.Params[k] = v
-			}
+		params := SQLSessionParams(conn.dialect, conn.timeout, conn.params)
+		if len(params) > 0 {
+			cfg.Params = params
 		}
 		connector, err := mysql.NewConnector(cfg)
 		if err != nil {
@@ -489,8 +491,8 @@ func (e *Executor) openSQLPool(ctx context.Context, conn resolvedSQLConn) (*sql.
 		case "preferred":
 			sslMode = "prefer"
 		}
-		q := url.Values{"sslmode": []string{sslMode}, "default_transaction_read_only": []string{"on"}}
-		for k, v := range conn.params {
+		q := url.Values{"sslmode": []string{sslMode}}
+		for k, v := range SQLSessionParams("postgres", conn.timeout, conn.params) {
 			q.Set(k, v)
 		}
 		dsnURL := url.URL{
@@ -516,14 +518,125 @@ func (e *Executor) openSQLPool(ctx context.Context, conn resolvedSQLConn) (*sql.
 	}
 }
 
+// SQLSessionParams 生成方言对应的连接会话只读标记与服务端查询超时参数，
+// 防止仅依赖客户端 ctx 超时取消而导致数据库服务端残留慢查询扫描。
+func SQLSessionParams(dialect string, timeout time.Duration, extra map[string]string) map[string]string {
+	out := map[string]string{}
+	for k, v := range extra {
+		out[k] = v
+	}
+	switch strings.ToLower(strings.TrimSpace(dialect)) {
+	case "postgres":
+		out["default_transaction_read_only"] = "on"
+		if timeout > 0 {
+			if _, ok := out["statement_timeout"]; !ok {
+				out["statement_timeout"] = strconv.FormatInt(timeout.Milliseconds(), 10)
+			}
+		}
+	case "mysql":
+		out["transaction_read_only"] = "1"
+		if timeout > 0 {
+			if _, ok := out["max_execution_time"]; !ok {
+				out["max_execution_time"] = strconv.FormatInt(timeout.Milliseconds(), 10)
+			}
+		}
+	case "doris":
+		if timeout > 0 {
+			if _, ok := out["query_timeout"]; !ok {
+				secs := int((timeout + time.Second - 1) / time.Second)
+				if secs < 1 {
+					secs = 1
+				}
+				out["query_timeout"] = strconv.Itoa(secs)
+			}
+		}
+	}
+	return out
+}
+
+func resolveSQLIdentifiers(defs map[string]pkgspec.SQLIdentifier, vars map[string]any) (map[string]string, error) {
+	if len(defs) == 0 {
+		return nil, nil
+	}
+	cfg, _ := vars["config"].(map[string]any)
+	out := make(map[string]string, len(defs))
+	for key, def := range defs {
+		candidate := def.Default
+		if def.FromConfig != "" && cfg != nil {
+			if raw, ok := cfg[def.FromConfig]; ok {
+				if text, isStr := raw.(string); isStr && strings.TrimSpace(text) != "" {
+					candidate = strings.TrimSpace(text)
+				}
+			}
+		}
+		if err := pkgspec.ValidateSQLIdentifierValue(candidate); err != nil {
+			return nil, failure("SF_INPUT_INVALID", "invalid SQL identifier configuration for "+key, nil)
+		}
+		out[key] = candidate
+	}
+	return out, nil
+}
+
+func substituteSQLIdentifiers(fragment string, idents map[string]string) string {
+	if len(idents) == 0 || !strings.Contains(fragment, "{{") {
+		return fragment
+	}
+	var out strings.Builder
+	out.Grow(len(fragment))
+	var quote rune
+	for i := 0; i < len(fragment); i++ {
+		ch := rune(fragment[i])
+		if quote != 0 {
+			out.WriteByte(fragment[i])
+			if ch == '\\' && i+1 < len(fragment) {
+				i++
+				out.WriteByte(fragment[i])
+				continue
+			}
+			if ch == quote {
+				if i+1 < len(fragment) && rune(fragment[i+1]) == quote {
+					i++
+					out.WriteByte(fragment[i])
+					continue
+				}
+				quote = 0
+			}
+			continue
+		}
+		if ch == '\'' || ch == '"' {
+			quote = ch
+			out.WriteByte(fragment[i])
+			continue
+		}
+		if i+1 < len(fragment) && fragment[i] == '{' && fragment[i+1] == '{' {
+			if end := strings.Index(fragment[i+2:], "}}"); end >= 0 {
+				key := fragment[i+2 : i+2+end]
+				if val, ok := idents[key]; ok {
+					out.WriteString(val)
+					i += 2 + end + 1
+					continue
+				}
+			}
+		}
+		out.WriteByte(fragment[i])
+	}
+	return out.String()
+}
+
 func (e *Executor) buildSQLQuery(ctx context.Context, spec pkgspec.SQLQuery, vars map[string]any, fetchLimit int, placeholder string) (string, []any, error) {
+	idents, err := resolveSQLIdentifiers(spec.Identifiers, vars)
+	if err != nil {
+		return "", nil, err
+	}
 	var boundArgs []any
-	selectSQL, err := e.expandSQLFragment(ctx, spec.Select, spec.Args, vars, &boundArgs)
+	selectTemplate := substituteSQLIdentifiers(spec.Select, idents)
+	selectSQL, err := e.expandSQLFragment(ctx, selectTemplate, spec.Args, vars, &boundArgs)
 	if err != nil {
 		return "", nil, err
 	}
 
 	var activeClauses []string
+	dynamicWhereMatched := 0
 	for _, w := range spec.Where {
 		if w.When != "" {
 			include, predErr := e.predicate(ctx, expr.Request, w.When, vars)
@@ -534,11 +647,18 @@ func (e *Executor) buildSQLQuery(ctx context.Context, spec pkgspec.SQLQuery, var
 				continue
 			}
 		}
-		expanded, clauseErr := e.expandSQLFragment(ctx, w.Clause, w.Args, vars, &boundArgs)
+		if trimmedWhen := strings.TrimSpace(strings.ToLower(w.When)); trimmedWhen != "" && trimmedWhen != "true" {
+			dynamicWhereMatched++
+		}
+		clauseTemplate := substituteSQLIdentifiers(w.Clause, idents)
+		expanded, clauseErr := e.expandSQLFragment(ctx, clauseTemplate, w.Args, vars, &boundArgs)
 		if clauseErr != nil {
 			return "", nil, clauseErr
 		}
 		activeClauses = append(activeClauses, "("+strings.TrimSpace(expanded)+")")
+	}
+	if spec.RequirePushdown && dynamicWhereMatched == 0 {
+		return "", nil, failure("SF_FILTER_REQUIRED", "SQL operation requires at least one pushdown filter", nil)
 	}
 
 	var query strings.Builder
@@ -552,13 +672,13 @@ func (e *Executor) buildSQLQuery(ctx context.Context, spec pkgspec.SQLQuery, var
 		}
 		query.WriteString(strings.Join(activeClauses, " AND "))
 	}
-	if strings.TrimSpace(spec.GroupBy) != "" {
+	if groupBy := strings.TrimSpace(substituteSQLIdentifiers(spec.GroupBy, idents)); groupBy != "" {
 		query.WriteString(" GROUP BY ")
-		query.WriteString(strings.TrimSpace(spec.GroupBy))
+		query.WriteString(groupBy)
 	}
-	if strings.TrimSpace(spec.OrderBy) != "" {
+	if orderBy := strings.TrimSpace(substituteSQLIdentifiers(spec.OrderBy, idents)); orderBy != "" {
 		query.WriteString(" ORDER BY ")
-		query.WriteString(strings.TrimSpace(spec.OrderBy))
+		query.WriteString(orderBy)
 	}
 	query.WriteString(" LIMIT ?")
 	boundArgs = append(boundArgs, fetchLimit)
@@ -793,7 +913,10 @@ func scanSQLRows(rows *sql.Rows, limit int, maxBytes int64) ([]any, bool, error)
 		}
 		record := make(map[string]any, len(cols))
 		for i, col := range cols {
-			norm, size := normalizeSQLValue(rawVals[i])
+			norm, size, cellTruncated := normalizeSQLValue(rawVals[i])
+			if cellTruncated {
+				truncated = true
+			}
 			totalBytes += int64(len(col)) + size
 			if totalBytes > maxBytes {
 				return nil, false, failure("SF_UPSTREAM_PROTOCOL", "SQL result set exceeds maxResponseBytes", nil)
@@ -808,27 +931,39 @@ func scanSQLRows(rows *sql.Rows, limit int, maxBytes int64) ([]any, bool, error)
 	return items, truncated, nil
 }
 
-func normalizeSQLValue(v any) (any, int64) {
+func truncateUTF8String(s string, maxBytes int) (string, bool) {
+	if len(s) <= maxBytes {
+		return s, false
+	}
+	cut := maxBytes
+	for cut > 0 && !utf8.RuneStart(s[cut]) {
+		cut--
+	}
+	return s[:cut], true
+}
+
+func normalizeSQLValue(v any) (any, int64, bool) {
 	switch val := v.(type) {
 	case nil:
-		return nil, 4
+		return nil, 4, false
 	case []byte:
-		s := string(val)
-		return s, int64(len(s))
+		s, truncated := truncateUTF8String(string(val), sqlMaxColumnBytes)
+		return s, int64(len(s)), truncated
 	case string:
-		return val, int64(len(val))
+		s, truncated := truncateUTF8String(val, sqlMaxColumnBytes)
+		return s, int64(len(s)), truncated
 	case time.Time:
 		s := val.UTC().Format(time.RFC3339Nano)
-		return s, int64(len(s))
+		return s, int64(len(s)), false
 	case int64:
-		return val, 8
+		return val, 8, false
 	case float64:
-		return val, 8
+		return val, 8, false
 	case bool:
-		return val, 1
+		return val, 1, false
 	default:
-		s := fmt.Sprint(val)
-		return s, int64(len(s))
+		s, truncated := truncateUTF8String(fmt.Sprint(val), sqlMaxColumnBytes)
+		return s, int64(len(s)), truncated
 	}
 }
 
