@@ -7,11 +7,14 @@ import (
 	"errors"
 	"github.com/JimWen/secfabric/internal/auth"
 	"github.com/JimWen/secfabric/internal/dal"
+	"github.com/JimWen/secfabric/internal/datakind"
 	"github.com/JimWen/secfabric/internal/egress"
 	"github.com/JimWen/secfabric/internal/secret"
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/rest"
 	"os"
+	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -54,17 +57,27 @@ type Changes struct {
 type Catalog struct {
 	AutoInstallBuiltin bool `json:",default=true"`
 }
+type XDRMetadata struct {
+	Enabled         bool          `json:",default=false"`
+	DSN             string        `json:",optional"`
+	SnapshotPath    string        `json:",optional"`
+	RefreshInterval time.Duration `json:",default=5m"`
+	MaxOpenConns    int           `json:",default=4"`
+	MaxIdleConns    int           `json:",default=2"`
+	ConnMaxLifetime time.Duration `json:",default=30m"`
+}
 type Config struct {
 	Catalog   Catalog
 	DataQuery DataQuery
 	Changes   Changes
 	rest.RestConf
-	Packages Packages
-	Health   Health
-	Query    Query
-	Metadata Metadata
-	Security Security
-	DataDir  string `json:",default=data"`
+	Packages    Packages
+	Health      Health
+	Query       Query
+	Metadata    Metadata
+	XDRMetadata XDRMetadata
+	Security    Security
+	DataDir     string `json:",default=data"`
 }
 
 func Default() Config {
@@ -94,6 +107,15 @@ func Load(path string) (Config, error) {
 	}
 	if proxy, ok := os.LookupEnv("SF_EGRESS_PROXY"); ok {
 		c.Security.EgressProxy = proxy
+	}
+	if dsn, ok := os.LookupEnv("SF_XDR_METADATA_DSN"); ok {
+		c.XDRMetadata.DSN = dsn
+		if strings.TrimSpace(dsn) != "" {
+			c.XDRMetadata.Enabled = true
+		}
+	}
+	if snap, ok := os.LookupEnv("SF_XDR_METADATA_SNAPSHOT"); ok {
+		c.XDRMetadata.SnapshotPath = snap
 	}
 	return c, c.Validate()
 }
@@ -131,7 +153,29 @@ func (c Config) Validate() error {
 	if c.Port < 0 || c.Port > 65535 {
 		return errors.New("Port must be between 0 and 65535")
 	}
+	if c.XDRMetadata.RefreshInterval <= 0 || c.XDRMetadata.MaxOpenConns < 1 || c.XDRMetadata.MaxIdleConns < 0 || c.XDRMetadata.ConnMaxLifetime <= 0 {
+		return errors.New("XDRMetadata refresh interval and connection pool limits must be positive")
+	}
+	if c.XDRMetadata.Enabled && strings.TrimSpace(c.XDRMetadata.DSN) == "" && strings.TrimSpace(c.XDRMetadata.SnapshotPath) == "" {
+		return errors.New("XDRMetadata.DSN or XDRMetadata.SnapshotPath is required when XDRMetadata.Enabled is true")
+	}
 	return nil
+}
+
+func (c Config) XDRMetadataConfig() datakind.XDRConfig {
+	snap := strings.TrimSpace(c.XDRMetadata.SnapshotPath)
+	if snap == "" && strings.TrimSpace(c.DataDir) != "" {
+		snap = filepath.Join(c.DataDir, "xdr-metadata-snapshot.json")
+	}
+	return datakind.XDRConfig{
+		Enabled:         c.XDRMetadata.Enabled,
+		DSN:             c.XDRMetadata.DSN,
+		SnapshotPath:    snap,
+		RefreshInterval: c.XDRMetadata.RefreshInterval,
+		MaxOpenConns:    c.XDRMetadata.MaxOpenConns,
+		MaxIdleConns:    c.XDRMetadata.MaxIdleConns,
+		ConnMaxLifetime: c.XDRMetadata.ConnMaxLifetime,
+	}
 }
 func (c Config) Database() dal.Config {
 	return dal.Config{Dialect: c.Metadata.Dialect, DSN: c.Metadata.DSN, DataDir: c.DataDir, DisableMigrations: c.Metadata.DisableMigrations,

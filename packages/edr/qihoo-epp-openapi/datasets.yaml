@@ -1,74 +1,243 @@
-extensions:
-  - key: asset
-    fields:
-      - key: x-qihoo360.m2
-        title:
-          zh: 终端 M2 标识
-          en: Endpoint M2 ID
-        type: STRING
-        tier: other
-        facet: false
-      - key: x-qihoo360.group_name
-        title:
-          zh: 所属分组
-          en: Endpoint group
-        type: STRING
-        tier: other
-        facet: true
-      - key: x-qihoo360.mac
-        title:
-          zh: MAC 地址
-          en: MAC address
-        type: STRING
-        tier: other
-        facet: false
-      - key: x-qihoo360.status
-        title:
-          zh: 终端状态码
-          en: Endpoint status code
-        type: STRING
-        tier: other
-        facet: true
-      - key: x-qihoo360.client_version
-        title:
-          zh: 客户端版本
-          en: Client version
-        type: STRING
-        tier: other
-        facet: true
-      - key: x-qihoo360.plat_type
-        title:
-          zh: 终端平台类型
-          en: Platform type
-        type: STRING
-        tier: other
-        facet: true
 datasets:
   - id: epp-hosts
-    kind: asset
+    kind: manage_object
     data_types:
-      - host
-    operation: endpoint.list
+      - manage_object_host
+      - manage_object_pc
+    operation: endpoint.hosts_enriched.list
     fieldSource: vendor-docs
     time:
-      field: event_time
+      field: process_time
     limits:
       maxRows: 5000
     map:
-      event_time: "now"
-      data_type: "'host'"
-      ci_id: "string(default(r.m2, ''))"
+      process_time: "now"
+      data_type: "(string(default(r.systemname, '')).lowerAscii().contains('server') || string(default(r.plat_zh, '')).lowerAscii().contains('linux')) ? 'manage_object_host' : 'manage_object_pc'"
+      source_id: "string(default(r.m2, ''))"
+      source_ids: "[string(default(r.m2, ''))]"
+      agent_id: "string(default(r.m2, ''))"
+      agent_ip: "default(r.localip, '') != '' ? dyn(string(r.localip)) : (default(r.clientip, '') != '' ? dyn(string(r.clientip)) : dyn(null))"
+      ips: "default(r.sysiplist, '') != '' ? string(r.sysiplist).split(',') : (default(r.localip, '') != '' ? [string(r.localip)] : [])"
+      mac_list: "default(r.sysmaclist, '') != '' ? string(r.sysmaclist).split(',') : []"
       host_name: "string(default(r.computername, ''))"
-      host_ip: "default(r.localip, '') != '' ? dyn(string(r.localip)) : (default(r.clientip, '') != '' ? dyn(string(r.clientip)) : dyn(null))"
-      os_type: "string(default(r.systemname, ''))"
-      owner: "string(default(r.username, ''))"
-      online: "string(default(r.status, '')) == '1'"
-      x-qihoo360.m2: "string(default(r.m2, ''))"
-      x-qihoo360.group_name: "string(default(r.group_name, ''))"
-      x-qihoo360.mac: "string(default(r.sysmaclist, ''))"
-      x-qihoo360.status: "string(default(r.status, ''))"
-      x-qihoo360.client_version: "string(default(r.version, ''))"
-      x-qihoo360.plat_type: "has(r.plat_type) && r.plat_type != null ? dyn(string(r.plat_type)) : dyn(null)"
+      os_type: "string(default(r.plat_zh, '')).lowerAscii().contains('linux') ? 'linux' : (string(default(r.plat_zh, '')).lowerAscii().contains('win') ? 'windows' : 'unix')"
+      platform: "string(default(r.systemname, ''))"
+      host_connection_status: "string(default(r.status, '')) == '1' ? 'connected' : 'disconnected'"
+      agent_status: "string(default(r.status, '')) == '1' ? 'online' : 'offline'"
+      agent_version: "string(default(r.version, ''))"
+      install_time: "parseTime(default(r.insttime, ''))"
+      group_id: "string(default(r.group_id, ''))"
+      group_name: "string(default(r._group_path, default(r.group_name, '')))"
+      xinchuang_flag: "has(r.plat_type) && int(r.plat_type) == 1 ? 'xc' : 'not_xc'"
+      employee_name: "string(default(r.username, ''))"
+      device_manu: "string(default(r.computermanuf, ''))"
+      device_model: "string(default(r.ComputerModel, ''))"
+
+  - id: epp-software
+    kind: asset
+    data_types:
+      - asset_install_pkg_win
+      - asset_install_pkg_rpm
+      - asset_install_pkg_other
+    operation: endpoint.software_enriched.list
+    fieldSource: vendor-docs
+    requiredFilters:
+      anyOf:
+        - agent_ip
+        - host_name
+        - source_id
+    pushdown:
+      agent_ip:
+        ops: [eq, in]
+        input:
+          agent_ips: "${q.op == 'in' ? q.value : [q.value]}"
+      host_name:
+        ops: [eq, in]
+        input:
+          host_names: "${q.op == 'in' ? q.value : [q.value]}"
+      source_id:
+        ops: [eq, in]
+        input:
+          m2_list: "${q.op == 'in' ? q.value : [q.value]}"
+    time:
+      field: process_time
+    limits:
+      maxRows: 5000
+    map:
+      process_time: "now"
+      data_type: "string(default(r._host.plat_zh, '')).lowerAscii().contains('win') ? 'asset_install_pkg_win' : (string(default(r._host.plat_zh, '')).lowerAscii().contains('linux') ? 'asset_install_pkg_rpm' : 'asset_install_pkg_other')"
+      source_id: "string(default(r.m2, ''))"
+      agent_id: "string(default(r.m2, ''))"
+      agent_ip: "default(r._host.localip, '') != '' ? dyn(string(r._host.localip)) : (default(r._host.clientip, '') != '' ? dyn(string(r._host.clientip)) : dyn(null))"
+      host_name: "string(default(r._host.computername, ''))"
+      os_type: "string(default(r._host.plat_zh, '')).lowerAscii().contains('linux') ? 'linux' : (string(default(r._host.plat_zh, '')).lowerAscii().contains('win') ? 'windows' : 'unix')"
+      group_name: "string(default(r._host.group_name, ''))"
+      pkg_name: "string(default(r.softname, ''))"
+      version: "string(default(r.softver, ''))"
+      pkg_type: "string(default(r.cate_name, '')).lowerAscii() in ['python', 'php', 'nodejs', 'ruby', 'java', '.net', 'rust', 'golang'] ? string(default(r.cate_name, '')).lowerAscii() : 'OS'"
+      install_time: "parseTime(default(r.insttime, ''))"
+      description: "string(default(r.cate_name, ''))"
+
+  - id: epp-hardware
+    kind: asset
+    data_types:
+      - asset_hardware_cpu
+    operation: endpoint.hardware_enriched.list
+    fieldSource: vendor-docs
+    requiredFilters:
+      anyOf:
+        - agent_ip
+        - host_name
+        - source_id
+    pushdown:
+      agent_ip:
+        ops: [eq, in]
+        input:
+          agent_ips: "${q.op == 'in' ? q.value : [q.value]}"
+      host_name:
+        ops: [eq, in]
+        input:
+          host_names: "${q.op == 'in' ? q.value : [q.value]}"
+      source_id:
+        ops: [eq, in]
+        input:
+          m2_list: "${q.op == 'in' ? q.value : [q.value]}"
+    time:
+      field: process_time
+    limits:
+      maxRows: 5000
+    map:
+      process_time: "now"
+      data_type: "'asset_hardware_cpu'"
+      source_id: "string(default(r.m2, ''))"
+      agent_id: "string(default(r.m2, ''))"
+      agent_ip: "default(r._host.localip, '') != '' ? dyn(string(r._host.localip)) : (default(r._host.clientip, '') != '' ? dyn(string(r._host.clientip)) : dyn(null))"
+      host_name: "string(default(r.computername, default(r._host.computername, '')))"
+      os_type: "string(default(r._host.plat_zh, '')).lowerAscii().contains('linux') ? 'linux' : (string(default(r._host.plat_zh, '')).lowerAscii().contains('win') ? 'windows' : 'unix')"
+      platform: "string(default(r.systemname, ''))"
+      group_name: "string(default(r.group_name, default(r._host.group_name, '')))"
+      brand: "string(default(r.cpu_name, ''))"
+      cpu_arch: "string(default(r.system_bit, ''))"
+
+  - id: epp-patches
+    kind: vul
+    data_types:
+      - vul_patch
+    operation: endpoint.patches_enriched.list
+    fieldSource: vendor-docs
+    requiredFilters:
+      anyOf:
+        - agent_ip
+        - host_name
+        - source_id
+    pushdown:
+      agent_ip:
+        ops: [eq, in]
+        input:
+          agent_ips: "${q.op == 'in' ? q.value : [q.value]}"
+      host_name:
+        ops: [eq, in]
+        input:
+          host_names: "${q.op == 'in' ? q.value : [q.value]}"
+      source_id:
+        ops: [eq, in]
+        input:
+          m2_list: "${q.op == 'in' ? q.value : [q.value]}"
+    time:
+      field: process_time
+    limits:
+      maxRows: 5000
+    map:
+      process_time: "now"
+      data_type: "'vul_patch'"
+      source_id: "string(default(r.m2, ''))"
+      agent_id: "string(default(r.m2, ''))"
+      vul_id: "string(default(r.kbid, ''))"
+      vul_name: "string(default(r.kbid, ''))"
+      bulletin_id: "string(default(r.kbid, ''))"
+      severity: "string(default(r.severitylevel, '')).contains('严重') ? 4 : (string(default(r.severitylevel, '')).contains('高危') ? 3 : (string(default(r.severitylevel, '')).contains('中危') ? 2 : 1))"
+      detect_result: "default(r.reason, '') != '' ? string(default(r.status, '')) + ': ' + string(r.reason) : string(default(r.status, ''))"
+      update_time: "parseTime(default(r.oper_time, ''))"
+      agent_ip: "default(r._host.localip, '') != '' ? dyn(string(r._host.localip)) : (default(r._host.clientip, '') != '' ? dyn(string(r._host.clientip)) : dyn(null))"
+      vul_host_name: "string(default(r._host.computername, ''))"
+      host_name: "string(default(r._host.computername, ''))"
+      os_type: "string(default(r._host.plat_zh, '')).lowerAscii().contains('linux') ? 'linux' : (string(default(r._host.plat_zh, '')).lowerAscii().contains('win') ? 'windows' : 'unix')"
+      group_name: "string(default(r._host.group_name, ''))"
+
+  - id: epp-violations
+    kind: detect
+    data_types:
+      - QTAL-312
+    operation: stats.violations.list
+    fieldSource: vendor-docs
+    time:
+      field: last_time
+    limits:
+      maxRows: 5000
+    map:
+      data_type: "'QTAL-312'"
+      ori_data_type: "'违规外联'"
+      name: "'终端违规外联告警'"
+      process_time: "now - duration('1s')"
+      first_time: "now - duration('1s')"
+      last_time: "now - duration('1s')"
+      severity: "3"
+      status: "'PENDING'"
+      event_count: "int(default(r.count, '1'))"
+      source_id: "string(default(r.m2, ''))"
+      agent_id: "string(default(r.m2, ''))"
+      agent_ip: "default(r.clientip, '') != '' ? dyn(string(r.clientip)) : dyn(null)"
+      victim: "string(default(r.computername, ''))"
+      out_addr: "string(default(r.sysiplist, ''))"
+      description: "'终端 ' + string(default(r.computername, '')) + ' 产生违规外联 ' + string(default(r.count, '1')) + ' 次，外联地址: ' + string(default(r.sysiplist, ''))"
+
+  - id: epp-security-checks
+    kind: baseline
+    data_types:
+      - baseline_check_result
+    operation: endpoint.security_checks_enriched.list
+    fieldSource: vendor-docs
+    requiredFilters:
+      anyOf:
+        - agent_ip
+        - host_name
+        - source_id
+    pushdown:
+      agent_ip:
+        ops: [eq]
+        input:
+          agent_ips:
+            - "${q.value}"
+      host_name:
+        ops: [eq]
+        input:
+          host_names:
+            - "${q.value}"
+      source_id:
+        ops: [eq]
+        input:
+          m2_list:
+            - "${q.value}"
+    time:
+      field: process_time
+    limits:
+      maxRows: 5000
+    map:
+      process_time: "now"
+      data_type: "'baseline_check_result'"
+      source_id: "string(default(r._m2, ''))"
+      agent_id: "string(default(r._m2, ''))"
+      agent_ip: "default(r._host.localip, '') != '' ? dyn(string(r._host.localip)) : (default(r._clientip, '') != '' ? dyn(string(r._clientip)) : dyn(null))"
+      host_name: "string(default(r._computername, default(r._host.computername, '')))"
+      os_type: "string(default(r._host.plat_zh, '')).lowerAscii().contains('linux') ? 'linux' : (string(default(r._systemname, '')).lowerAscii().contains('win') ? 'windows' : 'linux')"
+      check_id: "string(default(r.check_template_id, ''))"
+      check_name: "string(default(r.check_template_name, ''))"
+      check_type: "string(default(r.category_name, ''))"
+      check_time: "parseTime(default(r._check_time, ''))"
+      flag: "int(default(r.result, 0)) == 1 ? 'PASS' : (int(default(r.result, 0)) == 2 ? 'ERROR' : 'FAIL')"
+      failed: "int(default(r.result, 0)) != 1"
+      severity: "int(default(r.check_template_flag, 0)) == 1 ? 3 : 2"
+      check_result: "string(default(r.describe, ''))"
 
   - id: epp-groups
     kind: config

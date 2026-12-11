@@ -254,3 +254,244 @@ operations:
       data: "resp.body.data"
       items: "has(resp.body.data.list) && resp.body.data.list != null ? resp.body.data.list : []"
       total: "int(default(resp.body.data.total, 0))"
+
+  - id: endpoint.hosts_enriched.list
+    title:
+      zh: 终端概况与分组路径聚合列表
+      en: List endpoints enriched with group hierarchy
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - asset
+      - host
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#16-17"
+    input:
+      type: object
+      additionalProperties: false
+    compose:
+      steps:
+        - id: groups
+          operation: endpoint.group.list
+          input: {}
+        - id: hosts
+          operation: endpoint.list
+          input: {}
+      items: >-
+        steps.hosts.items.map(h, mergeObjects(h, {
+          '_group_path': steps.groups.items.filter(g, string(default(g.gid, '')) == string(default(h.group_id, ''))).size() > 0
+            ? (
+                steps.groups.items.filter(p, string(default(p.gid, '')) == string(default(steps.groups.items.filter(g, string(default(g.gid, '')) == string(default(h.group_id, '')))[0].pgid, ''))).size() > 0
+                  ? string(steps.groups.items.filter(p, string(default(p.gid, '')) == string(default(steps.groups.items.filter(g, string(default(g.gid, '')) == string(default(h.group_id, '')))[0].pgid, '')))[0].gname) + '/' + string(default(h.group_name, ''))
+                  : string(default(h.group_name, ''))
+              )
+            : string(default(h.group_name, ''))
+        }))
+
+  - id: endpoint.software_enriched.list
+    title:
+      zh: 按主机锚点查询软件安装包（自动关联终端上下文）
+      en: List endpoint software by host anchor with host context
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - asset
+      - software
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#17-18"
+    input:
+      type: object
+      properties:
+        agent_ips:
+          type: array
+          items:
+            type: string
+        host_names:
+          type: array
+          items:
+            type: string
+        m2_list:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    compose:
+      steps:
+        - id: hosts
+          operation: endpoint.list
+          input: {}
+        - id: records
+          operation: endpoint.software.list
+          skipIf: >-
+            steps.hosts.items.filter(h,
+              (!has(cap.agent_ips) || size(cap.agent_ips) == 0 || string(default(h.localip, '')) in cap.agent_ips || string(default(h.clientip, '')) in cap.agent_ips) &&
+              (!has(cap.host_names) || size(cap.host_names) == 0 || string(default(h.computername, '')) in cap.host_names) &&
+              (!has(cap.m2_list) || size(cap.m2_list) == 0 || string(default(h.m2, '')) in cap.m2_list)
+            ).size() == 0
+          input:
+            m2s: "${steps.hosts.items.filter(h, (!has(cap.agent_ips) || size(cap.agent_ips) == 0 || string(default(h.localip, '')) in cap.agent_ips || string(default(h.clientip, '')) in cap.agent_ips) && (!has(cap.host_names) || size(cap.host_names) == 0 || string(default(h.computername, '')) in cap.host_names) && (!has(cap.m2_list) || size(cap.m2_list) == 0 || string(default(h.m2, '')) in cap.m2_list)).map(h, string(h.m2)).join(',')}"
+      items: >-
+        has(steps.records)
+          ? steps.records.items.map(item, mergeObjects(item, {
+              '_host': steps.hosts.items.filter(h, string(default(h.m2, '')) == string(default(item.m2, ''))).size() > 0
+                ? steps.hosts.items.filter(h, string(default(h.m2, '')) == string(default(item.m2, '')))[0]
+                : {}
+            }))
+          : []
+
+  - id: endpoint.hardware_enriched.list
+    title:
+      zh: 按主机锚点查询硬件信息（自动关联终端上下文）
+      en: List endpoint hardware by host anchor with host context
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - asset
+      - hardware
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#17,20"
+    input:
+      type: object
+      properties:
+        agent_ips:
+          type: array
+          items:
+            type: string
+        host_names:
+          type: array
+          items:
+            type: string
+        m2_list:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    compose:
+      steps:
+        - id: hosts
+          operation: endpoint.list
+          input: {}
+        - id: records
+          operation: endpoint.hardware.list
+          skipIf: >-
+            steps.hosts.items.filter(h,
+              (!has(cap.agent_ips) || size(cap.agent_ips) == 0 || string(default(h.localip, '')) in cap.agent_ips || string(default(h.clientip, '')) in cap.agent_ips) &&
+              (!has(cap.host_names) || size(cap.host_names) == 0 || string(default(h.computername, '')) in cap.host_names) &&
+              (!has(cap.m2_list) || size(cap.m2_list) == 0 || string(default(h.m2, '')) in cap.m2_list)
+            ).size() == 0
+          input:
+            m2s: "${steps.hosts.items.filter(h, (!has(cap.agent_ips) || size(cap.agent_ips) == 0 || string(default(h.localip, '')) in cap.agent_ips || string(default(h.clientip, '')) in cap.agent_ips) && (!has(cap.host_names) || size(cap.host_names) == 0 || string(default(h.computername, '')) in cap.host_names) && (!has(cap.m2_list) || size(cap.m2_list) == 0 || string(default(h.m2, '')) in cap.m2_list)).map(h, string(h.m2)).join(',')}"
+      items: >-
+        has(steps.records)
+          ? steps.records.items.map(item, mergeObjects(item, {
+              '_host': steps.hosts.items.filter(h, string(default(h.m2, '')) == string(default(item.m2, ''))).size() > 0
+                ? steps.hosts.items.filter(h, string(default(h.m2, '')) == string(default(item.m2, '')))[0]
+                : {}
+            }))
+          : []
+
+  - id: endpoint.patches_enriched.list
+    title:
+      zh: 按主机锚点查询漏洞补丁（自动关联终端上下文）
+      en: List endpoint patches by host anchor with host context
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - vulnerability
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#17,19"
+    input:
+      type: object
+      properties:
+        agent_ips:
+          type: array
+          items:
+            type: string
+        host_names:
+          type: array
+          items:
+            type: string
+        m2_list:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    compose:
+      steps:
+        - id: hosts
+          operation: endpoint.list
+          input: {}
+        - id: records
+          operation: endpoint.vulnerability.list
+          skipIf: >-
+            steps.hosts.items.filter(h,
+              (!has(cap.agent_ips) || size(cap.agent_ips) == 0 || string(default(h.localip, '')) in cap.agent_ips || string(default(h.clientip, '')) in cap.agent_ips) &&
+              (!has(cap.host_names) || size(cap.host_names) == 0 || string(default(h.computername, '')) in cap.host_names) &&
+              (!has(cap.m2_list) || size(cap.m2_list) == 0 || string(default(h.m2, '')) in cap.m2_list)
+            ).size() == 0
+          input:
+            m2s: "${steps.hosts.items.filter(h, (!has(cap.agent_ips) || size(cap.agent_ips) == 0 || string(default(h.localip, '')) in cap.agent_ips || string(default(h.clientip, '')) in cap.agent_ips) && (!has(cap.host_names) || size(cap.host_names) == 0 || string(default(h.computername, '')) in cap.host_names) && (!has(cap.m2_list) || size(cap.m2_list) == 0 || string(default(h.m2, '')) in cap.m2_list)).map(h, string(h.m2)).join(',')}"
+      items: >-
+        has(steps.records)
+          ? steps.records.items.map(item, mergeObjects(item, {
+              '_host': steps.hosts.items.filter(h, string(default(h.m2, '')) == string(default(item.m2, ''))).size() > 0
+                ? steps.hosts.items.filter(h, string(default(h.m2, '')) == string(default(item.m2, '')))[0]
+                : {}
+            }))
+          : []
+
+  - id: endpoint.security_checks_enriched.list
+    title:
+      zh: 按单主机锚点查询安全基线检查明细
+      en: List endpoint security baseline check items by host anchor
+    kind: readonly
+    risk: L0
+    idempotent: true
+    tags:
+      - baseline
+    sourceRef: "vendor-docs:qihoo360-epp-openapi-7361#15,17"
+    input:
+      type: object
+      properties:
+        agent_ips:
+          type: array
+          items:
+            type: string
+        host_names:
+          type: array
+          items:
+            type: string
+        m2_list:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    compose:
+      steps:
+        - id: hosts
+          operation: endpoint.list
+          input: {}
+        - id: check
+          operation: endpoint.security_check.get
+          skipIf: >-
+            steps.hosts.items.filter(h,
+              (!has(cap.agent_ips) || size(cap.agent_ips) == 0 || string(default(h.localip, '')) in cap.agent_ips || string(default(h.clientip, '')) in cap.agent_ips) &&
+              (!has(cap.host_names) || size(cap.host_names) == 0 || string(default(h.computername, '')) in cap.host_names) &&
+              (!has(cap.m2_list) || size(cap.m2_list) == 0 || string(default(h.m2, '')) in cap.m2_list)
+            ).size() == 0
+          input:
+            m2: "${string(steps.hosts.items.filter(h, (!has(cap.agent_ips) || size(cap.agent_ips) == 0 || string(default(h.localip, '')) in cap.agent_ips || string(default(h.clientip, '')) in cap.agent_ips) && (!has(cap.host_names) || size(cap.host_names) == 0 || string(default(h.computername, '')) in cap.host_names) && (!has(cap.m2_list) || size(cap.m2_list) == 0 || string(default(h.m2, '')) in cap.m2_list))[0].m2)}"
+            detail: 1
+      items: >-
+        has(steps.check) && has(steps.check.data.detail) && steps.check.data.detail != null
+          ? steps.check.data.detail.map(item, mergeObjects(item, {
+              '_m2': string(default(steps.check.data.m2, '')),
+              '_check_time': string(default(steps.check.data.check_time, '')),
+              '_clientip': string(default(steps.check.data.clientip, '')),
+              '_computername': string(default(steps.check.data.computername, '')),
+              '_systemname': string(default(steps.check.data.systemname, '')),
+              '_host': steps.hosts.items.filter(h, string(default(h.m2, '')) == string(default(steps.check.data.m2, ''))).size() > 0
+                ? steps.hosts.items.filter(h, string(default(h.m2, '')) == string(default(steps.check.data.m2, '')))[0]
+                : {}
+            }))
+          : []

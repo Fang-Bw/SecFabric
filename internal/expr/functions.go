@@ -102,6 +102,7 @@ func (e *Engine) functions() []cel.EnvOption {
 		cel.Function("jsonCompact", cel.Overload("sf_json", []*cel.Type{cel.DynType}, cel.StringType, cel.UnaryBinding(jsonCompact))),
 		cel.Function("mergeObjects", cel.Overload("sf_merge_objects", []*cel.Type{cel.MapType(cel.StringType, cel.DynType), cel.MapType(cel.StringType, cel.DynType)}, cel.MapType(cel.StringType, cel.DynType), cel.BinaryBinding(mergeObjects))),
 		utcFormatFunction(),
+		parseTimeFunction(),
 		rsaOAEPFunction(),
 		rsaPKCS1Function(),
 		aesFunction("aesCBCEncryptHex"),

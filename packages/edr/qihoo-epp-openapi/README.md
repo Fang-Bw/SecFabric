@@ -1,6 +1,6 @@
 # 360 终端安全管理系统 EPP OpenAPI (`qihoo-epp-openapi`)
 
-本能力包基于 360 终端安全管理系统（EPP 5130–7400+）OpenAPI 协议编写，采用标准 `AppKey / AppSecret / IV` 应用凭证对接。
+本能力包基于 360 终端安全管理系统（EPP 5130–7400+）OpenAPI 协议编写，采用标准 `AppKey / AppSecret / IV` 应用凭证对接，并对齐 XDR 标准三级元数据体系。
 
 ## 认证与解密机制
 
@@ -21,16 +21,21 @@
 
 ## 支持范围
 
-- **标准数据集**：
-  - `epp-hosts`（`asset/host`）：对应 `/openapi/statistics/pcinfolist`，支持自动翻页（0-indexed `page_index`）。
-  - `epp-groups`（`config/object`）：对应 `/openapi/statistics/grouplist`。
+- **XDR 对齐标准数据集（7 项）**：
+  - `epp-hosts`（`manage_object` / `manage_object_host, manage_object_pc`）：组合 `/openapi/statistics/grouplist` 与 `/openapi/statistics/pcinfolist`，自动拼接终端所属完整业务组路径并区分服务器与桌面终端。
+  - `epp-software`（`asset` / `asset_install_pkg_win, asset_install_pkg_rpm, asset_install_pkg_other`）：基于 `requiredFilters`（要求传入 `agent_ip`、`host_name` 或 `source_id` 任一条件），自动将主机标识反查为 `m2s` 并补齐终端上下文后调用 `/openapi/statistics/software`。
+  - `epp-hardware`（`asset` / `asset_hardware_cpu`）：支持按 `agent_ip / host_name / source_id` 下钻 `/openapi/statistics/getdeviceinfo`。
+  - `epp-patches`（`vul` / `vul_patch`）：支持按 `agent_ip / host_name / source_id` 下钻 `/openapi/statistics/hostkb` 补丁风险。
+  - `epp-violations`（`detect` / `QTAL-312`）：对应 `/openapi/statistics/violations` 终端违规外联告警。
+  - `epp-security-checks`（`baseline` / `baseline_check_result`）：支持按单主机锚点下钻 `/openapi/securitycheck/getSecurityCheckInfo`（`detail=1`）并展开基线检查项明细。
+  - `epp-groups`（`config` / `object`）：对应 `/openapi/statistics/grouplist` 分组树配置。
 - **标准能力**：
   - `device.health`：探测管控中心连通性并返回版本号。
   - `device.status.read`：组合服务器资源统计与版本号，展示 CPU / 内存 / 磁盘使用率。
-- **原始只读操作（20 项）**：覆盖软件列表、补丁漏洞、硬件信息、资产登记、安全检查、性能监控及全套分组/OS/版本/趋势/违规外联统计接口。
+- **原始只读操作**：保留全套 24 个原始统计与资产查询操作，以及 5 个多步编排操作，均可通过 OAPI 直接调用。
 
 ## 已知限制
 
 1. 响应 AES-256-CBC 解密默认采用 OpenSSL 长度对齐规则（`keyMode: openssl`，超长截断、不足右侧补 `\x00`）和 PKCS#7 去填充；如现场环境采用不同密钥派生方式，请对照厂商 Demo 调整 `connector.yaml` 中的 `response.decrypt` 配置。
-2. `/openapi/statistics/software`、`/openapi/statistics/hostkb`、`/openapi/statistics/getdeviceinfo`、`/openapi/statistics/getasset` 在文档中以 `m2s` 为入参且未明确空参返回全量，当前保留为原始只读操作，避免无依据的联邦全量拉取。
+2. 软件、硬件、补丁与安全基线检查接口在厂商协议中需按终端 `m2` / `m2s` 下钻，因此声明了 `requiredFilters` 护栏：未携带 `agent_ip`、`host_name` 或 `source_id` 过滤条件时将返回 `SF_FILTER_REQUIRED`，避免无依据的全量轮询。
 3. 本手册未提供写处置接口，因此不包含写能力绑定。

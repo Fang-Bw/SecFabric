@@ -33,8 +33,11 @@ import {
 } from "../components/shared";
 import {
   createTab,
+  defaultSortForKind,
   filterChips,
   loadTabs,
+  normalizeTabForKinds,
+  primaryTimeField,
   saveTabs,
   tabSpec,
   type Investigation,
@@ -132,8 +135,20 @@ export default function DataSearchPage() {
     window.addEventListener("resize", reveal);
     return () => window.removeEventListener("resize", reveal);
   }, [state.active, kinds.data, mode, i18n.language]);
+  useEffect(() => {
+    if (!kinds.data?.items.length) return;
+    setState((s) => {
+      const next = s.tabs.map((tab) =>
+        normalizeTabForKinds(tab, kinds.data.items),
+      );
+      return next.some((t, i) => t !== s.tabs[i]) ? { ...s, tabs: next } : s;
+    });
+  }, [kinds.data]);
+  const normalizedTabs = kinds.data?.items.length
+    ? state.tabs.map((tab) => normalizeTabForKinds(tab, kinds.data.items))
+    : state.tabs;
   const active =
-    state.tabs.find((tab) => tab.id === state.active) ?? state.tabs[0];
+    normalizedTabs.find((tab) => tab.id === state.active) ?? normalizedTabs[0];
   function update(tab: QueryTab) {
     setState((s) => ({
       ...s,
@@ -153,7 +168,11 @@ export default function DataSearchPage() {
     });
   }
   function open(spec?: SearchSpec, name?: string, execute = false) {
-    const tab = createTab(spec);
+    const rawTab = createTab(spec);
+    const tab =
+      !spec?.kind && kinds.data?.items.length
+        ? normalizeTabForKinds(rawTab, kinds.data.items)
+        : rawTab;
     if (execute) pendingSearches.current.add(tab.id);
     tab.name = name;
     setState((s) => ({ tabs: [...s.tabs, tab], active: tab.id }));
@@ -217,7 +236,7 @@ export default function DataSearchPage() {
           )}
           <div className="ds-tabs">
             <div ref={tabStrip} role="tablist" aria-label={t("data.newTab")}>
-              {state.tabs.map((tab) => (
+              {normalizedTabs.map((tab) => (
                 <div
                   className={`ds-tab ${tab.id === active.id ? "ds-tab-active" : ""}`}
                   key={tab.id}
@@ -481,6 +500,7 @@ function Workbench({
       void run(next);
       return;
     }
+    const targetKind = kinds.find((k) => k.key === item.kind);
     onOpen(
       {
         mode: "api",
@@ -489,12 +509,7 @@ function Workbench({
         time: tab.spec.time,
         selector: { deviceIds: [] },
         filter: item.filter,
-        sort: [
-          {
-            field: item.kind === "intel" ? "last_seen" : "event_time",
-            desc: true,
-          },
-        ],
+        sort: defaultSortForKind(targetKind),
       },
       undefined,
       true,
@@ -513,7 +528,10 @@ function Workbench({
       onColumns={(columns) => onChange({ ...tab, columns })}
       onFacet={setFacet}
       hasResult={!!result && !stale}
-      timeField={tab.spec.kind === "intel" ? "last_seen" : "event_time"}
+      timeField={
+        primaryTimeField(kind) ??
+        (tab.spec.kind === "intel" ? "last_seen" : "event_time")
+      }
     />
   );
   return (

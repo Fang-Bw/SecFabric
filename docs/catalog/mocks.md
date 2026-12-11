@@ -75,6 +75,7 @@ Verification describes evidence, not a claim of live compatibility. Demo mapping
 | threatbook-tip-v4 | intel/threatbook-tip-v4 | API key query | single response | x-threatbook.tip_v4.ip.reputation | intel-ip | none, error, rate-limit, delay, disconnect |
 | threatbook-tdp | ndr/threatbook-tdp | HMAC-SHA256 query, tdp-authentication header | nested body cur_page/page_size | x-threatbook.domain.block, x-threatbook.tdp_host.host.compromised | intel-compromised-host | none, error, rate-limit, delay, disconnect |
 | threatbook-tdp-v3-3-10 | ndr/threatbook-tdp-v3-3-10 | HMAC-SHA256 query | single raw response; no inferred list envelope | — | — | none, error, rate-limit, delay, disconnect |
+| qihoo-epp-openapi | edr/qihoo-epp-openapi | session, MD5 query signature, AES-256-CBC encrypted response envelope | body page | device.health, device.status.read | epp-hosts, epp-software, epp-hardware, epp-patches, epp-violations, epp-security-checks, epp-groups | none, error, rate-limit, delay, disconnect |
 | qihoo-epp-v10-0-0-08331 | edr/qihoo-epp-v10-0-0-08331 | apikey | query page | — | asset-host, alert-endpoint | none, error, rate-limit, delay, disconnect |
 | qihoo360-firewall-v5-5 | firewall/qihoo360-firewall-v5-5 | session Authorization | — | — | — | none, error, rate-limit, delay, disconnect |
 | qihoo360-waf-v5-5 | waf/qihoo360-waf-v5-5 | session cookies; base64 login | — | — | — | none, error, rate-limit, delay, disconnect |

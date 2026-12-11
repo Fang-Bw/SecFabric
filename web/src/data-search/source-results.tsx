@@ -26,6 +26,8 @@ function summary(sources: Source[]) {
     latencyMs: Math.max(...sources.map(s => s.latencyMs)),
     truncated: sources.some(s => s.truncated),
     requiredConfig: [...new Set(sources.flatMap(s => s.requiredConfig ?? []))],
+    requiredAllOf: [...new Set(sources.flatMap(s => s.requiredFilters?.allOf ?? []))],
+    requiredAnyOf: [...new Set(sources.flatMap(s => s.requiredFilters?.anyOf ?? []))],
   }
 }
 export function SourceBar({ sources, onDetail }: { sources: Source[]; onDetail: (sources: Source[]) => void }) {
@@ -34,13 +36,15 @@ export function SourceBar({ sources, onDetail }: { sources: Source[]; onDetail: 
     <strong>{t('data.sources')}</strong>
     <div>{groupSources(sources).map(datasets => {
       const source = summary(datasets)
-      return <button className={`ds-source ${['ok', 'unsupported', 'unconfigured'].includes(source.status) ? '' : 'ds-source-error'}`} key={source.deviceId} onClick={() => onDetail(datasets)}>
+      return <button className={`ds-source ${['ok', 'unsupported', 'unconfigured', 'filter_required'].includes(source.status) ? '' : 'ds-source-error'}`} key={source.deviceId} onClick={() => onDetail(datasets)}>
         <span className="ds-source-name">
           {source.status === 'ok' ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
           <b>{source.deviceName}</b><span>{t('data.' + source.status)}</span>
         </span>
         {datasets.length > 1 && <span>{t('data.datasetCount', { count: datasets.length })}</span>}
         {!!source.requiredConfig.length && <span>{t('data.requiredConfig', { fields: source.requiredConfig.join(', ') })}</span>}
+        {!!source.requiredAllOf.length && source.status === 'filter_required' && <span>{t('data.requiredFiltersAll', { fields: source.requiredAllOf.join(', ') })}</span>}
+        {!!source.requiredAnyOf.length && source.status === 'filter_required' && <span>{t('data.requiredFiltersAny', { fields: source.requiredAnyOf.join(', ') })}</span>}
         {datasets.some(s => s.status === 'ok') && <span>{t('data.fetched', { count: source.fetched })} · {t('data.matched', { count: source.matched })}</span>}
         {!['ok', 'partialStatus', 'unavailableStatus'].includes(source.status) && <span>{localizedAPIError({ code: source.errorCode ?? 'SF_UNAVAILABLE' }, t, 'query')}</span>}
         <span>{t('data.conditions', { pushed: datasets.reduce((n, s) => n + (s.pushed?.length ?? 0), 0), local: datasets.reduce((n, s) => n + countConditions(s.local), 0) })}</span>
@@ -57,10 +61,12 @@ export function SourceDetail({ source: sources, onClose }: { source: Source[]; o
       <code>{source.dataset}</code>
       <p>{t('data.' + source.status)}</p>
       {!!source.requiredConfig?.length && <p>{t('data.requiredConfig', { fields: source.requiredConfig.join(', ') })}</p>}
+      {!!source.requiredFilters?.allOf?.length && <p>{t('data.requiredFiltersAll', { fields: source.requiredFilters.allOf.join(', ') })}</p>}
+      {!!source.requiredFilters?.anyOf?.length && <p>{t('data.requiredFiltersAny', { fields: source.requiredFilters.anyOf.join(', ') })}</p>}
       <p>{t('data.fetched', { count: source.fetched })} · {t('data.matched', { count: source.matched })}</p>
       <p>{t('data.conditions', { pushed: source.pushed?.length ?? 0, local: countConditions(source.local) })}</p>
       <p>{t('data.latency', { ms: source.latencyMs })}</p>
-      {source.errorCode && <p className={`notice ${['unsupported', 'unconfigured'].includes(source.status) ? 'notice-warning' : 'notice-error'}`}>
+      {source.errorCode && <p className={`notice ${['unsupported', 'unconfigured', 'filter_required'].includes(source.status) ? 'notice-warning' : 'notice-error'}`}>
         {localizedAPIError({ code: source.errorCode }, t, 'query')}
       </p>}
       {source.truncated && <p className="notice notice-warning">{t('data.truncateHelp')}</p>}

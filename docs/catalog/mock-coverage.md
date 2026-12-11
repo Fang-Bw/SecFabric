@@ -8,15 +8,15 @@
 
 写能力仅在私有 mock 上沿用成功离线用例的布尔前置确认，不改变真实设备验证等级。没有 Demo 规格的注册 mock 使用已知合成认证/初始会话。写能力复用离线 runner 的 plan / apply（含 verify）/ rollback；不走数据库审批服务。不可逆或无 verify/rollback 的声明如实记 unavailable，不宣称完整链路通过；rollback ok 表示回滚无错且至少执行了一项 mutation 操作，全部跳过记 not_exercised，不额外推断恢复后的状态。没有保存原始数据、凭证、响应错误正文、随机地址或耗时。
 
-登记文件：[mock-coverage-exemptions.yaml](mock-coverage-exemptions.yaml)，SHA-256：`12de504ec3acad8342cb2c1e338e5bdea9b6276c60d4e905ffa335686d5d42b0`。登记仅解释当前场景，不改变原始原因、请求与写链路阶段；失配或已通过的登记会阻止生成。
+登记文件：[mock-coverage-exemptions.yaml](mock-coverage-exemptions.yaml)，SHA-256：`02d789f35ab715741dce0901c551df06f7643fb6466fa9be468ef7ea86fd5f9d`。登记仅解释当前场景，不改变原始原因、请求与写链路阶段；失配或已通过的登记会阻止生成。
 
-共 156 包，912 检查，852 通过，60 预期不适用，0 缺口，涉及 0 包。缺口计数包含启动与 probe，不能直接相加当作修复工作量。
+共 158 包，931 检查，862 通过，60 预期不适用，9 缺口，涉及 2 包。缺口计数包含启动与 probe，不能直接相加当作修复工作量。
 
 ## 分组汇总
 
 | 分组 / 厂商 | 包数 | 检查 | 通过 | 预期不适用 | 缺口 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 安全厂商 | 93 | 548 | 505 | 43 | 0 |
+| 安全厂商 | 95 | 567 | 515 | 43 | 9 |
 | 云厂商 | 17 | 78 | 75 | 3 | 0 |
 | 开源与通用数据源 | 21 | 112 | 109 | 3 | 0 |
 | 运维与流程（CMDB / ITSM） | 13 | 97 | 88 | 9 | 0 |
@@ -30,13 +30,13 @@
 | 安全厂商 / 奇安信（QiAnXin） (`qianxin`) | 11 | 45 | 44 | 1 | 0 |
 | 安全厂商 / 深信服（Sangfor） (`sangfor`) | 12 | 118 | 112 | 6 | 0 |
 | 安全厂商 / 安恒信息（DBAPPSecurity） (`dbappsecurity`) | 5 | 20 | 18 | 2 | 0 |
-| 安全厂商 / 绿盟科技（NSFOCUS） (`nsfocus`) | 5 | 18 | 16 | 2 | 0 |
+| 安全厂商 / 绿盟科技（NSFOCUS） (`nsfocus`) | 6 | 26 | 16 | 2 | 8 |
 | 安全厂商 / 启明星辰（Venus） (`venus`) | 5 | 20 | 17 | 3 | 0 |
 | 安全厂商 / 网御星云（Leadsec） (`leadsec`) | 2 | 8 | 7 | 1 | 0 |
 | 安全厂商 / 天融信（TopSec） (`topsec`) | 6 | 13 | 10 | 3 | 0 |
 | 安全厂商 / 长亭科技（Chaitin） (`chaitin`) | 10 | 46 | 43 | 3 | 0 |
 | 安全厂商 / 微步在线（ThreatBook） (`threatbook`) | 11 | 68 | 65 | 3 | 0 |
-| 安全厂商 / 360（Qihoo360） (`qihoo360`) | 3 | 8 | 8 | 0 | 0 |
+| 安全厂商 / 360（Qihoo360） (`qihoo360`) | 4 | 19 | 18 | 0 | 1 |
 | 安全厂商 / 华为（Huawei） (`huawei`) | 1 | 2 | 1 | 1 | 0 |
 | 安全厂商 / 新华三（H3C） (`h3c`) | 1 | 11 | 11 | 0 | 0 |
 | 安全厂商 / 山石网科（Hillstone） (`hillstone`) | 4 | 30 | 26 | 4 | 0 |
@@ -97,7 +97,7 @@
 
 | 原因 | 缺口 | 预期不适用 | 含义与建议补法 | 估计（每包/同类根因） |
 | --- | ---: | ---: | --- | --- |
-| no_mock | 0 | 0 | 无注册 mock；按既有包事实自写认证、接口及状态机，补 Demo 规格和调用回归 | 1–3 人日 |
+| no_mock | 8 | 0 | 无注册 mock；按既有包事实自写认证、接口及状态机，补 Demo 规格和调用回归 | 1–3 人日 |
 | mock_start_failed | 0 | 0 | mock 或凭证规格初始化失败；修复注册构造与配置默认值 | 0.25–0.5 人日 |
 | interface_missing | 0 | 0 | 实跑遇到 HTTP 405/501；核对并补齐声明的 HTTP 方法和处理流程 | 0.5–1 人日 |
 | not_found | 0 | 3 | HTTP 404，不能单凭状态判定未实现；核对既有路由与样例对象/父资源，补合成初始对象或输入配方 | 0.25–1 人日 |
@@ -105,7 +105,7 @@
 | mapping_error | 0 | 0 | 逐行标准化失败；对照已有映射与事实补 mock 字段、类型和枚举，不修改包映射凑数据 | 0.5–1 人日 |
 | capability_failed | 0 | 0 | 能力调用或写链路失败；按错误码及失败阶段核对认证、样例 ID、返回结构和可逆状态 | 0.5–2 人日 |
 | query_failed | 0 | 0 | 数据集执行失败；核对样例配置、认证、分页及响应结构 | 0.5–1 人日 |
-| probe_failed | 0 | 0 | probe 调用或断言失败；核对 mock 认证及版本/健康响应 | 0.25–0.5 人日 |
+| probe_failed | 1 | 0 | probe 调用或断言失败；核对 mock 认证及版本/健康响应 | 0.25–0.5 人日 |
 | input_missing | 0 | 0 | 现有样例/默认值不能满足输入 schema；补与注册 mock 对象一致的审计输入，不算已验证接口 | 0.25–0.5 人日 |
 | probe_unavailable | 0 | 8 | 包未声明可执行的只读 probe；不得用写操作代替，后续依据接口事实单独评估 | 0.25 人日评估 |
 | verify_unavailable | 0 | 0 | 绑定未声明 verify，现有契约无法表达完整校验链；后续依据事实评估，不能仅靠补 mock 解决 | 0.25 人日评估 |
@@ -309,6 +309,14 @@
 | nsfocus-nips-v5-6-r11 | mock | start | ok | 0 / 0 / 0 | 0 / [] |   | schema defaults |  |   |
 | nsfocus-nips-v5-6-r11 | probe | blacklist.list | ok | 0 / 0 / 0 | 2 / [200] |   | blacklist.list protocol |  |   |
 | nsfocus-nips-v5-6-r11 | readonly | blocklist.read | ok | 2 / 2 / 0 | 2 / [200] |   | M1 populated readonly inventory |  |   |
+| nsfocus-rsas-v6-0r04f04 | mock | start | blocked | 0 / 0 / 0 | 0 / [] | no_mock  |  |  | 无注册 mock；按既有包事实自写认证、接口及状态机，补 Demo 规格和调用回归 1–3 人日 |
+| nsfocus-rsas-v6-0r04f04 | probe | system.status | blocked | 0 / 0 / 0 | 0 / [] | no_mock  |  |  | 无注册 mock；按既有包事实自写认证、接口及状态机，补 Demo 规格和调用回归 1–3 人日 |
+| nsfocus-rsas-v6-0r04f04 | dataset | audit-logs | blocked | 0 / 0 / 0 | 0 / [] | no_mock  |  |  | 无注册 mock；按既有包事实自写认证、接口及状态机，补 Demo 规格和调用回归 1–3 人日 |
+| nsfocus-rsas-v6-0r04f04 | dataset | scan-baselines | blocked | 0 / 0 / 0 | 0 / [] | no_mock  |  |  | 无注册 mock；按既有包事实自写认证、接口及状态机，补 Demo 规格和调用回归 1–3 人日 |
+| nsfocus-rsas-v6-0r04f04 | dataset | scan-vulnerabilities | blocked | 0 / 0 / 0 | 0 / [] | no_mock  |  |  | 无注册 mock；按既有包事实自写认证、接口及状态机，补 Demo 规格和调用回归 1–3 人日 |
+| nsfocus-rsas-v6-0r04f04 | dataset | scan-weak-passwords | blocked | 0 / 0 / 0 | 0 / [] | no_mock  |  |  | 无注册 mock；按既有包事实自写认证、接口及状态机，补 Demo 规格和调用回归 1–3 人日 |
+| nsfocus-rsas-v6-0r04f04 | readonly | device.health | blocked | 0 / 0 / 0 | 0 / [] | no_mock  |  |  | 无注册 mock；按既有包事实自写认证、接口及状态机，补 Demo 规格和调用回归 1–3 人日 |
+| nsfocus-rsas-v6-0r04f04 | readonly | device.status.read | blocked | 0 / 0 / 0 | 0 / [] | no_mock  |  |  | 无注册 mock；按既有包事实自写认证、接口及状态机，补 Demo 规格和调用回归 1–3 人日 |
 | nsfocus-rsas-v6-0r04f04sp09 | mock | start | ok | 0 / 0 / 0 | 0 / [] |   | schema defaults |  |   |
 | nsfocus-rsas-v6-0r04f04sp09 | probe | listactivetasks | ok | 0 / 0 / 0 | 1 / [200] |   | ListActiveTasks request contract |  |   |
 | nsfocus-rsas-v6-0r04f04sp09 | readonly | device.status.read | ok | 1 / 1 / 0 | 1 / [200] |   | device status capability maps version |  |   |
@@ -474,6 +482,17 @@
 | threatbook-tdp | readonly | x-threatbook.tdp_host.host.compromised | ok | 1 / 1 / 0 | 1 / [200] |   | operation input: 协议验收 compromised_host.list / host / 1 |  |   |
 | threatbook-tdp-v3-3-10 | mock | start | ok | 0 / 0 / 0 | 0 / [] |   | schema defaults |  |   |
 | threatbook-tdp-v3-3-10 | probe | system_core.read | ok | 0 / 0 / 0 | 1 / [200] |   | 协议验收 system_core.read / merged-001 / 2 |  |   |
+| qihoo-epp-openapi | mock | start | ok | 0 / 0 / 0 | 0 / [] |   | schema defaults |  |   |
+| qihoo-epp-openapi | probe | system.version.read | gap | 0 / 0 / 0 | 2 / [200] | probe_failed  | system-version-token-sign-and-decrypt |  | probe 调用或断言失败；核对 mock 认证及版本/健康响应 0.25–0.5 人日 |
+| qihoo-epp-openapi | dataset | epp-groups | ok | 5 / 5 / 0 | 2 / [200] |   | dataset-epp-groups |  |   |
+| qihoo-epp-openapi | dataset | epp-hardware | ok | 1 / 1 / 0 | 3 / [200] |   | dataset-epp-hardware |  |   |
+| qihoo-epp-openapi | dataset | epp-hosts | ok | 5 / 5 / 0 | 3 / [200] |   | dataset-epp-hosts |  |   |
+| qihoo-epp-openapi | dataset | epp-patches | ok | 2 / 2 / 0 | 3 / [200] |   | dataset-epp-patches |  |   |
+| qihoo-epp-openapi | dataset | epp-security-checks | ok | 2 / 2 / 0 | 3 / [200] |   | dataset-epp-security-checks |  |   |
+| qihoo-epp-openapi | dataset | epp-software | ok | 2 / 2 / 0 | 3 / [200] |   | dataset-epp-software |  |   |
+| qihoo-epp-openapi | dataset | epp-violations | ok | 2 / 2 / 0 | 2 / [200] |   | dataset-epp-violations |  |   |
+| qihoo-epp-openapi | readonly | device.health | ok | 1 / 1 / 0 | 2 / [200] |   | capability-device-health |  |   |
+| qihoo-epp-openapi | readonly | device.status.read | ok | 1 / 1 / 0 | 3 / [200] |   | capability-device-status-read |  |   |
 | qihoo-epp-v10-0-0-08331 | mock | start | ok | 0 / 0 / 0 | 0 / [] |   | schema defaults |  |   |
 | qihoo-epp-v10-0-0-08331 | probe | dashboard.get | ok | 0 / 0 / 0 | 1 / [200] |   | dashboard.get protocol |  |   |
 | qihoo-epp-v10-0-0-08331 | dataset | alert-endpoint | ok | 1 / 1 / 0 | 1 / [200] |   | alert-endpoint normalized current state |  |   |

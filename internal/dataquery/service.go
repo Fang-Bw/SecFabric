@@ -42,7 +42,21 @@ func (s *Service) Kinds(ctx context.Context) ([]datakind.Kind, error) {
 	if _, err := metastore.Require(ctx, rbac.DataSearch); err != nil {
 		return nil, err
 	}
-	kinds, err := datakind.Load()
+	var (
+		kinds       []datakind.Kind
+		err         error
+		externalXDR bool
+	)
+	switch {
+	case s.options.KindsProvider != nil:
+		kinds, err = s.options.KindsProvider(ctx)
+		externalXDR = true
+	case datakind.ActiveProvider() != nil:
+		kinds = datakind.ActiveProvider().Kinds()
+		externalXDR = true
+	default:
+		kinds, err = datakind.Load()
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -59,6 +73,13 @@ func (s *Service) Kinds(ctx context.Context) ([]datakind.Kind, error) {
 		if err != nil {
 			return nil, err
 		}
+		if !externalXDR {
+			for _, ds := range p.Datasets {
+				if resolved, ok := p.DataKindFor(ds.Kind, ds.DataTypes...); ok {
+					mergeResolvedDatasetKind(entries, resolved)
+				}
+			}
+		}
 		for _, ext := range p.DataExtensions {
 			mergeKind(entries, ext)
 		}
@@ -69,6 +90,34 @@ func (s *Service) Kinds(ctx context.Context) ([]datakind.Kind, error) {
 	}
 	slices.SortFunc(out, func(a, b datakind.Kind) int { return compareText(a.Key, b.Key) })
 	return out, nil
+}
+
+// mergeResolvedDatasetKind 在未启用外部 XDR 数据库直连时，将已安装包引用的 XDR 离线基线种类/子类/字段并入字典，
+// 使本地 SQLite 独立运行或单元测试无需外部 PostgreSQL 也能直接检索 XDR 对齐数据集。
+func mergeResolvedDatasetKind(entries map[string]datakind.Kind, resolved datakind.Kind) {
+	current, exists := entries[resolved.Key]
+	if !exists {
+		entries[resolved.Key] = resolved
+		return
+	}
+	for _, cat := range resolved.Categories {
+		if !slices.ContainsFunc(current.Categories, func(c datakind.Category) bool { return c.Key == cat.Key }) {
+			current.Categories = append(current.Categories, cat)
+		}
+	}
+	for _, sub := range resolved.DataTypes {
+		if !current.HasSubtype(sub.Key) {
+			current.DataTypes = append(current.DataTypes, sub)
+		}
+	}
+	fields := current.FieldMap()
+	for _, f := range resolved.Fields {
+		if _, ok := fields[f.Key]; !ok {
+			f.Operators = datakind.Operators(f.Type)
+			current.Fields = append(current.Fields, f)
+		}
+	}
+	entries[resolved.Key] = current
 }
 func mergeKind(entries map[string]datakind.Kind, ext datakind.Kind) {
 	k, exists := entries[ext.Key]
@@ -105,23 +154,38 @@ func (s *Service) prepare(ctx context.Context, r *Request) (datakind.Kind, filte
 	return datakind.Kind{}, filter.TimeRange{}, nil, auth.Invalid("Unknown or reserved data kind")
 }
 func (s *Service) validateRequest(r *Request, k datakind.Kind) (datakind.Kind, filter.TimeRange, *filter.Matcher, error) {
+	if err := resolveRequestCategories(r, k); err != nil {
+		return k, filter.TimeRange{}, nil, err
+	}
 	for _, sub := range r.DataTypes {
 		if !k.HasSubtype(sub) {
 			return k, filter.TimeRange{}, nil, auth.Invalid("Unknown data subtype")
 		}
 	}
+	fieldMap := k.FieldMap()
+	if err := validateResultFields(r.ResultFields, fieldMap); err != nil {
+		return k, filter.TimeRange{}, nil, err
+	}
 	if r.Q != "" {
-		if !r.Filter.Empty() {
-			return k, filter.TimeRange{}, nil, auth.Invalid("Provide q or filter, not both")
+		if !r.Filter.Empty() || len(r.QueryBuildParams) > 0 {
+			return k, filter.TimeRange{}, nil, auth.Invalid("Provide q or filter/query_build_params, not both")
 		}
-		n, err := filter.Parse(r.Q, k.FieldMap())
+		n, err := filter.Parse(r.Q, fieldMap)
 		if err != nil {
 			return k, filter.TimeRange{}, nil, invalidFilter(err)
 		}
 		r.Filter = n
 		r.Q = ""
 	}
-	matcher, err := filter.Compile(r.Filter, k.FieldMap())
+	if len(r.QueryBuildParams) > 0 {
+		translated, err := translateQueryBuildParams(r.QueryBuildParams, fieldMap)
+		if err != nil {
+			return k, filter.TimeRange{}, nil, invalidFilter(err)
+		}
+		r.Filter = mergeAndFilters(r.Filter, translated)
+		r.QueryBuildParams = nil
+	}
+	matcher, err := filter.Compile(r.Filter, fieldMap)
 	if err != nil {
 		return k, filter.TimeRange{}, nil, invalidFilter(err)
 	}
@@ -206,7 +270,7 @@ func (s *Service) Search(ctx context.Context, r Request) (Response, error) {
 	if err != nil {
 		return Response{}, err
 	}
-	out.Rows = out.Rows[:min(r.Limit, len(out.Rows))]
+	out.Rows = projectRows(out.Rows[:min(r.Limit, len(out.Rows))], r.ResultFields, r.IncludeRaw)
 	return out, nil
 }
 
@@ -272,6 +336,9 @@ func (s *Service) fetchDevice(ctx context.Context, row model.Device, r Request, 
 	_, p, err := registry.Active(s.db.WithContext(ctx), row.PackageName, row.PackageVersion)
 	if err != nil {
 		out.sources = append(out.sources, sourceError(row, "", err))
+		return out
+	}
+	if r.noMatchedSubtypes {
 		return out
 	}
 	datasets := []pkgspec.Dataset{}
@@ -370,6 +437,10 @@ func (s *Service) fetchDataset(ctx context.Context, row model.Device, device exe
 		source.Status, source.ErrorCode, source.RequiredConfig = "unconfigured", "SF_DATA_UNCONFIGURED", missing
 		return
 	}
+	if missingFilters := d.MissingFilters(r.Filter); missingFilters != nil {
+		source.Status, source.ErrorCode, source.RequiredFilters = "filter_required", "SF_FILTER_REQUIRED", missingFilters
+		return
+	}
 	if limit == 0 {
 		source.Truncated = true
 		return
@@ -389,7 +460,7 @@ func (s *Service) fetchDataset(ctx context.Context, row model.Device, device exe
 	}
 	source.Fetched = len(result.Items)
 	source.Truncated = result.Truncated
-	kind, _ := device.PackageRef.DataKind(d.Kind)
+	kind, _ := device.PackageRef.DataKindFor(d.Kind, d.DataTypes...)
 	for _, raw := range result.Items {
 		normalized, err := d.Normalize(ctx, raw)
 		if contextExpired(ctx) {

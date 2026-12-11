@@ -39,9 +39,36 @@ func run(check bool) error {
 		return err
 	}
 	names := []string{}
+	fileBytes := map[string][]byte{}
 	versions := []versionRecord{}
 	for _, manifest := range paths {
-		pkg, report := pkgspec.Load(filepath.Dir(manifest))
+		dir := filepath.Dir(manifest)
+		pkgFiles := map[string][]byte{}
+		err = filepath.WalkDir(dir, func(name string, entry fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if entry.Type()&os.ModeSymlink != 0 {
+				return fmt.Errorf("catalog symlink: %s", name)
+			}
+			if !entry.IsDir() {
+				raw, readErr := os.ReadFile(name)
+				if readErr != nil {
+					return readErr
+				}
+				// 统一转换为 LF 再计算摘要与打包，避免 Windows core.autocrlf 检出 CRLF 破坏跨平台确定性摘要。
+				normalized := bytes.ReplaceAll(raw, []byte("\r\n"), []byte("\n"))
+				rel := strings.TrimPrefix(filepath.ToSlash(name), filepath.ToSlash(dir)+"/")
+				pkgFiles[rel] = normalized
+				fileBytes[name] = normalized
+				names = append(names, name)
+			}
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+		pkg, report := pkgspec.FromFiles(pkgFiles)
 		if len(report.Errors) > 0 {
 			return fmt.Errorf("catalog %s: %s", manifest, report.String())
 		}
@@ -58,21 +85,6 @@ func run(check bool) error {
 			return fmt.Errorf("catalog %s: %w", manifest, err)
 		}
 		versions = append(versions, versionRecord{pkg.Metadata.Name, pkg.Metadata.Version, pkg.Digest})
-		err = filepath.WalkDir(filepath.Dir(manifest), func(name string, entry fs.DirEntry, err error) error {
-			if err != nil {
-				return err
-			}
-			if entry.Type()&os.ModeSymlink != 0 {
-				return fmt.Errorf("catalog symlink: %s", name)
-			}
-			if !entry.IsDir() {
-				names = append(names, name)
-			}
-			return nil
-		})
-		if err != nil {
-			return err
-		}
 	}
 	if len(paths) == 0 {
 		return fmt.Errorf("no catalog packages found")
@@ -85,10 +97,7 @@ func run(check bool) error {
 	var buf bytes.Buffer
 	writer := zip.NewWriter(&buf)
 	for _, name := range names {
-		data, err := os.ReadFile(name)
-		if err != nil {
-			return err
-		}
+		data := fileBytes[name]
 		header := &zip.FileHeader{Name: strings.TrimPrefix(filepath.ToSlash(name), "packages/"), Method: zip.Deflate}
 		header.SetMode(0644)
 		dst, err := writer.CreateHeader(header)

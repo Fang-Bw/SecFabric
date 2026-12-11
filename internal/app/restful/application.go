@@ -10,6 +10,7 @@ import (
 	"github.com/JimWen/secfabric/internal/app/restful/internal/httpio"
 	"github.com/JimWen/secfabric/internal/app/restful/internal/middleware"
 	"github.com/JimWen/secfabric/internal/app/restful/internal/svc"
+	"github.com/JimWen/secfabric/internal/datakind"
 	"github.com/JimWen/secfabric/internal/webui"
 	"github.com/zeromicro/go-zero/rest"
 	"github.com/zeromicro/go-zero/rest/chain"
@@ -106,6 +107,10 @@ func (a *Application) StartBackground(parent context.Context) {
 	go func() { defer a.workers.Done(); a.Services.Changes.Run(ctx) }()
 	go func() { defer a.workers.Done(); a.Services.Dispatch.Run(ctx) }()
 	go func() { defer a.workers.Done(); a.Services.Notifications.Run(ctx) }()
+	if a.Services.XDRMetadata != nil {
+		a.workers.Add(1)
+		go func() { defer a.workers.Done(); a.Services.XDRMetadata.Run(ctx) }()
+	}
 }
 func (a *Application) Close() {
 	a.closeOnce.Do(func() {
@@ -113,6 +118,10 @@ func (a *Application) Close() {
 			a.cancel()
 		}
 		a.workers.Wait()
+		if a.Services.XDRMetadata != nil {
+			datakind.ClearActiveProvider(a.Services.XDRMetadata)
+			_ = a.Services.XDRMetadata.Close()
+		}
 		a.Services.Executor.Close()
 		a.Server.Stop()
 	})

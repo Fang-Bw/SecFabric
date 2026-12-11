@@ -15,19 +15,27 @@ import (
 
 type Dataset struct {
 	DeviceEvidence
-	FieldSource    string                    `json:"fieldSource,omitempty"`
-	ID             string                    `json:"id"`
-	Kind           string                    `json:"kind"`
-	DataTypes      []string                  `json:"data_types"`
-	Operation      string                    `json:"operation"`
-	RequiresConfig []string                  `json:"requiresConfig,omitempty"`
-	Time           DatasetTime               `json:"time"`
-	Pushdown       map[string]Pushdown       `json:"pushdown"`
-	Limits         DatasetLimits             `json:"limits"`
-	Map            map[string]string         `json:"map"`
-	Enums          map[string]map[string]any `json:"enums"`
-	Collect        *Collect                  `json:"collect,omitempty"`
-	compiled       *datasetProgram
+	FieldSource     string                    `json:"fieldSource,omitempty"`
+	ID              string                    `json:"id"`
+	Kind            string                    `json:"kind"`
+	DataTypes       []string                  `json:"data_types"`
+	Operation       string                    `json:"operation"`
+	RequiresConfig  []string                  `json:"requiresConfig,omitempty"`
+	RequiredFilters *RequiredFilters          `json:"requiredFilters,omitempty"`
+	Time            DatasetTime               `json:"time"`
+	Pushdown        map[string]Pushdown       `json:"pushdown"`
+	Limits          DatasetLimits             `json:"limits"`
+	Map             map[string]string         `json:"map"`
+	Enums           map[string]map[string]any `json:"enums"`
+	Collect         *Collect                  `json:"collect,omitempty"`
+	compiled        *datasetProgram
+}
+
+// RequiredFilters 声明单对象下钻接口（scoped_lookup）必须携带的可下推锚点条件，
+// 防止调用方在无过滤条件时误触发全量拉取或上游空参报错。
+type RequiredFilters struct {
+	AllOf []string `json:"allOf,omitempty"`
+	AnyOf []string `json:"anyOf,omitempty"`
 }
 type DatasetTime struct {
 	Field    string         `json:"field"`
@@ -63,7 +71,11 @@ type Plan struct {
 }
 
 func (p *Package) DataKind(key string) (datakind.Kind, bool) {
-	k, ok := datakind.Lookup(key)
+	return p.DataKindFor(key)
+}
+
+func (p *Package) DataKindFor(key string, dataTypes ...string) (datakind.Kind, bool) {
+	k, ok := datakind.LookupForDataset(key, dataTypes...)
 	for _, ext := range p.DataExtensions {
 		if ext.Key != key {
 			continue
@@ -157,7 +169,7 @@ func (d *Dataset) compile(p *Package) error {
 	if err := datakind.MigrationError(d.Kind); err != nil {
 		return err
 	}
-	k, ok := p.DataKind(d.Kind)
+	k, ok := p.DataKindFor(d.Kind, d.DataTypes...)
 	if !ok || k.Reserved {
 		return fmt.Errorf("unknown or reserved kind")
 	}
@@ -176,11 +188,18 @@ func (d *Dataset) compile(p *Package) error {
 	if !ok || op.Kind != "readonly" {
 		return fmt.Errorf("dataset operation must reference a readonly operation")
 	}
-	if d.Map["event_time"] == "" || d.Map["data_type"] == "" {
+	if d.Map["data_type"] == "" {
+		return fmt.Errorf("map requires data_type")
+	}
+	// 内置字典以 event_time 作为统一时间列；XDR 标准字典使用 process_time/last_time/first_time/update_time。
+	if fields["event_time"].Key != "" && fields["process_time"].Key == "" && d.Map["event_time"] == "" {
 		return fmt.Errorf("map requires event_time and data_type")
 	}
-	if !p.legacyStateTime && k.TimeSemantics == "state" && (strings.TrimSpace(d.Map["event_time"]) != "now" || d.Time.Field != "event_time" || len(d.Time.Pushdown) > 0) {
-		return fmt.Errorf("state datasets require event_time: now and time.field: event_time without time pushdown; map vendor times to first_seen / last_seen / updated_time")
+	if !p.legacyStateTime && k.TimeSemantics == "state" {
+		validStateTimeField := d.Time.Field == "event_time" || d.Time.Field == "process_time"
+		if !validStateTimeField || strings.TrimSpace(d.Map[d.Time.Field]) != "now" || len(d.Time.Pushdown) > 0 {
+			return fmt.Errorf("state datasets require %s: now and time.field: event_time|process_time without time pushdown; map vendor times to first_seen / last_seen / updated_time / update_time", d.Time.Field)
+		}
 	}
 	if d.Limits.Timeout != "" {
 		duration, err := time.ParseDuration(d.Limits.Timeout)
@@ -207,6 +226,19 @@ func (d *Dataset) compile(p *Package) error {
 		interval, err := time.ParseDuration(d.Collect.Interval)
 		if err != nil || interval <= 0 || fields[d.Collect.Cursor.Field].Key == "" || len(d.Collect.Cursor.Input) == 0 {
 			return fmt.Errorf("invalid collect cursor or interval")
+		}
+	}
+	if d.RequiredFilters != nil {
+		if len(d.RequiredFilters.AllOf) == 0 && len(d.RequiredFilters.AnyOf) == 0 {
+			return fmt.Errorf("requiredFilters must specify allOf or anyOf")
+		}
+		for _, f := range append(slices.Clone(d.RequiredFilters.AllOf), d.RequiredFilters.AnyOf...) {
+			if _, ok := fields[f]; !ok {
+				return fmt.Errorf("requiredFilters references unknown field %s", f)
+			}
+			if _, ok := d.Pushdown[f]; !ok {
+				return fmt.Errorf("requiredFilters field %s must be declared in pushdown", f)
+			}
 		}
 	}
 	e := expr.New(expr.Options{Enums: d.Enums})
@@ -278,8 +310,12 @@ func (d Dataset) Normalize(ctx context.Context, raw any) (map[string]any, error)
 		}
 		row[key] = v
 	}
-	if row["event_time"] == nil {
-		return nil, fmt.Errorf("missing event_time")
+	timeField := d.Time.Field
+	if timeField == "" {
+		timeField = "event_time"
+	}
+	if row[timeField] == nil {
+		return nil, fmt.Errorf("missing %s", timeField)
 	}
 	sub, ok := row["data_type"].(string)
 	if !ok || len(d.DataTypes) > 0 && !slices.Contains(d.DataTypes, sub) || len(d.DataTypes) == 0 && sub != "" {
@@ -366,9 +402,47 @@ func overlaps(a, b map[string]any) bool {
 	return false
 }
 
+// MissingFilters 检查顶层合取条件中是否已携带 requiredFilters 要求的全部/任一可下推锚点。
+func (d Dataset) MissingFilters(n filter.Node) *RequiredFilters {
+	if d.RequiredFilters == nil {
+		return nil
+	}
+	satisfied := map[string]bool{}
+	for _, leaf := range filter.Leaves(n) {
+		push, ok := d.Pushdown[leaf.Field]
+		if ok && slices.Contains(push.Ops, leaf.Op) {
+			satisfied[leaf.Field] = true
+		}
+	}
+	var missingAll []string
+	for _, f := range d.RequiredFilters.AllOf {
+		if !satisfied[f] {
+			missingAll = append(missingAll, f)
+		}
+	}
+	var missingAny []string
+	if len(d.RequiredFilters.AnyOf) > 0 {
+		anyOK := false
+		for _, f := range d.RequiredFilters.AnyOf {
+			if satisfied[f] {
+				anyOK = true
+				break
+			}
+		}
+		if !anyOK {
+			missingAny = slices.Clone(d.RequiredFilters.AnyOf)
+		}
+	}
+	if len(missingAll) == 0 && len(missingAny) == 0 {
+		return nil
+	}
+	return &RequiredFilters{AllOf: missingAll, AnyOf: missingAny}
+}
+
 type DatasetSummary struct {
-	KindTitle      Localized            `json:"kindTitle"`
-	DataTypeTitles map[string]Localized `json:"dataTypeTitles"`
+	KindTitle       Localized            `json:"kindTitle"`
+	DataTypeTitles  map[string]Localized `json:"dataTypeTitles"`
+	RequiredFilters *RequiredFilters     `json:"requiredFilters,omitempty"`
 	DeviceEvidence
 	FieldSource  string              `json:"fieldSource,omitempty"`
 	ID           string              `json:"id"`
@@ -382,8 +456,18 @@ type DatasetSummary struct {
 func (p *Package) DatasetSummaries() []DatasetSummary {
 	out := []DatasetSummary{}
 	for _, d := range p.Datasets {
-		s := DatasetSummary{DeviceEvidence: d.DeviceEvidence, FieldSource: d.FieldSource, ID: d.ID, Kind: d.Kind, DataTypes: d.DataTypes, Pushdown: map[string][]string{}, MaxRows: d.Limits.MaxRows, TimePushdown: len(d.Time.Pushdown) > 0}
-		kind, _ := p.DataKind(d.Kind)
+		s := DatasetSummary{
+			RequiredFilters: d.RequiredFilters,
+			DeviceEvidence:  d.DeviceEvidence,
+			FieldSource:     d.FieldSource,
+			ID:              d.ID,
+			Kind:            d.Kind,
+			DataTypes:       d.DataTypes,
+			Pushdown:        map[string][]string{},
+			MaxRows:         d.Limits.MaxRows,
+			TimePushdown:    len(d.Time.Pushdown) > 0,
+		}
+		kind, _ := p.DataKindFor(d.Kind, d.DataTypes...)
 		s.KindTitle = kind.Title
 		s.DataTypeTitles = map[string]Localized{}
 		for _, subtype := range kind.DataTypes {

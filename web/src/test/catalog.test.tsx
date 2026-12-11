@@ -454,3 +454,75 @@ it('R20 load balancer category can be selected with a localized label', async ()
   await waitFor(() => expect(requests.some(request => request.url.includes('category=loadbalancer'))).toBe(true));
   expect(within(category).getByRole('option', { name: 'Load balancer' })).toHaveProperty('selected', true);
 });
+
+it('redirects unauthenticated direct visits to /packages?tab=catalog to /login instead of sticking on an error banner', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('/auth/me')) {
+        return Response.json(
+          { code: 'SF_UNAUTHENTICATED', message: 'Authentication required', requestId: 'unauth-test' },
+          { status: 401 },
+        );
+      }
+      return Response.json({ items: [], total: 0 });
+    }),
+  );
+  mount();
+  expect(await screen.findByRole('button', { name: /Sign in/i })).toBeVisible();
+});
+
+it('omits the false empty datasets section on the package capability bindings tab', async () => {
+  await i18n.changeLanguage('zh-CN');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('/auth/me')) {
+        return Response.json({
+          user: { id: 1, username: 'admin' },
+          permissions: ['package:read'],
+          scope: { all: true, selectors: [] },
+        });
+      }
+      if (url.endsWith('/packages/2')) {
+        return Response.json({
+          id: 2,
+          name: 'qihoo-epp-openapi',
+          version: '1.0.0',
+          displayName: { zh: '360 EPP', en: '360 EPP' },
+          vendor: 'qihoo360',
+          deviceTypes: ['edr'],
+          status: 'active',
+          authType: 'session',
+          license: 'Apache-2.0',
+          redistributable: true,
+          digest: 'abc123',
+          datasets: [{ id: 'epp-hosts', kind: 'manage_object', dataTypes: ['manage_object_host'], kindTitle: { zh: '资产实体', en: 'Manage object' }, dataTypeTitles: { manage_object_host: { zh: '主机', en: 'Host' } }, pushdown: {}, maxRows: 5000, timePushdown: false }],
+          operations: [],
+          bindings: [{ capability: 'device.health', steps: [], output: {} }],
+          support: { capabilities: [{ id: 'device.health', title: { zh: '设备健康', en: 'Device health' }, kind: 'readonly', risk: 'L0', reversible: false, verified: false }] },
+          credentials: { type: 'object', properties: {} },
+          tests: { cases: [] },
+          source: {},
+          readme: '# README',
+        });
+      }
+      return Response.json({ items: [], total: 0 });
+    }),
+  );
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={['/packages/2']}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
+  );
+  const user = userEvent.setup();
+  expect(await screen.findByText('epp-hosts')).toBeVisible();
+  await user.click(screen.getByRole('tab', { name: '能力绑定' }));
+  expect(await screen.findByText('设备健康')).toBeVisible();
+  expect(screen.queryByText('未声明数据集')).not.toBeInTheDocument();
+});
+

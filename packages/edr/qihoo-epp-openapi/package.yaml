@@ -7,8 +7,8 @@ metadata:
     zh: 360 终端安全管理系统 EPP OpenAPI
     en: Qihoo360 EPP OpenAPI
   description:
-    zh: 360 终端安全管理系统（EPP 5130–7400+）OpenAPI 声明式接入包，支持 AppKey/AppSecret 签名换取会话令牌、AES-256-CBC 加密信封自动解密，提供终端主机资产、分组配置、设备健康与运行状态及全套只读统计接口。
-    en: Declarative SFP package for Qihoo360 EPP OpenAPI (v5130–v7400+), supporting signed session token exchange, AES-256-CBC encrypted response envelope decryption, endpoint host assets, group configuration, device health/status, and readonly statistics operations.
+    zh: 360 终端安全管理系统（EPP 5130–7400+）OpenAPI 声明式接入包，支持 AppKey/AppSecret 签名换取会话令牌与 AES-256-CBC 加密信封自动解密，对齐 XDR 标准元数据提供资产实体（服务器/桌面终端）、软件安装包、CPU 硬件、补丁风险、违规外联告警、安全基线检查及分组配置数据集。
+    en: Declarative SFP package for Qihoo360 EPP OpenAPI (v5130–v7400+), supporting signed session token exchange, AES-256-CBC encrypted response envelope decryption, and XDR-aligned datasets for managed endpoints, installed packages, CPU hardware, patch risks, outbound violation alerts, security baseline checks, and group configuration.
   vendor: qihoo360
   product: epp-openapi
   productVersions: ">=5130"
@@ -40,10 +40,8 @@ catalog:
   sources:
     - vendor-docs
   verification: vendor-docs
+  mock: edr/qihoo-epp-openapi
   limitations:
-    zh: 响应 AES-256-CBC 解密默认采用 OpenSSL 兼容密钥/IV 长度对齐（keyMode=openssl，截断或右侧补零）与 PKCS#7 去填充；若现场环境采用不同密钥派生或填充方式，请先对照厂商 Demo 复核。带 m2s 参数的软件/漏洞/硬件/登记接口默认保留为原始只读操作，未假设空参返回全量。
-    en: Response AES-256-CBC decryption defaults to OpenSSL key/IV length normalization (keyMode=openssl) and PKCS#7 unpadding; verify against the vendor demo if your deployment differs. Operations requiring m2s remain raw readonly operations because empty-parameter full-listing semantics are unspecified.
-  tags:
-    - edr
-    - asset
-    - openapi
+    zh: 响应 AES-256-CBC 解密默认采用 OpenSSL 兼容密钥/IV 长度对齐（keyMode=openssl，截断或右侧补零）与 PKCS#7 去填充。软件、硬件、补丁与安全基线检查数据集对应厂商按 m2 下钻接口，已声明 requiredFilters（需携带 agent_ip、host_name 或 source_id 任一过滤条件），由多步只读编排自动完成主机标识解析与上下文补齐。
+    en: Response AES-256-CBC decryption uses OpenSSL key/IV length normalization (keyMode=openssl) and PKCS#7 unpadding. Software, hardware, patch, and baseline check datasets wrap m2-scoped vendor endpoints with requiredFilters (requiring agent_ip, host_name, or source_id) and resolve endpoint context automatically via readonly composition.
+  tags: []

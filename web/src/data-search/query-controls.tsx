@@ -6,6 +6,7 @@ import { Dialog } from "../components/ui/dialog";
 import { Button } from "../components/ui/button";
 import { Field, Input } from "../components/shared";
 import { StateTime } from "./state-time";
+import { activeFilter, compatibleFilters, defaultSortForKind } from "./model";
 import type {
   DataField,
   DataKind,
@@ -81,17 +82,19 @@ export function QuerySelectors({
   const update = (spec: Partial<SearchSpec>) =>
     onChange({ ...tab, spec: { ...tab.spec, ...spec } });
   function changeKind(kindKey: string) {
+    const nextKind = kinds.find((k) => k.key === kindKey),
+      keptFilters = compatibleFilters(tab.filters, nextKind);
     onChange({
       ...tab,
       spec: {
         ...tab.spec,
         kind: kindKey,
         dataTypes: [],
-        filter: {},
+        filter: activeFilter(keptFilters),
         selector: { deviceIds: [] },
-        sort: [{ field: "event_time", desc: true }],
+        sort: defaultSortForKind(nextKind),
       },
-      filters: [],
+      filters: keptFilters,
       columns: [],
       groups: [],
     });
@@ -143,7 +146,7 @@ export function QuerySelectors({
             {devices.length}
           </Button>
         </div>
-        {kind?.time_semantics === "state" ? <StateTime tab={tab} onChange={onChange} /> : <>
+        {kind?.time_semantics === "state" ? <StateTime tab={tab} fields={kind?.fields} onChange={onChange} /> : <>
         <Field label={t("data.time")}>
           <select
             value={
@@ -256,7 +259,15 @@ export function Processing({
   onColumns: () => void;
 }) {
   const { t, i18n } = useTranslation(),
-    sort = tab.spec.sort?.[0] ?? { field: "event_time", desc: true };
+    defaultField =
+      fields.find((f) => f.type === "TIME")?.key ??
+      fields.find((f) => !["JSON", "ARRAY"].includes(f.type))?.key ??
+      "event_time",
+    sort =
+      tab.spec.sort?.[0] &&
+      (!fields.length || fields.some((f) => f.key === tab.spec.sort?.[0]?.field))
+        ? tab.spec.sort[0]
+        : { field: defaultField, desc: true };
   return (
     <Dialog
       open

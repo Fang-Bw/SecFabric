@@ -138,6 +138,9 @@ func (s *session) datasetAt(ctx context.Context, check *Check, c pkgspec.TestCas
 	if err != nil {
 		return err
 	}
+	if d.RequiredFilters != nil {
+		maps.Copy(input, filtered.Input)
+	}
 	op, _ := s.device.PackageRef.Operation(d.Operation)
 	required, _ := op.Input["required"].([]any)
 	for _, key := range required {

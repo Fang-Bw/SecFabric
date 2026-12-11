@@ -4,11 +4,14 @@
 package svc
 
 import (
+	"context"
+
 	"github.com/JimWen/secfabric/internal/admin"
 	"github.com/JimWen/secfabric/internal/app/restful/internal/config"
 	"github.com/JimWen/secfabric/internal/auth"
 	"github.com/JimWen/secfabric/internal/catalog"
 	"github.com/JimWen/secfabric/internal/change"
+	"github.com/JimWen/secfabric/internal/datakind"
 	"github.com/JimWen/secfabric/internal/dataquery"
 	"github.com/JimWen/secfabric/internal/device"
 	"github.com/JimWen/secfabric/internal/dispatch"
@@ -38,6 +41,7 @@ type ServiceContext struct {
 	Query         *query.Service
 	Executor      *executor.Executor
 	Health        *health.Scheduler
+	XDRMetadata   *datakind.XDRProvider
 }
 
 func NewServiceContext(c config.Config, db *gorm.DB) (*ServiceContext, error) {
@@ -65,5 +69,17 @@ func NewServiceContext(c config.Config, db *gorm.DB) (*ServiceContext, error) {
 	changes.SetLifecycleRecoveryHook(dispatches.QueueRecovery)
 	notifications := notification.New(db, authentication, keys, nil)
 	notifications.SetEgress(outbound)
-	return &ServiceContext{Dispatch: dispatches, Catalog: catalog.New(db, reg), DataQuery: dataquery.New(db, authentication, devices, exec, c.DataQuery.Options()), Changes: changes, Notifications: notifications, Config: c, DB: db, Auth: authentication, Admin: admin.New(authentication), Registry: reg, Devices: devices, Executor: exec, Query: queries, Health: health.New(db, devices, health.Options{Interval: c.Health.Interval, Concurrency: c.Health.Concurrency})}, nil
+	dqOpts := c.DataQuery.Options()
+	var xdrMeta *datakind.XDRProvider
+	if c.XDRMetadata.Enabled {
+		xdrMeta, err = datakind.NewXDRProvider(context.Background(), c.XDRMetadataConfig(), logx.Alert)
+		if err != nil {
+			return nil, err
+		}
+		datakind.SetActiveProvider(xdrMeta)
+		dqOpts.KindsProvider = func(context.Context) ([]datakind.Kind, error) {
+			return xdrMeta.Kinds(), nil
+		}
+	}
+	return &ServiceContext{Dispatch: dispatches, Catalog: catalog.New(db, reg), DataQuery: dataquery.New(db, authentication, devices, exec, dqOpts), Changes: changes, Notifications: notifications, Config: c, DB: db, Auth: authentication, Admin: admin.New(authentication), Registry: reg, Devices: devices, Executor: exec, Query: queries, Health: health.New(db, devices, health.Options{Interval: c.Health.Interval, Concurrency: c.Health.Concurrency}), XDRMetadata: xdrMeta}, nil
 }

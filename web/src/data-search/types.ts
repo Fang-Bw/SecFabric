@@ -42,6 +42,7 @@ export interface Dataset {
   kind: string;
   dataTypes: string[];
   pushdown: Record<string, string[]>;
+  requiredFilters?: { allOf?: string[]; anyOf?: string[] };
   maxRows: number;
   timePushdown: boolean;
 }
@@ -91,6 +92,7 @@ export interface Source {
   latencyMs: number;
   errorCode?: string;
   requiredConfig?: string[];
+  requiredFilters?: { allOf?: string[]; anyOf?: string[] };
   mappingErrors: number;
   errors: string[];
 }

@@ -87,6 +87,8 @@ Verification describes evidence, not a claim of live compatibility. Demo mapping
 | dbappsecurity-mingyu-waf | network.unblock_ip | mutation | block.list, allow.list, block.list, block.delete | octobus-impl | 可回滚 / reversible |
 | nsfocus-ads-v4-5-r90-f06 | network.block_ip | mutation | blacklist.add | octobus-impl | 不可回滚 / irreversible |
 | nsfocus-nips-v5-6-r11 | blocklist.read | readonly | blacklist.list | octobus-impl | — |
+| nsfocus-rsas-v6-0r04f04 | device.health | readonly | system.status | vendor-docs | — |
+| nsfocus-rsas-v6-0r04f04 | device.status.read | readonly | system.status | vendor-docs | — |
 | nsfocus-rsas-v6-0r04f04sp09 | device.status.read | readonly | getsystemstatus | octobus-impl | — |
 | nsfocus-waf-v6-0-7 | device.health | readonly | policy.list | octobus-impl | — |
 | nsfocus-waf-v6-0-7 | blocklist.read | readonly | policy.list | octobus-impl | — |
@@ -150,6 +152,8 @@ Verification describes evidence, not a claim of live compatibility. Demo mapping
 | threatbook-tip-v4 | x-threatbook.tip_v4.ip.reputation | readonly | ip.reputation | octobus-request | — |
 | threatbook-tdp | x-threatbook.domain.block | mutation | domain.block | octobus-request | 不可回滚 / irreversible |
 | threatbook-tdp | x-threatbook.tdp_host.host.compromised | readonly | compromised_host.list | octobus-request | — |
+| qihoo-epp-openapi | device.health | readonly | system.version.read | vendor-docs | — |
+| qihoo-epp-openapi | device.status.read | readonly | system.server.info, system.version.read | vendor-docs | — |
 | h3c-secpath | device.health | readonly | device.base | octobus-impl | — |
 | hillstone-fw-v5-5-r10 | network.address_group.read | readonly | address.query | octobus-impl | — |
 | hillstone-fw-v5-5-r10 | blocklist.read | readonly | address.query | octobus-impl | — |

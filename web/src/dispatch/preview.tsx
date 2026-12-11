@@ -1,3 +1,4 @@
+import { randomUUID } from '../lib/uuid';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -93,7 +94,7 @@ export function EventDispatch({ kind, event, initialReason, permissions, onClose
   const { t } = useTranslation(), action = useAction();
   const [reason, setReason] = useState(initialReason), [result, setResult] = useState<DispatchResponse>();
   // Keep one key through an uncertain network response so retrying does not create another ticket.
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const [idempotencyKey] = useState(() => randomUUID());
   const preview = useQuery({ queryKey: ['dispatch-preview', idempotencyKey], retry: false,
     queryFn: () => api<DispatchResponse>('/dispatches/preview', 'POST', { kind, event }) });
   const allowed = permissions.includes('dispatch:execute') && permissions.includes('change:create');

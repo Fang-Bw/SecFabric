@@ -16,9 +16,12 @@ func runDataset(ctx context.Context, e *executor.Executor, device executor.Devic
 	if !ok {
 		return executor.Result{}, fmt.Errorf("unknown dataset")
 	}
-	k, _ := device.PackageRef.DataKind(d.Kind)
+	k, _ := device.PackageRef.DataKindFor(d.Kind, d.DataTypes...)
 	if err := filter.Validate(c.Filter, k.FieldMap()); err != nil {
 		return executor.Result{}, err
+	}
+	if missing := d.MissingFilters(c.Filter); missing != nil && len(c.Input) == 0 {
+		return executor.Result{}, fmt.Errorf("SF_FILTER_REQUIRED: missing required dataset filters")
 	}
 	var tr filter.TimeRange
 	var err error

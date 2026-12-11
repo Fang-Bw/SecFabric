@@ -22,6 +22,9 @@ func catalogFixture(t *testing.T) map[string][]byte {
 	p, report := pkgspec.Load("../../packages/demo/demo-firewall")
 	require.Empty(t, report.Errors, report.String())
 	t.Chdir(t.TempDir())
+	for k, v := range p.Files {
+		p.Files[k] = bytes.ReplaceAll(v, []byte("\r\n"), []byte("\n"))
+	}
 	p.Files["package.yaml"] = bytes.Replace(p.Files["package.yaml"], []byte("version: "+p.Metadata.Version), []byte("version: 1.0.0"), 1)
 	writePackage(t, "demo-firewall", p.Files)
 	return p.Files

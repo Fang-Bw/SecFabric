@@ -1,7 +1,32 @@
 interfaces:
-  - operation: endpoint.list
+  - operation: endpoint.hosts_enriched.list
     class: dataset
     target: epp-hosts
+    fieldSource: vendor-docs
+    status: confirmed
+  - operation: endpoint.software_enriched.list
+    class: dataset
+    target: epp-software
+    fieldSource: vendor-docs
+    status: confirmed
+  - operation: endpoint.hardware_enriched.list
+    class: dataset
+    target: epp-hardware
+    fieldSource: vendor-docs
+    status: confirmed
+  - operation: endpoint.patches_enriched.list
+    class: dataset
+    target: epp-patches
+    fieldSource: vendor-docs
+    status: confirmed
+  - operation: endpoint.security_checks_enriched.list
+    class: dataset
+    target: epp-security-checks
+    fieldSource: vendor-docs
+    status: confirmed
+  - operation: stats.violations.list
+    class: dataset
+    target: epp-violations
     fieldSource: vendor-docs
     status: confirmed
   - operation: endpoint.group.list
@@ -19,21 +44,26 @@ interfaces:
     target: device.status.read
     fieldSource: vendor-docs
     status: confirmed
+  - operation: endpoint.list
+    class: raw
+    fieldSource: vendor-docs
+    status: confirmed
+    note: Base endpoint list operation composed by enriched XDR datasets and directly invocable via OAPI.
   - operation: endpoint.software.list
     class: raw
     fieldSource: vendor-docs
     status: confirmed
-    note: Requires m2s endpoint identifiers; kept as raw readonly operation until empty-parameter behavior is confirmed.
+    note: Raw m2s-scoped software operation composed by endpoint.software_enriched.list.
   - operation: endpoint.vulnerability.list
     class: raw
     fieldSource: vendor-docs
     status: confirmed
-    note: Requires m2s endpoint identifiers and returns Windows KB IDs rather than CVEs.
+    note: Raw m2s-scoped patch operation composed by endpoint.patches_enriched.list.
   - operation: endpoint.hardware.list
     class: raw
     fieldSource: vendor-docs
     status: confirmed
-    note: Requires m2s endpoint identifiers.
+    note: Raw m2s-scoped hardware operation composed by endpoint.hardware_enriched.list.
   - operation: endpoint.asset_reg.list
     class: raw
     fieldSource: vendor-docs
@@ -43,7 +73,7 @@ interfaces:
     class: raw
     fieldSource: vendor-docs
     status: confirmed
-    note: Single-endpoint baseline check query requiring m2.
+    note: Raw single-m2 baseline check operation composed by endpoint.security_checks_enriched.list.
   - operation: endpoint.resource_monitor.list
     class: raw
     fieldSource: vendor-docs
@@ -82,10 +112,6 @@ interfaces:
     fieldSource: vendor-docs
     status: confirmed
   - operation: stats.patch_trend.read
-    class: raw
-    fieldSource: vendor-docs
-    status: confirmed
-  - operation: stats.violations.list
     class: raw
     fieldSource: vendor-docs
     status: confirmed

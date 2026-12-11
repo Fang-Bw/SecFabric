@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { api } from './api'
+import { api, ApiError } from './api'
 import type { Me } from './types'
 import { ErrorNotice, Loading } from '../components/shared'
 const AuthContext = createContext<Me | null>(null)
@@ -14,6 +14,12 @@ export function RequireAuth() {
     staleTime: 0,
   })
   if (query.isPending) return <Loading />
+  // 未登录直接访问受保护深链（如 /packages?tab=catalog）时，通过前端路由同步跳回登录页，避免停留在 401 错误提示条。
+  if (
+    query.error instanceof ApiError &&
+    (query.error.status === 401 || query.error.code === 'SF_UNAUTHENTICATED')
+  )
+    return <Navigate to="/login" replace />
   if (query.error) return <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />
   if (query.data.user.mustChangePassword && location.pathname !== '/change-password')
     return <Navigate to="/change-password" replace />

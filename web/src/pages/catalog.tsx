@@ -147,7 +147,7 @@ export function CatalogPage() {
         {select("hasDatasets", ["true", "false"], "catalog.hasDatasets.")}
       </div>
       <ErrorNotice error={query.error ?? options.error} onRetry={() => { void query.refetch(); void options.refetch(); }} />
-      {query.isPending && <Loading />}
+      {query.isPending && !query.error && !options.error && <Loading />}
       {query.data && (
         <>
           {displayedGroups.map(group => <section className="catalog-group" key={group.id} aria-label={localized(group.title, i18n.language, group.id)}>

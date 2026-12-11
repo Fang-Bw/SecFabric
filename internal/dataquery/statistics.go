@@ -13,9 +13,32 @@ import (
 )
 
 func compareText(a, b string) int { return strings.Compare(a, b) }
+func defaultSortTimeField(fields map[string]datakind.Field) string {
+	for _, candidate := range []string{"event_time", "last_time", "process_time", "update_time", "first_time"} {
+		if f, ok := fields[candidate]; ok && f.Type == "TIME" {
+			return candidate
+		}
+	}
+	for k, f := range fields {
+		if f.Type == "TIME" {
+			return k
+		}
+	}
+	return "event_time"
+}
+
+func rowTimestamp(row map[string]any) (time.Time, bool) {
+	for _, candidate := range []string{"event_time", "last_time", "process_time", "update_time", "first_time"} {
+		if t, ok := datakind.Time(row[candidate]); ok {
+			return t, true
+		}
+	}
+	return time.Time{}, false
+}
+
 func sortRows(rows []map[string]any, keys []Sort, fields map[string]datakind.Field) error {
 	if len(keys) == 0 {
-		keys = []Sort{{Field: "event_time", Desc: true}}
+		keys = []Sort{{Field: defaultSortTimeField(fields), Desc: true}}
 	}
 	if len(keys) > 10 {
 		return auth.Invalid("At most 10 sort fields are allowed")
@@ -109,7 +132,7 @@ func timeline(s *session, span string) (Timeline, error) {
 		out.Buckets[i].Time = first.Add(time.Duration(i) * duration).Format(time.RFC3339Nano)
 	}
 	for _, row := range s.Rows {
-		at, ok := datakind.Time(row["event_time"])
+		at, ok := rowTimestamp(row)
 		if !ok || at.Before(s.Time.From) || !at.Before(s.Time.To) {
 			continue
 		}

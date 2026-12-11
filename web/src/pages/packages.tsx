@@ -520,7 +520,7 @@ export function PackagePage() {
           )}{' '}
           {tab === 'bindings' && (
             <div className="resource-stack">
-              <PackageContents datasets={[]} capabilities={p.support?.capabilities ?? []} />
+              <PackageContents showDatasets={false} datasets={[]} capabilities={p.support?.capabilities ?? []} />
               {p.bindings.map((binding) => (
                 <JsonViewer
                   key={binding.capability}

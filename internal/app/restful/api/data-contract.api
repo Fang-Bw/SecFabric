@@ -14,16 +14,34 @@ type (
  Field string `json:"field"`
  Desc bool `json:"desc,optional"`
  }
+ DataRequiredFilters {
+  AllOf []string `json:"allOf,omitempty"`
+  AnyOf []string `json:"anyOf,omitempty"`
+ }
+ DataQueryFieldFilter {
+  FieldKey string `json:"field_key"`
+  OptionKey string `json:"option_key"`
+  Content []string `json:"content,optional"`
+ }
+ DataQueryBuildParam {
+  BuildType string `json:"build_type,optional"`
+  Filters []DataQueryFieldFilter `json:"filters"`
+ }
  DataSearchRequest {
   Mode string `json:"mode,optional"`
   Kind string `json:"kind"`
+  Categories []string `json:"categories,optional"`
   DataTypes []string `json:"dataTypes,optional"`
+  DataTypesAlias []string `json:"data_types,optional"`
   Selector DataSelector `json:"selector,optional"`
   Time DataTime `json:"time,optional"`
   Filter interface{} `json:"filter,optional"`
+  QueryBuildParams []DataQueryBuildParam `json:"query_build_params,optional"`
   Q string `json:"q,optional"`
   Sort []DataSort `json:"sort,optional"`
   Limit int `json:"limit,optional"`
+  ResultFields []string `json:"result_fields,optional"`
+  IncludeRaw *bool `json:"include_raw,optional"`
  }
  DataBasis {
  Fetched int `json:"fetched"`
@@ -44,6 +62,7 @@ type (
   LatencyMs int64 `json:"latencyMs"`
   ErrorCode string `json:"errorCode,omitempty"`
   RequiredConfig []string `json:"requiredConfig,omitempty"`
+  RequiredFilters *DataRequiredFilters `json:"requiredFilters,omitempty"`
   MappingErrors int `json:"mappingErrors"`
   Errors []string `json:"errors"`
  }

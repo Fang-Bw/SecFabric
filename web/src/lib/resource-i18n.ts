@@ -39,6 +39,8 @@ export const resourceEn = {
   'queryErrors.SF_UPSTREAM_NOT_FOUND': 'Device does not support this endpoint: version or deployment differs.',
   'queryErrors.SF_UPSTREAM_UNAVAILABLE': 'Device service is unavailable. Try again later.',
   'queryErrors.SF_DATA_UNCONFIGURED': 'Configure the required device fields before searching this dataset.',
+  'queryErrors.SF_FILTER_REQUIRED':
+    'Add an anchor filter (such as host IP or host name) before querying this dataset.',
   'queryErrors.SF_UPSTREAM_HTTP':
     'The device could not be reached or returned an HTTP error.',
   'queryErrors.SF_UPSTREAM_TIMEOUT':
@@ -303,6 +305,8 @@ export const resourceZh: Record<keyof typeof resourceEn, string> = {
   'queryErrors.SF_UPSTREAM_NOT_FOUND': '设备不支持该接口，可能存在版本或部署差异。',
   'queryErrors.SF_UPSTREAM_UNAVAILABLE': '设备服务暂不可用，请稍后重试。',
   'queryErrors.SF_DATA_UNCONFIGURED': '请先补齐此数据集需要的设备配置。',
+  'queryErrors.SF_FILTER_REQUIRED':
+    '该数据集需先添加主机锚点筛选条件（如 agent_ip / host_name / source_id）后再检索。',
   'queryErrors.SF_UPSTREAM_HTTP': '无法连接设备或设备返回 HTTP 错误。',
   'queryErrors.SF_UPSTREAM_TIMEOUT': '设备请求超时，请稍后重试。',
   'queryErrors.SF_UPSTREAM_PROTOCOL': '设备响应不符合预期协议。',

@@ -1,7 +1,9 @@
+import { randomUUID } from "../lib/uuid";
 import type { Capability, JsonObject, JsonSchema } from "../lib/resources";
 import type {
   Basis,
   DataField,
+  DataKind,
   FilterChip,
   FilterNode,
   QueryTab,
@@ -163,9 +165,99 @@ export function pushdownCoverage(node: FilterNode, sources: SourceCatalog[]) {
 }
 export const resultCount = (basis: Basis) =>
   `${basis.matched}${basis.truncated ? "+" : ""}`;
+export function primaryTimeField(kind?: DataKind): string | undefined {
+  if (!kind || !kind.fields.length) {
+    return kind?.key === "intel" ? "last_seen" : "event_time";
+  }
+  const candidates = [
+    "event_time",
+    "last_time",
+    "process_time",
+    "update_time",
+    "first_time",
+    "last_seen",
+  ];
+  for (const name of candidates) {
+    if (kind.fields.some((f) => f.key === name && f.type === "TIME")) {
+      return name;
+    }
+  }
+  return kind.fields.find((f) => f.type === "TIME")?.key;
+}
+
+export function defaultSortForKind(
+  kind?: DataKind,
+): { field: string; desc: boolean }[] {
+  const field = primaryTimeField(kind);
+  return field ? [{ field, desc: true }] : [];
+}
+
+function nodeCompatibleWithKind(node: FilterNode, fields: Map<string, DataField>): boolean {
+  if (node.logic) {
+    return (node.children ?? []).every((child) => nodeCompatibleWithKind(child, fields));
+  }
+  if (!node.field || !node.op) return false;
+  if (node.field === "*") return node.op === "contains";
+  const field = fields.get(node.field);
+  return !!field && field.operators.includes(node.op);
+}
+
+// 切换数据种类时保留在新种类字段字典中同样合法的锚点过滤条件（如 XDR 跨表共用的 agent_ip / host_name / source_id），
+// 自动剔除原种类独有字段，避免按单机下钻资产/风险/基线时每次切换种类都丢失过滤条件触发 SF_FILTER_REQUIRED。
+export function compatibleFilters(
+  chips: FilterChip[],
+  nextKind?: DataKind,
+): FilterChip[] {
+  if (!nextKind?.fields.length) return [];
+  const fields = new Map(nextKind.fields.map((f) => [f.key, f]));
+  return chips.filter((chip) => nodeCompatibleWithKind(chip.node, fields));
+}
+
+export function normalizeTabForKinds(tab: QueryTab, kinds: DataKind[]): QueryTab {
+  const available = kinds.filter((k) => !k.reserved);
+  if (!available.length) return tab;
+  const matched = available.find((k) => k.key === tab.spec.kind);
+  if (matched) {
+    if (
+      matched.fields.length > 0 &&
+      tab.spec.sort?.length &&
+      tab.spec.sort.some(
+        (s) =>
+          !matched.fields.some(
+            (f) => f.key === s.field && !["JSON", "ARRAY"].includes(f.type),
+          ),
+      )
+    ) {
+      return {
+        ...tab,
+        spec: { ...tab.spec, sort: defaultSortForKind(matched) },
+      };
+    }
+    return tab;
+  }
+  const fallback =
+    available.find((k) => k.key === "event") ??
+    available.find((k) => k.key === "manage_object") ??
+    available[0];
+  return {
+    ...tab,
+    spec: {
+      ...tab.spec,
+      kind: fallback.key,
+      dataTypes: [],
+      filter: {},
+      selector: { deviceIds: [] },
+      sort: defaultSortForKind(fallback),
+    },
+    filters: [],
+    columns: [],
+    groups: [],
+  };
+}
+
 export function createTab(spec: Partial<SearchSpec> = {}): QueryTab {
   return {
-    id: crypto.randomUUID(),
+    id: randomUUID(),
     spec: {
       mode: "api",
       kind: "event",

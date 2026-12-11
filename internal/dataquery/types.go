@@ -2,10 +2,12 @@
 package dataquery
 
 import (
+	"context"
 	"time"
 
 	"github.com/JimWen/secfabric/internal/datakind"
 	"github.com/JimWen/secfabric/internal/dataquery/filter"
+	"github.com/JimWen/secfabric/internal/pkgspec"
 	"github.com/JimWen/secfabric/internal/query"
 )
 
@@ -13,6 +15,7 @@ type Options struct {
 	Concurrency, MaxRowsPerDevice, MaxRowsPerSearch, MaxSessionsPerUser, MaxSessionRows, MaxSessionBytes, MaxExportRows int
 	SessionTTL, Timeout, DeviceTimeout, MaxTimeSpan                                                                     time.Duration
 	Now                                                                                                                 func() time.Time
+	KindsProvider                                                                                                       func(context.Context) ([]datakind.Kind, error)
 	DisablePushdown                                                                                                     bool
 }
 
@@ -56,16 +59,31 @@ func (o Options) defaults() Options {
 	return o
 }
 
+type QueryFieldFilter struct {
+	FieldKey  string   `json:"field_key"`
+	OptionKey string   `json:"option_key"`
+	Content   []string `json:"content,omitempty"`
+}
+type QueryBuildParam struct {
+	BuildType string             `json:"build_type,omitempty"`
+	Filters   []QueryFieldFilter `json:"filters"`
+}
 type Request struct {
-	Mode      string          `json:"mode"`
-	Kind      string          `json:"kind"`
-	DataTypes []string        `json:"dataTypes"`
-	Selector  query.Selector  `json:"selector"`
-	Time      filter.TimeSpec `json:"time"`
-	Filter    filter.Node     `json:"filter"`
-	Q         string          `json:"q,omitempty"`
-	Sort      []Sort          `json:"sort"`
-	Limit     int             `json:"limit"`
+	Mode              string            `json:"mode"`
+	Kind              string            `json:"kind"`
+	Categories        []string          `json:"categories,omitempty"`
+	DataTypes         []string          `json:"dataTypes"`
+	DataTypesAlias    []string          `json:"data_types,omitempty"`
+	Selector          query.Selector    `json:"selector"`
+	Time              filter.TimeSpec   `json:"time"`
+	Filter            filter.Node       `json:"filter"`
+	QueryBuildParams  []QueryBuildParam `json:"query_build_params,omitempty"`
+	Q                 string            `json:"q,omitempty"`
+	Sort              []Sort            `json:"sort"`
+	Limit             int               `json:"limit"`
+	ResultFields      []string          `json:"result_fields,omitempty"`
+	IncludeRaw        *bool             `json:"include_raw,omitempty"`
+	noMatchedSubtypes bool
 }
 type Sort struct {
 	Field string `json:"field"`
@@ -77,21 +95,22 @@ type Basis struct {
 	Truncated bool `json:"truncated"`
 }
 type Source struct {
-	DeviceID       int64         `json:"deviceId"`
-	DeviceName     string        `json:"deviceName"`
-	Dataset        string        `json:"dataset"`
-	Status         string        `json:"status"`
-	Pushed         []filter.Node `json:"pushed"`
-	Local          filter.Node   `json:"local"`
-	TimePushed     bool          `json:"timePushed"`
-	Fetched        int           `json:"fetched"`
-	Matched        int           `json:"matched"`
-	Truncated      bool          `json:"truncated"`
-	LatencyMs      int64         `json:"latencyMs"`
-	ErrorCode      string        `json:"errorCode,omitempty"`
-	RequiredConfig []string      `json:"requiredConfig,omitempty"`
-	MappingErrors  int           `json:"mappingErrors"`
-	Errors         []string      `json:"errors"`
+	DeviceID        int64                    `json:"deviceId"`
+	DeviceName      string                   `json:"deviceName"`
+	Dataset         string                   `json:"dataset"`
+	Status          string                   `json:"status"`
+	Pushed          []filter.Node            `json:"pushed"`
+	Local           filter.Node              `json:"local"`
+	TimePushed      bool                     `json:"timePushed"`
+	Fetched         int                      `json:"fetched"`
+	Matched         int                      `json:"matched"`
+	Truncated       bool                     `json:"truncated"`
+	LatencyMs       int64                    `json:"latencyMs"`
+	ErrorCode       string                   `json:"errorCode,omitempty"`
+	RequiredConfig  []string                 `json:"requiredConfig,omitempty"`
+	RequiredFilters *pkgspec.RequiredFilters `json:"requiredFilters,omitempty"`
+	MappingErrors   int                      `json:"mappingErrors"`
+	Errors          []string                 `json:"errors"`
 }
 type Response struct {
 	ID        string           `json:"id"`

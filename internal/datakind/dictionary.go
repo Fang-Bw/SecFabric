@@ -36,19 +36,25 @@ type Field struct {
 	DataTypes     []string    `json:"data_types,omitempty"`
 	Operators     []string    `json:"operators"`
 }
+type Category struct {
+	Key   string    `json:"key"`
+	Title Localized `json:"title"`
+}
 type Subtype struct {
 	Key            string    `json:"key"`
+	Category       string    `json:"category,omitempty"`
 	Title          Localized `json:"title"`
 	DefaultColumns []string  `json:"default_columns,omitzero"`
 }
 type Kind struct {
-	Key            string    `json:"key"`
-	TimeSemantics  string    `json:"time_semantics,omitempty"`
-	Title          Localized `json:"title"`
-	Reserved       bool      `json:"reserved"`
-	DataTypes      []Subtype `json:"data_types"`
-	Fields         []Field   `json:"fields"`
-	DefaultColumns []string  `json:"default_columns,omitzero"`
+	Key            string     `json:"key"`
+	TimeSemantics  string     `json:"time_semantics,omitempty"`
+	Title          Localized  `json:"title"`
+	Reserved       bool       `json:"reserved"`
+	Categories     []Category `json:"categories,omitempty"`
+	DataTypes      []Subtype  `json:"data_types"`
+	Fields         []Field    `json:"fields"`
+	DefaultColumns []string   `json:"default_columns,omitzero"`
 }
 
 // Columns returns ordered subtype defaults for one distinct selection, then
@@ -179,6 +185,7 @@ func Lookup(key string) (Kind, bool) {
 			continue
 		}
 		k.Fields = slices.Clone(k.Fields)
+		k.Categories = slices.Clone(k.Categories)
 		k.DataTypes = slices.Clone(k.DataTypes)
 		for i := range k.DataTypes {
 			k.DataTypes[i].DefaultColumns = slices.Clone(k.DataTypes[i].DefaultColumns)

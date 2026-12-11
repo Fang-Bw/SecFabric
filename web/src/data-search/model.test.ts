@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   activeFilter,
+  compatibleFilters,
   splitTextFilters,
   valueMode,
   leafValue,
@@ -9,6 +10,7 @@ import {
   resultCount,
   createTab,
   loadTabs,
+  normalizeTabForKinds,
   saveTabs,
   investigate,
   responseChoices,
@@ -246,3 +248,65 @@ it("R20 integer configuration filters retain numbers and reject fractions", () =
     expect(() => leafValue(field("INT"), "eq", [value])).toThrow();
   }
 });
+
+it("generates a valid UUIDv4 when crypto.randomUUID is unavailable on plain HTTP IP origins", () => {
+  // 模拟非安全上下文（http://内网IP）：crypto.randomUUID 不可用，仅保留 getRandomValues。
+  const desc = Object.getOwnPropertyDescriptor(globalThis.crypto, "randomUUID");
+  Object.defineProperty(globalThis.crypto, "randomUUID", { value: undefined, configurable: true });
+  try {
+    const tab = createTab();
+    expect(tab.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+  } finally {
+    if (desc) Object.defineProperty(globalThis.crypto, "randomUUID", desc);
+    else delete (globalThis.crypto as { randomUUID?: unknown }).randomUUID;
+  }
+});
+
+it("normalizes default event tab to manage_object and process_time under XDR metadata mode", () => {
+  const tab = createTab();
+  const normalized = normalizeTabForKinds(tab, [
+    {
+      key: "manage_object",
+      time_semantics: "state",
+      title: { zh: "管理对象", en: "Manage object" },
+      reserved: false,
+      data_types: [{ key: "manage_object_host", title: { zh: "主机", en: "Host" } }],
+      fields: [
+        {
+          key: "process_time",
+          title: { zh: "处理时间", en: "Process time" },
+          type: "TIME",
+          tier: "common",
+          facet: false,
+          default_column: true,
+          operators: ["between"],
+        },
+      ],
+    },
+  ]);
+  expect(normalized.spec.kind).toBe("manage_object");
+  expect(normalized.spec.dataTypes).toEqual([]);
+  expect(normalized.spec.sort).toEqual([{ field: "process_time", desc: true }]);
+});
+
+it("retains compatible anchor filters across kind switches while dropping kind-specific fields", () => {
+  const vulKind = {
+    key: "vul",
+    time_semantics: "state" as const,
+    title: { zh: "风险", en: "Risk" },
+    reserved: false,
+    data_types: [{ key: "vul_patch", title: { zh: "补丁风险", en: "Patch risk" } }],
+    fields: [
+      { key: "agent_ip", title: { zh: "主机IP", en: "Host IP" }, type: "IP", tier: "common", facet: true, default_column: true, operators: ["eq", "in"] },
+      { key: "vul_name", title: { zh: "风险名称", en: "Risk name" }, type: "STRING", tier: "core", facet: true, default_column: true, operators: ["eq", "contains"] },
+    ],
+  };
+  const chips = [
+    { node: { field: "agent_ip", op: "eq", value: "192.0.2.11" }, enabled: true },
+    { node: { field: "pkg_name", op: "contains", value: "openssl" }, enabled: true },
+  ];
+  expect(compatibleFilters(chips, vulKind)).toEqual([
+    { node: { field: "agent_ip", op: "eq", value: "192.0.2.11" }, enabled: true },
+  ]);
+});
+

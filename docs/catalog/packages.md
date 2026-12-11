@@ -39,6 +39,7 @@ Verification describes evidence, not a claim of live compatibility. Demo mapping
 | ids-ips | 绿盟科技（NSFOCUS） | [nsfocus-ads-v4-5-r90-f06](../../packages/ids-ips/nsfocus-ads-v4-5-r90-f06) | 0.1.2 | 4.5-r90-f06 | optional | octobus | octobus-request | 2 | 1 | 0 | 0.0% | 0.0% |
 | ids-ips | 绿盟科技（NSFOCUS） | [nsfocus-ids-v5-6-r10-f02](../../packages/ids-ips/nsfocus-ids-v5-6-r10-f02) | 0.1.2 | 5.6-r10-f02 | optional | octobus | octobus-impl | 1 | 0 | 0 | 100.0% | 100.0% |
 | ids-ips | 绿盟科技（NSFOCUS） | [nsfocus-nips-v5-6-r11](../../packages/ids-ips/nsfocus-nips-v5-6-r11) | 0.1.4 | 5.6-r11 | optional | octobus | octobus-impl | 5 | 1 | 0 | 100.0% | 100.0% |
+| vuln | 绿盟科技（NSFOCUS） | [nsfocus-rsas-v6-0r04f04](../../packages/vuln/nsfocus-rsas-v6-0r04f04) | 1.0.0 | V6.0R04F04 | optional | vendor-docs | vendor-docs | 23 | 2 | 4 | 100.0% | 100.0% |
 | vuln | 绿盟科技（NSFOCUS） | [nsfocus-rsas-v6-0r04f04sp09](../../packages/vuln/nsfocus-rsas-v6-0r04f04sp09) | 0.1.2 | 6.0r04f04sp09 | optional | octobus | octobus-request | 42 | 1 | 0 | 100.0% | 100.0% |
 | waf | 绿盟科技（NSFOCUS） | [nsfocus-waf-v6-0-7](../../packages/waf/nsfocus-waf-v6-0-7) | 1.0.4 | 6.0.7 | optional | octobus | octobus-request | 4 | 4 | 1 | 100.0% | 100.0% |
 | apt-sandbox | 启明星辰（Venus） | [venus-tar](../../packages/apt-sandbox/venus-tar) | 0.1.3 | unspecified | optional | octobus | octobus-request | 12 | 2 | 1 | 100.0% | 100.0% |
@@ -75,6 +76,7 @@ Verification describes evidence, not a claim of live compatibility. Demo mapping
 | intel | 微步在线（ThreatBook） | [threatbook-tip-v4](../../packages/intel/threatbook-tip-v4) | 0.1.2 | v4 | optional | octobus | octobus-request | 1 | 1 | 1 | 100.0% | 100.0% |
 | ndr | 微步在线（ThreatBook） | [threatbook-tdp](../../packages/ndr/threatbook-tdp) | 0.1.4 | unspecified | optional | octobus | octobus-request | 3 | 2 | 1 | 100.0% | 100.0% |
 | ndr | 微步在线（ThreatBook） | [threatbook-tdp-v3-3-10](../../packages/ndr/threatbook-tdp-v3-3-10) | 1.0.7 | 3.3.10 | optional | flocks | flocks | 102 | 0 | 0 | 100.0% | 100.0% |
+| edr | 360（Qihoo360） | [qihoo-epp-openapi](../../packages/edr/qihoo-epp-openapi) | 1.0.0 | >=5130 | optional | vendor-docs | vendor-docs | 29 | 2 | 7 | 100.0% | 100.0% |
 | edr | 360（Qihoo360） | [qihoo-epp-v10-0-0-08331](../../packages/edr/qihoo-epp-v10-0-0-08331) | 0.1.3 | 10.0.0.08331 | optional | octobus | octobus-impl | 7 | 0 | 2 | 100.0% | 100.0% |
 | firewall | 360（Qihoo360） | [qihoo360-firewall-v5-5](../../packages/firewall/qihoo360-firewall-v5-5) | 1.0.7 | V5.5R605P000B20240625 | optional | flocks | flocks | 482 | 0 | 0 | 100.0% | 0.0% |
 | waf | 360（Qihoo360） | [qihoo360-waf-v5-5](../../packages/waf/qihoo360-waf-v5-5) | 1.0.7 | 5.5 | optional | flocks | flocks | 75 | 0 | 0 | 100.0% | 0.0% |
