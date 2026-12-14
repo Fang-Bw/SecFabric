@@ -282,6 +282,13 @@ const en = {
   "permission.token": "Tokens",
   "permission.settings": "Settings",
   "permission.protected": "Protected targets",
+  "devices.xdrTagGuideTitle": "XDR domain & topology tagging (optional)",
+  "devices.xdrTagGuideHelp": "Use xdr.data_domain to correlate third-party devices with the same XDR control plane, and set sf.role=xdr-internal on internal Doris warehouses so external-only queries can exclude them.",
+  "devices.presetVendor": "Apply third-party vendor preset",
+  "devices.presetXdrInternal": "Apply XDR internal store preset",
+  "devices.consoleSummary": "Status {{status}} · {{total}} items · {{latency}}ms",
+  "support.searchDataset": "Search",
+  "tokens.personalLink": "My tokens & personal API keys",
 };
 const zh: Record<keyof typeof en, string> = {
   brand: "SecFabric",
@@ -537,6 +544,13 @@ const zh: Record<keyof typeof en, string> = {
   "permission.token": "Token",
   "permission.settings": "设置",
   "permission.protected": "保护清单",
+  "devices.xdrTagGuideTitle": "XDR 管控域与角色打标引导（可选）",
+  "devices.xdrTagGuideHelp": "通过 xdr.data_domain 将第三方安全设备绑定至同一 XDR 管控域；对内置 Doris 数仓标记 sf.role=xdr-internal 可在跨设备检索中按需排除，避免结果重复叠加。",
+  "devices.presetVendor": "套用第三方设备标签预设",
+  "devices.presetXdrInternal": "套用 XDR 内建数仓标签预设",
+  "devices.consoleSummary": "状态码 {{status}} · 共 {{total}} 条 · 耗时 {{latency}}ms",
+  "support.searchDataset": "去检索",
+  "tokens.personalLink": "前往个人中心管理 API Token",
 };
 void i18n.use(initReactI18next).init({
   resources: {

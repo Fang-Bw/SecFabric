@@ -30,10 +30,11 @@ import {
   rowTargets,
   type Investigation,
 } from "./model";
-import type { DataField, SearchSpec } from "./types";
+import type { DataField, DataKind, SearchSpec } from "./types";
 
 export function InvestigationMenu({
   row,
+  kinds,
   fields,
   capabilities,
   permissions,
@@ -42,6 +43,7 @@ export function InvestigationMenu({
   children,
 }: {
   row: JsonObject;
+  kinds?: DataKind[];
   fields: DataField[];
   capabilities: Capability[];
   permissions: string[];
@@ -51,7 +53,7 @@ export function InvestigationMenu({
 }) {
   const { t, i18n } = useTranslation(),
     navigate = useNavigate();
-  const actions = investigate(row),
+  const actions = investigate(row, kinds),
     responses = rowTargets(row, fields)
       .flatMap((target) =>
         responseChoices(
@@ -171,6 +173,14 @@ function displayValue(
     );
   return typeof value === "object" ? JSON.stringify(value) : String(value);
 }
+function isEmptyFieldValue(v: unknown): boolean {
+  return (
+    v === undefined ||
+    v === null ||
+    v === "" ||
+    (Array.isArray(v) && v.length === 0)
+  );
+}
 function RowDetail({
   row,
   fields,
@@ -184,7 +194,8 @@ function RowDetail({
   onDispatch?: () => void;
   onDetails?: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useTranslation(),
+    [nonEmptyOnly, setNonEmptyOnly] = useState(true);
   const groups = [
     ["common", "standard"],
     ["core", "core"],
@@ -193,15 +204,34 @@ function RowDetail({
   ];
   return (
     <div className="ds-row-detail">
-      {onDetails && <Button variant="outline" onClick={onDetails}>{t("common.details")}</Button>}
-      {onDispatch && <Button variant="outline" onClick={onDispatch}>{t("dispatch.action")}</Button>}
+      <div className="ds-toolbar">
+        {onDetails && (
+          <Button variant="outline" onClick={onDetails}>
+            {t("common.details")}
+          </Button>
+        )}
+        {onDispatch && (
+          <Button variant="outline" onClick={onDispatch}>
+            {t("dispatch.action")}
+          </Button>
+        )}
+        <label className="checkbox-label">
+          <input
+            type="checkbox"
+            checked={nonEmptyOnly}
+            onChange={(e) => setNonEmptyOnly(e.target.checked)}
+          />
+          {t("data.nonEmptyOnly")}
+        </label>
+      </div>
       {groups.map(([tier, label]) => {
         const list = fields.filter(
           (f) =>
             f.key !== "raw" &&
             (tier === "extension"
               ? f.key.startsWith("x-")
-              : !f.key.startsWith("x-") && f.tier === tier),
+              : !f.key.startsWith("x-") && f.tier === tier) &&
+            (!nonEmptyOnly || !isEmptyFieldValue(row[f.key])),
         );
         if (!list.length) return null;
         return (
@@ -239,6 +269,7 @@ function RowDetail({
 }
 export function ResultsTable({
   kind = "event",
+  kinds,
   rows,
   fields,
   columns,
@@ -250,6 +281,7 @@ export function ResultsTable({
   onInvestigate,
 }: {
   kind?: string;
+  kinds?: DataKind[];
   rows: JsonObject[];
   fields: DataField[];
   columns: string[];
@@ -269,6 +301,7 @@ export function ResultsTable({
   const menu = (row: JsonObject, children?: React.ReactNode) => (
     <InvestigationMenu
       row={row}
+      kinds={kinds}
       fields={fields}
       capabilities={capabilities}
       permissions={permissions}

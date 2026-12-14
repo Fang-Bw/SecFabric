@@ -400,7 +400,45 @@ function DeviceWizard({
               errors={errors}
             />
           )}{' '}
-          {step === 2 && <LabelSelector value={labels} onChange={setLabels} />}{' '}
+          {step === 2 && (
+            <div className="resource-stack">
+              <div className="notice">
+                <strong>{t('devices.xdrTagGuideTitle')}</strong>
+                <p className="hint">{t('devices.xdrTagGuideHelp')}</p>
+                <div className="ds-toolbar">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setLabels({
+                        ...labels,
+                        'sf.role': 'vendor',
+                        'xdr.data_domain': labels['xdr.data_domain'] || 'default',
+                      })
+                    }
+                  >
+                    {t('devices.presetVendor')}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      setLabels({
+                        ...labels,
+                        'sf.role': 'xdr-internal',
+                        'xdr.data_domain': labels['xdr.data_domain'] || 'default',
+                      })
+                    }
+                  >
+                    {t('devices.presetXdrInternal')}
+                  </Button>
+                </div>
+              </div>
+              <LabelSelector value={labels} onChange={setLabels} />
+            </div>
+          )}{' '}
           {step === 3 && (
             <>
               <p className="muted">
@@ -657,7 +695,7 @@ export function DevicePage() {
               </div>
             </>
           )}{' '}
-          {tab === 'support' && <DeviceSupport support={d.support} />}
+          {tab === 'support' && <DeviceSupport support={d.support} deviceId={d.id} />}
 {tab === 'status' && (packages.isLoading || pkg.isLoading ? <Loading /> : packages.error || pkg.error ? <ErrorNotice error={packages.error ?? pkg.error} /> : <DeviceStatus device={d} pkg={pkg.data} canQuery={debug} canReadPackage={me.permissions.includes('package:read')} />)}
           {tab === 'debug' &&
             (pkg.isPending ? (
@@ -767,7 +805,25 @@ function OperationConsole({
             insecureTLS={result.insecureTLS === true}
             truncated={result.truncated === true}
           />
-          <JsonViewer value={result.data} />
+          <p className="hint">
+            {t('devices.consoleSummary', {
+              status: String(result.status ?? 200),
+              total: String(
+                result.total ??
+                  (Array.isArray(result.items) ? result.items.length : 0),
+              ),
+              latency: String(result.latencyMs ?? 0),
+            })}
+          </p>
+          <JsonViewer
+            value={
+              result.data !== null && result.data !== undefined
+                ? result.data
+                : Array.isArray(result.items)
+                  ? result.items
+                  : result
+            }
+          />
         </>
       )}
     </div>

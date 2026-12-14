@@ -113,14 +113,15 @@ type Source struct {
 	Errors          []string                 `json:"errors"`
 }
 type Response struct {
-	ID        string           `json:"id"`
-	Status    string           `json:"status"`
-	Partial   bool             `json:"partial"`
-	Sources   []Source         `json:"sources"`
-	Rows      []map[string]any `json:"rows"`
-	Basis     Basis            `json:"basis"`
-	LatencyMs int64            `json:"latencyMs"`
-	Time      filter.TimeRange `json:"time"`
+	ID             string           `json:"id"`
+	Status         string           `json:"status"`
+	Partial        bool             `json:"partial"`
+	MatchedDevices int              `json:"matchedDevices"`
+	Sources        []Source         `json:"sources"`
+	Rows           []map[string]any `json:"rows"`
+	Basis          Basis            `json:"basis"`
+	LatencyMs      int64            `json:"latencyMs"`
+	Time           filter.TimeRange `json:"time"`
 }
 type session struct {
 	Owner     int64

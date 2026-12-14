@@ -362,7 +362,7 @@ function SecretField({
             {t('schema.keep')}
           </Button>
         )}
-        {!cleared && (
+        {stored && !cleared && (
           <Button
             type="button"
             variant="ghost"

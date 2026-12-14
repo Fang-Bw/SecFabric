@@ -16,7 +16,7 @@ import (
 func TestErrorCodeTableMatchesProduction(t *testing.T) {
 	root := filepath.Join("..", "..")
 	pattern := regexp.MustCompile(`\bSF_[A-Z][A-Z0-9_]*\b`)
-	ignored := map[string]bool{"SF_CONFIG_": true, "SF_SECRET_": true, "SF_BOOTSTRAP_ADMIN_PASSWORD": true, "SF_META_DSN": true, "SF_EGRESS_PROXY": true, "SF_GUARD_": true, "SF_CHANGE_SCHEDULER": true, "SF_WEBHOOK_SCHEDULER": true}
+	ignored := map[string]bool{"SF_CONFIG_": true, "SF_SECRET_": true, "SF_BOOTSTRAP_ADMIN_PASSWORD": true, "SF_META_DSN": true, "SF_EGRESS_PROXY": true, "SF_GUARD_": true, "SF_CHANGE_SCHEDULER": true, "SF_WEBHOOK_SCHEDULER": true, "SF_XDR_METADATA_DSN": true, "SF_XDR_METADATA_SNAPSHOT": true}
 	codes := map[string]bool{}
 	for _, directory := range []string{"internal", "cmd"} {
 		err := filepath.WalkDir(filepath.Join(root, directory), func(path string, d fs.DirEntry, err error) error {

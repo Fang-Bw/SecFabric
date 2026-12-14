@@ -15,6 +15,7 @@ type Options = {
   fetch: typeof fetch
   redirect: (path: string) => void
   pathname: () => string
+  location?: () => string
 }
 function errorFields(value: unknown): {
   code?: string
@@ -56,8 +57,19 @@ export function createClient(options: Options) {
     const current = options.pathname()
     if (response.status === 401 || (response.ok && ['/auth/logout', '/auth/login'].includes(path)))
       clearSearchSessions()
-    if (response.status === 401 && current !== '/login')
-      options.redirect('/login')
+    if (response.status === 401 && current !== '/login') {
+      const target = options.location?.()
+      const redirect =
+        target &&
+        target !== '/' &&
+        target.startsWith('/') &&
+        !target.startsWith('//') &&
+        !target.startsWith('/login') &&
+        !target.startsWith('/change-password')
+          ? '/login?redirect=' + encodeURIComponent(target)
+          : '/login'
+      options.redirect(redirect)
+    }
     let data: unknown
     try {
       data = await response.json()
@@ -90,6 +102,7 @@ export const api = createClient({
   fetch: (...args) => fetch(...args),
   redirect: (path) => window.location.assign(path),
   pathname: () => window.location.pathname,
+  location: () => window.location.pathname + window.location.search,
 })
 export function queryString(
   values: Record<string, string | number | undefined>,

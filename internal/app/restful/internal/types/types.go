@@ -432,20 +432,22 @@ type DataSearchRequest struct {
 }
 
 type DataSearchResponse struct {
-	ID        string                   `json:"id"`
-	Status    string                   `json:"status"`
-	Partial   bool                     `json:"partial"`
-	Sources   []DataSource             `json:"sources"`
-	Rows      []map[string]interface{} `json:"rows"`
-	Basis     DataBasis                `json:"basis"`
-	LatencyMs int64                    `json:"latencyMs"`
-	Time      map[string]string        `json:"time"`
+	ID             string                   `json:"id"`
+	Status         string                   `json:"status"`
+	Partial        bool                     `json:"partial"`
+	MatchedDevices int                      `json:"matchedDevices"`
+	Sources        []DataSource             `json:"sources"`
+	Rows           []map[string]interface{} `json:"rows"`
+	Basis          DataBasis                `json:"basis"`
+	LatencyMs      int64                    `json:"latencyMs"`
+	Time           map[string]string        `json:"time"`
 }
 
 type DataSelector struct {
-	Labels      map[string]string `json:"labels,optional"`
-	DeviceIds   []int64           `json:"deviceIds,optional"`
-	DeviceTypes []string          `json:"deviceTypes,optional"`
+	Labels        map[string]string `json:"labels,optional"`
+	ExcludeLabels map[string]string `json:"excludeLabels,optional"`
+	DeviceIds     []int64           `json:"deviceIds,optional"`
+	DeviceTypes   []string          `json:"deviceTypes,optional"`
 }
 
 type DataSessionRequest struct {
@@ -477,6 +479,38 @@ type DataSource struct {
 	RequiredFilters *DataRequiredFilters `json:"requiredFilters,omitempty"`
 	MappingErrors   int                  `json:"mappingErrors"`
 	Errors          []string             `json:"errors"`
+}
+
+type DataSourceEntry struct {
+	DeviceID            int64                `json:"deviceId"`
+	DeviceName          string               `json:"deviceName"`
+	PackageName         string               `json:"packageName"`
+	PackageVersion      string               `json:"packageVersion"`
+	Vendor              string               `json:"vendor"`
+	DeviceLabels        map[string]string    `json:"deviceLabels"`
+	HealthStatus        string               `json:"healthStatus"`
+	DatasetID           string               `json:"datasetId"`
+	Kind                string               `json:"kind"`
+	DataTypes           []string             `json:"dataTypes"`
+	TimePushdown        bool                 `json:"timePushdown"`
+	Pushdown            map[string][]string  `json:"pushdown"`
+	RequiredFilters     *DataRequiredFilters `json:"requiredFilters,omitempty"`
+	MaxRows             int                  `json:"maxRows"`
+	MaxTimeSpan         string               `json:"maxTimeSpan,omitempty"`
+	RequireTimePushdown bool                 `json:"requireTimePushdown,omitempty"`
+	FieldSource         string               `json:"fieldSource,omitempty"`
+}
+
+type DataSourcesFilter struct {
+	Kind     string `form:"kind,optional"`
+	DataType string `form:"dataType,optional"`
+}
+
+type DataSourcesResponse struct {
+	Kind           string              `json:"kind,omitempty"`
+	CommonPushdown map[string][]string `json:"commonPushdown"`
+	Sources        []DataSourceEntry   `json:"sources"`
+	Total          int                 `json:"total"`
 }
 
 type DataTime struct {
@@ -960,19 +994,23 @@ type OAPIChangesResponse struct {
 }
 
 type OAPIDataSourceEntry struct {
-	DeviceID        int64                `json:"deviceId"`
-	DeviceName      string               `json:"deviceName"`
-	PackageName     string               `json:"packageName"`
-	PackageVersion  string               `json:"packageVersion"`
-	HealthStatus    string               `json:"healthStatus"`
-	DatasetID       string               `json:"datasetId"`
-	Kind            string               `json:"kind"`
-	DataTypes       []string             `json:"dataTypes"`
-	TimePushdown    bool                 `json:"timePushdown"`
-	Pushdown        map[string][]string  `json:"pushdown"`
-	RequiredFilters *DataRequiredFilters `json:"requiredFilters,omitempty"`
-	MaxRows         int                  `json:"maxRows"`
-	FieldSource     string               `json:"fieldSource,omitempty"`
+	DeviceID            int64                `json:"deviceId"`
+	DeviceName          string               `json:"deviceName"`
+	PackageName         string               `json:"packageName"`
+	PackageVersion      string               `json:"packageVersion"`
+	Vendor              string               `json:"vendor"`
+	DeviceLabels        map[string]string    `json:"deviceLabels"`
+	HealthStatus        string               `json:"healthStatus"`
+	DatasetID           string               `json:"datasetId"`
+	Kind                string               `json:"kind"`
+	DataTypes           []string             `json:"dataTypes"`
+	TimePushdown        bool                 `json:"timePushdown"`
+	Pushdown            map[string][]string  `json:"pushdown"`
+	RequiredFilters     *DataRequiredFilters `json:"requiredFilters,omitempty"`
+	MaxRows             int                  `json:"maxRows"`
+	MaxTimeSpan         string               `json:"maxTimeSpan,omitempty"`
+	RequireTimePushdown bool                 `json:"requireTimePushdown,omitempty"`
+	FieldSource         string               `json:"fieldSource,omitempty"`
 }
 
 type OAPIDataSourcesFilter struct {
@@ -988,14 +1026,16 @@ type OAPIDataSourcesResponse struct {
 }
 
 type OAPIDatasetSupport struct {
-	ID              string               `json:"id"`
-	Kind            string               `json:"kind"`
-	DataTypes       []string             `json:"dataTypes"`
-	Pushdown        map[string][]string  `json:"pushdown"`
-	RequiredFilters *DataRequiredFilters `json:"requiredFilters,omitempty"`
-	MaxRows         int                  `json:"maxRows"`
-	TimePushdown    bool                 `json:"timePushdown"`
-	FieldSource     string               `json:"fieldSource,omitempty"`
+	ID                  string               `json:"id"`
+	Kind                string               `json:"kind"`
+	DataTypes           []string             `json:"dataTypes"`
+	Pushdown            map[string][]string  `json:"pushdown"`
+	RequiredFilters     *DataRequiredFilters `json:"requiredFilters,omitempty"`
+	MaxRows             int                  `json:"maxRows"`
+	MaxTimeSpan         string               `json:"maxTimeSpan,omitempty"`
+	RequireTimePushdown bool                 `json:"requireTimePushdown,omitempty"`
+	TimePushdown        bool                 `json:"timePushdown"`
+	FieldSource         string               `json:"fieldSource,omitempty"`
 }
 
 type OAPIDecisionRequest struct {

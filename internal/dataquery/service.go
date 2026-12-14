@@ -65,22 +65,44 @@ func (s *Service) Kinds(ctx context.Context) ([]datakind.Kind, error) {
 		return nil, err
 	}
 	entries := map[string]datakind.Kind{}
+	xdrKeys := map[string]bool{}
+	// XDR 五张大表在语义上替代的旧内置种类，开启 XDR 模式时不再混出以免语义重复。
+	xdrSupersededBuiltins := map[string]bool{"alert": true, "vulnerability": true, "risk": true}
 	for _, k := range kinds {
 		entries[k.Key] = k
+		if externalXDR {
+			xdrKeys[k.Key] = true
+		}
+	}
+	if externalXDR {
+		builtins, err := datakind.Load()
+		if err != nil {
+			return nil, err
+		}
+		for _, b := range builtins {
+			if !xdrKeys[b.Key] && !xdrSupersededBuiltins[b.Key] {
+				entries[b.Key] = b
+			}
+		}
 	}
 	for _, record := range packages {
 		p, err := registry.Decode(record)
 		if err != nil {
 			return nil, err
 		}
-		if !externalXDR {
-			for _, ds := range p.Datasets {
-				if resolved, ok := p.DataKindFor(ds.Kind, ds.DataTypes...); ok {
-					mergeResolvedDatasetKind(entries, resolved)
-				}
+		for _, ds := range p.Datasets {
+			// 开启外部 XDR 时保留其权威大表契约；非重叠内置种类（如 event/config/intel）仍允许合并已安装包子类。
+			if externalXDR && (xdrKeys[ds.Kind] || xdrSupersededBuiltins[ds.Kind]) {
+				continue
+			}
+			if resolved, ok := p.DataKindFor(ds.Kind, ds.DataTypes...); ok {
+				mergeResolvedDatasetKind(entries, resolved)
 			}
 		}
 		for _, ext := range p.DataExtensions {
+			if externalXDR && xdrSupersededBuiltins[ext.Key] {
+				continue
+			}
 			mergeKind(entries, ext)
 		}
 	}
@@ -243,7 +265,7 @@ func (s *Service) Search(ctx context.Context, r Request) (Response, error) {
 		}(i, row)
 	}
 	wg.Wait()
-	out := Response{Status: "complete", Sources: []Source{}, Rows: []map[string]any{}, Time: tr}
+	out := Response{Status: "complete", MatchedDevices: len(selected), Sources: []Source{}, Rows: []map[string]any{}, Time: tr}
 	for _, result := range results {
 		out.Rows = append(out.Rows, result.rows...)
 		for _, source := range result.sources {
@@ -400,6 +422,9 @@ func sourceError(row model.Device, dataset string, err error) Source {
 	if e.Code == "SF_UPSTREAM_NOT_FOUND" {
 		status = "unsupported"
 	}
+	if e.Code == "SF_FILTER_REQUIRED" {
+		status = "filter_required"
+	}
 	return Source{DeviceID: row.ID, DeviceName: row.Name, Dataset: dataset, Status: status, ErrorCode: e.Code, Pushed: []filter.Node{}, Errors: []string{}}
 }
 
@@ -441,6 +466,12 @@ func (s *Service) fetchDataset(ctx context.Context, row model.Device, device exe
 		source.Status, source.ErrorCode, source.RequiredFilters = "filter_required", "SF_FILTER_REQUIRED", missingFilters
 		return
 	}
+	if d.Limits.MaxTimeSpan != "" {
+		if maxSpan, err := time.ParseDuration(d.Limits.MaxTimeSpan); err == nil && maxSpan > 0 && !tr.From.IsZero() && !tr.To.IsZero() && tr.To.Sub(tr.From) > maxSpan {
+			source.Status, source.ErrorCode = "time_range_exceeded", "SF_TIME_RANGE_EXCEEDED"
+			return
+		}
+	}
 	if limit == 0 {
 		source.Truncated = true
 		return
@@ -452,6 +483,10 @@ func (s *Service) fetchDataset(ctx context.Context, row model.Device, device exe
 		return
 	}
 	source.Pushed, source.TimePushed = plan.Pushed, plan.TimePushed
+	if d.Limits.RequireTimePushdown && !plan.TimePushed {
+		source.Status, source.ErrorCode = "filter_required", "SF_FILTER_REQUIRED"
+		return
+	}
 	result, err := s.executor.Invoke(ctx, device, d.Operation, plan.Input, executor.WithLimit(limit))
 	if err != nil {
 		failure := sourceError(row, d.ID, err)

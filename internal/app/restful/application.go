@@ -52,7 +52,7 @@ func New(c Config, db *gorm.DB) (*Application, error) {
 		return nil, err
 	}
 	live := newRouter(guard)
-	server, err := rest.NewServer(c.RestConf, rest.WithChain(chain.New()), rest.WithRouter(live), rest.WithNotFoundHandler(notFound()), rest.WithNotAllowedHandler(notAllowed()))
+	server, err := rest.NewServer(c.RestConf, rest.WithChain(chain.New(middleware.Gzip)), rest.WithRouter(live), rest.WithNotFoundHandler(notFound()), rest.WithNotAllowedHandler(notAllowed()))
 	if err != nil {
 		return nil, err
 	}

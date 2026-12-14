@@ -277,12 +277,82 @@ export function createTab(spec: Partial<SearchSpec> = {}): QueryTab {
   };
 }
 export function tabSpec(tab: QueryTab): SearchSpec {
+  const filter = activeFilter(tab.filters);
+  const hasFilter = Object.keys(filter).length > 0;
   return {
     ...tab.spec,
-    q: undefined,
-    filter: activeFilter(tab.filters),
+    q: !hasFilter && tab.spec.q ? tab.spec.q : undefined,
+    filter: !hasFilter && tab.spec.q ? undefined : filter,
     limit: 50,
   };
+}
+export function parseDeepLinkSearch(search: string): {
+  spec?: Partial<SearchSpec>;
+  autorun: boolean;
+} {
+  const params = new URLSearchParams(search);
+  const keys = [
+    "kind",
+    "categories",
+    "dataTypes",
+    "q",
+    "deviceIds",
+    "xdr_domain",
+    "excludeInternal",
+    "from",
+    "to",
+    "autorun",
+  ];
+  if (!keys.some((k) => params.has(k))) {
+    return { autorun: false };
+  }
+  const spec: Partial<SearchSpec> = {};
+  const kind = params.get("kind")?.trim();
+  if (kind) spec.kind = kind;
+  const cats = params.get("categories");
+  if (cats) {
+    spec.categories = cats
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  const dataTypes = params.get("dataTypes");
+  if (dataTypes) {
+    spec.dataTypes = dataTypes
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+  } else if (kind && kind !== "event") {
+    spec.dataTypes = [];
+  }
+  const q = params.get("q")?.trim();
+  if (q) spec.q = q;
+  const selector: NonNullable<SearchSpec["selector"]> = {};
+  const deviceIdsRaw = params.get("deviceIds");
+  if (deviceIdsRaw) {
+    const ids = deviceIdsRaw
+      .split(",")
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isInteger(n) && n > 0);
+    if (ids.length) selector.deviceIds = ids;
+  }
+  const xdrDomain = params.get("xdr_domain")?.trim();
+  if (xdrDomain) selector.labels = { "xdr.data_domain": xdrDomain };
+  const excludeInternal = params.get("excludeInternal");
+  if (excludeInternal === "1" || excludeInternal === "true") {
+    selector.excludeLabels = { "sf.role": "xdr-internal" };
+  }
+  if (Object.keys(selector).length) spec.selector = selector;
+  const from = params.get("from")?.trim();
+  const to = params.get("to")?.trim();
+  if (from && to) {
+    spec.time = {
+      earliest: from,
+      latest: to,
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    };
+  }
+  return { spec, autorun: params.get("autorun") === "1" };
 }
 const storageKey = (id: number) => `secfabric-data-search:${id}`;
 export function saveTabs(
@@ -393,17 +463,47 @@ export interface Investigation {
   dataType?: string;
   filter: FilterNode;
 }
-export function investigate(row: JsonObject): Investigation[] {
+export function investigate(
+  row: JsonObject,
+  availableKinds?: DataKind[],
+): Investigation[] {
   const actions: Investigation[] = [];
-  for (const field of ["host_ip", "pname", "euser", "login_user"])
-    if (typeof row[field] === "string" && row[field])
+  for (const field of [
+    "host_ip",
+    "agent_ip",
+    "host_name",
+    "vul_host_name",
+    "pname",
+    "euser",
+    "login_user",
+    "src_ip",
+    "dst_ip",
+    "attack_ip",
+  ]) {
+    if (typeof row[field] === "string" && row[field]) {
       actions.push({
         key: "filter",
         field,
         value: String(row[field]),
         filter: { field, op: "eq", value: row[field] },
       });
-  if (row.host_ip)
+    }
+  }
+  const kindSet = availableKinds?.length
+    ? new Set(availableKinds.map((k) => k.key))
+    : undefined;
+  const useXDR =
+    kindSet?.has("manage_object") ||
+    kindSet?.has("detect") ||
+    kindSet?.has("vul") ||
+    (!row.host_ip && Boolean(row.agent_ip || row.vul_host_name));
+  const useLegacyBuiltins =
+    !kindSet ||
+    kindSet.has("alert") ||
+    kindSet.has("vulnerability") ||
+    kindSet.has("risk");
+
+  if (!useXDR && useLegacyBuiltins && row.host_ip) {
     for (const [kind, dataType] of [
       ["asset", "host"],
       ["asset", "software"],
@@ -422,10 +522,62 @@ export function investigate(row: JsonObject): Investigation[] {
         dataType,
         filter: { field: "host_ip", op: "eq", value: row.host_ip },
       });
+  } else if (useXDR) {
+    const ipAnchor =
+      (typeof row.agent_ip === "string" && row.agent_ip) ||
+      (typeof row.host_ip === "string" && row.host_ip) ||
+      (typeof row.victim === "string" && row.victim) ||
+      "";
+    const hostAnchor =
+      (typeof row.host_name === "string" && row.host_name) ||
+      (typeof row.vul_host_name === "string" && row.vul_host_name) ||
+      "";
+    if (ipAnchor) {
+      const xdrTargets: [string, string, string][] = [
+        ["manage_object", "", "agent_ip"],
+        ["asset", "", "agent_ip"],
+        ["vul", "", "agent_ip"],
+        ["baseline", "", "agent_ip"],
+        ["detect", "", "agent_ip"],
+        ["event", "login", "host_ip"],
+        ["event", "network_connection", "host_ip"],
+      ];
+      for (const [kind, dataType, targetField] of xdrTargets) {
+        if (kindSet && !kindSet.has(kind)) continue;
+        actions.push({
+          key: kind + (dataType ? "." + dataType : ""),
+          field: targetField,
+          value: ipAnchor,
+          kind,
+          dataType,
+          filter: { field: targetField, op: "eq", value: ipAnchor },
+        });
+      }
+    } else if (hostAnchor) {
+      const hostTargets: [string, string][] = [
+        ["manage_object", "host_name"],
+        ["asset", "host_name"],
+        ["vul", "vul_host_name"],
+        ["event", "host_name"],
+      ];
+      for (const [kind, targetField] of hostTargets) {
+        if (kindSet && !kindSet.has(kind)) continue;
+        actions.push({
+          key: kind,
+          field: targetField,
+          value: hostAnchor,
+          kind,
+          filter: { field: targetField, op: "eq", value: hostAnchor },
+        });
+      }
+    }
+  }
   const iocs: Record<string, string> = {
     dst_ip: "ip",
     src_ip: "ip",
+    attack_ip: "ip",
     host_ip: "ip",
+    agent_ip: "ip",
     domain: "domain",
     file_md5: "hash",
     file_sha256: "hash",
@@ -433,18 +585,21 @@ export function investigate(row: JsonObject): Investigation[] {
   const iocType = row.ioc_type ?? row.data_type;
   if (typeof iocType === "string") iocs.ioc_value = iocType;
   const seen = new Set<string>();
-  for (const [field, type] of Object.entries(iocs)) {
-    const value = row[field];
-    if (typeof value !== "string" || !value || seen.has(type + value)) continue;
-    seen.add(type + value);
-    actions.push({
-      key: "intel",
-      field,
-      value,
-      kind: "intel",
-      dataType: type,
-      filter: { field: "ioc_value", op: "eq", value },
-    });
+  if (!kindSet || kindSet.has("intel")) {
+    for (const [field, type] of Object.entries(iocs)) {
+      const value = row[field];
+      if (typeof value !== "string" || !value || seen.has(type + value))
+        continue;
+      seen.add(type + value);
+      actions.push({
+        key: "intel",
+        field,
+        value,
+        kind: "intel",
+        dataType: type,
+        filter: { field: "ioc_value", op: "eq", value },
+      });
+    }
   }
   return actions;
 }

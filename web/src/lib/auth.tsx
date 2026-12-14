@@ -18,8 +18,19 @@ export function RequireAuth() {
   if (
     query.error instanceof ApiError &&
     (query.error.status === 401 || query.error.code === 'SF_UNAUTHENTICATED')
-  )
-    return <Navigate to="/login" replace />
+  ) {
+    const target = location.pathname + location.search
+    const loginPath =
+      target &&
+      target !== '/' &&
+      target.startsWith('/') &&
+      !target.startsWith('//') &&
+      !target.startsWith('/login') &&
+      !target.startsWith('/change-password')
+        ? '/login?redirect=' + encodeURIComponent(target)
+        : '/login'
+    return <Navigate to={loginPath} replace />
+  }
   if (query.error) return <ErrorNotice error={query.error} onRetry={() => void query.refetch()} />
   if (query.data.user.mustChangePassword && location.pathname !== '/change-password')
     return <Navigate to="/change-password" replace />

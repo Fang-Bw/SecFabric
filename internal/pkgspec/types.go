@@ -308,12 +308,19 @@ type Operation struct {
 	File       string       `json:"-"`
 }
 
+type SQLIdentifier struct {
+	FromConfig string `json:"fromConfig,omitempty"`
+	Default    string `json:"default"`
+}
+
 type SQLQuery struct {
-	Select  string     `json:"select"`
-	Args    []string   `json:"args,omitempty"`
-	Where   []SQLWhere `json:"where,omitempty"`
-	GroupBy string     `json:"groupBy,omitempty"`
-	OrderBy string     `json:"orderBy,omitempty"`
+	Select          string                   `json:"select"`
+	Args            []string                 `json:"args,omitempty"`
+	Where           []SQLWhere               `json:"where,omitempty"`
+	GroupBy         string                   `json:"groupBy,omitempty"`
+	OrderBy         string                   `json:"orderBy,omitempty"`
+	Identifiers     map[string]SQLIdentifier `json:"identifiers,omitempty"`
+	RequirePushdown bool                     `json:"requirePushdown,omitempty"`
 }
 
 type SQLWhere struct {

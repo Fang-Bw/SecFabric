@@ -65,6 +65,9 @@ func Select(tx *gorm.DB, scope rbac.Scope, selector Selector) ([]model.Device, e
 		if !row.Enabled || !exists || !deviceType(pkg, selector.DeviceTypes) {
 			continue
 		}
+		if device.MatchesExcludeLabels(rowLabels(row), selector.ExcludeLabels) {
+			continue
+		}
 		byLabels := (len(selector.Labels) > 0 || len(explicit) == 0) && device.MatchesLabels(rowLabels(row), selector.Labels)
 		if explicit[row.ID] || byLabels {
 			selected = append(selected, row)

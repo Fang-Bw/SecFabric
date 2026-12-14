@@ -171,6 +171,8 @@ datasets:
           data_types: "${q.op == 'in' ? q.value : [q.value]}"
     limits:
       maxRows: 5000
+      maxTimeSpan: 168h
+      requireTimePushdown: true
     map:
       last_time: "default(r.last_time, '') != '' && parseTime(r.last_time) != null ? parseTime(r.last_time) : (default(r.first_time, '') != '' && parseTime(r.first_time) != null ? parseTime(r.first_time) : now)"
       first_time: "parseTime(default(r.first_time, ''))"
@@ -249,3 +251,69 @@ datasets:
       container_name: "string(default(r.container_name, ''))"
       image_name: "string(default(r.image_name, ''))"
       app_description: "string(default(r.app_description, ''))"
+
+  - id: doris-events
+    kind: event
+    data_types:
+      - process_start
+      - login
+      - network_connection
+      - dns
+      - file
+    operation: event.logs.query
+    fieldSource: vendor-docs
+    time:
+      field: event_time
+      pushdown:
+        start_time: "${utcFormat(timestamp(string(q.time.from)) + duration('8h'), '%Y-%m-%d %H:%M:%S')}"
+        end_time: "${utcFormat(timestamp(string(q.time.to)) + duration('8h'), '%Y-%m-%d %H:%M:%S')}"
+    pushdown:
+      host_ip:
+        ops: [eq, in]
+        input:
+          host_ips: "${q.op == 'in' ? q.value : [q.value]}"
+      host_name:
+        ops: [eq, in]
+        input:
+          host_names: "${q.op == 'in' ? q.value : [q.value]}"
+      pname:
+        ops: [eq, in]
+        input:
+          pnames: "${q.op == 'in' ? q.value : [q.value]}"
+      src_ip:
+        ops: [eq, in]
+        input:
+          src_ips: "${q.op == 'in' ? q.value : [q.value]}"
+      dst_ip:
+        ops: [eq, in]
+        input:
+          dst_ips: "${q.op == 'in' ? q.value : [q.value]}"
+      data_type:
+        ops: [eq, in]
+        input:
+          data_types: "${q.op == 'in' ? q.value : [q.value]}"
+    limits:
+      maxRows: 5000
+      maxTimeSpan: 168h
+      requireTimePushdown: true
+    map:
+      event_time: "default(r.event_time, '') != '' && parseTime(r.event_time) != null ? parseTime(r.event_time) : now"
+      data_type: "string(default(r.data_type, 'process_start'))"
+      severity: "int(default(r.severity, 1)) >= 0 && int(default(r.severity, 1)) <= 4 ? int(default(r.severity, 1)) : 1"
+      host_ip: "default(r.host_ip, '') != '' ? dyn(string(r.host_ip).trim()) : dyn(null)"
+      host_name: "string(default(r.host_name, ''))"
+      os_type: "['linux', 'windows', 'macos', 'unix', 'xc', 'unknown'].exists(x, x == string(default(r.os_type, '')).lowerAscii()) ? string(default(r.os_type, '')).lowerAscii() : 'unknown'"
+      pname: "string(default(r.pname, ''))"
+      ppname: "string(default(r.ppname, ''))"
+      cmdline: "string(default(r.cmdline, ''))"
+      euser: "string(default(r.euser, ''))"
+      pid: "default(r.pid, 0) != 0 && int(default(r.pid, 0)) > 0 ? dyn(int(r.pid)) : dyn(null)"
+      ppid: "default(r.ppid, 0) != 0 && int(default(r.ppid, 0)) > 0 ? dyn(int(r.ppid)) : dyn(null)"
+      src_ip: "default(r.src_ip, '') != '' ? dyn(string(r.src_ip).trim()) : dyn(null)"
+      src_port: "default(r.src_port, 0) != 0 && int(default(r.src_port, 0)) > 0 ? dyn(int(r.src_port)) : dyn(null)"
+      dst_ip: "default(r.dst_ip, '') != '' ? dyn(string(r.dst_ip).trim()) : dyn(null)"
+      dst_port: "default(r.dst_port, 0) != 0 && int(default(r.dst_port, 0)) > 0 ? dyn(int(r.dst_port)) : dyn(null)"
+      proto: "string(default(r.proto, ''))"
+      file_path: "string(default(r.file_path, ''))"
+      login_user: "string(default(r.login_user, ''))"
+      login_result: "string(default(r.login_result, ''))"

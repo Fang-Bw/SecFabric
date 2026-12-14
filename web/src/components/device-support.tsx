@@ -1,11 +1,14 @@
+import { Link, useInRouterContext } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { localized, type PackageSupport } from '../lib/resources';
 import { DataTable } from './data-table';
 import { RiskBadge } from './resource-widgets';
+import { Button } from './ui/button';
 import { EmptyState } from './shared';
 
-export function DeviceSupport({ support }: { support?: PackageSupport }) {
+export function DeviceSupport({ support, deviceId }: { support?: PackageSupport; deviceId?: number }) {
   const { t, i18n } = useTranslation();
+  const inRouter = useInRouterContext();
   if (!support) return <EmptyState title={t('support.unavailable')} description={t('support.unavailableHelp')} />;
   return <div className="resource-stack">
     <div className="notice notice-warning">
@@ -25,6 +28,24 @@ export function DeviceSupport({ support }: { support?: PackageSupport }) {
       { accessorKey: 'id', header: t('resource.name') },
       { accessorKey: 'kind', header: t('support.kind') },
       { id: 'deviceEvidence', header: t('support.evidence'), cell: ({ row }) => row.original.deviceVersions?.length ? t('catalog.deviceVersions', { versions: row.original.deviceVersions.join(', ') }) : '—' },
+      {
+        id: 'searchLink',
+        header: '',
+        cell: ({ row }) => {
+          const href = `/data-search?kind=${encodeURIComponent(row.original.kind)}${
+            deviceId ? `&deviceIds=${deviceId}` : ''
+          }&autorun=1`;
+          return (
+            <Button size="sm" variant="outline" asChild>
+              {inRouter ? (
+                <Link to={href}>{t('support.searchDataset')}</Link>
+              ) : (
+                <a href={href}>{t('support.searchDataset')}</a>
+              )}
+            </Button>
+          );
+        },
+      },
     ]} />
     {support.unboundOperations.length > 0 && <p className="hint">{t('support.unbound', { count: support.unboundOperations.length })}</p>}
   </div>;

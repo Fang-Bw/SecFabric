@@ -12,7 +12,36 @@ var (
 	sqlSelectPrefix    = regexp.MustCompile(`(?is)^\s*SELECT\b`)
 	sqlForbiddenTokens = regexp.MustCompile(`(?i)\b(INTO\s+OUTFILE|INTO\s+DUMPFILE|FOR\s+UPDATE|LOCK\s+IN\s+SHARE\s+MODE|INSERT|UPDATE|DELETE|REPLACE|DROP|ALTER|TRUNCATE|CREATE|GRANT|REVOKE|LOAD\s+DATA|CALL|EXEC|EXECUTE|SET|SHOW\s+GRANTS)\b`)
 	sqlLimitClause     = regexp.MustCompile(`(?i)\bLIMIT\b`)
+	sqlIdentKeyRegex   = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	sqlIdentValRegex   = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$`)
+	sqlIdentRefRegex   = regexp.MustCompile(`\{\{([^}]*)\}\}`)
+	sqlReservedIdents  = map[string]bool{
+		"SELECT": true, "FROM": true, "WHERE": true, "JOIN": true, "UNION": true,
+		"INSERT": true, "UPDATE": true, "DELETE": true, "DROP": true, "ALTER": true,
+		"CREATE": true, "TRUNCATE": true, "REPLACE": true, "EXEC": true, "EXECUTE": true,
+		"INTO": true, "OUTFILE": true, "DUMPFILE": true, "SLEEP": true, "BENCHMARK": true,
+		"SET": true, "GRANT": true, "REVOKE": true, "PRAGMA": true, "ATTACH": true,
+		"CALL": true, "HAVING": true, "ORDER": true, "GROUP": true, "LIMIT": true,
+	}
 )
+
+// ValidateSQLIdentifierValue 对受控 SQL 标识符（如表名、库.表名）执行编译期与运行期双重白名单校验，
+// 拒绝空格、引号、分号、注释、过长名及 SQL 关键字，只允许经 {{ident_key}} 替换而禁止任意字符拼接。
+func ValidateSQLIdentifierValue(raw string) error {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" || len(trimmed) > 128 || trimmed != raw {
+		return fmt.Errorf("SQL identifier must be a non-empty trimmed identifier up to 128 characters")
+	}
+	if !sqlIdentValRegex.MatchString(trimmed) {
+		return fmt.Errorf("SQL identifier must match table or schema.table format")
+	}
+	for _, part := range strings.Split(trimmed, ".") {
+		if sqlReservedIdents[strings.ToUpper(part)] {
+			return fmt.Errorf("SQL identifier cannot use reserved SQL keyword %q", part)
+		}
+	}
+	return nil
+}
 
 // ValidateSQLTemplate 执行编译期与运行期双重静态 SQL 模板安全校验：
 // 1. 严禁在 SQL 文本中直接写 ${...} 动态插值（所有动态值必须经 args 走驱动层 ? 参数绑定，从根源阻断 SQL 注入）；
@@ -20,31 +49,39 @@ var (
 // 3. 只读查询仅允许单条 SELECT，拒绝 INTO OUTFILE、锁表及 DDL/DML/DCL 关键字，且禁止硬编码 LIMIT（由执行器统一注入有界 LIMIT N+1）；
 // 4. 静态校验未加引号的 ? 占位符数量与 args 数组长度严格一致。
 func ValidateSQLTemplate(q SQLQuery) error {
-	if err := checkSQLFragment("select", q.Select, len(q.Args), true); err != nil {
+	for key, def := range q.Identifiers {
+		if !sqlIdentKeyRegex.MatchString(key) {
+			return fmt.Errorf("invalid SQL identifier key %q", key)
+		}
+		if err := ValidateSQLIdentifierValue(def.Default); err != nil {
+			return fmt.Errorf("identifiers.%s.default: %w", key, err)
+		}
+	}
+	if err := checkSQLFragment("select", q.Select, len(q.Args), true, q.Identifiers); err != nil {
 		return err
 	}
 	if !sqlSelectPrefix.MatchString(q.Select) {
 		return fmt.Errorf("readonly SQL select must begin with SELECT")
 	}
 	for i, w := range q.Where {
-		if err := checkSQLFragment(fmt.Sprintf("where[%d].clause", i), w.Clause, len(w.Args), true); err != nil {
+		if err := checkSQLFragment(fmt.Sprintf("where[%d].clause", i), w.Clause, len(w.Args), true, q.Identifiers); err != nil {
 			return err
 		}
 	}
 	if q.GroupBy != "" {
-		if err := checkSQLFragment("groupBy", q.GroupBy, 0, false); err != nil {
+		if err := checkSQLFragment("groupBy", q.GroupBy, 0, false, q.Identifiers); err != nil {
 			return err
 		}
 	}
 	if q.OrderBy != "" {
-		if err := checkSQLFragment("orderBy", q.OrderBy, 0, false); err != nil {
+		if err := checkSQLFragment("orderBy", q.OrderBy, 0, false, q.Identifiers); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func checkSQLFragment(name, fragment string, expectedArgs int, allowPlaceholders bool) error {
+func checkSQLFragment(name, fragment string, expectedArgs int, allowPlaceholders bool, declaredIdents map[string]SQLIdentifier) error {
 	trimmed := strings.TrimSpace(fragment)
 	if trimmed == "" {
 		return fmt.Errorf("%s must not be empty", name)
@@ -58,6 +95,28 @@ func checkSQLFragment(name, fragment string, expectedArgs int, allowPlaceholders
 	stripped, placeholders, err := stripLiteralsAndCountPlaceholders(fragment)
 	if err != nil {
 		return fmt.Errorf("%s: %w", name, err)
+	}
+	var identErr error
+	stripped = sqlIdentRefRegex.ReplaceAllStringFunc(stripped, func(match string) string {
+		if identErr != nil {
+			return match
+		}
+		key := match[2 : len(match)-2]
+		if !sqlIdentKeyRegex.MatchString(key) {
+			identErr = fmt.Errorf("%s: invalid SQL identifier placeholder %s", name, match)
+			return match
+		}
+		if _, ok := declaredIdents[key]; !ok {
+			identErr = fmt.Errorf("%s: undeclared SQL identifier placeholder %s", name, match)
+			return match
+		}
+		return "sf_ident"
+	})
+	if identErr != nil {
+		return identErr
+	}
+	if strings.Contains(stripped, "{{") || strings.Contains(stripped, "}}") {
+		return fmt.Errorf("%s: malformed SQL identifier placeholder", name)
 	}
 	if sqlForbiddenTokens.MatchString(stripped) {
 		return fmt.Errorf("%s: forbidden SQL keyword in readonly query", name)
@@ -142,6 +201,16 @@ func (v *validator) sqlOperation(o *Operation, path string) {
 	}
 	if err := ValidateSQLTemplate(*o.SQL); err != nil {
 		v.issue(o.File, path+".sql", "sql", err.Error())
+	}
+	props, _ := v.p.Connector.Credentials["properties"].(map[string]any)
+	for key, def := range o.SQL.Identifiers {
+		if def.FromConfig == "" {
+			continue
+		}
+		prop, ok := props[def.FromConfig].(map[string]any)
+		if !ok || prop["x-sf-secret"] == true || prop["type"] != "string" {
+			v.issue(o.File, fmt.Sprintf("%s.sql.identifiers.%s.fromConfig", path, key), "identifier", "fromConfig must reference an existing non-secret string field in connector credentials")
+		}
 	}
 	for i, arg := range o.SQL.Args {
 		v.value(o.File, fmt.Sprintf("%s.sql.args[%d]", path, i), arg, expr.Request, false)

@@ -137,7 +137,7 @@ Verification describes evidence, not a claim of live compatibility. Demo mapping
 | kubernetes-kubernetes-api-v1 | cloud/kubernetes-kubernetes-api-v1 | bearer | cursor | device.health | namespaces, pods, services, deployments, nodes | none, error, rate-limit, delay, disconnect |
 | openinfra-openstack-yoga-v2022-1 | cloud/openinfra-openstack-yoga-v2022-1 | session | — | device.health | projects, servers, networks, volumes, flavors | none, error, rate-limit, delay, disconnect |
 | apache-apisix-v3-17 | gateway/apache-apisix-v3-17 | apikey | page | device.health | config-route, config-upstream | none, error, rate-limit, delay, disconnect |
-| apache-doris | siem/apache-doris | sql, MySQL wire protocol (port 9030) | SQL LIMIT N+1 | device.health | doris-hosts, doris-software, doris-alerts | none, error, rate-limit, delay, disconnect |
+| apache-doris | siem/apache-doris | sql, MySQL wire protocol (port 9030) | SQL LIMIT N+1 | device.health | doris-hosts, doris-software, doris-alerts, doris-vulns, doris-events | none, error, rate-limit, delay, disconnect |
 | misp-misp | intel/misp-misp | api-key header | — | x-misp.events.read, x-misp.attribute.add | attributes | none, error, rate-limit, delay, disconnect |
 | filigran-opencti | intel/filigran-opencti | bearer | — | x-filigran.indicators.read, x-filigran.reports.read, x-filigran.observable.create | observables | none, error, rate-limit, delay, disconnect |
 | thehive-cortex | intel/thehive-cortex | bearer | — | x-thehive.analyzers.read, x-thehive.observable.analyze | analysis-jobs | none, error, rate-limit, delay, disconnect |
